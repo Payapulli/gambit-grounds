@@ -3,7 +3,6 @@
     "allow": [
       "Bash(npm run *)",
       "Bash(npm test*)",
-      "Bash(npm install*)",
       "Bash(npx playwright *)",
       "Bash(npx vitest *)",
       "Bash(git status*)",
@@ -23,12 +22,13 @@
       "Bash(gh pr list*)",
       "Bash(git push origin task/*)",
       "Bash(git push -u origin task/*)",
-      "Bash(npm ci*)",
       "Bash(mkdir *)",
       "Bash(gh pr merge --squash*)",
       "Bash(gh pr comment*)",
       "Bash(gh pr checks*)",
-      "Bash(gh pr diff*)"
+      "Bash(gh pr diff*)",
+      "Bash(npm install --ignore-scripts*)",
+      "Bash(npm ci --ignore-scripts*)"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -40,7 +40,17 @@
       "Read(**/.ssh/**)",
       "Read(**/.aws/**)",
       "Bash(git push origin HEAD:main*)",
-      "Bash(gh repo delete*)"
+      "Bash(gh repo delete*)",
+      "Bash(npm install git*)",
+      "Bash(npx *github*)",
+      "Bash(pip install*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(chmod *)",
+      "Bash(kill*)",
+      "Bash(pkill*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)"
     ]
   },
   "hooks": {

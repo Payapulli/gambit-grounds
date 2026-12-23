@@ -7,3 +7,4 @@
 - D6 Model routing: Sonnet default, Opus for complex logic/orchestration, milestone planning and escalation after a failed attempt. Owner asked for TPM judgement, so the rule lives in tpm.md.
 - D7 (2026-12-23) Owner does not review PRs. independent-reviewer approves; TPM merges when CI is green and the verdict is APPROVE. Branch protection stays on (PR + passing check, admins included).
 - D8 Roadmap re-scoped: first real milestone is a playable MVP (board + bot + book + move feedback); Chess.com import moves later. Hosting later, personal Vercel account only (owner suggested Vercel; will not use any employer account or entitlements).
+- D9 (2026-12-23) Owner chose unattended background loops. Mitigations: dontAsk mode with a narrow allowlist (no bypassPermissions, no sudo, no MCP installs, no curl/wget, installs only with --ignore-scripts), bounded loop caps, STOP file.
