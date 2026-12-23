@@ -19,5 +19,5 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: |
-          changed=$(git diff --name-only "origin/$BASE...HEAD" | grep -E '^(\.claude/|\.github/|scripts/verify\.sh|scripts/milestone-loop\.sh|CLAUDE\.md)' || true)
+          changed=$(git diff --name-only "origin/$BASE...HEAD" | grep -iE '^(\.claude/|\.github/|scripts/verify\.sh|scripts/milestone-loop\.sh|CLAUDE\.md|AGENTS\.md)' || true)
           if [ -n "$changed" ]; then echo "Protected harness files changed in a task branch:"; echo "$changed"; exit 1; fi
