@@ -6,14 +6,21 @@
       "id": "T-000",
       "title": "Harness smoke test: verify script and guard hook work",
       "milestone": "M0",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "scripts/verify.sh exits 0 on clean repo",
         "guard hook blocks a write to a .env file",
         "CI workflow file is valid"
       ],
-      "evidence": [],
-      "attempts": 0
+      "evidence": [
+        "scripts/verify.sh exit 0 on clean repo; exit 1 when a fake token was planted",
+        "guard.sh exit 2 on write to .env path",
+        "Stop hook blocks once, then exits 0 when stop_hook_active=true",
+        "CI run on PR (see PR checks)"
+      ],
+      "attempts": 0,
+      "model": "sonnet",
+      "why": "routine harness check"
     }
   ]
 }
