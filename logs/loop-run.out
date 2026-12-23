@@ -1,6 +1,0 @@
-pass 1 model=opus
-scripts/milestone-loop.sh: line 35: 43908 Terminated: 15          ( sleep "$PASS_SECONDS"; kill "$pid" 2> /dev/null )
-pass 2 model=opus
-scripts/milestone-loop.sh: line 35: 44088 Terminated: 15          ( sleep "$PASS_SECONDS"; kill "$pid" 2> /dev/null )
-STOP file present
-loop ended after 2 passes
