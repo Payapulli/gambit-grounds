@@ -17,3 +17,7 @@ Chess.com import, accounts, spaced repetition, hosting, mobile polish, sound.
 - Classification thresholds and sources documented in docs/ARCHITECTURE.md and unit tested.
 - Screenshots of the main screen and each feedback state saved under docs/screenshots/ for my briefing.
 - `scripts/verify.sh` passes, CI green, all PRs reviewed by independent-reviewer.
+
+## Constraints added after review
+- Engine move time budget: bot replies in under 3 s on a typical laptop; analysis feedback under 2 s per move.
+- Stockfish is GPL-3: keep it as a separately loaded dependency, record the licence in docs/ARCHITECTURE.md, and keep this repo's licence compatible.

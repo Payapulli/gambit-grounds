@@ -8,3 +8,4 @@
 - D7 (2026-12-23) Owner does not review PRs. independent-reviewer approves; TPM merges when CI is green and the verdict is APPROVE. Branch protection stays on (PR + passing check, admins included).
 - D8 Roadmap re-scoped: first real milestone is a playable MVP (board + bot + book + move feedback); Chess.com import moves later. Hosting later, personal Vercel account only (owner suggested Vercel; will not use any employer account or entitlements).
 - D9 (2026-12-23) Owner chose unattended background loops. Mitigations: dontAsk mode with a narrow allowlist (no bypassPermissions, no sudo, no MCP installs, no curl/wget, installs only with --ignore-scripts), bounded loop caps, STOP file.
+- D10 Accepted risk: the loop can run repo-controlled code (npm scripts, tests, Playwright). Mitigations: protected harness paths (hook + CI), verify.sh requires reviewer APPROVE + evidence for done tasks, no merge flags that bypass protection. Running inside `/sandbox` is recommended.
