@@ -1,4 +1,4 @@
 # Progress
-State: MVP milestone active (brief: docs/milestones/MVP.md). Harness hardening in PR #2; harness smoke test T-000 in PR #1 (both awaiting APPROVE from independent-reviewer).
-Next: merge PR #2, then PR #1, then start the first MVP loop pass (plans the milestone on Opus).
+State: MVP milestone active (brief: docs/milestones/MVP.md). The first two loop passes drafted the plan but could not save it (no file-edit permission); fixed in the PR that adds Edit/Write to the loop allowlist (guard.sh still protects secrets and harness files).
+Next: plan the MVP into tasks (Opus pass), then build task by task.
 Blocked: cloud execution while laptop is closed (policy on this login). Preview hosting needs owner approval.

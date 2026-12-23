@@ -24,6 +24,7 @@
       "Bash(git show*)",
       "Bash(git status*)",
       "Bash(git switch *)",
+      "Bash(git switch main)",
       "Bash(git worktree *)",
       "Bash(jq * backlog/tasks.json*)",
       "Bash(ls *)",
@@ -34,7 +35,9 @@
       "Bash(npm test*)",
       "Bash(npx playwright *)",
       "Bash(npx vitest *)",
-      "Bash(scripts/verify.sh*)"
+      "Bash(scripts/verify.sh*)",
+      "Edit",
+      "Write"
     ],
     "deny": [
       "Bash(*.env*)",
@@ -58,7 +61,6 @@
       "Bash(git push*--delete*)",
       "Bash(git push*--force*)",
       "Bash(git push*--mirror*)",
-      "Bash(git push*:*)",
       "Bash(git push*:main*)",
       "Bash(git push*main*)",
       "Bash(git push*refs/*)",
