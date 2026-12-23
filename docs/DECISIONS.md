@@ -1,0 +1,5 @@
+# Decisions
+- D1 (2026-12-23) Name: Gambit Grounds. Public repo `Payapulli/gambit-grounds` under the owner's personal GitHub, approved by owner.
+- D2 Claude runs on the owner's existing employer-provided login at the owner's choice. Employer policy blocks cloud scheduled tasks and remote control, so execution is local-first. No attempt to bypass.
+- D3 Commits use the GitHub no-reply email. GitHub CLI uses an isolated config dir (`~/.config/gh-personal`).
+- D4 Agent teams and the Ralph plugin are not used yet (experimental / third party). Bounded loop via native features and `scripts/`.

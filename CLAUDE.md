@@ -1,0 +1,18 @@
+# Gambit Grounds: agent instructions
+
+Personal chess opening coach. The owner is the product owner and does not write or review code.
+Start every session by reading `docs/PROGRESS.md`, then `backlog/tasks.json`, then `docs/FEEDBACK.md`.
+
+## Rules
+- Single source of truth for task status: `backlog/tasks.json`. Do not track status anywhere else.
+- A task is done only when `scripts/verify.sh` passes AND its acceptance criteria have evidence recorded in the task entry. Agent claims are not evidence.
+- Never delete or weaken tests or acceptance criteria to make a task pass.
+- Chess content (moves, explanations, theory) must come from engine analysis or cited data (Lichess Opening Explorer, Chess.com API). Never invent opening claims.
+- Never commit secrets. Never touch files outside this repo. Never use BCG or other employer accounts, data or resources.
+- Git identity is the repo-local personal no-reply email. GitHub CLI: always `GH_CONFIG_DIR=~/.config/gh-personal gh ...`.
+- Branch per task (`task/<id>-slug`), PR into `main`, never push directly to `main`.
+- Limits per unattended session: 3 tasks, 2 hours, 3 fix attempts per task, 2 concurrent agents. If a fix fails, investigate the cause before retrying. On the limit, record the blocker in `docs/PROGRESS.md` and stop.
+- Do not publish or deploy externally without owner approval.
+
+## Docs map
+PRODUCT, ARCHITECTURE, OPERATING_MODEL, HARNESS, ROADMAP, DECISIONS, PROGRESS, FEEDBACK in `docs/`.

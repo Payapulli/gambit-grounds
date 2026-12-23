@@ -1,0 +1,7 @@
+{
+  "tasks": [
+    {"id":"T-000","title":"Harness smoke test: verify script and guard hook work","milestone":"M0","status":"todo",
+     "acceptance":["scripts/verify.sh exits 0 on clean repo","guard hook blocks a write to a .env file","CI workflow file is valid"],
+     "evidence":[],"attempts":0}
+  ]
+}
