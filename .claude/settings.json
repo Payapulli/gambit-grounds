@@ -24,7 +24,11 @@
       "Bash(git push origin task/*)",
       "Bash(git push -u origin task/*)",
       "Bash(npm ci*)",
-      "Bash(mkdir *)"
+      "Bash(mkdir *)",
+      "Bash(gh pr merge --squash*)",
+      "Bash(gh pr comment*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh pr diff*)"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -35,7 +39,6 @@
       "Read(**/.env.*)",
       "Read(**/.ssh/**)",
       "Read(**/.aws/**)",
-      "Bash(gh pr merge*)",
       "Bash(git push origin HEAD:main*)",
       "Bash(gh repo delete*)"
     ]
