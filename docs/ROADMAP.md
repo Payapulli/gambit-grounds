@@ -1,4 +1,4 @@
-# Roadmap (provisional)
-M0 Setup and harness. M1 Chess.com import + opening analysis. M2 Interactive board with legal moves. M3 Playable bot + guided coaching.
-M4 Human-like rating-aware opponent. M5 Vienna repertoire, traps, deviations. M6 Personalised training from my games.
-M7 Spaced repetition and daily training. M8 Polish and learning evaluation.
+# Roadmap (provisional; owner re-scoped 2026-12-23)
+- M0 Setup and harness: done.
+- **MVP (active)**: playable chess.com-style board, human-ish bot with ELO setting, Vienna book awareness, live move feedback (book / good / inaccuracy / mistake / blunder + short grounded explanation). Brief: `docs/milestones/MVP.md`.
+- Next candidates: Chess.com game import + personal weakness analysis; human-like (Maia-style) opponent; deeper Vienna repertoire, traps and deviations; personalised training; spaced repetition; hosting preview (Vercel, personal account); polish.
