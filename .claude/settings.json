@@ -34,7 +34,9 @@
       "Bash(npm test*)",
       "Bash(npx playwright *)",
       "Bash(npx vitest *)",
-      "Bash(scripts/verify.sh*)"
+      "Bash(scripts/verify.sh*)",
+      "Edit",
+      "Write"
     ],
     "deny": [
       "Bash(*.env*)",

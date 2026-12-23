@@ -8,3 +8,6 @@ logs/*.log
 coverage/
 playwright-report/
 test-results/
+logs/*.out
+logs/*.lock
+STOP

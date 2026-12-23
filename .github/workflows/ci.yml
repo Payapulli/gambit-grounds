@@ -13,6 +13,9 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: install dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci --ignore-scripts
       - run: scripts/verify.sh
       - name: task branches must not change the harness
         if: startsWith(github.head_ref, 'task/')
