@@ -15,3 +15,6 @@
 - The owner approves a milestone by setting `active_milestone` in `backlog/tasks.json` (the lead does this on request) and merges PRs at the checkpoint.
 - Runs locally only: the machine must be awake (the script uses `caffeinate`). Closed-laptop execution is blocked by employer policy on this login (see D2).
 - Untested until the first real milestone; the harness smoke test T-000 covers the gate and hooks only.
+
+## Model routing
+Default Sonnet. Each task carries `model` and `why` (set by the TPM when planning). Opus is used for complex orchestration/logic, for planning a milestone, and automatically after a task's first failed attempt (the loop runner picks `--model` per pass; the TPM sets the model per delegated subagent). Cost note: Opus uses the usage allowance faster, so it is reserved for work that needs it.

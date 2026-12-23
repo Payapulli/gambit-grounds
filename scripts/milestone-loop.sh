@@ -20,7 +20,13 @@ while :; do
   [ $(( $(date +%s) - start )) -ge $MAX_SECONDS ] && { echo "time limit"; break; }
   [ $fails -ge 2 ] && { echo "two failed passes in a row; see logs"; break; }
   pass=$((pass+1)); log="logs/pass-$(date +%Y%m%d-%H%M%S).log"
-  caffeinate -i claude -p --agent tpm --permission-mode dontAsk \
+  model=$(jq -r '
+    . as $d | [.tasks[] | select(.milestone==$d.active_milestone and (.status=="todo" or .status=="in_progress"))][0] as $t
+    | if $t==null then "opus"                      # planning a milestone: needs strong reasoning
+      elif ($t.attempts // 0) >= 1 then "opus"     # struggling: escalate
+      else ($t.model // "sonnet") end' backlog/tasks.json)
+  echo "pass $pass model=$model" | tee -a logs/runs.log
+  caffeinate -i claude -p --agent tpm --model "$model" --permission-mode dontAsk \
     "Run one milestone-loop pass now." >"$log" 2>&1 &
   pid=$!; ( sleep "$PASS_SECONDS"; kill "$pid" 2>/dev/null ) & wd=$!
   if wait "$pid"; then fails=0; else fails=$((fails+1)); fi

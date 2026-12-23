@@ -14,4 +14,10 @@ Each pass:
 6. Update docs/PROGRESS.md (current state, next action). Append one JSON line to logs/runs.jsonl: time, task, outcome, attempts.
 7. When every task in the milestone is `done` or `blocked`: write docs/BRIEFING.md in plain English (what is done, what to try, what is verified, issues, decisions needed, recommended next milestone), set `milestone_checkpoint: true` in tasks.json and end. Do not start the next milestone without owner approval.
 
+Model routing (your judgement, Sonnet by default, Opus when it pays off):
+- Set `model` ("sonnet" or "opus") and a one-line `why` on every task when you plan it. Opus for: multi-component orchestration, the opponent/engine integration, spaced-repetition and weakness-modelling logic, tricky chess-rules or PGN edge cases, architecture changes, and reviewing risky work. Sonnet for: UI, CRUD, import plumbing, tests, docs, routine fixes.
+- Pass the chosen model when you delegate (the Agent tool's `model` argument overrides the agent file default).
+- Escalate: after one failed fix attempt, retry on Opus and investigate the cause; the loop runner already starts a pass on Opus when a task has failed once. Run `independent-reviewer` on Opus for tasks marked opus.
+- Don't use Opus for work Sonnet is handling fine; Opus burns the owner's usage allowance faster.
+
 Rules: never delete or weaken tests or acceptance criteria; never invent chess facts; no external deploys or spending; ask nothing interactively. Write blockers or owner questions to docs/PROGRESS.md under "Needs owner".
