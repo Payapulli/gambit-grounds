@@ -254,7 +254,8 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Multi-component orchestration (UI, engine worker, book, classifier) with async races on undo/new game.",
-      "status": "todo",
+      "status": "in_progress",
+      "branch": "task/T-107-game-loop",
       "acceptance": [
         "Playing as White or Black, the bot replies automatically after each user move; when in book the bot may play a book move, otherwise the engine at the chosen strength",
         "Owner feedback 2026-12-24: every game starts from the standard start position and the user may play any legal line; the Vienna is never forced; out-of-book positions show 'No book data for this line' and engine-only feedback (covered by an e2e test playing 1.d4)",
@@ -267,8 +268,21 @@
         "T-106 review follow-ups: classify/explain is never called when an Analysis has score null; when the search after the move is shallower than the one before (Analysis.depth), the UI does not show 'misses mate' or 'allows mate' claims that the two searches disagree on (unit tested); book info with name null is shown as 'book, unnamed'",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "AC1 bot replies: src/coach/session.test.ts 'GameSession: bot replies' (4 tests: book reply without an engine call, engine reply at chosen ELO, playing as Black the bot moves first) pass; e2e/game-loop.spec.ts 'real engine bot replies automatically as White and as Black' passes with the real Stockfish worker (2026-12-24 local)",
+        "AC2 owner feedback: e2e 'owner feedback: 1.d4 is allowed, shows \"No book data for this line\" and engine-only feedback' passes (32 pieces at start, 1.d4 gets an engine label, no engine error)",
+        "AC3 ELO slider: e2e 'ELO slider is limited to 1320..3190 and labelled approximate' passes; src/engine/strength.test.ts checks the range against the recorded uci-handshake line (UCI_Elo min 1320 max 3190)",
+        "AC4 feedback panel: e2e 'Vienna as White...' (Vienna Game name, 'book, unnamed' after 1.e4) and 'leaving book shows the book move' ('Out of book (book moves here: Nc3)') pass; src/board/feedbackView.test.ts (label word, symbol, colour class) passes",
+        "AC5 move-list labels: e2e 'Vienna as White...' checks move-label badges, aria-label 'Go to move 1. e4, Book', and clicking moves 3 and 1 shows their feedback: passes",
+        "AC6 stale results: session.test.ts 'stale results never apply' (undo, new game, rewind during bot search; rewind/undo during feedback; each with a rejecting cancel and with a late result) and 'undo and resign' (6 tests) pass; e2e 'stale bot move' (scripted delay, 2 tests), 'undo takes back the user move and the bot reply', 'resign as Black: White wins' pass",
+        "AC7 T-104 follow-ups: engine.test.ts 'Engine failure handling (worker onerror + watchdog)' (8 tests), 'an out-of-range botMove does not cancel a running analysis', 'Engine.newGame (ucinewgame)' (2), 'engine worker URL respects the Vite base path' pass; e2e 'engine load failure shows an engine error instead of thinking forever' passes; uci.test.ts INFO_MATE now verbatim from mate-in-1-white.txt and new 'fixture provenance' tests (11) check every RECORDED line against its fixture",
+        "AC8 test mode: ?testBot=e5,Nf6 (&testBotDelayMs=N; ?testBot=off = two-player), documented in README.md and docs/ARCHITECTURE.md; session.test.ts 'parseBotMode...' and 'scripted bot plays the script...' and e2e 'test mode is off by default: no script, the real bot plays' pass",
+        "AC9 T-106 follow-ups: src/coach/feedback.test.ts 'never classifies without a score' (4 tests, spy on explain) and 'mate claims and search depth' (7 tests: shallower post-move search drops misses-mate/engine-only allows-mate, keeps chess.js-confirmed mate in 1) pass; 'book, unnamed' covered by feedback, session and e2e tests",
+        "AC10: 2026-12-24 lead ran scripts/verify.sh at a1193b8 -> tasks.json valid, secret scan clean, task gate ok, lint+typecheck clean, 15 files 295/295 tests, 'verify OK'; `npm run test:e2e` -> 25 passed, 1 skipped (UCI recorder, off by default)",
+        "Lead checked `git diff origin/main...HEAD -- e2e/board.spec.ts src/engine/uci.test.ts`: no assertion removed or weakened (board.spec only switches to /?testBot=off; uci.test only gains provenance tests and a verbatim INFO_MATE)"
+      ],
+      "attempts": 1,
+      "pr": 21,
       "review": {
         "verdict": "pending"
       }
