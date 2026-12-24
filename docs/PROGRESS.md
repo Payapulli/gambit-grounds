@@ -5,6 +5,7 @@ Blocked: cloud execution while laptop is closed (policy on this login). Preview 
 
 ## Needs lead
 - Resolved by the lead 2026-12-24: unused `src/engine/fixtures/promotion.txt` and `e2e/probe.spec.ts` deleted; `.tmp-openings/` removed; `npm run license:sync` (copies the GPL text from the stockfish package) is accepted.
+- Delegates (qa-tester, chess-domain, reviewer subagent) have had Bash refused for verify/lint; the TPM runs those itself. `git cherry-pick` and backgrounded `npm start` are not allowed.
 - Agents cannot `rm` / `git rm`, plain `git push` (use `git push -u origin task/<id>-<slug>`), or amend. Ask the lead for any deletion.
 
 ## Needs owner
