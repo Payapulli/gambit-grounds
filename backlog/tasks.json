@@ -415,8 +415,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Small, well-specified fixes to build config and UI.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-203-prod-hardening",
       "acceptance": [
         "`?testBot` has no effect in a production build: with `npm run build` + `vite preview`, /?testBot=e5 is ignored and the real bot plays (test); dev server and e2e still support it",
         "`?testEngineFault` (T-202 fault injection) likewise has no effect in a production build (same test); dev server and e2e still support it",
@@ -425,9 +425,14 @@
         "`npm audit` output recorded; non-breaking upgrades applied; any remaining advisories are listed in docs/DECISIONS.md with why each is dev-only or accepted",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK: 339 unit tests pass (new: testMode.gating, strengthRange, session.eloRange)",
+        "npm run test:e2e: 51 passed, 2 skipped (new: footer.spec.ts, production.spec.ts against vite preview)",
+        "npm audit: 3 dev-only vitest/tinypool advisories, breaking fix only; recorded as D32 in docs/DECISIONS.md",
+        "PR #30; reviewer APPROVE at 79c8603 (built bundle inspected: gate compiled in)"
+      ],
+      "attempts": 1,
+      "review": {"verdict": "APPROVE", "sha": "79c8603443627cb9ce9b90b89c362dd6be816fc2", "notes": "All 6 criteria met; non-blocking: clampElo steps from range min."}
     },
     {
       "id": "T-204",
