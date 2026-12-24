@@ -2,7 +2,8 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { reportMove } from '../openings/book'
 import { bookInfoFromReport, type BookInfo, type EngineView, type Eval } from './classify'
-import { explainMove, renderFact, type MoveExplanation } from './explain'
+import { explainMove, type MoveExplanation } from './explain'
+import { joinSentences, renderTemplate, TEMPLATE_IDS } from './templates'
 
 /*
  * Positions are built by playing SAN moves with chess.js (legal by
@@ -37,27 +38,24 @@ function afterOf(fen: string, san: string): string {
 const OFF: BookInfo = { status: 'no-book-data', name: null, bookMoves: [] }
 const START = new Chess().fen()
 
-/** Every explanation sentence must come from a fixed template. */
-const TEMPLATES: RegExp[] = [
-  /^Book move(: .+)?\.$/,
-  /^Out of book \(book moves here: [^)]+\)\. No book data for this line; judged by engine evaluation only\.$/,
-  /^No book data for this line; judged by engine evaluation only\.$/,
-  /^Allows mate in \d+( \(\S+\))?\.$/,
-  /^Misses mate in \d+( \(engine line: [^)]+\))?\.$/,
-  /^Leaves the (pawn|knight|bishop|rook|queen) on [a-h][1-8] (undefended and it can be captured|attacked by a lower-value piece) \(\S+\)\.$/,
-  /^Misses (winning the (pawn|knight|bishop|rook|queen) on [a-h][1-8] \(\S+\)|\S+, capturing the (pawn|knight|bishop|rook|queen) on [a-h][1-8] with a lower-value piece)\.$/,
-  /^Better was \S+( \(engine line: [^)]+\))?\.$/,
-  /^This is the engine's top move\.$/,
-  /^No significant loss by engine evaluation\.$/,
-  /^(Engine prefers \S+( \(engine line: [^)]+\))?; reason not determined|Evaluation dropped after this move; reason not determined)\.$/,
-]
+/** Banned boilerplate (M2 brief, T-207). */
+const BANNED = ['judged by engine evaluation only', "This is the engine's top move"]
 
+/**
+ * Every explanation sentence must come from a fixed template with
+ * provenance: its text is reproduced from its template ID and inputs, and
+ * the explanation text is exactly its sentences joined.
+ */
 function expectTemplatesOnly(e: MoveExplanation): void {
-  expect(e.text).toBe(e.facts.map(renderFact).join(' '))
-  for (const f of e.facts) {
-    const s = renderFact(f)
-    expect(TEMPLATES.some((t) => t.test(s)), s).toBe(true)
+  expect(e.text).toBe(joinSentences(e.sentences))
+  expect(e.sentences.length).toBeGreaterThan(0)
+  for (const s of [...e.sentences, ...(e.engineDetails ? [e.engineDetails] : [])]) {
+    expect(TEMPLATE_IDS).toContain(s.templateId)
+    expect(s.text).toBe(renderTemplate(s.templateId, s.inputs as never))
+    expect(['board-fact', 'detector', 'idea', 'engine', 'explorer']).toContain(s.provenance.kind)
+    expect(s.provenance.ref.length).toBeGreaterThan(0)
   }
+  for (const b of BANNED) expect(e.text).not.toContain(b)
 }
 
 describe('explainMove: book and off-book (owner feedback 2026-12-24)', () => {
@@ -73,7 +71,7 @@ describe('explainMove: book and off-book (owner feedback 2026-12-24)', () => {
       book,
     })
     expect(e.label).toBe('book')
-    expect(e.text).toBe(book.name ? `Book move: ${book.name}.` : 'Book move.')
+    expect(e.text).toBe(`${book.name ? `Book move: ${book.name}.` : 'Book move.'} Develops the knight to c3.`)
     expectTemplatesOnly(e)
   })
 
@@ -89,9 +87,7 @@ describe('explainMove: book and off-book (owner feedback 2026-12-24)', () => {
       book,
     })
     expect(e.label).toBe('good')
-    expect(e.text).toBe(
-      'Out of book (book moves here: e4). No book data for this line; judged by engine evaluation only. No significant loss by engine evaluation.',
-    )
+    expect(e.text).toBe('Out of book (book moves here: e4). No book data for this line. Occupies the centre square d4 and attacks e5.')
     expect(e.text).not.toMatch(/mistake|inaccura|blunder|error/i)
     expectTemplatesOnly(e)
   })
@@ -108,7 +104,7 @@ describe('explainMove: book and off-book (owner feedback 2026-12-24)', () => {
       book,
     })
     expect(e.label).toBe('good')
-    expect(e.text).toBe('No book data for this line; judged by engine evaluation only. No significant loss by engine evaluation.')
+    expect(e.text).toBe('No book data for this line. Occupies the centre square d5 and attacks e4.')
     expectTemplatesOnly(e)
   })
 
@@ -156,13 +152,17 @@ describe('explainMove: grounded reasons', () => {
     })
     expect(e.label).toBe('blunder')
     expect(e.text).toBe(
-      'No book data for this line; judged by engine evaluation only. Allows mate in 1 (Qxf7#). Better was g6 (engine line: g6 Qf3 Nf6).',
+      'No book data for this line. Threatens Nxh5, taking the undefended queen on h5. Allows mate in 1 (Qxf7#). Engine prefers g6 (engine line: g6 Qf3 Nf6).',
     )
+    expect(e.sentences.find((s) => s.templateId === 'tactic.allows-mate')?.provenance).toEqual({
+      kind: 'board-fact',
+      ref: 'facts.mateInOneMoves',
+    })
     expectTemplatesOnly(e)
   })
 
   it('allowed mate in N > 1 is rendered from the engine count without naming a move', () => {
-    expect(renderFact({ kind: 'allows-mate', moves: 2, mateMove: null })).toBe('Allows mate in 2.')
+    expect(renderTemplate('tactic.allows-mate', { moves: 2, mateMove: null })).toBe('Allows mate in 2.')
   })
 
   it('a mate in 1 left on the board is reported even if the engine score does not show it (chess.js-verified)', () => {
@@ -188,8 +188,8 @@ describe('explainMove: grounded reasons', () => {
       book: OFF,
     })
     expect(e.label).toBe('blunder')
-    expect(e.text).toContain('Misses mate in 1 (engine line: Qxf7#).')
-    expect(e.text).toContain('Better was Qxf7# (engine line: Qxf7#).')
+    expect(e.text).toContain('Misses mate in 1.')
+    expect(e.text).toContain('Engine prefers Qxf7# (engine line: Qxf7#).')
     expectTemplatesOnly(e)
   })
 
@@ -206,7 +206,7 @@ describe('explainMove: grounded reasons', () => {
     })
     expect(e.label).toBe('blunder')
     expect(e.text).toContain('Leaves the bishop on f7 undefended and it can be captured (Kxf7).')
-    expect(e.text).toContain('Better was d3 (engine line: d3).')
+    expect(e.text).toContain('Engine prefers d3 (engine line: d3).')
     expectTemplatesOnly(e)
   })
 
@@ -258,7 +258,8 @@ describe('explainMove: grounded reasons', () => {
     expect(e.label).toBe('inaccuracy')
     expect(e.facts.some((f) => f.kind === 'hanging')).toBe(false)
     expect(e.text).not.toMatch(/Leaves the/)
-    expect(e.text).toContain('Engine prefers Nf6 (engine line: Nf6); reason not determined.')
+    expect(e.text).toContain('Engine prefers Nf6 (engine line: Nf6).')
+    expect(e.text).toContain('Reason for the lower evaluation not determined.')
     expectTemplatesOnly(e)
   })
 
@@ -273,7 +274,7 @@ describe('explainMove: grounded reasons', () => {
     })
     expect(e.label).toBe('blunder')
     expect(e.text).toContain('Misses winning the bishop on a6 (bxa6).')
-    expect(e.text).toContain('Better was bxa6 (engine line: bxa6 Nf3).')
+    expect(e.text).toContain('Engine prefers bxa6 (engine line: bxa6 Nf3).')
     expectTemplatesOnly(e)
   })
 
@@ -300,8 +301,9 @@ describe('explainMove: grounded reasons', () => {
     })
     expect(e.label).toBe('inaccuracy')
     expect(e.text).toBe(
-      'No book data for this line; judged by engine evaluation only. Engine prefers e4 (engine line: e4 e5); reason not determined.',
+      'No book data for this line. No simple board pattern found for this move. Engine prefers e4 (engine line: e4 e5). Reason for the lower evaluation not determined.',
     )
+    expectTemplatesOnly(e)
   })
 })
 
@@ -310,7 +312,7 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
     const fen = fenAfter('e4', 'e5', 'Ba6')
     const before = { ...view(fen, { cp: -300 }, ['bxa6', 'Nf3']), pv: [] } // engineView drops an inconsistent pv
     const e = explainMove({ fenBefore: fen, move: 'Nf6', before, after: view(afterOf(fen, 'Nf6'), { cp: 0 }), book: OFF })
-    expect(e.text).toContain('Better was bxa6.')
+    expect(e.text).toContain('Engine prefers bxa6.')
     expect(e.text).not.toContain('engine line')
   })
 
@@ -324,8 +326,8 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
     })
     expect(e.label).toBe('inaccuracy')
     expect(e.text).not.toMatch(/Better was|Engine prefers/)
-    expect(e.text).toContain("This is the engine's top move.")
-    expect(e.text).toContain('reason not determined')
+    expect(e.text).toContain("Matches the engine's top move.")
+    expect(e.text).toContain('Reason for the lower evaluation not determined.')
     expectTemplatesOnly(e)
   })
 
@@ -338,7 +340,7 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
       book: OFF,
     })
     expect(e.text).toBe(
-      "No book data for this line; judged by engine evaluation only. This is the engine's top move. Evaluation dropped after this move; reason not determined.",
+      "No book data for this line. Occupies the centre square e4 and attacks d5. Matches the engine's top move. Reason for the lower evaluation not determined.",
     )
     expect(e.text).not.toMatch(/Engine rates this move lower/)
     expectTemplatesOnly(e)
@@ -359,7 +361,7 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
     expect(e.label).toBe('mistake') // Lichess MateLost with cp 800 (> 700, <= 999)
     expect(e.facts.some((f) => f.kind === 'misses-mate')).toBe(false)
     expect(e.text).not.toMatch(/Misses mate|Better was|Engine prefers/)
-    expect(e.text).toContain("This is the engine's top move.")
+    expect(e.text).toContain("Matches the engine's top move.")
     expectTemplatesOnly(e)
   })
 
@@ -372,7 +374,8 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
       book: OFF,
     })
     expect(e.label).toBe('good')
-    expect(e.text).toContain("This is the engine's top move.")
+    expect(e.text).toContain("Matches the engine's top move.")
+    expectTemplatesOnly(e)
   })
 
   it('throws on an illegal move instead of explaining it', () => {

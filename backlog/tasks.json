@@ -517,8 +517,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core coaching logic with chess-rule edge cases and an anti-fabrication contract (provenance on every sentence).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-207-explanation-v2",
       "acceptance": [
         "An explanation is a list of sentences {templateId, inputs, text, provenance: {kind: board-fact | detector | idea | engine | explorer, ref}}; all user-facing explanation text is rendered from templates in one module (a test fails if explanation strings are built elsewhere)",
         "Board-fact detectors, each with at least one positive and one negative unit test on real positions: develops a piece, occupies or attacks the centre, castles, captures/recaptures, attacks a piece (noting if undefended), defends a piece, opens a file or diagonal, creates a threat (check or winning-capture threat), pawn break",
@@ -529,9 +529,17 @@
         "Mistake/blunder classification unchanged: src/coach/classify.test.ts and e2e/acceptance.spec.ts pass with no assertion removed or weakened (lead checks the diff)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK: 430 unit tests pass (new: detectors.test.ts 50 tests, explain.golden.test.ts 40 tests / 28 golden cases incl. banned-text, provenance, template-only source grep)",
+        "npm run test:e2e: 51 passed, 2 skipped; classify.test.ts and e2e/acceptance.spec.ts unchanged vs origin/main (git diff empty); game-loop.spec.ts two text assertions updated to new wording (banned phrase removed; book text prefix-anchored)",
+        "PR #31 https://github.com/Payapulli/gambit-grounds/pull/31"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "82763f8fd587a4f22fd0cf80bb6b76d94d3366a3",
+        "notes": "Opus reviewer: all 8 criteria met. Non-blocking: engine.top wording 'Matches the engine's top move' resembles banned phrase (owner/T-208); detectOpensLine counts own-blocked lines; out-of-book text repeats; acceptance.spec header comment quotes banned phrase."
+      }
     },
     {
       "id": "T-208",

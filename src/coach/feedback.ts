@@ -18,29 +18,47 @@
  *   mate claim (T-202).
  * - A book position whose name is null is shown as "book, unnamed".
  *
- * All text comes from the fixed templates in explain.ts plus the two fixed
- * sentences below; nothing is invented.
+ * All explanation text comes from the templates in templates.ts (via
+ * explain.ts composeExplanation); nothing is invented.
  */
 import type { Analysis } from '../engine/engine'
 import { engineView, type BookInfo, type Eval, type MoveClass } from './classify'
-import { explainMove, renderFact, type Fact, type MoveExplanation, type MoveExplanationInput } from './explain'
+import {
+  bookFacts,
+  composeExplanation,
+  explainMove,
+  moveFacts,
+  REASON_KINDS,
+  type Fact,
+  type MoveExplanation,
+  type MoveExplanationInput,
+  type PreviousMove,
+} from './explain'
+import { renderTemplate, type Sentence } from './templates'
 
 /** Shown for a book position whose book data has no name. */
 export const UNNAMED_BOOK = 'book, unnamed'
-export const NOT_EVALUATED_TEXT = 'Not evaluated: the engine returned no usable score for this move.'
+export const NOT_EVALUATED_TEXT = renderTemplate('status.not-evaluated', {})
+
+interface CardContent {
+  /** Sentences of the main text, each with template ID, inputs and provenance. */
+  sentences: Sentence[]
+  text: string
+  /** Long engine line for the collapsed "engine details" section; null when none. */
+  engineDetails: Sentence | null
+}
 
 export type MoveFeedback =
-  | {
+  | ({
       kind: 'evaluated'
       label: MoveClass
       playedSan: string
       facts: Fact[]
-      text: string
       /** Opening name for a book move (`UNNAMED_BOOK` when the book has none); null otherwise. */
       opening: string | null
       book: BookInfo
-    }
-  | { kind: 'not-evaluated'; playedSan: string; text: string; book: BookInfo }
+    } & CardContent)
+  | ({ kind: 'not-evaluated'; playedSan: string; book: BookInfo } & CardContent)
 
 export interface FeedbackInput {
   fenBefore: string
@@ -51,6 +69,15 @@ export interface FeedbackInput {
   before: Analysis | null
   /** Analysis of the position after the move; null if unavailable. */
   after: Analysis | null
+  /** The opponent's previous move, if any (recapture detection). */
+  previous?: PreviousMove
+}
+
+/** Where a book move was played, so its board facts can be detected (optional). */
+export interface MovePosition {
+  fenBefore: string
+  move: MoveExplanationInput['move']
+  previous?: PreviousMove
 }
 
 export type ExplainFn = (input: MoveExplanationInput) => MoveExplanation
@@ -61,30 +88,23 @@ export function openingLabel(name: string | null): string {
 }
 
 /** Feedback for a move that keeps the game in book (no engine needed). */
-export function bookFeedback(playedSan: string, book: BookInfo): MoveFeedback {
+export function bookFeedback(playedSan: string, book: BookInfo, position?: MovePosition): MoveFeedback {
   const facts: Fact[] = [{ kind: 'book', name: book.name }]
+  if (position) facts.push(...moveFacts(position.fenBefore, position.move, position.previous))
   return {
     kind: 'evaluated',
     label: 'book',
     playedSan,
     facts,
-    text: facts.map(renderFact).join(' '),
+    ...composeExplanation(facts),
     opening: openingLabel(book.name),
     book,
   }
 }
 
 function notEvaluated(input: FeedbackInput): MoveFeedback {
-  const bookFact: Fact =
-    input.book.status === 'in-book'
-      ? { kind: 'book', name: input.book.name }
-      : { kind: 'no-book-data', bookMoves: input.book.bookMoves }
-  return {
-    kind: 'not-evaluated',
-    playedSan: input.playedSan,
-    text: `${renderFact(bookFact)} ${NOT_EVALUATED_TEXT}`,
-    book: input.book,
-  }
+  const facts: Fact[] = [...bookFacts(input.book), ...moveFacts(input.fenBefore, input.move, input.previous), { kind: 'not-evaluated' }]
+  return { kind: 'not-evaluated', playedSan: input.playedSan, book: input.book, ...composeExplanation(facts) }
 }
 
 /** Mate facts that compare the two searches (see the module comment). */
@@ -95,27 +115,17 @@ function dependsOnBothSearches(f: Fact): boolean {
   return false
 }
 
-const REASON_KINDS: ReadonlySet<Fact['kind']> = new Set(['allows-mate', 'misses-mate', 'hanging', 'missed-capture'])
-
 /**
  * Drop mate claims the two searches disagree on (the search after the move
- * was shallower). If no concrete reason is left, the text falls back to the
- * plain "reason not determined" template.
+ * was shallower). If no concrete reason is left, the plain "reason not
+ * determined" sentence is added (the alternative move, if any, stays).
  */
 export function dropUnreliableMateFacts(facts: readonly Fact[]): Fact[] {
   if (!facts.some(dependsOnBothSearches)) return [...facts]
   const kept = facts.filter((f) => !dependsOnBothSearches(f))
   if (kept.some((f) => REASON_KINDS.has(f.kind))) return kept
-  const better = kept.find((f): f is Extract<Fact, { kind: 'better' }> => f.kind === 'better')
-  const out = kept.filter((f) => f.kind !== 'better')
-  if (!out.some((f) => f.kind === 'reason-not-determined')) {
-    out.push(
-      out.some((f) => f.kind === 'top-move')
-        ? { kind: 'reason-not-determined', engineMove: null, line: [] }
-        : { kind: 'reason-not-determined', engineMove: better?.san ?? null, line: better?.line ?? [] },
-    )
-  }
-  return out
+  if (!kept.some((f) => f.kind === 'no-tactic')) kept.push({ kind: 'no-tactic' })
+  return kept
 }
 
 /**
@@ -140,13 +150,22 @@ function labelRestsOnEngineMate(before: Eval, after: Eval, keptFacts: readonly F
  * label is withheld (T-202): never kept from a dropped mate claim.
  */
 export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainMove): MoveFeedback {
-  if (input.book.status === 'in-book') return bookFeedback(input.playedSan, input.book)
+  if (input.book.status === 'in-book') {
+    return bookFeedback(input.playedSan, input.book, { fenBefore: input.fenBefore, move: input.move, previous: input.previous })
+  }
   const { before, after } = input
   if (!before || !after || before.score === null || after.score === null) return notEvaluated(input)
   const vb = engineView(before)
   const va = engineView(after)
   if (!vb || !va) return notEvaluated(input)
-  const e = explain({ fenBefore: input.fenBefore, move: input.move, before: vb, after: va, book: input.book })
+  const e = explain({
+    fenBefore: input.fenBefore,
+    move: input.move,
+    before: vb,
+    after: va,
+    book: input.book,
+    previous: input.previous,
+  })
   const shallower = after.depth < before.depth
   const facts = shallower ? dropUnreliableMateFacts(e.facts) : e.facts
   if (shallower && labelRestsOnEngineMate(vb.eval, va.eval, facts)) {
@@ -154,19 +173,14 @@ export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainM
     // score that the two searches cannot confirm against each other. There
     // is no cp score on the mate side to recompute it from, so the label is
     // withheld (shown as "Not evaluated"); the remaining verified facts stay.
-    return {
-      kind: 'not-evaluated',
-      playedSan: e.playedSan,
-      text: facts.map(renderFact).join(' '),
-      book: input.book,
-    }
+    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...composeExplanation(facts) }
   }
   return {
     kind: 'evaluated',
     label: e.label,
     playedSan: e.playedSan,
     facts,
-    text: facts.map(renderFact).join(' '),
+    ...composeExplanation(facts),
     opening: null,
     book: input.book,
   }
