@@ -1,5 +1,10 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-24 [M2b looks good; NEW SMALL MILESTONE M2c, UI cleanup, convert to tasks]: Before moving to M3 the owner wants:
+  1. Explorer mode shows the TOP 3 ENGINE MOVES so it is clear which moves are actually playable.
+  2. The "Bot replies" control should be an on/off TOGGLE SWITCH (the slider-style switch used in modern UIs).
+  3. REMOVE the eval bar hide control: the eval bar is always on. Goal: declutter the UI.
+  4. The "back to latest" part is not good. Make the whole UI as similar as possible to the chess.com GAME ANALYSIS screen, which is very clean (owner asked to research it).
 - 2026-12-24 [M2 ACCEPTED ("looks better at explaining things"); NEW MILESTONE M2b explorer polish, convert to tasks]: Explanations will need to get better again later, but are better for now. Wants, in Explorer mode:
   1. An EVAL BAR like chess.com, using the same UI as them.
   2. Undo / branch: press Left to go back, then PLAY A DIFFERENT MOVE from that position (not just read-only review).

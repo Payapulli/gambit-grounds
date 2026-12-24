@@ -2,7 +2,9 @@
 - M0 Setup and harness: done.
 - MVP: DONE and ACCEPTED 2026-12-24 (playable board, Stockfish bot with Elo slider, Vienna book, live move feedback).
 - M2 Coach brain: DONE and ACCEPTED 2026-12-24.
-- **M2b Explorer polish (active)**: chess.com-style eval bar, take back and play a different move, bot/manual toggle. Brief: `docs/milestones/M2b-explorer-polish.md`.
+- M2b Explorer polish: done 2026-12-24.
+- **M2c Chess.com-style analysis UI (active)**: top 3 engine moves, toggle switch for bot, eval bar always on, clean analysis layout without a 'back to latest' banner. Brief: `docs/milestones/M2c-analysis-ui.md`.
+- (old M2b entry, done): chess.com-style eval bar, take back and play a different move, bot/manual toggle. Brief: `docs/milestones/M2b-explorer-polish.md`.
 - (old M2 entry, done): arrow keys, plain-English explanations, sourced opening IDEAS and line notes (Vienna + King's Indian first), much deeper book data. Brief: `docs/milestones/M2-coach-brain.md`.
 - **M3 Daily Lines (the core product loop; owner vision 2026-12-24, see FEEDBACK)**: repertoire stored as data (openings, lines, ids); default mode = a daily session of 3 openings, each playing the first 5-10 moves of a random repertoire line with varied bot replies, ending with a review of what was right and wrong; first repertoire Vienna, Caro-Kann, KID (then Alapin, Two Knights vs Caro-Kann, a French line); mistakes saved locally; strength score per line and per opening; repertoire screen with drill-down (Vienna -> its lines, strong vs weak); opening-knowledge Elo like a puzzle rating; spaced repetition (FSRS-style) chooses which lines come back; streak. Explorer mode stays as the second mode.
 - M4 Repertoire intelligence: Chess.com import by username; find lines where you leave book or err; gaps (e.g. no answer to the Scandinavian); suggest what to add; coverage score from real reply frequencies (ChessReps "gaps").
