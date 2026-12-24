@@ -19,8 +19,11 @@ async function dragMove(page: Page, from: string, to: string) {
   await page.mouse.up()
 }
 
+// Board mechanics are tested in two-player mode (`?testBot=off`: no bot, one
+// person moves both sides, as before T-107), so the bot never moves pieces
+// under the test. The game loop (bot, feedback) is covered in game-loop.spec.ts.
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?testBot=off')
 })
 
 test('start position shows all 32 pieces and coordinates', async ({ page }) => {
