@@ -13,3 +13,5 @@ logs/*.lock
 STOP
 logs/runs.jsonl
 *.tsbuildinfo
+*.tsbuildinfo
+logs/
