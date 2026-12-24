@@ -34,7 +34,8 @@ import {
   type MoveExplanationInput,
   type PreviousMove,
 } from './explain'
-import { renderTemplate, type Sentence } from './templates'
+import { isOffPlanCandidate, lossCp, OFF_PLAN_MIN_LOSS_CP, planTag, type PlanEngineData, type PlanTag } from './plan'
+import { joinSentences, renderTemplate, type Sentence } from './templates'
 
 /** Shown for a book position whose book data has no name. */
 export const UNNAMED_BOOK = 'book, unnamed'
@@ -46,6 +47,22 @@ interface CardContent {
   text: string
   /** Long engine line for the collapsed "engine details" section; null when none. */
   engineDetails: Sentence | null
+  /**
+   * Plan tag from the sourced ideas (T-212, src/coach/plan.ts), independent
+   * of the label; null when no idea matches the position. Its sentence is the
+   * last entry of `sentences` (the card's "Idea" slot).
+   */
+  plan: PlanTag | null
+}
+
+/** Add the plan tag (if any) to composed card content. */
+function withPlan<T extends { sentences: Sentence[]; text: string; engineDetails: Sentence | null }>(
+  content: T,
+  plan: PlanTag | null,
+): T & { plan: PlanTag | null } {
+  if (!plan) return { ...content, plan: null }
+  const sentences = [...content.sentences, plan.sentence]
+  return { ...content, sentences, text: joinSentences(sentences), plan }
 }
 
 export type MoveFeedback =
@@ -71,6 +88,12 @@ export interface FeedbackInput {
   after: Analysis | null
   /** The opponent's previous move, if any (recapture detection). */
   previous?: PreviousMove
+  /**
+   * The engine's top moves (SAN, best first) in the position before the move,
+   * from a MultiPV search; only needed for the plan tag's off-plan safety
+   * rule (see `needsTopMoves`). Missing/null = not known (soft wording).
+   */
+  topMoves?: readonly string[] | null
 }
 
 /** Where a book move was played, so its board facts can be detected (optional). */
@@ -91,12 +114,14 @@ export function openingLabel(name: string | null): string {
 export function bookFeedback(playedSan: string, book: BookInfo, position?: MovePosition): MoveFeedback {
   const facts: Fact[] = [{ kind: 'book', name: book.name }]
   if (position) facts.push(...moveFacts(position.fenBefore, position.move, position.previous))
+  // No engine data for a book move: the plan tag can only use soft off-plan wording.
+  const plan = position ? planTag(position.fenBefore, position.move, null) : null
   return {
     kind: 'evaluated',
     label: 'book',
     playedSan,
     facts,
-    ...composeExplanation(facts),
+    ...withPlan(composeExplanation(facts), plan),
     opening: openingLabel(book.name),
     book,
   }
@@ -104,7 +129,36 @@ export function bookFeedback(playedSan: string, book: BookInfo, position?: MoveP
 
 function notEvaluated(input: FeedbackInput): MoveFeedback {
   const facts: Fact[] = [...bookFacts(input.book), ...moveFacts(input.fenBefore, input.move, input.previous), { kind: 'not-evaluated' }]
-  return { kind: 'not-evaluated', playedSan: input.playedSan, book: input.book, ...composeExplanation(facts) }
+  const plan = planTag(input.fenBefore, input.move, null)
+  return { kind: 'not-evaluated', playedSan: input.playedSan, book: input.book, ...withPlan(composeExplanation(facts), plan) }
+}
+
+/**
+ * Engine data for the plan tag's safety rule, or null when the analyses
+ * have no usable score. `lossCp` = best-line evaluation before the move minus
+ * the evaluation after it (mover's view).
+ */
+export function planEngineData(input: FeedbackInput): PlanEngineData | null {
+  const { before, after } = input
+  if (!before || !after || before.score === null || after.score === null) return null
+  const vb = engineView(before)
+  const va = engineView(after)
+  if (!vb || !va) return null
+  const mover = input.fenBefore.split(' ')[1] === 'b' ? 'b' : 'w'
+  return { lossCp: lossCp(vb.eval, va.eval, mover), topMoves: input.topMoves ?? null }
+}
+
+/**
+ * True when the plan tag's safety rule depends on the engine's top moves:
+ * the move is out of book, off-plan for a matching idea (and on-plan for
+ * none), and more than OFF_PLAN_MIN_LOSS_CP below the best move. Only then
+ * does the session run the extra MultiPV search (src/coach/session.ts).
+ */
+export function needsTopMoves(input: FeedbackInput): boolean {
+  if (input.book.status === 'in-book') return false
+  const e = planEngineData(input)
+  if (!e || e.lossCp === null || !(e.lossCp > OFF_PLAN_MIN_LOSS_CP)) return false
+  return isOffPlanCandidate(input.fenBefore, input.move)
 }
 
 /** Mate facts that compare the two searches (see the module comment). */
@@ -173,14 +227,18 @@ export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainM
     // score that the two searches cannot confirm against each other. There
     // is no cp score on the mate side to recompute it from, so the label is
     // withheld (shown as "Not evaluated"); the remaining verified facts stay.
-    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...composeExplanation(facts) }
+    // No trusted engine data either: soft off-plan wording only.
+    const plan = planTag(input.fenBefore, input.move, null)
+    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...withPlan(composeExplanation(facts), plan) }
   }
+  // The tag is computed from the ideas data, independent of e.label.
+  const plan = planTag(input.fenBefore, input.move, planEngineData(input))
   return {
     kind: 'evaluated',
     label: e.label,
     playedSan: e.playedSan,
     facts,
-    ...composeExplanation(facts),
+    ...withPlan(composeExplanation(facts), plan),
     opening: null,
     book: input.book,
   }

@@ -105,7 +105,7 @@
       },
       "plan": "Against 3.f4 Black usually replies with 3...d5, striking back in the center with a similar idea to the Falkbeer Countergambit.",
       "onPlan": [{ "san": "d5" }],
-      "offPlan": [{ "san": "exf4", "note": "Black should not capture the pawn: 4.e5 forces Black to retreat with 4...Ng8." }],
+      "offPlan": [{ "san": "exf4", "note": "After 3...exf4, 4.e5 forces Black to retreat with 4...Ng8." }],
       "sources": [
         {
           "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
