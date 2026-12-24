@@ -211,7 +211,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core coaching logic: thresholds, mate-score handling and fact-based explanations must be correct and never invent chess claims.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "A pure classify(before, after, mover, bookInfo) function returns one of book/good/inaccuracy/mistake/blunder; book takes precedence when the move is in the book",
         "Thresholds (centipawn loss and/or win-probability drop, plus mate rules: missed forced mate, allowed forced mate) are documented in docs/ARCHITECTURE.md with their source (e.g. the Lichess implementation, cited by URL) and unit tested at and around each boundary",

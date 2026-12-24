@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { Engine, EngineCancelledError, uciLineToSan, type EngineWorker } from './engine'
+import { Engine, EngineCancelledError, pickInfo, uciLineToSan, type EngineWorker } from './engine'
+import { parseInfo, type InfoLine } from './uci'
 
 /*
  * Fake UCI worker: records commands and lets the test emit engine output.
@@ -62,6 +63,29 @@ describe('uciLineToSan', () => {
 
   it('stops at the first illegal move', () => {
     expect(uciLineToSan(START, ['e2e4', 'e2e4', 'd7d5'])).toEqual(['e4'])
+  })
+})
+
+describe('pickInfo', () => {
+  const lines = (...ls: string[]): InfoLine[] => ls.map((l) => parseInfo(l) as InfoLine)
+  it('returns the last exact line whose pv starts with the best move', () => {
+    const infos = lines(
+      'info depth 5 score cp 10 pv e2e4',
+      'info depth 6 score cp 12 pv e2e4',
+      'info depth 7 score cp 50 pv d2d4',
+    )
+    expect(pickInfo(infos, 'e2e4')?.depth).toBe(6)
+    expect(pickInfo(infos, 'd2d4')?.depth).toBe(7)
+  })
+  it('prefers an older exact line over a newer bound line for the same move', () => {
+    const infos = lines('info depth 5 score cp 10 pv e2e4', 'info depth 6 score cp 40 lowerbound pv e2e4')
+    expect(pickInfo(infos, 'e2e4')?.depth).toBe(5)
+  })
+  it('returns undefined when no line describes the best move', () => {
+    expect(pickInfo(lines('info depth 5 score cp 10 pv e2e4'), 'g1f3')).toBeUndefined()
+  })
+  it('with no best move (checkmate/stalemate) accepts any line', () => {
+    expect(pickInfo(lines('info depth 0 score mate 0'), null)?.score).toEqual({ mate: 0 })
   })
 })
 
@@ -153,6 +177,49 @@ describe('Engine.analyse', () => {
     const p = engine.analyse(MATED)
     w.emit('info depth 0 score mate 0', 'bestmove (none)')
     await expect(p).resolves.toEqual({ fen: MATED, score: { mate: 0 }, bestMove: null, pv: [], depth: 0 })
+  })
+
+  // T-104 review follow-up: score and pv must describe bestMove. Fake
+  // transcripts of a search stopped during a partial iteration.
+  it('stopped partial iteration: falls back to the last complete line whose pv starts with bestmove', async () => {
+    const p = engine.analyse(START)
+    w.emit(
+      'info depth 12 multipv 1 score cp 30 pv e2e4 e7e5',
+      'info depth 13 multipv 1 score cp 35 pv e2e4 c7c5 g1f3',
+      'info depth 14 multipv 1 score cp 80 pv d2d4 d7d5',
+      'bestmove e2e4 ponder c7c5',
+    )
+    const a = await p
+    expect(a).toEqual({
+      fen: START,
+      score: { cp: 35 },
+      bestMove: { uci: 'e2e4', san: 'e4' },
+      pv: ['e4', 'c5', 'Nf3'],
+      depth: 13,
+    })
+    expect(a.pv[0]).toBe(a.bestMove?.san)
+  })
+
+  it('stopped partial iteration: uses a bound line for bestmove when it is the only line for that move', async () => {
+    const p = engine.analyse(START)
+    w.emit(
+      'info depth 10 multipv 1 score cp 20 pv e2e4',
+      'info depth 11 multipv 1 score cp 45 lowerbound pv d2d4 d7d5',
+      'bestmove d2d4',
+    )
+    await expect(p).resolves.toMatchObject({ score: { cp: 45 }, pv: ['d4', 'd5'], depth: 11 })
+  })
+
+  it('stopped partial iteration: score is null (unknown) when no line starts with bestmove', async () => {
+    const p = engine.analyse(START)
+    w.emit('info depth 9 multipv 1 score cp 25 pv e2e4 e7e5', 'bestmove g1f3')
+    await expect(p).resolves.toEqual({
+      fen: START,
+      score: null,
+      bestMove: { uci: 'g1f3', san: 'Nf3' },
+      pv: ['Nf3'],
+      depth: 9,
+    })
   })
 
   it('rejects an illegal best move instead of guessing', async () => {
