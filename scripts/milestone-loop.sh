@@ -16,6 +16,22 @@ sig() { { git rev-parse HEAD; git branch --show-current; jq -S -c . backlog/task
 if [ -e "$LOCK" ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "loop already running"; exit 1; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 start=$(date +%s); pass=0; fails=0
+# Merge task PRs that are mechanically ready: task is done with reviewer APPROVE + evidence on the PR branch, and CI is green.
+# Uses a regular merge (keeps stacked history compatible) pinned to the reviewed head commit. Never uses --admin/--auto.
+merge_ready() {
+  gh pr list --state open --json number,headRefName,headRefOid -q '.[] | select(.headRefName|startswith("task/")) | "\(.number) \(.headRefName) \(.headRefOid)"' 2>/dev/null |
+  while read -r n br sha; do
+    id=$(echo "$br" | sed -E 's#^task/(T-[0-9]+).*#\1#')
+    git fetch -q origin "$br" 2>/dev/null || continue
+    ok=$(git show "origin/$br:backlog/tasks.json" 2>/dev/null | jq -r --arg id "$id" '.tasks[] | select(.id==$id and .status=="done" and .review.verdict=="APPROVE" and ((.evidence // []) | length) > 0) | .id')
+    [ "$ok" = "$id" ] || continue
+    green=$(gh pr view "$n" --json statusCheckRollup -q '[.statusCheckRollup[]?.conclusion] | (length > 0 and all(. == "SUCCESS"))' 2>/dev/null)
+    [ "$green" = "true" ] || continue
+    if [ -n "${DRY_RUN:-}" ]; then echo "would merge PR #$n ($br @ $sha)"; continue; fi
+    if gh pr merge "$n" --merge --match-head-commit "$sha" >/dev/null 2>&1; then echo "merged PR #$n ($br)" | tee -a logs/runs.log; else echo "merge of PR #$n failed" | tee -a logs/runs.log; fi
+  done
+}
+
 while :; do
   [ -e STOP ] && { echo "STOP file present"; break; }
   [ "$(jq -r '.active_milestone // empty' backlog/tasks.json)" = "" ] && { echo "no active milestone"; break; }
@@ -40,6 +56,7 @@ while :; do
   if wait "$pid" && [ "$before" != "$(sig)" ]; then fails=0
   else fails=$((fails+1)); echo "pass $pass made no progress or failed ($fails in a row)" | tee -a logs/runs.log; fi
   kill "$wd" 2>/dev/null
+  merge_ready
   scripts/verify.sh >>"$log" 2>&1 || { echo "verify failed after pass; halting"; break; }
 done
 echo "loop ended after $pass passes"
