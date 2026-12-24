@@ -211,7 +211,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core coaching logic: thresholds, mate-score handling and fact-based explanations must be correct and never invent chess claims.",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "A pure classify(before, after, mover, bookInfo) function returns one of book/good/inaccuracy/mistake/blunder; book takes precedence when the move is in the book",
         "Thresholds (centipawn loss and/or win-probability drop, plus mate rules: missed forced mate, allowed forced mate) are documented in docs/ARCHITECTURE.md with their source (e.g. the Lichess implementation, cited by URL) and unit tested at and around each boundary",
@@ -222,12 +222,22 @@
         "T-104 review follow-up: 'better was X (engine line: ...)' text never contradicts itself: the score/PV used belongs to the engine's best move (fix in src/engine/engine.ts so Analysis' score and pv describe bestMove after a stopped partial iteration, unit tested with a recorded or fake transcript); mate 0 (unsigned) is resolved from game status, unit tested",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
+      "evidence": [
+        "AC1 classify + book precedence: `npx vitest run src/coach/classify.test.ts` -> 'classify: book precedence and off-book neutrality' (book takes precedence; real book reports 2.Nc3 in book, 1.d4 engine-only) all pass",
+        "AC2 thresholds: docs/ARCHITECTURE.md cites lila modules/tree/src/main/Advice.scala, scalachess core/src/main/scala/eval.scala, lila ui/lib/src/ceval/winningChances.ts (raw.githubusercontent.com, master, read 2026-12-24; no commit pin: API fetch unavailable). Win chances 2/(1+exp(-0.00368208*cp))-1; drop >=0.1/0.2/0.3 = inaccuracy/mistake/blunder; mate created <-999/<-700 else blunder; mate lost >999/>700 else blunder. Tests: judgeWinChanceDrop boundaries (0.0999/0.1/0.1999/0.2/0.2999/0.3), cp pairs 54/55, 110/111, 168/169 for White AND Black, mate rule boundaries for both colours: all pass",
+        "AC3 grounded explanations: src/coach/explain.test.ts 'explainMove: grounded reasons' (allowed mate in 1 Qxf7#, missed mate, hanging bishop named by engine reply Nxa6, missed capture, trade not reported as hanging) and 'reason not determined' wording: all pass",
+        "AC4 detection on FENs: src/coach/facts.test.ts hangingPieces/winnableCaptures/mateInOneMoves incl. 'attacked but adequately defended: no hanging claim (1.e4 e5 2.Nf3 Nc6, pawn e5)'; positions built from legal moves with chess.js; reviewer hand-checked every FEN",
+        "AC5 templates only: every explain.test.ts case checks each sentence against the fixed template set (expectTemplatesOnly); grep of src/coach finds no LLM usage (only a comment saying none)",
+        "AC6 owner feedback off-book: explain.test.ts 'explainMove: book and off-book' (1.d4, 1.d4 d5, leaving Vienna with 2...g6: 'No book data for this line; judged by engine evaluation only', same eval drop => same label in or out of book): all pass",
+        "AC7 engine fix: src/engine/engine.test.ts pickInfo (4 tests) + 'stopped partial iteration' (4 tests: fallback to exact line for bestmove, bound line, null score + depth 0, fallback depth); classify.test.ts 'resolveScore / engineView: mate 0 resolved from game status'; explain.test.ts 'better-move text never contradicts itself' incl. 'never claims misses mate when the engine's mating move was played': all pass",
+        "AC8: `scripts/verify.sh` at dd5a98a -> tasks.json valid, secret scan clean, task gate ok, 226/226 tests, lint+typecheck clean, 'verify OK' (exit 0)",
+        "Review: independent-reviewer (opus) APPROVE at dd5a98a after attempt-1 CHANGES_REQUESTED at aee558f; PR #19"
+      ],
       "attempts": 1,
       "review": {
-        "verdict": "CHANGES_REQUESTED",
-        "sha": "aee558fe2616fda5a975189ecc5fc868267e5401",
-        "notes": "Attempt 1: blocking false 'Misses mate' claim when played move == engine best and post-move search loses the mate; plus non-blocking wording, trade-as-hanging, reply naming, Black boundary tests, null-score depth. Sent back to builder (opus)."
+        "verdict": "APPROVE",
+        "sha": "dd5a98a79a84952dd2629df4f0059e2e569c52da",
+        "notes": "Opus reviewer, PR #19. All ACs met; all 7 findings from attempt 1 (aee558f) checked fixed; no tests weakened. Non-blocking follow-ups moved to T-107: suppress 'misses mate'/'allows mate' when the post-move search is shallower than the pre-move one; trade rule hides unrelated hanging pieces (safe, missed explanation); one test uses synthetic engine data in an unrealistic position."
       }
     },
     {
@@ -254,6 +264,7 @@
         "Undo/rewind/new game during pending engine work never applies a stale bot move or feedback (covered by a test)",
         "T-104 review follow-ups: a worker load failure or crash rejects pending engine requests and the UI shows an engine error instead of 'thinking' forever (worker onerror + watchdog, unit tested with a fake worker); an invalid botMove request does not cancel a running analysis; `ucinewgame` is sent on New game; the engine URL respects Vite's base path; the uci.test.ts INFO_MATE line is either copied exactly from the fixture or relabelled as synthetic",
         "A deterministic test mode (e.g. URL parameter) lets e2e tests script the bot's replies; it is off by default and documented",
+        "T-106 review follow-ups: classify/explain is never called when an Analysis has score null; when the search after the move is shallower than the one before (Analysis.depth), the UI does not show 'misses mate' or 'allows mate' claims that the two searches disagree on (unit tested); book info with name null is shown as 'book, unnamed'",
         "scripts/verify.sh exits 0"
       ],
       "evidence": [],
