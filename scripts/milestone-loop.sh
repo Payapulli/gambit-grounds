@@ -11,7 +11,7 @@ PASS_SECONDS="${PASS_SECONDS:-1500}"   # 25 min per pass
 mkdir -p logs; LOCK=logs/loop.lock
 # Fingerprint of real progress (ignores PROGRESS.md notes and logs): a pass that changes nothing counts as failed.
 sig() { { git rev-parse HEAD; git branch --show-current; jq -S -c . backlog/tasks.json
-          git diff HEAD -- . ':!docs/PROGRESS.md'; git ls-files -o --exclude-standard | grep -v '^logs/'
+          git diff HEAD -- . ':!docs/PROGRESS.md' ':!logs'; git ls-files -o --exclude-standard | grep -v '^logs/'
           { gh pr list --state all --json number,state,headRefName || echo gh-unavailable; } 2>/dev/null; } 2>/dev/null | shasum | cut -d' ' -f1; }
 if [ -e "$LOCK" ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "loop already running"; exit 1; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
@@ -24,6 +24,9 @@ while :; do
   [ $(( $(date +%s) - start )) -ge $MAX_SECONDS ] && { echo "time limit"; break; }
   [ $fails -ge 2 ] && { echo "two failed passes in a row; see logs"; break; }
   pass=$((pass+1)); log="logs/pass-$(date +%Y%m%d-%H%M%S).log"
+  # keep refs fresh; fast-forward main only when it is the current branch and clean (never touches a task branch in progress)
+  git fetch -q origin 2>/dev/null
+  if [ "$(git branch --show-current)" = main ] && [ -z "$(git status --porcelain -- . ':!logs')" ]; then git pull -q --ff-only origin main 2>/dev/null; fi
   before=$(sig)
   model=$(jq -r '
     . as $d | [.tasks[] | select(.milestone==$d.active_milestone and (.status=="todo" or .status=="in_progress"))][0] as $t

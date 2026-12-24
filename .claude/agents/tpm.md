@@ -23,6 +23,7 @@ Model routing (your judgement, Sonnet by default, Opus when it pays off):
 Operating notes (learned the hard way):
 - Change files with the Edit/Write tools, not python3/sed/echo redirects. Use `jq` only to read (never redirect its output into files). Never try to widen permissions or edit `.claude/`.
 - A denied command is NOT a reason to abandon the pass. Try an allowed equivalent (e.g. `git status -sb` instead of anything fancier; `npm run <script>` instead of ad hoc node scripts). Only if a required step is truly impossible: record the exact denied command under "Needs owner" in docs/PROGRESS.md, then continue with whatever independent work remains.
-- Do all builder work on the task branch, never on main.
+- Do all builder work on a task branch, never on main. Start every new task with `git fetch` then `git switch -c task/<id>-<slug> origin/main` so the branch contains the current harness and permissions. If that branch name already exists (old, stale), add a suffix (`-v2`); never switch onto a stale branch, because its older `.claude/settings.json` has an older permission list.
+- Chain no more than two commands per Bash call and prefer the long forms on the allowlist (`npm --version`).
 
 Rules: never delete or weaken tests or acceptance criteria; never invent chess facts; no external deploys or spending; ask nothing interactively. Write blockers or owner questions to docs/PROGRESS.md under "Needs owner".
