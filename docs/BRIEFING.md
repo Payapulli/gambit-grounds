@@ -1,42 +1,38 @@
-# MVP briefing
+# Briefing: Milestone M2 (coach brain)
 
 ## What is done
-All eight MVP tasks (T-101 to T-108) are done. T-101 to T-107 are on main. T-108 is on PR #22 and waits for the loop runner to merge it (CI was still running when this was written).
-
-You can now play chess against a Stockfish bot in the browser:
-- A Chess.com-style board: click or drag moves, highlights, move list, captured pieces, flip, undo, resign, new game as White or Black.
-- A bot that replies automatically. A slider sets its strength from about 1320 to 3190 Elo (approximate).
-- Live feedback on each of your moves: Book, Good, Inaccuracy, Mistake or Blunder, with a short explanation. The explanations come from engine analysis or the Vienna opening book data, not from invented claims.
-- The Vienna Game book is built in. Other openings work too: the panel says "No book data for this line" and judges the move by the engine alone.
+All 15 M2 tasks (T-201 to T-215) are done, each with an independent reviewer APPROVE. T-214 (the acceptance suite) is PR #42; the runner merges it once CI is green.
+- Arrow-key navigation through the game (Left/Right/Home/End), read-only review mode.
+- Deterministic engine analysis, automatic recovery from engine crashes, and a second engine worker so the bot reply stays fast.
+- Production hardening (test hooks gated, GPL footer, audit reviewed).
+- Full Lichess opening names; deeper theory from a Lichess masters explorer snapshot. Median book depth went from 2 to 12 plies (Vienna 4 to 10, King's Indian 0 to 12.5; `docs/BOOK_DEPTH.md`).
+- Book deviation message with how often theory plays the alternative.
+- Explanation engine v2: board-fact detectors, template-only sentences, no runtime LLM text.
+- Feedback card (badge, reason, idea, one alternative, collapsed engine details) and a sourced glossary.
+- Vienna / Vienna Gambit and King's Indian ideas and line notes, each quoting Wikipedia verbatim with a permalink.
+- Plan tag (On plan / Neutral / Against the plan) with a safety rule so engine-good moves are never called bad.
+- "Ideas in this position" panel and Line note strip.
 
 ## How to try it
-```
-npm install --ignore-scripts
-npm start
-```
-Then open http://localhost:5173. Try 1.e4 e5 2.Nc3 Nf6 3.f4 to see "Book" labels. Then try 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? to see a Blunder that explains the queen can be captured.
-
-Screenshots (one each for the main screen, book, good, inaccuracy, mistake and blunder): `docs/screenshots/README.md`.
+Run `npm start`, then open http://localhost:5173. Play the Vienna as White (1.e4 e5 2.Nc3) or a King's Indian as Black, and use the arrow keys to review. Screenshots are in `docs/screenshots/` (m2-*.png).
 
 ## What was verified
-- `scripts/verify.sh`: OK, 295 unit tests.
-- `npm run test:e2e` (Playwright, real Stockfish, served by `npm start`): 41 passed, 1 skipped (an off-by-default recording script), run twice.
-- Acceptance tests cover the Vienna line, one example each of good, inaccuracy, mistake and blunder (positions and measured engine evaluations are recorded in `e2e/acceptance.spec.ts`), a checkmate game, a non-Vienna game, undo, playing as Black, and undo or new game while the bot is thinking.
-- Timing: feedback appeared in 1.4 to 1.5 s and the bot replied in 2.1 to 2.3 s. The limits were 2 s and 3 s.
-- Every task had an independent review with an APPROVE recorded in `backlog/tasks.json`.
+- `scripts/verify.sh`: OK, 622 tests.
+- `npm run test:e2e`: 71 passed, 4 skipped (`e2e/m2-acceptance.spec.ts` covers each M2 acceptance bullet).
+- `npm run check:citations`: 60/60 quotes match the local snapshots (`docs/CITATIONS_CHECK.md`).
+- Test diff against main is additions only; no test was removed or weakened.
+- Ideas engine sanity checks passed for earlier tasks (Vienna 13/13, KID 25/25).
 
-## Known issues
-- A literal clean-checkout `npm install --ignore-scripts && npm start` run was not done, because the sandbox refused it. The tests did run through `npm start` from the working checkout.
-- Labels near a threshold can flip between runs, because the engine search is time-limited. Examples that flipped were chosen away from the tests.
-- The 1.5 s feedback time leaves little margin against the 2 s limit on a slower machine.
-- Engine errors stay on screen until New game. A failed analysis stays cached for that position. The `?testBot` test mode ships in production builds.
-- `npm audit` reports 3 dev-only vulnerabilities. The production dependencies are clean.
-- Before any public deploy the app needs a visible GPL notice with a source link.
-- Two clean-up items need a human because agents cannot delete files: `src/engine/fixtures/promotion.txt` (unused) and the untracked `.tmp-openings/` folder. `e2e/probe.spec.ts` is a small Mistake stability check that could also be removed.
+## Issues and notes
+- The reviewer could not run `ideas:sanity` on the final T-214 commit (its Bash was denied); the lead run of verify and e2e covers it.
+- Stray local files need deleting by hand: `.tmp-pr206.md`, `.tmp-t210/`; regenerated PNGs under `docs/screenshots/` are uncommitted noise.
+- The npm audit shows 3 dev-only vitest advisories; the fix is a breaking upgrade (suggest a separate task).
+- Known wording nits left for later: repeated out-of-book text, "No book data" line placement.
+- Preview hosting and cloud execution while the laptop is closed need owner approval.
 
 ## Decisions needed
-- Approve the next milestone (below).
-- Approve a hosted preview on your personal account (not done; needs your approval).
+- Approve starting the next milestone.
+- Allow a vitest major upgrade task?
 
 ## Recommended next milestone
-Chess.com game import and personal weakness analysis: pull your own games, find the openings and moves where you lose ground, and feed that into the feedback panel. After that, a deeper Vienna repertoire with traps.
+M3: spaced-repetition drills built from the ideas and the user's own game mistakes, plus more openings (Caro-Kann, French) using the same sourced-ideas pipeline.

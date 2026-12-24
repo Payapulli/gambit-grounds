@@ -13,7 +13,7 @@
           "detectors": [
             { "id": "side-to-move", "params": { "color": "white" } },
             { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3", "g1"] } },
-            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"], "absent": ["c4", "d4"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
           ]
         }
