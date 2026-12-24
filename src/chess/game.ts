@@ -194,6 +194,33 @@ export class Game {
     return { ...rec }
   }
 
+  /** An independent copy of the whole game with its cursor at the final ply (the live position). */
+  latest(): Game {
+    const g = new Game(this.startFen)
+    for (const m of this.played) {
+      g.move({ from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined })
+    }
+    g.resignedBy = this.resignedBy
+    return g
+  }
+
+  /**
+   * Play a move at the END of the history, whatever the cursor shows. If the
+   * cursor was at the final ply it follows the new move; otherwise the viewed
+   * position is unchanged. Returns null if illegal or the game is over.
+   */
+  appendMove(input: MoveInput | string): MoveRecord | null {
+    const follow = this.cursor === this.played.length
+    const live = this.latest()
+    const rec = live.move(input)
+    if (!rec) return null
+    const keep = this.cursor
+    this.played = live.played
+    this.resignedBy = null
+    this.rebuild(follow ? this.played.length : keep)
+    return { ...rec }
+  }
+
   /**
    * Take back the move before the cursor and discard it and everything after.
    * If the game ended by resignation, undo takes back only the resignation.

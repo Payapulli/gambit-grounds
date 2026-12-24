@@ -110,6 +110,9 @@ export function Board(props: BoardProps) {
     }
     const d = delta[e.key]
     if (!d) return
+    // Plain Left/Right step through the game (GamePage); square focus moves
+    // with Up/Down, or with Alt+Arrow in any direction.
+    if (d[1] === 0 && !e.altKey) return
     e.preventDefault()
     const idx = squares.indexOf(sq)
     const col = (idx % 8) + d[0]

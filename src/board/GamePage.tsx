@@ -61,6 +61,25 @@ export function GamePage() {
   const session = useGameSession()
   const game = session.game
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.closest('input, select, textarea, [contenteditable]') || t.closest('[role="dialog"]'))) return
+      const g = session.game
+      if (e.key === 'ArrowLeft') session.stepView(-1)
+      else if (e.key === 'ArrowRight') session.stepView(1)
+      else if (e.key === 'Home') session.jumpTo(0)
+      else if (e.key === 'End') session.jumpTo(g.length)
+      else return
+      e.preventDefault()
+      setSelected(null)
+      setPending(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [session])
+
   const [flipped, setFlipped] = useState(false)
   const [selected, setSelected] = useState<Square | null>(null)
   const [pending, setPending] = useState<{ from: Square; to: Square } | null>(null)
