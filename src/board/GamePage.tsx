@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
-import { GameSession, type FeedbackState } from '../coach/session'
+import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState } from '../coach/session'
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
 import { injectFaults } from '../engine/faults'
@@ -34,7 +34,15 @@ function createSession(): GameSession {
   // Test-only fault injection (?testEngineFault=...); off by default.
   const fault = parseEngineFault(search)
   const wrap = fault ? injectFaults(fault) : undefined
-  return new GameSession({ createEngine: () => createBrowserEngine(undefined, undefined, wrap), mode: parseBotMode(search) })
+  // Two engines (two workers, T-215): one for analyses, one for bot moves, so
+  // the bot reply never waits for feedback or advance analysis; book replies
+  // are paced like engine replies (D21).
+  return new GameSession({
+    createEngine: () => createBrowserEngine(undefined, undefined, wrap),
+    createBotEngine: () => createBrowserEngine(undefined, undefined, wrap),
+    bookReplyDelayMs: BOOK_REPLY_DELAY_MS,
+    mode: parseBotMode(search),
+  })
 }
 
 /** The session lives for the page; React re-renders on every session change. */
@@ -243,7 +251,7 @@ export function GamePage() {
           {game.inCheck() && !status.over ? ' (check)' : ''}
         </p>
 
-        <BotStatusLine status={botStatus} recovering={session.engineRecovering()} />
+        <BotStatusLine status={botStatus} recovery={session.engineRecovery()} />
 
         {result && (
           <div className="game-over" role="status" data-testid="game-over">
@@ -365,15 +373,17 @@ export function GamePage() {
   )
 }
 
-function BotStatusLine({ status, recovering }: { status: ReturnType<GameSession['botStatus']>; recovering: boolean }) {
+function BotStatusLine({ status, recovery }: { status: ReturnType<GameSession['botStatus']>; recovery: EngineRecovery | null }) {
   switch (status.kind) {
     case 'error':
       return (
-        <p className="bot-status error" role="alert" data-testid="bot-status" data-status="error">
+        <p className="bot-status error" role="alert" data-testid="bot-status" data-status="error" data-recovery={recovery ?? 'none'}>
           Engine error: {status.message}.{' '}
-          {recovering
+          {recovery === 'restarting'
             ? 'Restarting the engine; this message goes away once it answers. New game also restarts it.'
-            : 'Start a new game to try again.'}
+            : recovery === 'needs-action'
+              ? 'The engine did not restart. Your next move, Undo or New game tries again.'
+              : 'Start a new game to try again.'}
         </p>
       )
     case 'thinking':

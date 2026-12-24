@@ -2,7 +2,13 @@
  * Game session: the game loop between the user, the bot and the coach (T-107).
  * Pure TypeScript (no React); the UI subscribes to changes and calls methods.
  *
- * What it does, in order, whenever there is work (one task at a time):
+ * What it does whenever there is work. The work runs in "lanes" (T-215):
+ * with a separate bot engine (`createBotEngine`, which the app uses) there
+ * are two lanes that run at the same time, each with its own engine (its own
+ * Stockfish worker): the analysis lane does 1 and 3, the bot lane does 2, so
+ * the bot reply never waits for feedback or advance analysis. Without
+ * `createBotEngine` one lane does 1, 2, 3 in this order on one engine. Each
+ * lane runs one task at a time.
  * 1. Feedback for every user move that has none yet: book lookup; for a move
  *    that stays in book the feedback comes from the book data alone,
  *    otherwise the positions before and after the move are analysed and
@@ -21,9 +27,14 @@
  * analysis is not cached, so a later request analyses the position again.
  *
  * Engine failures (T-202): a worker crash, load failure or watchdog timeout
- * shows an engine error, drops the failed engine and retries with a fresh
- * one (ENGINE_RETRY_DELAYS_MS, then on the next user action). The error is
- * cleared as soon as an engine request succeeds; New game is not needed.
+ * shows an engine error, drops the failed engine (of that lane) and retries
+ * with a fresh one (ENGINE_RETRY_DELAYS_MS, then on the next user action).
+ * The error is cleared as soon as an engine request of that lane succeeds,
+ * or (T-215) when the lane has no engine work left, e.g. after an undo to a
+ * position whose analyses and feedback are all cached: nothing is then
+ * restarting, and the next request creates a fresh engine. New game is not
+ * needed. `engineRecovery()` tells the UI whether a restart is under way or
+ * the automatic retries are used up (the next user action retries).
  *
  * Undo (T-103 follow-up): takes back the user's last move and the bot's
  * reply to it, so it is the user's turn again. Resign resigns for the
@@ -57,6 +68,12 @@ export interface CoachEngine {
 export const ANALYSIS_BUDGET: Budget = { depth: 18, maxTimeMs: 1500 }
 /** The bot's move search (strength-limited; not used for labels). */
 export const BOT_BUDGET: Budget = { movetimeMs: 700 }
+/**
+ * Pause before a book reply in the app (T-215, D21): the same as the bot's
+ * search time (BOT_BUDGET), so replies take about as long in book as out of
+ * book. The session default is 0 (no pause); the app passes this value.
+ */
+export const BOOK_REPLY_DELAY_MS = 700
 
 /**
  * After an engine failure (worker crash, load failure, watchdog timeout) the
@@ -83,7 +100,15 @@ export type BotStatus =
 export type BookStatus = { kind: 'start' } | { kind: 'book'; name: string } | { kind: 'none' }
 
 export interface SessionOptions {
+  /** Engine for analyses (and, without `createBotEngine`, for bot moves too). */
   createEngine: () => CoachEngine
+  /**
+   * Separate engine for bot moves (T-215). When given, bot moves run on their
+   * own engine at the same time as feedback and advance analysis, so the bot
+   * reply never waits for an analysis. The app passes it; without it one
+   * engine does everything in turn.
+   */
+  createBotEngine?: () => CoachEngine
   mode?: BotMode
   book?: OpeningBook
   /** Random source for choosing among book moves (0 <= x < 1). */
@@ -94,6 +119,8 @@ export interface SessionOptions {
   elo?: number
   /** Delays before automatic retries after an engine failure (default ENGINE_RETRY_DELAYS_MS). */
   retryDelaysMs?: readonly number[]
+  /** Pause before the bot plays a book move (default 0; the app uses BOOK_REPLY_DELAY_MS). */
+  bookReplyDelayMs?: number
 }
 
 /** Thrown inside the loop when the state changed during an await. */
@@ -119,31 +146,49 @@ function errorText(e: unknown): string {
 
 type Task = (epoch: number) => Promise<boolean>
 
+/**
+ * One worker loop with its own engine (T-215). `main` does everything (one
+ * engine); `analysis` + `bot` split the work over two engines.
+ */
+interface Lane {
+  readonly id: 'main' | 'analysis' | 'bot'
+  readonly create: () => CoachEngine
+  engine: CoachEngine | null
+  /** Epoch of the running loop, or -1 when the lane is idle. */
+  runningEpoch: number
+  /** Automatic retries since the lane's last successful engine request. */
+  retries: number
+  /** A recoverable engine failure of this lane, shown until it is over. */
+  error: string | null
+  /** Loops of this lane currently waiting for a retry delay. */
+  retryWaits: number
+}
+
+/** How a recoverable engine error is being dealt with (for the UI). */
+export type EngineRecovery = 'restarting' | 'needs-action'
+
 export class GameSession {
   readonly mode: BotMode
   private gameRef = new Game()
   private color: Color = 'w'
   private eloValue: number
   private readonly book: OpeningBook
-  private readonly createEngine: () => CoachEngine
   private readonly rng: () => number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly analysisBudget: Budget
   private readonly botBudget: Budget
   private readonly retryDelaysMs: readonly number[]
-  private engine: CoachEngine | null = null
+  private readonly bookReplyDelayMs: number
+  /** Lanes: [main] or [analysis, bot]. lanes[0] runs the analyses. */
+  private readonly lanes: Lane[]
   private feedback = new Map<string, MoveFeedback>()
   /** Analyses by FEN. Only results are cached; a failed (null) analysis is not. */
   private analyses = new Map<string, Analysis>()
   /** Positions whose advance analysis failed: not analysed in advance again (feedback still retries them). */
   private advanceFailed = new Set<string>()
   private epoch = 0
-  private runningEpoch = -1
-  private error: string | null = null
-  /** True when `error` is an engine failure the session recovers from by restarting the engine. */
-  private errorRecoverable = false
-  /** Automatic retries since the last successful engine request. */
-  private retries = 0
+  /** An error the session does not recover from by itself (New game clears it). */
+  private fatal: string | null = null
   private scriptFinished = false
   private started = false
   private version = 0
@@ -151,7 +196,6 @@ export class GameSession {
 
   constructor(options: SessionOptions) {
     this.mode = options.mode ?? { kind: 'engine' }
-    this.createEngine = options.createEngine
     this.book = options.book ?? viennaBook
     this.rng = options.rng ?? Math.random
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
@@ -159,6 +203,28 @@ export class GameSession {
     this.botBudget = options.botBudget ?? BOT_BUDGET
     this.eloValue = clampElo(options.elo ?? DEFAULT_BOT_ELO)
     this.retryDelaysMs = options.retryDelaysMs ?? ENGINE_RETRY_DELAYS_MS
+    this.bookReplyDelayMs = Math.max(0, options.bookReplyDelayMs ?? 0)
+    const lane = (id: Lane['id'], create: () => CoachEngine): Lane => ({
+      id,
+      create,
+      engine: null,
+      runningEpoch: -1,
+      retries: 0,
+      error: null,
+      retryWaits: 0,
+    })
+    const bot = options.createBotEngine
+    this.lanes = bot ? [lane('analysis', options.createEngine), lane('bot', bot)] : [lane('main', options.createEngine)]
+  }
+
+  /** The error to show: a fatal one, else the first lane's engine failure. */
+  private get error(): string | null {
+    return this.fatal ?? this.lanes.find((l) => l.error !== null)?.error ?? null
+  }
+
+  /** The lane that runs analyses (feedback, advance analysis). */
+  private get analysisLane(): Lane {
+    return this.lanes[0]
   }
 
   // ---- observation ---------------------------------------------------------
@@ -227,7 +293,21 @@ export class GameSession {
 
   /** True while an engine failure is shown that the session recovers from by restarting the engine. */
   engineRecovering(): boolean {
-    return this.error !== null && this.errorRecoverable
+    return this.fatal === null && this.lanes.some((l) => l.error !== null)
+  }
+
+  /**
+   * For the engine error message (T-215): `restarting` while a failed lane
+   * waits for its retry delay or has a request in flight; `needs-action` when
+   * its automatic retries are used up and the next user action (move, undo,
+   * view change, new game) retries; null when no recoverable engine error is
+   * shown.
+   */
+  engineRecovery(): EngineRecovery | null {
+    if (this.fatal !== null) return null
+    const failed = this.lanes.filter((l) => l.error !== null)
+    if (failed.length === 0) return null
+    return failed.some((l) => l.retryWaits > 0 || l.runningEpoch === this.epoch) ? 'restarting' : 'needs-action'
   }
 
   /** Feedback for the move at `ply` (1-based); null if it is not a user move or there is no coach. */
@@ -237,7 +317,9 @@ export class GameSession {
     if (!m || !this.isUserColor(m.color)) return null
     const fb = this.feedback.get(moveKey(ply, m))
     if (fb) return { state: 'ready', feedback: fb }
-    if (this.error) return { state: 'error', message: this.error }
+    // Only a failure of the engine that computes feedback (or a fatal error) affects it.
+    const error = this.fatal ?? this.analysisLane.error
+    if (error) return { state: 'error', message: error }
     return { state: 'pending' }
   }
 
@@ -268,8 +350,10 @@ export class GameSession {
   stop(): void {
     this.started = false
     this.invalidate()
-    this.engine?.dispose()
-    this.engine = null
+    for (const lane of this.lanes) {
+      lane.engine?.dispose()
+      lane.engine = null
+    }
   }
 
   // ---- user actions --------------------------------------------------------
@@ -348,15 +432,18 @@ export class GameSession {
     this.analyses.clear()
     this.advanceFailed.clear()
     this.scriptFinished = false
-    this.retries = 0
-    if (this.error) {
-      // Start over with a fresh engine after a failure.
-      this.error = null
-      this.errorRecoverable = false
-      this.engine?.dispose()
-      this.engine = null
-    } else {
-      this.engine?.newGame() // ucinewgame
+    const hadError = this.error !== null
+    this.fatal = null
+    for (const lane of this.lanes) {
+      lane.retries = 0
+      if (hadError) {
+        // Start over with fresh engines after a failure.
+        lane.error = null
+        lane.engine?.dispose()
+        lane.engine = null
+      } else {
+        lane.engine?.newGame() // ucinewgame
+      }
     }
     this.changed()
   }
@@ -382,12 +469,12 @@ export class GameSession {
 
   private invalidate(): void {
     this.epoch++
-    this.engine?.cancel()
+    for (const lane of this.lanes) lane.engine?.cancel()
   }
 
-  private getEngine(): CoachEngine {
-    if (!this.engine) this.engine = this.createEngine()
-    return this.engine
+  private getEngine(lane: Lane): CoachEngine {
+    if (!lane.engine) lane.engine = lane.create()
+    return lane.engine
   }
 
   private pruneFeedback(): void {
@@ -395,84 +482,133 @@ export class GameSession {
     for (const k of [...this.feedback.keys()]) if (!keep.has(k)) this.feedback.delete(k)
   }
 
+  /** Start a loop for every lane that has none for the current epoch. */
   private kick(): void {
     if (!this.started || this.mode.kind === 'off') return
-    if (this.runningEpoch === this.epoch) return
-    const epoch = this.epoch
-    this.runningEpoch = epoch
-    void this.loop(epoch)
+    for (const lane of this.lanes) {
+      if (lane.runningEpoch === this.epoch) continue
+      const epoch = this.epoch
+      lane.runningEpoch = epoch
+      void this.loop(lane, epoch)
+    }
   }
 
-  private async loop(epoch: number): Promise<void> {
+  private async loop(lane: Lane, epoch: number): Promise<void> {
     try {
       for (;;) {
         try {
           for (;;) {
-            if (epoch !== this.epoch || (this.error && !this.errorRecoverable)) return
-            const task = this.nextTask()
-            if (!task) return
+            if (epoch !== this.epoch || this.fatal !== null) return
+            const task = this.nextTask(lane)
+            if (!task) {
+              this.laneIdle(lane)
+              return
+            }
             if (!(await task(epoch))) return
           }
         } catch (e) {
           if (epoch !== this.epoch || e instanceof StaleError || isCancelled(e)) return
-          this.error = errorText(e)
-          this.errorRecoverable = isEngineFailure(e)
-          if (!this.errorRecoverable) {
+          if (!isEngineFailure(e)) {
+            this.fatal = errorText(e)
             this.notify()
             return
           }
-          // Engine failure (T-202): drop the failed engine; the next request
-          // creates a fresh one (a new worker). The error stays shown until a
-          // request succeeds. Retry automatically after a delay; once the
+          // Engine failure (T-202): drop the lane's failed engine; its next
+          // request creates a fresh one (a new worker). The error stays shown
+          // until a request of the lane succeeds or the lane has no engine
+          // work left (T-215). Retry automatically after a delay; once the
           // delays are used up, the next user action retries.
-          this.engine?.dispose()
-          this.engine = null
+          lane.error = errorText(e)
+          lane.engine?.dispose()
+          lane.engine = null
+          const delay = this.retryDelaysMs[lane.retries]
+          if (delay === undefined) {
+            // Mark the lane idle before notifying, so engineRecovery() reports 'needs-action'.
+            if (lane.runningEpoch === epoch) lane.runningEpoch = -1
+            this.notify()
+            return
+          }
+          lane.retries++
+          lane.retryWaits++
           this.notify()
-          const delay = this.retryDelaysMs[this.retries]
-          if (delay === undefined) return
-          this.retries++
-          await this.sleep(delay)
+          try {
+            await this.sleep(delay)
+          } finally {
+            lane.retryWaits--
+          }
           if (!this.started) return
         }
       }
     } finally {
-      if (this.runningEpoch === epoch) this.runningEpoch = -1
+      if (lane.runningEpoch === epoch) lane.runningEpoch = -1
     }
   }
 
-  /** An engine request succeeded: a recoverable engine error is over. */
-  private engineOk(): void {
-    this.retries = 0
-    if (this.error && this.errorRecoverable) {
-      this.error = null
-      this.errorRecoverable = false
+  /** An engine request of `lane` succeeded: its recoverable engine error is over. */
+  private engineOk(lane: Lane): void {
+    lane.retries = 0
+    if (lane.error !== null) {
+      lane.error = null
       this.notify()
     }
   }
 
-  private nextTask(): Task | null {
-    const g = this.gameRef
-    const moves = g.moves()
+  /**
+   * The lane has no engine work left (T-215): no request of it is pending, so
+   * a "restarting the engine" message would be stale. Clear the lane's
+   * error; its next request creates a fresh engine (and shows the error again
+   * if that one fails too).
+   */
+  private laneIdle(lane: Lane): void {
+    if (lane.error === null) return
+    lane.error = null
+    lane.retries = 0
+    this.notify()
+  }
+
+  private nextTask(lane: Lane): Task | null {
+    if (lane.id === 'bot') return this.botTask(lane)
+    const feedback = this.feedbackTask(lane)
+    if (feedback) return feedback
+    if (lane.id === 'main') {
+      const bot = this.botTask(lane)
+      if (bot) return bot
+    }
+    return this.advanceTask(lane)
+  }
+
+  /** Feedback for the first user move that has none yet. */
+  private feedbackTask(lane: Lane): Task | null {
+    const moves = this.gameRef.moves()
     for (let i = 0; i < moves.length; i++) {
       const m = moves[i]
       if (this.isUserColor(m.color) && !this.feedback.has(moveKey(i + 1, m))) {
-        return (epoch) => this.computeFeedback(epoch, i + 1, m)
+        return (epoch) => this.computeFeedback(epoch, lane, i + 1, m)
       }
     }
-    const live = g.latest() // work follows the live position, not the viewed one
-    if (live.status().over) return null
-    if (live.turn() !== this.color) return this.scriptFinished ? null : (epoch) => this.playBot(epoch)
-    const fen = live.fen()
-    if (!this.analyses.has(fen) && !this.advanceFailed.has(fen)) {
-      return (epoch) =>
-        this.analysis(epoch, fen).then((a) => {
-          // Not cached when it failed; do not retry it in a loop here. The
-          // feedback for the next move asks for it again.
-          if (a === null) this.advanceFailed.add(fen)
-          return true
-        })
-    }
     return null
+  }
+
+  /** The bot's move, when it is the bot's turn in the live position. */
+  private botTask(lane: Lane): Task | null {
+    const live = this.gameRef.latest() // work follows the live position, not the viewed one
+    if (live.status().over || live.turn() === this.color || this.scriptFinished) return null
+    return (epoch) => this.playBot(epoch, lane)
+  }
+
+  /** Analysis in advance of the live position, when it is the user's turn. */
+  private advanceTask(lane: Lane): Task | null {
+    const live = this.gameRef.latest()
+    if (live.status().over || live.turn() !== this.color) return null
+    const fen = live.fen()
+    if (this.analyses.has(fen) || this.advanceFailed.has(fen)) return null
+    return (epoch) =>
+      this.analysis(epoch, lane, fen).then((a) => {
+        // Not cached when it failed; do not retry it in a loop here. The
+        // feedback for the next move asks for it again.
+        if (a === null) this.advanceFailed.add(fen)
+        return true
+      })
   }
 
   private async guarded<T>(epoch: number, p: Promise<T>): Promise<T> {
@@ -486,18 +622,18 @@ export class GameSession {
    * fatal). A null result is not cached (T-202): a later request for the
    * same position analyses it again.
    */
-  private async analysis(epoch: number, fen: string): Promise<Analysis | null> {
+  private async analysis(epoch: number, lane: Lane, fen: string): Promise<Analysis | null> {
     const cached = this.analyses.get(fen)
     if (cached) return cached
     let a: Analysis
     try {
-      a = await this.guarded(epoch, this.getEngine().analyse(fen, this.analysisBudget))
+      a = await this.guarded(epoch, this.getEngine(lane).analyse(fen, this.analysisBudget))
     } catch (e) {
       if (e instanceof StaleError || isCancelled(e) || isEngineFailure(e)) throw e
-      this.engineOk() // the engine answered (e.g. "engine sent no score")
+      this.engineOk(lane) // the engine answered (e.g. "engine sent no score")
       return null // the move is shown as not evaluated
     }
-    this.engineOk()
+    this.engineOk(lane)
     this.analyses.set(fen, a)
     this.advanceFailed.delete(fen)
     return a
@@ -508,14 +644,14 @@ export class GameSession {
     return bookInfoFromReport(report) ?? { status: 'no-book-data', name: null, bookMoves: [] }
   }
 
-  private async computeFeedback(epoch: number, ply: number, m: MoveRecord): Promise<boolean> {
+  private async computeFeedback(epoch: number, lane: Lane, ply: number, m: MoveRecord): Promise<boolean> {
     const info = this.bookInfo(m)
     let fb: MoveFeedback
     if (info.status === 'in-book') {
       fb = bookFeedback(m.san, info)
     } else {
-      const before = await this.analysis(epoch, m.before)
-      const after = await this.analysis(epoch, m.after)
+      const before = await this.analysis(epoch, lane, m.before)
+      const after = await this.analysis(epoch, lane, m.after)
       fb = moveFeedback({ fenBefore: m.before, playedSan: m.san, move: m.san, book: info, before, after })
     }
     if (epoch !== this.epoch) throw new StaleError()
@@ -524,7 +660,7 @@ export class GameSession {
     return true
   }
 
-  private async playBot(epoch: number): Promise<boolean> {
+  private async playBot(epoch: number, lane: Lane): Promise<boolean> {
     const g = this.gameRef
     const live = g.latest()
     const fen = live.fen()
@@ -545,9 +681,11 @@ export class GameSession {
       if (inBook.inBook && inBook.bookMoves.length > 0) {
         const i = Math.min(inBook.bookMoves.length - 1, Math.floor(this.rng() * inBook.bookMoves.length))
         move = inBook.bookMoves[i]
+        // Pacing (D21): an undo / new game during the pause drops the reply.
+        if (this.bookReplyDelayMs > 0) await this.guarded(epoch, this.sleep(this.bookReplyDelayMs))
       } else {
-        const bm = await this.guarded(epoch, this.getEngine().botMove(fen, this.eloValue, this.botBudget))
-        this.engineOk()
+        const bm = await this.guarded(epoch, this.getEngine(lane).botMove(fen, this.eloValue, this.botBudget))
+        this.engineOk(lane)
         move = uciToInput(bm.uci)
       }
     }
@@ -557,11 +695,12 @@ export class GameSession {
     }
     const rec = g.appendMove(move)
     if (!rec) {
-      this.error = `bot move ${typeof move === 'string' ? move : `${move.from}${move.to}`} is not legal in this position`
+      this.fatal = `bot move ${typeof move === 'string' ? move : `${move.from}${move.to}`} is not legal in this position`
       this.notify()
       return false
     }
     this.notify()
+    this.kick() // with two lanes, the analysis lane now has advance analysis to do
     return true
   }
 }
