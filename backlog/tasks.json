@@ -874,6 +874,96 @@
         "sha": "de2c11a89d4ea89f030252907385ed05aaa071ab",
         "notes": "Opus independent-reviewer: all criteria met, no race defects. Non-blocking follow-ups: stability not tested with bot search running in parallel on the 2nd worker; latency e2e accepts not-evaluated label; ARCHITECTURE.md line 26 still says one engine; needs-action banner text wrong when bot lane failed."
       }
+    },
+    {
+      "id": "T-216",
+      "title": "Eval bar beside the board (chess.com pattern, original code), from the existing analysis cache",
+      "milestone": "M2b",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Mostly UI plus a pure mapping function; it only reads the session's existing analyses map, no new engine search.",
+      "status": "todo",
+      "branch": "task/T-216-eval-bar",
+      "acceptance": [
+        "A pure function (e.g. src/board/evalBar.ts) maps an evaluation (centipawns from White's view, or mate in N) to White's share of the bar: documented smooth formula in a code comment and docs/DECISIONS.md entry, 0 cp -> exactly 50%, monotonic, clamped to a stated range (for example 5%..95% for any cp score), mate for White -> 100%, mate for Black -> 0%; plus a label formatter (+0.3, -1.2, 0.0, M3, -M2). Unit tests cover 0, small +/-, large +/-, clamping, both mates, and symmetry f(-x) = 100 - f(x)",
+      "The bar comes only from results the session already computes (analyses cache / feedback analyses); a session accessor such as evalFor(ply or fen) returns null when no result exists. No new always-on engine search is added: the diff adds no engine call, and npm run test:stability labels are unchanged (lead checks the diff of src/coach/session.ts and src/engine/)",
+      "A vertical bar sits directly beside the board: light (White) segment grows from White's side, dark (Black) from Black's side; it flips with the Flip board button and when playing Black; the number sits at the winning side's end; height changes animate with a CSS transition (respects prefers-reduced-motion); start position shows a centred bar labelled 0.0 once its evaluation exists, and a neutral bar labelled '-' before any evaluation is available (e2e)",
+      "While an earlier position is viewed (Left/click a move), the bar shows that position's evaluation, or '-' if none was computed (e2e)",
+      "The bar has role=img (or meter) and an aria-label with the value (e.g. 'Evaluation +0.3, White better'); a visible toggle 'Eval bar' hides/shows it and the choice persists across reload via localStorage (e2e)",
+      "A mate score renders as M<n> at the full end of the bar (e2e with a forced-mate position reached by moves, or a session-level fixture; real engine)",
+      "No chess.com assets, CSS or SVGs copied; styling is original in src/board/board.css",
+      "Existing tests pass with no assertion removed or weakened; latency e2e (feedback < 2 s, bot < 3 s) still passes; screenshot docs/screenshots/m2b-eval-bar.png",
+      "scripts/verify.sh exits 0 and npm run test:e2e passes"
+    ],
+      "attempts": 0
+    },
+    {
+      "id": "T-217",
+      "title": "Take back and play a different move: branch from an earlier position (truncate later moves), stale-result guards",
+      "milestone": "M2b",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Multi-component async orchestration in GameSession (epochs, two engine lanes, feedback/advance caches); stale bot moves or feedback after a branch are subtle race bugs.",
+      "status": "todo",
+      "branch": "task/T-217-branch-from-earlier",
+      "acceptance": [
+        "Game/session logic: when an earlier position is shown and the side to move there may move (user's colour with bot on; either side in manual mode after T-218), a legal move truncates every later move and continues the game from there; unit tests in src/coach/session.test.ts (and game tests if Game changes) cover: branch mid-game, branch at the very start (ply 0), branch while the bot is thinking, branch while analysis is in flight",
+      "A bot reply, feedback or analysis/eval belonging to the discarded line that arrives after the branch is ignored: no stale move appended, no stale feedback label or eval shown for the new line (unit tests with delayed fake engines and e2e with ?testBot&testBotDelayMs)",
+      "Feedback, book/theory status and deviation message, ideas panel, line notes and plan tags are recomputed for the new line (e2e: after 1.e4 e5 2.Nc3, go back to after 1...e5 and play 2.Nf3; the move list shows 1.e4 e5 2.Nf3, feedback describes 2.Nf3, the bot replies to the new line)",
+      "With the bot on, the board is playable at an earlier position only when it is the user's turn there; at a bot-to-move earlier position moves are still rejected (unchanged read-only behaviour, e2e)",
+      "After branching, Left/Right/Home/End work, and Right/End move only along the new line (e2e)",
+      "Undo button keeps its current semantics (one full move back vs the bot; one ply in no-bot mode) and its existing tests pass unchanged; Undo while viewing an earlier position is covered by a test",
+      "Label stability (D20) and latency budgets unchanged: npm run test:stability passes; existing latency e2e passes; screenshot docs/screenshots/m2b-branch.png shows the new line after a branch",
+      "Existing tests pass with no assertion removed or weakened (lead checks the diff); scripts/verify.sh exits 0 and npm run test:e2e passes"
+    ],
+      "attempts": 0
+    },
+    {
+      "id": "T-218",
+      "title": "Bot replies ON/OFF toggle (manual mode: owner plays both sides with feedback), persisted",
+      "milestone": "M2b",
+      "priority": 3,
+      "depends_on": ["T-217"],
+      "owner_agent": "frontend-ux",
+      "model": "opus",
+      "why": "Adds a coached no-bot mode to GameSession (today 'off' mode disables coaching) and must switch safely mid-game without stale bot moves; same race class as T-217.",
+      "status": "todo",
+      "branch": "task/T-218-bot-toggle",
+      "acceptance": [
+        "A visible 'Bot replies' ON/OFF switch near the settings (accessible checkbox/switch with a label). ON = current behaviour. OFF = the owner can move both White and Black, the bot never moves (e2e: play 1.e4 e5 2.Nc3 Nc6 entirely by hand)",
+      "In manual mode feedback is computed for every move of either side and the card says which side moved (e.g. 'White: 2.Nc3 ...'); book/theory status, ideas panel, line notes and eval bar still update (e2e); the existing 'Play as White/Black' choice still flips the board in bot mode",
+      "The Elo slider is hidden or disabled while the bot is off (e2e)",
+      "Switching OFF while the bot is thinking: no bot move is ever appended afterwards (unit test with delayed fake engine + e2e with testBotDelayMs). Switching ON when it is the bot's turn makes the bot move; switching ON when it is the user's turn waits for the user (unit + e2e)",
+      "The setting persists across reload via localStorage (e2e); the ?testBot URL modes keep working for existing tests",
+      "Branching from an earlier position (T-217) works in manual mode for either side to move (e2e)",
+      "Label stability and latency budgets unchanged (test:stability and latency e2e pass); screenshot docs/screenshots/m2b-manual-mode.png",
+      "Existing tests pass with no assertion removed or weakened; scripts/verify.sh exits 0 and npm run test:e2e passes"
+    ],
+      "attempts": 0
+    },
+    {
+      "id": "T-219",
+      "title": "M2b acceptance: end-to-end suite, screenshots and briefing evidence",
+      "milestone": "M2b",
+      "priority": 4,
+      "depends_on": ["T-216", "T-217", "T-218"],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Test and evidence work across finished features.",
+      "status": "todo",
+      "branch": "task/T-219-m2b-acceptance",
+      "acceptance": [
+        "e2e/m2b-acceptance.spec.ts covers, against the real engine: eval bar visible, updates after a move, flips with the board, shows a mate score; Left then a different move branches and old-line results are ignored; Undo button; bot toggle OFF lets White and Black both be moved by hand with feedback each time; toggle persists after reload",
+        "Screenshots docs/screenshots/m2b-eval-bar.png, m2b-branch.png and m2b-manual-mode.png exist and are regenerated by the suite",
+        "Full unit + e2e suites pass (counts recorded in evidence); latency budgets (feedback < 2 s, bot < 3 s) and npm run test:stability pass",
+        "Reviewer follow-ups from T-216..T-218 are either fixed or listed for the owner in docs/BRIEFING.md",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
     }
   ]
 }
