@@ -22,7 +22,7 @@ start=$(date +%s); pass=0; fails=0
 #  - all status checks on that PR are SUCCESS
 # Then a regular merge (never squash/--admin/--auto) pinned to $sha. Prints: merged | pending (CI not finished) | notready
 try_merge() {
-  local n="$1" info sha br id tf mf shas rs other ci
+  local n="$1" info sha br id tf mf shas rs own bad out ci
   info=$(gh pr view "$n" --json headRefOid,headRefName,baseRefName,statusCheckRollup </dev/null 2>>logs/merge.err) || { echo notready; return; }
   sha=$(jq -r .headRefOid <<<"$info"); br=$(jq -r .headRefName <<<"$info")
   [ "$(jq -r .baseRefName <<<"$info")" = main ] || { echo "PR #$n skipped: base is not main" >>logs/runs.log; echo notready; return; }
@@ -41,15 +41,28 @@ try_merge() {
   case "$shas" in ""|no-new|unreviewed) echo notready; return;; esac
   for rs in ${shas//,/ }; do
     git merge-base --is-ancestor "$rs" "$sha" 2>>logs/merge.err || { echo notready; return; }
-    other=$(git diff --no-renames --name-only "$rs" "$sha" 2>>logs/merge.err | grep -vE '^(backlog/tasks\.json|docs/)' || true)
-    [ -z "$other" ] || { echo notready; return; }
+    # only the PR's own files matter (a branch updated from main also contains main's changes). Fail closed on any git error;
+    # NUL-separated paths + literal pathspecs so spaces, unicode and glob characters in filenames cannot slip through.
+    own=$(mktemp); bad=""
+    git diff -z --no-renames --name-only "origin/main...$sha" >"$own" 2>>logs/merge.err || bad="could not list PR files"
+    if [ -z "$bad" ]; then
+      while IFS= read -r -d '' f; do
+        case "$f" in backlog/tasks.json|docs/*) continue;; esac
+        git --literal-pathspecs diff --quiet "$rs" "$sha" -- "$f" 2>>logs/merge.err || { bad="$f changed after review"; break; }
+      done <"$own"
+    fi
+    rm -f "$own"
+    [ -z "$bad" ] || { echo "PR #$n not ready: $bad" >>logs/runs.log; echo notready; return; }
   done
   ci=$(jq -r '[.statusCheckRollup[]? | (.conclusion // "PENDING")] | if length==0 then "pending" elif all(.=="SUCCESS") then "green" elif any(.=="FAILURE" or .=="CANCELLED" or .=="TIMED_OUT") then "red" else "pending" end' <<<"$info")
   [ "$ci" = green ] || { [ "$ci" = pending ] && echo pending || echo notready; return; }
   if [ -n "${DRY_RUN:-}" ]; then echo "would merge PR #$n ($br @ $sha)" >&2; echo merged; return; fi
-  if gh pr merge "$n" --merge --match-head-commit "$sha" </dev/null >/dev/null 2>>logs/merge.err; then
-    echo "merged PR #$n ($br @ ${sha:0:8})" >>logs/runs.log; echo merged
-  else echo "merge of PR #$n failed (see logs/merge.err)" >>logs/runs.log; echo notready; fi
+  out=$(gh pr merge "$n" --merge --match-head-commit "$sha" </dev/null 2>&1)
+  if [ $? -eq 0 ]; then echo "merged PR #$n ($br @ ${sha:0:8})" >>logs/runs.log; echo merged
+  elif grep -qi 'not up to date' <<<"$out"; then
+    if gh pr update-branch "$n" </dev/null >>logs/merge.err 2>&1; then echo "PR #$n: updated branch from main, waiting for CI" >>logs/runs.log; echo pending
+    else echo "PR #$n: update-branch failed (conflict?), needs the TPM to resolve; see logs/merge.err" >>logs/runs.log; echo notready; fi
+  else echo "merge of PR #$n failed: ${out:0:160}" >>logs/runs.log; echo "$out" >>logs/merge.err; echo notready; fi
 }
 # Try every open task/* PR; wait up to $1 seconds for CI to finish on otherwise-ready PRs.
 merge_ready() {
