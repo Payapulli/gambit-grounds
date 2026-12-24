@@ -23,8 +23,9 @@ start=$(date +%s); pass=0; fails=0
 # Then a regular merge (never squash/--admin/--auto) pinned to $sha. Prints: merged | pending (CI not finished) | notready
 try_merge() {
   local n="$1" info sha br id tf mf shas rs other ci
-  info=$(gh pr view "$n" --json headRefOid,headRefName,statusCheckRollup </dev/null 2>>logs/merge.err) || { echo notready; return; }
+  info=$(gh pr view "$n" --json headRefOid,headRefName,baseRefName,statusCheckRollup </dev/null 2>>logs/merge.err) || { echo notready; return; }
   sha=$(jq -r .headRefOid <<<"$info"); br=$(jq -r .headRefName <<<"$info")
+  [ "$(jq -r .baseRefName <<<"$info")" = main ] || { echo "PR #$n skipped: base is not main" >>logs/runs.log; echo notready; return; }
   id=$(grep -oE '^task/T-[0-9]+' <<<"$br" | sed 's#task/##'); [ -n "$id" ] || { echo notready; return; }
   git fetch -q origin "$br" main </dev/null 2>>logs/merge.err || { echo notready; return; }
   git cat-file -e "$sha^{commit}" 2>>logs/merge.err || { echo notready; return; }
@@ -40,7 +41,7 @@ try_merge() {
   case "$shas" in ""|no-new|unreviewed) echo notready; return;; esac
   for rs in ${shas//,/ }; do
     git merge-base --is-ancestor "$rs" "$sha" 2>>logs/merge.err || { echo notready; return; }
-    other=$(git diff --name-only "$rs" "$sha" 2>>logs/merge.err | grep -vE '^(backlog/tasks\.json|docs/)' || true)
+    other=$(git diff --no-renames --name-only "$rs" "$sha" 2>>logs/merge.err | grep -vE '^(backlog/tasks\.json|docs/)' || true)
     [ -z "$other" ] || { echo notready; return; }
   done
   ci=$(jq -r '[.statusCheckRollup[]? | (.conclusion // "PENDING")] | if length==0 then "pending" elif all(.=="SUCCESS") then "green" elif any(.=="FAILURE" or .=="CANCELLED" or .=="TIMED_OUT") then "red" else "pending" end' <<<"$info")
