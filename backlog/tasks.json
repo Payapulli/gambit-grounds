@@ -1,6 +1,6 @@
 {
   "active_milestone": "MVP",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -300,7 +300,7 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test writing and screenshot capture against finished features.",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "Playwright: playing a scripted Vienna Gambit line (1.e4 e5 2.Nc3 Nf6 3.f4) shows 'Book' labels and the opening name from the book data",
         "Playwright: a known blunder position/move (chosen and verified with the engine; FEN and engine eval recorded in the test) shows 'Blunder' and an explanation naming the concrete problem (e.g. the hanging piece or allowed mate)",
@@ -314,10 +314,20 @@
         "T-107 review follow-up: a real-engine e2e test clicks Undo/New game while the bot's own search is in flight (after the feedback label appears, before the bot's move lands) and asserts no stale bot move is applied",
         "`npm run test:e2e` passes locally; command and summary recorded as evidence; scripts/verify.sh exits 0; PR CI green"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "scripts/verify.sh: verify OK (295/295 unit tests) at b052604",
+        "npm run test:e2e (playwright, webServer = npm start on http://localhost:5173): 41 passed, 1 skipped (record-uci, off by default); run twice green",
+        "e2e/acceptance.spec.ts covers Vienna book line + opening name, Good/Inaccuracy/Mistake/Blunder (FENs and measured depth-14 eval loss in file header: -5, 45, 122, 754, mate), fool's-mate game over, 1.d4 no-book, undo, game as Black, real-engine undo/new-game while bot search in flight",
+        "Timing asserted (feedback <2 s, bot reply <3 s): feedback 1.36-1.50 s, bot reply 2.15-2.28 s",
+        "Screenshots: docs/screenshots/ (main-screen, feedback-book/good/inaccuracy/mistake/blunder .png) with README.md captions",
+        "Start command for the briefing: npm start, then open http://localhost:5173. Gap: literal clean-checkout npm install --ignore-scripts && npm start was refused to the lead and is not verified; e2e ran through npm start from this checkout",
+        "PR #22"
+      ],
+      "attempts": 2,
       "review": {
-        "verdict": "pending"
+        "verdict": "APPROVE",
+        "sha": "b0526048f30fd4919d8dfa68c02e69e76d2fc875",
+        "notes": "Attempt 1 (116530f) CHANGES_REQUESTED: e2e not run via npm start, engine evals not recorded; both fixed. Non-blocking follow-ups: timing margin thin, e2e/probe.spec.ts needs hand deletion, Inaccuracy band is wide (45 vs 30 cp floor)."
       }
     }
   ]
