@@ -15,7 +15,7 @@ import { Chess } from 'chess.js'
  *   2.Qh5  -> Inaccuracy (engine prefers Nf3, line Nf3 Nc6 d4 exd4 Nxd4 Nf6 ...)
  *   1.d4 d5 2.c4 Nf6 3.f3 -> Mistake (3/3 runs; "Engine prefers ..." text). Labels near a
  *       threshold can flip run to run (time-limited search): 1.e4 e5 2.Na3 and 2.f3 flipped
- *       between Mistake and Inaccuracy, so they are not used. See e2e/probe.spec.ts.
+ *       between Mistake and Inaccuracy, so they are not used.
  *   1.e4 e5 2.Qh5 Nc6 3.Qxe5+ -> Blunder: queen on e5 can be captured (Nxe5);
  *       engine prefers Bc4. FEN before 3.Qxe5+:
  *       r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3

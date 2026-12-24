@@ -1,5 +1,10 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-24 [MVP ACCEPTED; NEW MILESTONE M2, convert to tasks]: "Overall this looks great." Feedback after playing it:
+  1. Left/right arrow keys should step back and forth through the moves, like chess.com.
+  2. Explanations need work. Most moves just say "No book data for this line; judged by engine evaluation only. This is the engine's top move." Mistake/blunder detection is good, keep it.
+  3. Import more book data: several moves in, it already says out of book, so it is mostly Stockfish eval and not theory.
+  4. THE MAIN THING: good, easy-to-understand explanations, plus the higher-level attacking IDEAS of the position. Example: after a decent few moves in the King's Indian the idea is often to push the kingside pawns and attack the king. Even if a move is not a mistake, it may go against the long-term ideas of the opening being played; say so. Conceptual understanding in each line is where most of the value of this build comes from. (Owner knows this is difficult to get right.)
 - 2026-12-24 [CONVERTED 2026-12-24: added ACs to T-105, T-106, T-107, T-108; GPL-3 noted on T-104]: Do NOT force the Vienna. A game always starts from the standard starting position and I can play any legal line. For the MVP it is fine that the only opening theory we have is the Vienna (Gambit). Leaving book or playing a non-Vienna line is not an error: say there is no book data for that line and judge the move by engine analysis only. Licence: GPL-3 is fine.
 - 2026-12-23: Wants a better name than the first draft; public repo is fine.
 - 2026-12-23: Does not want to review PRs; wants the independent reviewer to do it. Wants more ambitious milestones. MVP wanted now: chess.com-like simple UI, play a bot, see book/mistake/blunder with a short explanation. Hosting later, maybe Vercel.
