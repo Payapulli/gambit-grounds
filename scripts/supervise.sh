@@ -39,7 +39,7 @@ preflight() {
 
 # 3. Why did the loop end? Category word first (stable, used for the repeat check), detail after.
 diagnose() {
-  local stop f t c; stop=$(grep -E '^(STOP file|no active milestone|checkpoint reached|pass limit|time limit|two failed passes|verify failed)' logs/loop-run.out 2>/dev/null | tail -1)
+  local stop f t c; stop=$(tail -n +"${MARK:-1}" logs/loop-run.out 2>/dev/null | grep -E '^(STOP file|no active milestone|checkpoint reached|pass limit|time limit|two failed passes|verify failed)' | tail -1)
   f=$(ls -t logs/pass-*.log 2>/dev/null | head -1); t=$(grep -v '^ *✓\|^BOOK\|Permission deny rule' "$f" 2>/dev/null | tail -40)
   case "$stop" in
     "verify failed"*) echo "verify-failed|verify failed after a pass; needs investigation"; return;;
@@ -73,6 +73,7 @@ while [ "$n" -lt "$MAX_RESTARTS" ]; do
   fi
   pf=$(preflight); if [ -n "$pf" ]; then echo "$pf" > "$NEEDS"; log "preflight: $pf"; notify "Needs lead" "$pf"; else rm -f "$NEEDS"; fi
   n=$((n+1)); log "start $n ($left runnable tasks left in $am)"
+  MARK=$(( $(wc -l < logs/loop-run.out 2>/dev/null || echo 0) + 1 )); touch logs/loop-run.out
   scripts/milestone-loop.sh >> logs/loop-run.out 2>&1
   [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
   d=$(diagnose); cat="${d%%|*}"; log "loop ended: $d"
