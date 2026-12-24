@@ -251,25 +251,23 @@ describe('GameSession: stale results never apply (AC6)', () => {
       expect(session.feedbackFor(1)).toBeNull()
     })
 
-    it(`rewind while the bot is thinking: nothing applied; the bot resumes at the latest position (${how})`, async () => {
+    it(`viewing an earlier position while the bot is thinking: the reply is added at the end, the view stays (${how})`, async () => {
       const { session, engine } = await toBotThinking(rejectOnCancel)
       const bot = engine().last('bot')
       session.jumpTo(0)
+      expect(session.botStatus()).toEqual({ kind: 'viewing' })
+      expect(session.canUserMove()).toBe(false)
       if (!bot.settled) answerBot(bot, 'd5')
       await flush()
-      expect(session.game.length).toBe(1)
-      expect(session.botStatus()).toEqual({ kind: 'viewing' })
-      expect(engine().pending()).toHaveLength(0)
-      session.jumpTo(1)
-      await flush()
-      const again = engine().last('bot')
-      expect(again).not.toBe(bot)
-      answerBot(again, 'Nf6')
-      await flush()
-      expect(session.game.sanHistory()).toEqual(['d4', 'Nf6'])
+      expect(session.game.sanHistory()).toEqual(['d4', 'd5'])
+      expect(session.game.ply).toBe(0)
+      expect(session.game.fen()).toBe(START_FEN)
+      expect(engine().calls.filter((c) => c.kind === 'bot')).toHaveLength(1)
+      session.jumpTo(2)
+      expect(session.canUserMove()).toBe(true)
     })
 
-    it(`rewind while feedback is being computed: the late (stale) analysis is not used (${how})`, async () => {
+    it(`viewing an earlier position while feedback is computed: the analysis is still applied to its move (${how})`, async () => {
       const { session, engine } = setup()
       session.start()
       await flush()
@@ -281,14 +279,10 @@ describe('GameSession: stale results never apply (AC6)', () => {
       const stale = engine().last()
       expect(stale).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
       session.jumpTo(0)
-      if (!stale.settled) answer(stale, { cp: -900 }, ['d5']) // would be a blunder
-      await flush()
-      const fresh = engine().last()
-      expect(fresh).not.toBe(stale)
-      expect(fresh).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
       expect(session.feedbackFor(1)).toEqual({ state: 'pending' })
-      answer(fresh, { cp: 25 }, ['d5'])
+      if (!stale.settled) answer(stale, { cp: 25 }, ['d5']) // a position's analysis never goes stale
       await flush()
+      expect(session.game.ply).toBe(0)
       expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { label: 'good' } })
     })
 

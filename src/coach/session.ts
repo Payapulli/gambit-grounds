@@ -281,10 +281,22 @@ export class GameSession {
     this.changed()
   }
 
+  /**
+   * Change only the viewed position. The game state and any work in progress
+   * (bot reply, analysis) are untouched: results arriving later are applied
+   * to the end of the history and the view stays where it is.
+   */
   jumpTo(ply: number): void {
-    this.invalidate()
-    this.gameRef.jumpTo(ply)
+    const g = this.gameRef
+    if (ply < 0 || ply > g.length || ply === g.ply) return
+    g.jumpTo(ply)
     this.changed()
+  }
+
+  /** Step the view by `delta` half-moves, clamped to the played game. */
+  stepView(delta: number): void {
+    const g = this.gameRef
+    this.jumpTo(Math.max(0, Math.min(g.length, g.ply + delta)))
   }
 
   resign(): void {
@@ -380,9 +392,10 @@ export class GameSession {
         return (epoch) => this.computeFeedback(epoch, i + 1, m)
       }
     }
-    if (!this.atLatest() || g.status().over) return null
-    if (g.turn() !== this.color) return this.scriptFinished ? null : (epoch) => this.playBot(epoch)
-    const fen = g.fen()
+    const live = g.latest() // work follows the live position, not the viewed one
+    if (live.status().over) return null
+    if (live.turn() !== this.color) return this.scriptFinished ? null : (epoch) => this.playBot(epoch)
+    const fen = live.fen()
     if (!this.analyses.has(fen)) return (epoch) => this.analysis(epoch, fen).then(() => true)
     return null
   }
@@ -430,8 +443,10 @@ export class GameSession {
 
   private async playBot(epoch: number): Promise<boolean> {
     const g = this.gameRef
-    const fen = g.fen()
-    const botColor = g.turn()
+    const live = g.latest()
+    const fen = live.fen()
+    const botColor = live.turn()
+    const liveLength = live.length
     let move: MoveInput | string
     if (this.mode.kind === 'script') {
       const index = g.moves().filter((m) => m.color === botColor).length
@@ -453,8 +468,10 @@ export class GameSession {
       }
     }
     // Belt and braces: the position must be exactly the one the move was chosen for.
-    if (epoch !== this.epoch || g !== this.gameRef || !this.atLatest() || g.fen() !== fen) throw new StaleError()
-    const rec = g.move(move)
+    if (epoch !== this.epoch || g !== this.gameRef || g.length !== liveLength || g.latest().fen() !== fen) {
+      throw new StaleError()
+    }
+    const rec = g.appendMove(move)
     if (!rec) {
       this.error = `bot move ${typeof move === 'string' ? move : `${move.from}${move.to}`} is not legal in this position`
       this.notify()
