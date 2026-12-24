@@ -620,6 +620,25 @@ button {
   margin: 8px 0;
 }
 
+/* Bot replies switch (T-218) */
+.bot-toggle {
+  margin: 8px 0;
+}
+
+.bot-toggle input {
+  accent-color: var(--accent);
+}
+
+.bot-toggle-state {
+  font-weight: 600;
+}
+
+.bot-toggle .note {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #c8c8c8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eval-white {
     transition: none;

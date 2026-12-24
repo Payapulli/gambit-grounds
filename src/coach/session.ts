@@ -54,6 +54,17 @@
  * reply to it, so it is the user's turn again. While an earlier position is
  * shown it still acts on the live end of the game, and the view goes to the
  * new end (D42). Resign resigns for the user's colour.
+ *
+ * Manual mode (T-218, D43): with bot replies switched off (`setBotReplies`)
+ * the user plays both sides and the coach stays on: feedback is computed for
+ * every move of either side, the live position is analysed in advance
+ * whichever side is to move, branching works for either side, undo takes
+ * back one ply and resign resigns for the side to move. The bot never moves.
+ * Switching the bot off or on bumps the epoch (like undo), so a bot search
+ * or delayed reply that is in flight when the bot is switched off is never
+ * applied. Switching it on makes the bot move if it is the bot's colour's
+ * turn at the live end, else it waits for the user. This is different from
+ * `?testBot=off` (two players, no coach), which is unchanged.
  */
 import { Game, type Color, type MoveInput, type MoveRecord, type PromotionPiece } from '../chess/game'
 import { isCancelled, isEngineFailure, type Analysis, type AnalyseOptions, type BotMove, type Budget } from '../engine/engine'
@@ -112,6 +123,7 @@ export type FeedbackState =
 
 export type BotStatus =
   | { kind: 'off' }
+  | { kind: 'manual' }
   | { kind: 'your-move' }
   | { kind: 'thinking' }
   | { kind: 'viewing' }
@@ -160,6 +172,8 @@ export interface SessionOptions {
   retryDelaysMs?: readonly number[]
   /** Pause before the bot plays a book move (default 0; the app uses BOOK_REPLY_DELAY_MS). */
   bookReplyDelayMs?: number
+  /** Whether the bot replies (default true). False starts in manual mode (T-218). */
+  botReplies?: boolean
 }
 
 /** Thrown inside the loop when the state changed during an await. */
@@ -244,6 +258,8 @@ export class GameSession {
   /** An error the session does not recover from by itself (New game clears it). */
   private fatal: string | null = null
   private scriptFinished = false
+  /** Bot replies on (T-218); off = manual mode when there is a coach. */
+  private botOn: boolean
   private started = false
   private version = 0
   private listeners = new Set<() => void>()
@@ -259,6 +275,7 @@ export class GameSession {
     this.eloValue = clampElo(options.elo ?? DEFAULT_BOT_ELO)
     this.retryDelaysMs = options.retryDelaysMs ?? ENGINE_RETRY_DELAYS_MS
     this.bookReplyDelayMs = Math.max(0, options.bookReplyDelayMs ?? 0)
+    this.botOn = options.botReplies ?? true
     const lane = (id: Lane['id'], create: () => CoachEngine): Lane => ({
       id,
       create,
@@ -317,8 +334,18 @@ export class GameSession {
     return this.mode.kind !== 'off'
   }
 
+  /** The bot-replies setting (T-218); it only has an effect when there is a coach. */
+  get botReplies(): boolean {
+    return this.botOn
+  }
+
+  /** Manual mode (T-218): coach on, bot replies off; the user moves both sides. */
+  get manual(): boolean {
+    return this.coaching && !this.botOn
+  }
+
   private isUserColor(c: Color): boolean {
-    return this.mode.kind === 'off' || c === this.color
+    return this.mode.kind === 'off' || this.manual || c === this.color
   }
 
   private atLatest(): boolean {
@@ -332,8 +359,8 @@ export class GameSession {
 
   /**
    * Whether moves at an earlier (not the latest) position are allowed: with
-   * the bot and coach on (T-217). Two-player test mode (`?testBot=off`) keeps
-   * earlier positions read-only. T-218's manual mode enables it here too.
+   * the coach on (T-217), with the bot on or in manual mode (T-218). Two-player
+   * test mode (`?testBot=off`) keeps earlier positions read-only.
    */
   private canBranch(): boolean {
     return this.coaching
@@ -362,6 +389,7 @@ export class GameSession {
   canUndo(): boolean {
     const g = this.gameRef
     if (this.mode.kind === 'off') return g.ply > 0 || g.status().over
+    if (this.manual) return g.length > 0 || g.latest().status().over
     if (g.moves().some((m) => m.color === this.color)) return true
     const st = g.status()
     return this.atLatest() && st.over && st.reason === 'resignation'
@@ -376,6 +404,7 @@ export class GameSession {
     if (this.error) return { kind: 'error', message: this.error }
     if (!this.atLatest()) return { kind: 'viewing' }
     if (this.gameRef.status().over) return { kind: 'game-over' }
+    if (this.manual) return { kind: 'manual' }
     if (this.gameRef.turn() === this.color) return { kind: 'your-move' }
     if (this.scriptFinished) return { kind: 'script-finished' }
     return { kind: 'thinking' }
@@ -491,13 +520,18 @@ export class GameSession {
     return rec
   }
 
-  /** Take back the user's last move and the bot's reply (one ply in `off` mode). */
+  /** Take back the user's last move and the bot's reply (one ply in `off` and manual mode). */
   undo(): void {
     if (!this.canUndo()) return
     this.invalidate()
     const g = this.gameRef
     if (this.mode.kind === 'off') {
       g.undo()
+    } else if (this.manual) {
+      // Manual mode (T-218): one ply (or a resignation) at the live end.
+      if (!this.atLatest()) g.jumpTo(g.length)
+      g.undo()
+      this.scriptFinished = false
     } else {
       if (!this.atLatest()) g.jumpTo(g.length)
       const st = g.status()
@@ -539,7 +573,23 @@ export class GameSession {
   resign(): void {
     if (!this.canResign()) return
     this.invalidate()
-    this.gameRef.resign(this.color)
+    // Manual mode (T-218): the side to move resigns.
+    this.gameRef.resign(this.manual ? this.gameRef.turn() : this.color)
+    this.changed()
+  }
+
+  /**
+   * Switch bot replies on or off (T-218). Bumps the epoch and cancels the
+   * engines, so a bot move that is being searched or delayed is never
+   * applied once the bot is off; feedback and analysis start again for the
+   * new mode. Switched on, the bot moves if it is its colour's turn at the
+   * live end, else it waits for the user's move.
+   */
+  setBotReplies(on: boolean): void {
+    if (on === this.botOn) return
+    this.botOn = on
+    this.invalidate()
+    this.scriptFinished = false
     this.changed()
   }
 
@@ -732,15 +782,16 @@ export class GameSession {
 
   /** The bot's move, when it is the bot's turn in the live position. */
   private botTask(lane: Lane): Task | null {
+    if (!this.botOn) return null // manual mode (T-218): the bot never moves
     const live = this.gameRef.latest() // work follows the live position, not the viewed one
     if (live.status().over || live.turn() === this.color || this.scriptFinished) return null
     return (epoch) => this.playBot(epoch, lane)
   }
 
-  /** Analysis in advance of the live position, when it is the user's turn. */
+  /** Analysis in advance of the live position, when it is a user side's turn (either side in manual mode). */
   private advanceTask(lane: Lane): Task | null {
     const live = this.gameRef.latest()
-    if (live.status().over || live.turn() !== this.color) return null
+    if (live.status().over || !this.isUserColor(live.turn())) return null
     const fen = live.fen()
     if (this.analyses.has(fen) || this.advanceFailed.has(fen)) return null
     return (epoch) =>
@@ -771,6 +822,9 @@ export class GameSession {
       a = await this.guarded(epoch, this.getEngine(lane).analyse(fen, this.analysisBudget))
     } catch (e) {
       if (e instanceof StaleError || isCancelled(e) || isEngineFailure(e)) throw e
+      // A rejection that arrives after an undo / branch / bot toggle is stale
+      // too: it must not clear an engine error or mark the position as failed.
+      if (epoch !== this.epoch) throw new StaleError()
       this.engineOk(lane) // the engine answered (e.g. "engine sent no score")
       return null // the move is shown as not evaluated
     }
@@ -794,6 +848,7 @@ export class GameSession {
       a = await this.guarded(epoch, this.getEngine(lane).analyse(fen, this.analysisBudget, { multiPv: OFF_PLAN_TOP_N }))
     } catch (e) {
       if (e instanceof StaleError || isCancelled(e) || isEngineFailure(e)) throw e
+      if (epoch !== this.epoch) throw new StaleError()
       this.engineOk(lane)
       return null
     }
@@ -865,7 +920,8 @@ export class GameSession {
       }
     }
     // Belt and braces: the position must be exactly the one the move was chosen for.
-    if (epoch !== this.epoch || g !== this.gameRef || g.length !== liveLength || g.latest().fen() !== fen) {
+    // The bot must still be on (T-218); switching it off also bumps the epoch.
+    if (epoch !== this.epoch || !this.botOn || g !== this.gameRef || g.length !== liveLength || g.latest().fen() !== fen) {
       throw new StaleError()
     }
     const rec = g.appendMove(move)

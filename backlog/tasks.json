@@ -945,7 +945,7 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Adds a coached no-bot mode to GameSession (today 'off' mode disables coaching) and must switch safely mid-game without stale bot moves; same race class as T-217.",
-      "status": "todo",
+      "status": "in_progress",
       "branch": "task/T-218-bot-toggle",
       "acceptance": [
         "A visible 'Bot replies' ON/OFF switch near the settings (accessible checkbox/switch with a label). ON = current behaviour. OFF = the owner can move both White and Black, the bot never moves (e2e: play 1.e4 e5 2.Nc3 Nc6 entirely by hand)",

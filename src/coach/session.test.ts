@@ -1294,6 +1294,31 @@ describe('GameSession: branch from an earlier position (T-217)', () => {
     expect(session.canUndo()).toBe(false)
   })
 
+  it('a stale analysis rejection (not an engine failure) after undo does not stop a later advance analysis of that position', async () => {
+    const AFTER_E4_E5 = fenAfter('e4', 'e5')
+    const { session, ana } = setupLanes(parseBotMode('?testBot=e5'))
+    session.start()
+    await flush()
+    answer(ana().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('e4')
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5'])
+    const stale = ana().last()
+    expect(stale).toMatchObject({ kind: 'analyse', fen: AFTER_E4_E5, settled: false })
+    ana().rejectOnCancel = false
+    session.undo()
+    await flush()
+    stale.reject(new Error('engine sent no score')) // arrives after the undo
+    await flush()
+    session.userMove('e4')
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5'])
+    const fresh = ana().last()
+    expect(fresh).not.toBe(stale)
+    expect(fresh).toMatchObject({ kind: 'analyse', fen: AFTER_E4_E5, settled: false })
+  })
+
   it('two-player test mode (?testBot=off) keeps earlier positions read-only', async () => {
     const { session } = setup({ kind: 'off' })
     session.start()
@@ -1306,5 +1331,214 @@ describe('GameSession: branch from an earlier position (T-217)', () => {
     expect(session.userMove('d4')).toBeNull()
     expect(session.game.sanHistory()).toEqual(['e4', 'e5'])
     expect(session.canMoveAt(2)).toBe(true)
+  })
+})
+
+/*
+ * T-218: bot replies on/off. Manual mode = coach on, bot off: the user moves
+ * both sides and every move gets feedback. Scores and moves are TEST DATA;
+ * every move is legal in its position (chess.js).
+ */
+describe('GameSession: manual mode, bot replies off (T-218)', () => {
+  /** Answer pending analysis calls until none is left (bounded). */
+  async function drain(ana: () => FakeEngine, cp = 20) {
+    for (let i = 0; i < 10; i++) {
+      await flush() // let the session request its next analysis
+      const call = ana().pending()[0]
+      if (!call) return
+      answerAny(call, cp)
+      await flush()
+    }
+  }
+
+  it('1.e4 e5 2.Nc3 Nc6 by hand: the bot never moves; feedback for both sides; book status follows; the start and every live position are analysed', async () => {
+    const { session, ana, botEngines } = setupLanes({ kind: 'engine' }, { botReplies: false })
+    expect(session.botReplies).toBe(false)
+    expect(session.manual).toBe(true)
+    expect(session.coaching).toBe(true)
+    session.start()
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'manual' })
+    expect(ana().last()).toMatchObject({ kind: 'analyse', fen: START_FEN })
+    answer(ana().last(), { cp: 30 }, ['e4'])
+    await flush()
+
+    const sans = ['e4', 'e5', 'Nc3', 'Nc6']
+    for (let i = 0; i < sans.length; i++) {
+      expect(session.canUserMove()).toBe(true)
+      expect(session.userMove(sans[i])).toMatchObject({ san: sans[i] })
+      expect(session.feedbackFor(i + 1)).toMatchObject({ state: 'ready', feedback: { label: 'book', playedSan: sans[i] } })
+      expect(session.feedbackPly()).toBe(i + 1)
+      await flush()
+      // The live position is analysed in advance whichever side is to move.
+      const fen = fenAfter(...sans.slice(0, i + 1))
+      const call = ana().last()
+      expect(call).toMatchObject({ kind: 'analyse', fen, settled: false })
+      answer(call, { cp: 25 }, [new Chess(fen).moves()[0]])
+      await flush()
+      expect(session.evalFor(fen)).toEqual({ cp: 25 })
+    }
+    expect(session.game.sanHistory()).toEqual(sans)
+    expect(botEngines).toHaveLength(0) // no bot search ever
+    expect(session.bookStatus().kind).toBe('book')
+    expect(session.botStatus()).toEqual({ kind: 'manual' })
+  })
+
+  it('an out-of-book move of either side gets engine feedback', async () => {
+    const { session, ana } = setupLanes({ kind: 'engine' }, { botReplies: false })
+    session.start()
+    await flush()
+    answer(ana().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('d4')
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' })
+    await drain(ana)
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', playedSan: 'd4' } })
+    session.userMove('h5') // Black, by hand
+    expect(session.feedbackFor(2)).toEqual({ state: 'pending' })
+    await drain(ana)
+    expect(session.feedbackFor(2)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', playedSan: 'h5' } })
+    expect(session.game.sanHistory()).toEqual(['d4', 'h5'])
+  })
+
+  for (const rejectOnCancel of [true, false]) {
+    const how = rejectOnCancel ? 'engine rejects the cancelled request' : 'late result still arrives'
+
+    it(`switching off while the engine bot is thinking: no bot move is ever appended (${how})`, async () => {
+      const { session, ana, bot } = setupLanes()
+      session.start()
+      await flush()
+      answer(ana().last(), { cp: 30 }, ['e4'])
+      await flush()
+      session.userMove('d4')
+      await flush()
+      bot().rejectOnCancel = rejectOnCancel
+      const pending = bot().last('bot')
+      expect(pending).toMatchObject({ kind: 'bot', fen: AFTER_D4, settled: false })
+      expect(session.botStatus()).toEqual({ kind: 'thinking' })
+
+      session.setBotReplies(false)
+      expect(bot().cancels).toBeGreaterThan(0)
+      expect(session.botStatus()).toEqual({ kind: 'manual' })
+      if (!pending.settled) answerBot(pending, 'Nf6') // the search ends after the switch
+      await flush()
+      await drain(ana)
+      expect(session.game.sanHistory()).toEqual(['d4'])
+      expect(bot().calls.filter((c) => c.kind === 'bot')).toHaveLength(1)
+      // The user now moves Black by hand, with feedback.
+      expect(session.canUserMove()).toBe(true)
+      expect(session.userMove('d5')).not.toBeNull()
+      await drain(ana)
+      expect(session.game.sanHistory()).toEqual(['d4', 'd5'])
+      expect(session.feedbackFor(2)).toMatchObject({ state: 'ready', feedback: { playedSan: 'd5' } })
+      expect(bot().calls.filter((c) => c.kind === 'bot')).toHaveLength(1)
+    })
+  }
+
+  it('switching off during a delayed scripted reply: the reply is dropped', async () => {
+    const s = setupLanes(parseBotMode('?testBot=e5,Nc6&testBotDelayMs=1500'))
+    const { session } = s
+    session.start()
+    await flush()
+    session.userMove('e4')
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'thinking' })
+    session.setBotReplies(false)
+    s.wake() // the delay ends after the switch
+    await flush()
+    s.wake()
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4'])
+    expect(session.botStatus()).toEqual({ kind: 'manual' })
+  })
+
+  it("switching on when it is the bot's turn makes the bot move; on the user's turn it waits for the user", async () => {
+    // Bot's turn: manual 1.d4 as White (the user), then switch on: the bot (Black) answers.
+    const a = setupLanes({ kind: 'engine' }, { botReplies: false })
+    a.session.start()
+    await flush()
+    a.session.userMove('d4')
+    await flush()
+    expect(a.botEngines).toHaveLength(0)
+    a.session.setBotReplies(true)
+    expect(a.session.manual).toBe(false)
+    expect(a.session.botStatus()).toEqual({ kind: 'thinking' })
+    await flush()
+    const search = a.bot().last('bot')
+    expect(search).toMatchObject({ kind: 'bot', fen: AFTER_D4 })
+    answerBot(search, 'Nf6')
+    await flush()
+    expect(a.session.game.sanHistory()).toEqual(['d4', 'Nf6'])
+    expect(a.session.botStatus()).toEqual({ kind: 'your-move' })
+
+    // User's turn: manual 1.d4 Nf6 (White to move, the user plays White), then switch on: no bot move.
+    const b = setupLanes(parseBotMode('?testBot=e5,Nc6'), { botReplies: false })
+    b.session.start()
+    await flush()
+    b.session.userMove('d4')
+    b.session.userMove('Nf6')
+    await flush()
+    b.session.setBotReplies(true)
+    await flush()
+    expect(b.session.game.sanHistory()).toEqual(['d4', 'Nf6'])
+    expect(b.session.botStatus()).toEqual({ kind: 'your-move' })
+    expect(b.botEngines).toHaveLength(0)
+    expect(b.session.userMove('c4')).not.toBeNull()
+    await flush()
+    // The script counts the bot's (Black's) moves in the game: 1...Nf6 was its 1st, so it plays its 2nd entry.
+    expect(b.session.game.sanHistory()).toEqual(['d4', 'Nf6', 'c4', 'Nc6'])
+  })
+
+  it('branching from an earlier position works for either side to move', async () => {
+    const { session } = setupLanes({ kind: 'engine' }, { botReplies: false })
+    session.start()
+    for (const san of ['e4', 'e5', 'Nc3', 'Nc6']) session.userMove(san)
+    await flush()
+    session.jumpTo(1) // Black to move
+    expect(session.canMoveAt(1)).toBe(true)
+    expect(session.userMove('c5')).not.toBeNull()
+    expect(session.game.sanHistory()).toEqual(['e4', 'c5'])
+    expect(session.game.ply).toBe(2)
+    expect(session.feedbackFor(2)).not.toBeNull() // Black's move gets feedback (book or engine)
+    expect(session.feedbackFor(3)).toBeNull() // 2.Nc3 is gone
+    session.userMove('Nf3')
+    session.userMove('d6')
+    session.jumpTo(2) // White to move
+    expect(session.canMoveAt(2)).toBe(true)
+    expect(session.userMove('Nc3')).not.toBeNull()
+    expect(session.game.sanHistory()).toEqual(['e4', 'c5', 'Nc3'])
+    expect(session.feedbackFor(4)).toBeNull()
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'c5', 'Nc3']) // the bot never answers
+  })
+
+  it('undo takes back one ply; resign resigns for the side to move; New game keeps the bot off', async () => {
+    const { session } = setupLanes({ kind: 'engine' }, { botReplies: false })
+    session.start()
+    expect(session.canUndo()).toBe(false)
+    session.userMove('e4')
+    session.userMove('e5')
+    session.undo()
+    expect(session.game.sanHistory()).toEqual(['e4'])
+    session.resign() // Black to move
+    expect(session.game.status()).toMatchObject({ over: true, reason: 'resignation' })
+    expect(session.game.status()).toMatchObject({ winner: 'w' })
+    session.undo() // takes back the resignation only
+    expect(session.game.status().over).toBe(false)
+    expect(session.game.sanHistory()).toEqual(['e4'])
+    session.newGame('b')
+    await flush()
+    expect(session.game.length).toBe(0) // no bot first move
+    expect(session.manual).toBe(true)
+    expect(session.userMove('e4')).not.toBeNull()
+  })
+
+  it('?testBot=off is unchanged: no coach, the toggle has no effect on it', () => {
+    const { session } = setup({ kind: 'off' }, { botReplies: false })
+    expect(session.coaching).toBe(false)
+    expect(session.manual).toBe(false)
+    expect(session.botStatus()).toEqual({ kind: 'off' })
+    session.userMove('e4')
+    expect(session.feedbackFor(1)).toBeNull()
   })
 })

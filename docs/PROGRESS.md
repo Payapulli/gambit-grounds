@@ -46,7 +46,10 @@ M2b PLANNED 2026-12-24 (Opus planning pass): tasks T-216 (eval bar, sonnet), T-2
 
 T-217 done 2026-12-24: PR #45, reviewer (Opus) APPROVE at 0ca2463 after one CHANGES_REQUESTED (attempt 1: rewritten drag test used an illegal move, fixed with legal Black moves and mutation-checked); awaiting runner merge. Branching from an earlier position (D42, `canMoveAt(ply)`, epoch bump + feedback pruning on branch). verify OK 645 tests, e2e 83 passed, stability SAME. Next: T-218 (bot toggle, opus) from updated origin/main. Reviewer follow-ups for T-218/T-219: epoch check in the analysis() catch path; stale-feedback e2e with a delayed engine; branching after game end is untested.
 
+T-218 in progress (2026-12-24, branch task/T-218-bot-toggle from origin/main b16449c, attempts 0 used): frontend-ux builder (Opus) is implementing the Bot replies switch (coached manual mode, persisted, epoch guard on switch-off). Next: verify.sh, e2e, stability, commit, independent-reviewer (Opus), PR, evidence. Note: `git restore docs/screenshots` (to discard the stray PNGs) was refused.
+
 ## Needs lead
+- 2026-12-24: `git restore docs/screenshots` refused; the regenerated PNG strays remain uncommitted. Please discard them.
 - 2026-12-24: stale local branch `task/T-217-branch-from-earlier` (no commits) can be deleted; the work is on `-v2`. Regenerated PNGs under docs/screenshots are still uncommitted strays; discard.
 - 2026-12-24 T-214: `gh pr create --base main --head task/T-214-m2-acceptance --title "T-214: M2 acceptance suite, screenshots, book-depth report" --body-file /tmp/pr214.md` DENIED (Bash don't-ask mode; body: verify/e2e/citations summary, APPROVE at a532418). Please open the PR (or allow gh), then resume next pass. Also commit backlog/tasks.json + docs/PROGRESS.md on the branch.
 - 2026-12-24 T-214: Bash denied at `git add ... && git commit && git push` (see T-214 note above). Please commit and push or re-allow Bash. Also delete `.tmp-pr206.md`, `.tmp-t210/`.
