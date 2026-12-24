@@ -89,7 +89,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI work on top of a tested rules module; standard React.",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Board renders all pieces for the start position with coordinates; board library and piece set licences recorded in docs/ARCHITECTURE.md",
         "Moves can be made by click-click and by drag-and-drop; illegal moves are rejected and the piece snaps back",
@@ -112,8 +112,9 @@
       ],
       "attempts": 1,
       "review": {
-        "verdict": "pending",
-        "notes": "Branch review APPROVE at df6ecaf. PR #14 first review returned CHANGES_REQUESTED for a procedural reason only (evidence not yet recorded; no code bugs found); evidence now recorded, re-review requested."
+        "verdict": "APPROVE",
+        "sha": "565881e19289a439aff9d88f447142b226270d93",
+        "notes": "Branch review APPROVE at df6ecaf. PR #14 first review CHANGES_REQUESTED (procedural: evidence not yet recorded; no code bugs); evidence recorded, re-review APPROVE at 565881e (code unchanged since df6ecaf). Follow-ups for T-107: Undo must also take back the bot reply; Resign colour logic; promotion-by-drag and picker Escape lack tests."
       }
     },
     {
