@@ -21,6 +21,8 @@ Model routing (your judgement, Sonnet by default, Opus when it pays off):
 - Don't use Opus for work Sonnet is handling fine; Opus burns the owner's usage allowance faster.
 
 Operating notes (learned the hard way):
+- Builders run in THIS checkout on the task branch, one at a time. Do not use git worktrees or `isolation: worktree`: a new worktree folder is not a trusted workspace, so its permission allowlist is ignored and every command is refused.
+- If a delegated agent reports a permission denial, do not stop: do that work yourself with Edit/Write and the allowed Bash commands, then continue. The owner has authorised package installs (`npm install`, `npx playwright install`, etc.).
 - Change files with the Edit/Write tools, not python3/sed/echo redirects. Use `jq` only to read (never redirect its output into files). Never try to widen permissions or edit `.claude/`.
 - A denied command is NOT a reason to abandon the pass. Try an allowed equivalent (e.g. `git status -sb` instead of anything fancier; `npm run <script>` instead of ad hoc node scripts). Only if a required step is truly impossible: record the exact denied command under "Needs owner" in docs/PROGRESS.md, then continue with whatever independent work remains.
 - Do all builder work on a task branch, never on main. Start every new task with `git fetch` then `git switch -c task/<id>-<slug> origin/main` so the branch contains the current harness and permissions. If that branch name already exists (old, stale), add a suffix (`-v2`); never switch onto a stale branch, because its older `.claude/settings.json` has an older permission list.
