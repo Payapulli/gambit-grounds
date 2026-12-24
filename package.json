@@ -15,6 +15,7 @@
     "test:stability": "STABILITY=1 playwright test e2e/stability.spec.ts --reporter=list",
     "record:uci": "RECORD_UCI=1 playwright test e2e/record-uci.spec.ts",
     "check:citations": "node scripts/check-citations.ts",
+    "data:eco": "node scripts/generate-eco.ts",
     "ideas:sanity": "IDEAS_SANITY=1 playwright test e2e/ideas-sanity.spec.ts --reporter=list",
     "license:sync": "node -e \"require('fs').copyFileSync('node_modules/stockfish/Copying.txt','LICENSE')\""
   },
