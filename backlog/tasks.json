@@ -814,8 +814,8 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Tests, screenshots and docs.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-214-m2-acceptance",
       "acceptance": [
         "e2e/m2-acceptance.spec.ts covers every M2 acceptance bullet: arrow navigation edge cases, the King's Indian sourced kingside idea and the soft against note (not on top-3 / within-30-cp moves), the Vienna Gambit attacking idea, a book deviation with theory frequency, a line note, the Ideas panel",
         "Screenshots in docs/screenshots: arrow navigation, plan-aligned move, against-the-plan move, Ideas panel, line note, book deviation with frequency; docs/screenshots/README.md updated",
@@ -824,9 +824,19 @@
         "No existing test removed or weakened across M2 (lead checks `git diff` of test files against the MVP tag/commit)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes via `npm start`"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh: verify OK, 622 tests passed (HEAD a532418)",
+        "npm run test:e2e: 71 passed, 4 skipped",
+        "npm run check:citations: 60 quote(s), 60 PASS, 0 FAIL (docs/CITATIONS_CHECK.md)",
+        "docs/BOOK_DEPTH.md: median book depth 2 -> 12 plies; Vienna 4 -> 10; KID 0 -> 12.5",
+        "git diff origin/main...HEAD on test files: additions only, no removals"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a532418723d959a1ddc04cc0abc2a1ca649d66d1",
+        "notes": "Attempt 1 CHANGES_REQUESTED (Vienna idea fired in KID position) fixed in a532418; re-review APPROVE. Reviewer could not run ideas:sanity (Bash denied)."
+      }
     },
     {
       "id": "T-215",
