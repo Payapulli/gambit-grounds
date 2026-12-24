@@ -522,8 +522,8 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Template wiring of explorer numbers into feedback; rules are simple and testable.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-206-book-deviation",
       "acceptance": [
         "Leaving theory shows 'Theory continues <move> (played in N% of <database> games); you played <move>.' with N from the snapshot; the sentence carries provenance of kind explorer datum",
         "A deviation is never called a mistake unless the engine label says so (unit test: a deviation the engine rates Good is shown as Good with the theory note)",
@@ -532,9 +532,17 @@
         "e2e covers a deviation with frequency; screenshot docs/screenshots/m2-book-deviation.png",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/verify.sh OK, 620 tests (src/coach/theory.test.ts, session.test.ts theory replies)",
+        "npm run test:e2e: 62 passed incl. e2e/book-deviation.spec.ts; screenshot docs/screenshots/m2-book-deviation.png",
+        "PR #41, branch task/T-206-book-deviation"
+      ],
       "attempts": 0,
-      "review": null
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "91af53e4a486013ffde9d99a830c3b94244b759f",
+        "notes": "All criteria met. Non-blocking: 'No book data' status line above the deviation sentence; type import openings->coach."
+      }
     },
     {
       "id": "T-207",
