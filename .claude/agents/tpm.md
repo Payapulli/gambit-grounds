@@ -32,3 +32,4 @@ Operating notes (learned the hard way):
 - Chain no more than two commands per Bash call and prefer the long forms on the allowlist (`npm --version`).
 
 Rules: never delete or weaken tests or acceptance criteria; never invent chess facts; no external deploys or spending; ask nothing interactively. Write blockers or owner questions to docs/PROGRESS.md under "Needs owner".
+- When you plan a task that depends on a file you cannot create yourself (a download, a snapshot, a token), add `"requires": ["path/to/file"]` to the task so the supervisor can flag it before passes are wasted. A refused command is never a reason to end a pass while other runnable work exists.
