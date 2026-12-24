@@ -17,6 +17,206 @@
       "review": {
         "verdict": "pending"
       }
+    },
+    {
+      "id": "T-101",
+      "title": "Scaffold the web app (Vite + React + TypeScript) with lint, typecheck, unit and e2e test tooling",
+      "milestone": "MVP",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Routine scaffolding and tooling; no tricky logic.",
+      "status": "todo",
+      "acceptance": [
+        "package.json and package-lock.json exist; `npm ci --ignore-scripts` succeeds on a clean checkout",
+        "`npm run lint`, `npm run typecheck` and `npm run test` (Vitest, unit only) exist and pass; scripts/verify.sh exits 0 and actually runs them",
+        "`npm run dev` serves a page titled 'Gambit Grounds' at a documented local URL",
+        "`npm run test:e2e` runs Playwright and a smoke test asserts the page title is 'Gambit Grounds'",
+        "README.md has a 'Run it' section with the exact commands (install, dev, test, test:e2e)",
+        "One command starts the app for the owner: `npm start` (after a one-time `npm install --ignore-scripts`) serves the app and prints the local URL; documented in README.md",
+        "No dependency requires install scripts to work (installs use --ignore-scripts)"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-102",
+      "title": "Chess rules and game-state module (wrap chess.js): history, rewind/undo, game-end detection, perft-verified",
+      "milestone": "MVP",
+      "priority": 2,
+      "depends_on": ["T-101"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Chess-rules edge cases (castling, en passant, promotion, draws) must be exactly right; mistakes here poison everything downstream.",
+      "status": "todo",
+      "acceptance": [
+        "A pure TypeScript game-state module (no React) exposes: legal moves per square, make move (incl. promotion piece), undo, jump to any earlier ply, SAN move list, FEN, side to move, captured pieces per side",
+        "Game end detected and reported with reason: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, resignation",
+        "Perft unit tests match published counts (source cited in the test file, e.g. chessprogramming.org Perft Results): start position depths 1-4 (20, 400, 8902, 197281) and at least two other published positions (e.g. 'Kiwipete' depths 1-3) including castling, en passant and promotion",
+        "Unit tests from concrete FENs for: kingside and queenside castling (and illegal castling through check), en passant capture, underpromotion, checkmate, stalemate, threefold repetition, 50-move rule",
+        "Unit test: undo and jump-to-ply restore the exact FEN of that ply and truncate future moves when a new move is played",
+        "All tests run in `npm run test` and scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-103",
+      "title": "Chess.com-style board UI: board, click/drag moves, highlights, move list, captured pieces, flip, new game, rewind, resign",
+      "milestone": "MVP",
+      "priority": 3,
+      "depends_on": ["T-101", "T-102"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI work on top of a tested rules module; standard React.",
+      "status": "todo",
+      "acceptance": [
+        "Board renders all pieces for the start position with coordinates; board library and piece set licences recorded in docs/ARCHITECTURE.md",
+        "Moves can be made by click-click and by drag-and-drop; illegal moves are rejected and the piece snaps back",
+        "Selecting a piece shows legal-move dots (capture squares marked distinctly); last move and king-in-check are highlighted",
+        "Promotion shows a picker for queen, rook, bishop, knight",
+        "Move list shows SAN in numbered pairs; clicking a move rewinds the board to that position; an Undo button takes back the user's last move (and the bot's reply)",
+        "Captured pieces shown per side; Flip board, New game (choose White or Black) and Resign work; game-over banner shows the result and reason",
+        "Playwright e2e tests cover: click move, drag move, legal-move dots visible, flip, new game as Black (board oriented with Black at bottom), resign shows result, undo restores the previous position",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-104",
+      "title": "Stockfish (WASM) engine integration: worker, UCI wrapper, analysis API and strength-limited bot",
+      "milestone": "MVP",
+      "priority": 4,
+      "depends_on": ["T-101", "T-102"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Opponent/engine integration: async worker lifecycle, UCI parsing, strength limits and licence handling are error-prone.",
+      "status": "todo",
+      "acceptance": [
+        "Stockfish runs in a Web Worker loaded as a separate file from its own npm package (not copied into src/); its GPL-3 licence, version and source URL are recorded in docs/ARCHITECTURE.md, and the repo licence is chosen to be compatible (LICENSE file added; decision recorded in docs/DECISIONS.md)",
+        "A typed engine API provides: analyse(fen, budget) -> {score in centipawns or mate-in-N from White's view, best move (UCI and SAN), principal variation in SAN, depth}; and botMove(fen, elo) -> move",
+        "UCI output parsing (info score cp / score mate / pv / bestmove, incl. negative mate and side-to-move normalisation) is unit tested against recorded engine output lines",
+        "Bot strength uses Stockfish's own strength-limiting options; the supported ELO range is taken from the Stockfish source/docs for the pinned version (cited in docs/ARCHITECTURE.md), not guessed",
+        "Requests can be cancelled (e.g. on undo/new game) and a stale result never applies to a newer position (unit tested with a fake worker)",
+        "Measured in the browser (Playwright): bot reply under 3 s and analysis under 2 s per position on this machine; numbers recorded as evidence",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-105",
+      "title": "Vienna opening book as versioned, sourced data with position lookup",
+      "milestone": "MVP",
+      "priority": 5,
+      "depends_on": ["T-101", "T-102"],
+      "owner_agent": "chess-domain",
+      "model": "sonnet",
+      "why": "Data import from a cited dataset plus a simple lookup; the risk (invented theory) is controlled by requiring every line to come from a cited source.",
+      "status": "todo",
+      "acceptance": [
+        "Book lives in a versioned data file (e.g. data/openings/vienna.json with a `version` field), not in code; every line has a `source` (e.g. lichess-org/chess-openings dataset with licence and commit/URL, or Lichess Opening Explorer query) and nothing is unsourced",
+        "Covers the Vienna Game and Vienna Gambit for White, the common Black replies to 1.e4 e5 2.Nc3 present in the source (at least 2...Nf6, 2...Nc6, 2...Bc5), and a designated Black repertoire answer to the Vienna for when the user plays Black (choice and source recorded)",
+        "Lookup by position (normalised FEN, so transpositions match) returns: in-book yes/no, opening name (e.g. 'Vienna Gambit'), and the book moves from that position",
+        "When a move leaves the book, the lookup reports what the book move(s) were from the previous position",
+        "Unit tests: a scripted Vienna Gambit line is in book at every ply with the expected names from the source; a deviation reports the correct book alternatives; a validation test replays every book line with the rules module and fails on any illegal move",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-106",
+      "title": "Move classification and grounded explanations (book / good / inaccuracy / mistake / blunder)",
+      "milestone": "MVP",
+      "priority": 6,
+      "depends_on": ["T-102", "T-104", "T-105"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Core coaching logic: thresholds, mate-score handling and fact-based explanations must be correct and never invent chess claims.",
+      "status": "todo",
+      "acceptance": [
+        "A pure classify(before, after, mover, bookInfo) function returns one of book/good/inaccuracy/mistake/blunder; book takes precedence when the move is in the book",
+        "Thresholds (centipawn loss and/or win-probability drop, plus mate rules: missed forced mate, allowed forced mate) are documented in docs/ARCHITECTURE.md with their source (e.g. the Lichess implementation, cited by URL) and unit tested at and around each boundary",
+        "Explanations are generated only from verified facts computed from the position and engine output: e.g. 'leaves the knight on f3 undefended and it can be captured', 'misses winning the bishop on c4', 'allows mate in 2', 'better was Nf3 (engine line: ...)'; when no concrete reason is found the text says so plainly (e.g. 'engine prefers X; reason not determined')",
+        "Hanging-piece / missed-capture / allowed-mate detection unit tested on concrete FENs, including at least one case where a piece looks attacked but is adequately defended (no false 'hanging' claim)",
+        "No freeform LLM or hand-written opening claims in explanation text; templates only",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-107",
+      "title": "Wire the game loop: bot replies, ELO slider, live feedback panel and move-list annotations",
+      "milestone": "MVP",
+      "priority": 7,
+      "depends_on": ["T-103", "T-104", "T-105", "T-106"],
+      "owner_agent": "frontend-ux",
+      "model": "opus",
+      "why": "Multi-component orchestration (UI, engine worker, book, classifier) with async races on undo/new game.",
+      "status": "todo",
+      "acceptance": [
+        "Playing as White or Black, the bot replies automatically after each user move; when in book the bot may play a book move, otherwise the engine at the chosen strength",
+        "ELO slider limited to the engine's supported range, labelled as approximate in the UI",
+        "After each user move a feedback panel shows the label (Book / Good / Inaccuracy / Mistake / Blunder) with colour/icon and the explanation; book moves show the opening name; leaving book shows what the book move was",
+        "Move list entries are annotated with the label; clicking an earlier move shows that move's feedback",
+        "Undo/rewind/new game during pending engine work never applies a stale bot move or feedback (covered by a test)",
+        "A deterministic test mode (e.g. URL parameter) lets e2e tests script the bot's replies; it is off by default and documented",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
+    },
+    {
+      "id": "T-108",
+      "title": "MVP acceptance e2e suite and briefing screenshots",
+      "milestone": "MVP",
+      "priority": 8,
+      "depends_on": ["T-107"],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Test writing and screenshot capture against finished features.",
+      "status": "todo",
+      "acceptance": [
+        "Playwright: playing a scripted Vienna Gambit line (1.e4 e5 2.Nc3 Nf6 3.f4) shows 'Book' labels and the opening name from the book data",
+        "Playwright: a known blunder position/move (chosen and verified with the engine; FEN and engine eval recorded in the test) shows 'Blunder' and an explanation naming the concrete problem (e.g. the hanging piece or allowed mate)",
+        "Playwright: undo restores the previous position and feedback; game as Black works end to end",
+        "Playwright: play out to a checkmate (scripted) and see the game-over result",
+        "Playwright: one test each reaches good, inaccuracy and mistake feedback; the FEN, move played and engine evaluation used for each are recorded in the test file",
+        "Screenshots saved under docs/screenshots/: main screen, and one each for book, good, inaccuracy, mistake and blunder feedback; README.md (or a docs/screenshots/README.md) lists them with a one-line caption each, ready to link from docs/BRIEFING.md",
+        "Playwright timing check on the finished app: bot reply under 3 s and feedback under 2 s per move across the scripted game, asserted in the test, with measured numbers recorded as evidence",
+        "Starting the app with `npm start` from a clean checkout (after `npm install --ignore-scripts`) and opening the printed URL shows the board, verified by a Playwright run against that server; exact command recorded for docs/BRIEFING.md",
+        "`npm run test:e2e` passes locally; command and summary recorded as evidence; scripts/verify.sh exits 0; PR CI green"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": {
+        "verdict": "pending"
+      }
     }
   ]
 }
