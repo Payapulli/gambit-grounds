@@ -1,5 +1,9 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-24 [M2 ACCEPTED ("looks better at explaining things"); NEW MILESTONE M2b explorer polish, convert to tasks]: Explanations will need to get better again later, but are better for now. Wants, in Explorer mode:
+  1. An EVAL BAR like chess.com, using the same UI as them.
+  2. Undo / branch: press Left to go back, then PLAY A DIFFERENT MOVE from that position (not just read-only review).
+  3. A toggle so the bot makes moves OR the owner plays both sides (for example plays Black's moves too), so specific lines can be explored like a normal opening explorer.
 - 2026-12-24 [ANSWERS on repertoire and Daily Lines, for M3 planning]:
   - First repertoire to build out: Vienna, Caro-Kann, King's Indian Defence (KID). Later: Alapin (Sicilian), Two Knights against the Caro-Kann, and some line against the French Defence where a bishop is fianchettoed (owner is unsure of its name and may scrap it for something else; identify it with the owner before building, do not guess). Also wants an answer to the Scandinavian eventually. Colours per opening to be confirmed with the owner at M3 planning (Vienna as White, KID and Caro-Kann as Black are the likely defaults).
   - A Daily Lines session = 3 openings per day, ending with a REVIEW screen: what was wrong, what was right, per line.
