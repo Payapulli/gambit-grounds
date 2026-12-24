@@ -1,6 +1,6 @@
 {
   "active_milestone": "MVP",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -126,7 +126,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opponent/engine integration: async worker lifecycle, UCI parsing, strength limits and licence handling are error-prone.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Sandbox denies reading node_modules (Read of node_modules/stockfish/package.json; `ls node_modules/stockfish`; `find node_modules/stockfish`), `npm view`/`npm pack --dry-run`, and all web access (WebFetch unpkg.com). Without the stockfish@19.0.2 file list the worker entry file cannot be chosen (AC1), the real `uci` output cannot be captured for the UCI_Elo range (AC4) or recorded fixtures (AC3), the browser timing test cannot run (AC6), and the verbatim GPL-3.0 text for LICENSE cannot be obtained (AC1). Partial work (stockfish@19.0.2 dependency, UCI parser, typed engine API, cancellation, 38 unit tests, ARCHITECTURE/D14 notes) is kept on branch task/T-104-stockfish (pushed; 62c8891 + backlog commit). Resume from that branch (merge origin/main into it first). Owner action listed in docs/PROGRESS.md 'Needs owner'.",
       "acceptance": [
         "Stockfish runs in a Web Worker loaded as a separate file from its own npm package (not copied into src/); its GPL-3 licence, version and source URL are recorded in docs/ARCHITECTURE.md, and the repo licence is chosen to be compatible (LICENSE file added; decision recorded in docs/DECISIONS.md)",
         "A typed engine API provides: analyse(fen, budget) -> {score in centipawns or mate-in-N from White's view, best move (UCI and SAN), principal variation in SAN, depth}; and botMove(fen, elo) -> move",
@@ -136,8 +137,10 @@
         "Measured in the browser (Playwright): bot reply under 3 s and analysis under 2 s per position on this machine; numbers recorded as evidence",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "Partial (not a done claim): 2026-12-24 builder run on task/T-104-stockfish @62c8891: scripts/verify.sh exit 0 (93 unit tests), src/engine 38/38 pass, npm run build OK, npm run test:e2e smoke 1/1. AC2, AC3 (hand-written UCI fixtures, not yet recorded engine output), AC5, AC7 covered; AC1/AC4/AC6 open. Not independently reviewed yet."
+      ],
+      "attempts": 1,
       "review": {
         "verdict": "pending"
       }
@@ -151,7 +154,8 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Data import from a cited dataset plus a simple lookup; the risk (invented theory) is controlled by requiring every line to come from a cited source.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Needs cited opening data (lichess-org/chess-openings TSV or Lichess Opening Explorer). All web access is denied in the loop (WebFetch denied again 2026-12-24 for unpkg.com; earlier passes: WebFetch/WebSearch/curl denied) and reading node_modules is denied, so no cited source can reach the repo. Writing book lines from memory would break the 'never invent chess facts' rule. Owner action in docs/PROGRESS.md 'Needs owner'.",
       "acceptance": [
         "Book lives in a versioned data file (e.g. data/openings/vienna.json with a `version` field), not in code; every line has a `source` (e.g. lichess-org/chess-openings dataset with licence and commit/URL, or Lichess Opening Explorer query) and nothing is unsourced",
         "Covers the Vienna Game and Vienna Gambit for White, the common Black replies to 1.e4 e5 2.Nc3 present in the source (at least 2...Nf6, 2...Nc6, 2...Bc5), and a designated Black repertoire answer to the Vienna for when the user plays Black (choice and source recorded)",
@@ -175,7 +179,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core coaching logic: thresholds, mate-score handling and fact-based explanations must be correct and never invent chess claims.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Depends on blocked T-104 (engine output) and T-105 (book data); its thresholds also need a cited source (e.g. Lichess implementation by URL), and web access is denied in the loop.",
       "acceptance": [
         "A pure classify(before, after, mover, bookInfo) function returns one of book/good/inaccuracy/mistake/blunder; book takes precedence when the move is in the book",
         "Thresholds (centipawn loss and/or win-probability drop, plus mate rules: missed forced mate, allowed forced mate) are documented in docs/ARCHITECTURE.md with their source (e.g. the Lichess implementation, cited by URL) and unit tested at and around each boundary",
@@ -199,7 +204,8 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Multi-component orchestration (UI, engine worker, book, classifier) with async races on undo/new game.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Depends on blocked T-104, T-105 and T-106.",
       "acceptance": [
         "Playing as White or Black, the bot replies automatically after each user move; when in book the bot may play a book move, otherwise the engine at the chosen strength",
         "ELO slider limited to the engine's supported range, labelled as approximate in the UI",
@@ -224,7 +230,8 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test writing and screenshot capture against finished features.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Depends on blocked T-107.",
       "acceptance": [
         "Playwright: playing a scripted Vienna Gambit line (1.e4 e5 2.Nc3 Nf6 3.f4) shows 'Book' labels and the opening name from the book data",
         "Playwright: a known blunder position/move (chosen and verified with the engine; FEN and engine eval recorded in the test) shows 'Blunder' and an explanation naming the concrete problem (e.g. the hanging piece or allowed mate)",
