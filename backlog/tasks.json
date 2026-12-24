@@ -1,6 +1,6 @@
 {
   "active_milestone": "M2",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -814,7 +814,7 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Tests, screenshots and docs.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-214-m2-acceptance",
       "acceptance": [
         "e2e/m2-acceptance.spec.ts covers every M2 acceptance bullet: arrow navigation edge cases, the King's Indian sourced kingside idea and the soft against note (not on top-3 / within-30-cp moves), the Vienna Gambit attacking idea, a book deviation with theory frequency, a line note, the Ideas panel",
