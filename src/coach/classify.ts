@@ -41,6 +41,18 @@ export interface BookInfo {
   name: string | null
   /** Book moves from the previous position (empty when there were none). */
   bookMoves: string[]
+  /** Theory frequency from the explorer snapshot at the position before the move (T-206); absent = none. */
+  theory?: TheoryNote | null
+}
+
+/** What the explorer snapshot says about the position before a move. */
+export interface TheoryNote {
+  /** Database the percentages come from, as shown to the user (e.g. "Lichess masters"). */
+  database: string
+  /** Share of the played move among the games at the position; null when it is not a theory move. */
+  playedPercent: number | null
+  /** Most played theory move (SAN) and its share. */
+  top: { san: string; percent: number }
 }
 
 /** BookInfo from a book `MoveReport`; null for an illegal move. */

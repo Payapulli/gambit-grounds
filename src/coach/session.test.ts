@@ -13,6 +13,7 @@ import {
 } from '../engine/engine'
 import { ENGINE_ELO_MAX, ENGINE_ELO_MIN } from '../engine/strength'
 import { viennaBook } from '../openings/book'
+import { ExplorerBook, type ExplorerSnapshot } from '../openings/explorer'
 import { BOOK_REPLY_DELAY_MS, BOT_BUDGET, GameSession, type CoachEngine } from './session'
 import { parseBotMode, type BotMode } from './testMode'
 
@@ -985,5 +986,64 @@ describe('GameSession: the engine error message once no request is pending (T-21
     expect(session.botStatus()).toMatchObject({ kind: 'error' })
     expect(session.engineRecovery()).toBeNull()
     expect(session.engineRecovering()).toBe(false)
+  })
+})
+
+describe('GameSession: bot theory replies from the explorer snapshot (T-206)', () => {
+  const snapshot: ExplorerSnapshot = {
+    source: 'https://explorer.lichess.ovh/masters',
+    fetched: '2026-01-01',
+    start: ['e2e4', 'e7e5', 'b1c3'],
+    min_games: 1,
+    min_share: 0,
+    max_ply: 4,
+    nodes: [
+      {
+        play: ['e2e4', 'e7e5', 'b1c3'],
+        total: 100,
+        opening: 'Vienna Game',
+        moves: [
+          { uci: 'g8f6', san: 'Nf6', white: 30, draws: 20, black: 10 },
+          { uci: 'b8c6', san: 'Nc6', white: 10, draws: 10, black: 10 },
+        ],
+      },
+    ],
+  }
+
+  async function playToTheory(rng: number) {
+    const { session, engine } = setup({ kind: 'engine' }, { explorer: new ExplorerBook([snapshot]), rng: () => rng })
+    session.start()
+    await flush()
+    answer(engine().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('e4')
+    answer(engine().last(), { cp: 30 }, [])
+    await flush()
+    session.userMove('Nc3')
+    answer(engine().last(), { cp: 30 }, [])
+    await flush()
+    return { session, engine }
+  }
+
+  it('in the snapshot tree the bot plays a theory move, chosen by the seeded rng and never by the engine', async () => {
+    const low = await playToTheory(0)
+    expect(low.session.game.sanHistory().slice(2)).toEqual(['Nc3', 'Nf6'])
+    expect(low.engine().calls.some((c) => c.kind === 'bot')).toBe(false)
+    const high = await playToTheory(0.8)
+    expect(high.session.game.sanHistory().slice(2)).toEqual(['Nc3', 'Nc6'])
+    expect(high.engine().calls.some((c) => c.kind === 'bot')).toBe(false)
+  })
+
+  it('outside the snapshot tree the engine plays', async () => {
+    const { session, engine } = setup({ kind: 'engine' }, { explorer: new ExplorerBook([snapshot]) })
+    session.start()
+    await flush()
+    answer(engine().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('d4')
+    await flush()
+    answer(engine().last(), { cp: 25 }, [])
+    await flush()
+    expect(engine().calls.some((c) => c.kind === 'bot')).toBe(true)
   })
 })

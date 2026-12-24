@@ -10,6 +10,7 @@
 import { Game, START_FEN } from '../chess/game'
 import type { PromotionPiece } from '../chess/game'
 import { normaliseFen } from './book'
+import type { TheoryNote } from '../coach/classify'
 import viennaSnapshot from '../../data/raw/explorer/masters-vienna.json'
 import kidSnapshot from '../../data/raw/explorer/masters-kid.json'
 
@@ -133,6 +134,25 @@ export const explorerBook = new ExplorerBook([
 
 export function lookupTheory(fen: string): TheoryResult {
   return explorerBook.lookup(fen)
+}
+
+/** Database name shown to the user (SOURCE.json: database "masters"). */
+export const THEORY_DATABASE = 'Lichess masters'
+
+/**
+ * Theory note for a move played from `fenBefore`: the share of the played
+ * move and the top theory move. Null when the position is not in the snapshot
+ * tree (or has no moves). Uses the Lichess SAN of the node's moves.
+ */
+export function theoryNote(fenBefore: string, playedSan: string, book: ExplorerBook = explorerBook): TheoryNote | null {
+  const t = book.lookup(fenBefore)
+  if (!t.inTree || t.moves.length === 0) return null
+  const played = t.moves.find((m) => m.san === playedSan)
+  return {
+    database: THEORY_DATABASE,
+    playedPercent: played ? played.percent : null,
+    top: { san: t.moves[0].san, percent: t.moves[0].percent },
+  }
 }
 
 /**
