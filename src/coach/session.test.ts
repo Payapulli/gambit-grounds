@@ -13,7 +13,7 @@ import {
 } from '../engine/engine'
 import { ENGINE_ELO_MAX, ENGINE_ELO_MIN } from '../engine/strength'
 import { viennaBook } from '../openings/book'
-import { GameSession, type CoachEngine } from './session'
+import { BOOK_REPLY_DELAY_MS, BOT_BUDGET, GameSession, type CoachEngine } from './session'
 import { parseBotMode, type BotMode } from './testMode'
 
 /*
@@ -713,5 +713,277 @@ describe('GameSession: a failed analysis is not cached (T-202)', () => {
     await flush()
     expect(engine().last()).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
     expect(engine().calls.filter((c) => c.fen === START_FEN)).toHaveLength(1)
+  })
+})
+
+/*
+ * T-215: separate engines for analyses and bot moves (`createBotEngine`, as
+ * the app uses), and the engine error message once no request is pending.
+ * Scores and moves are TEST DATA.
+ */
+function setupLanes(mode: BotMode = { kind: 'engine' }, extra: Partial<ConstructorParameters<typeof GameSession>[0]> = {}) {
+  const analysisEngines: FakeEngine[] = []
+  const botEngines: FakeEngine[] = []
+  const wakes: Array<() => void> = []
+  const session = new GameSession({
+    createEngine: () => {
+      const e = new FakeEngine()
+      analysisEngines.push(e)
+      return e
+    },
+    createBotEngine: () => {
+      const e = new FakeEngine()
+      botEngines.push(e)
+      return e
+    },
+    mode,
+    rng: () => 0,
+    sleep: () => new Promise<void>((r) => wakes.push(r)),
+    ...extra,
+  })
+  const lastOf = (list: FakeEngine[], what: string) => () => {
+    const e = list[list.length - 1]
+    if (!e) throw new Error(`${what} engine not created`)
+    return e
+  }
+  return {
+    session,
+    analysisEngines,
+    botEngines,
+    ana: lastOf(analysisEngines, 'analysis'),
+    bot: lastOf(botEngines, 'bot'),
+    wake: () => wakes.shift()?.(),
+  }
+}
+
+describe('GameSession: the bot reply does not wait for analysis (T-215)', () => {
+  it('a user move during the advance analysis: the bot move is requested at once on its own engine', async () => {
+    const { session, ana, bot, botEngines } = setupLanes()
+    session.start()
+    await flush()
+    const advance = ana().last()
+    expect(advance).toMatchObject({ kind: 'analyse', fen: START_FEN })
+    expect(botEngines).toHaveLength(0) // created only when the bot has to search
+
+    session.userMove('d4') // out of book, while the advance analysis is still running
+    await flush()
+    expect(advance.settled).toBe(false) // not cancelled: the feedback needs it
+    expect(bot().last()).toMatchObject({ kind: 'bot', fen: AFTER_D4 })
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' })
+
+    answerBot(bot().last(), 'Nf6') // the reply arrives before any analysis
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['d4', 'Nf6'])
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' })
+    expect(session.botStatus()).toEqual({ kind: 'your-move' })
+
+    answer(advance, { cp: 30 }, ['e4'])
+    await flush()
+    expect(ana().last()).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
+    answer(ana().last(), { cp: 25 }, ['d5'])
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', label: 'good' } })
+    // Then the advance analysis of the position after the reply.
+    expect(ana().last()).toMatchObject({ kind: 'analyse', fen: fenAfter('d4', 'Nf6') })
+    expect(ana().calls.every((c) => c.kind === 'analyse')).toBe(true)
+    expect(bot().calls.every((c) => c.kind === 'bot')).toBe(true)
+  })
+
+  for (const rejectOnCancel of [true, false]) {
+    const how = rejectOnCancel ? 'engine rejects the cancelled request' : 'late result still arrives'
+    async function toBotThinking() {
+      const s = setupLanes()
+      s.session.start()
+      await flush()
+      s.ana().rejectOnCancel = rejectOnCancel
+      answer(s.ana().last(), { cp: 30 }, ['e4'])
+      await flush()
+      s.session.userMove('d4')
+      await flush()
+      s.bot().rejectOnCancel = rejectOnCancel
+      expect(s.bot().last()).toMatchObject({ kind: 'bot', fen: AFTER_D4 })
+      return s
+    }
+
+    it(`two engines: undo while the bot is thinking cancels both engines and no bot move is applied (${how})`, async () => {
+      const { session, ana, bot } = await toBotThinking()
+      const reply = bot().last('bot')
+      const analysis = ana().last()
+      session.undo()
+      expect(bot().cancels).toBeGreaterThan(0)
+      expect(ana().cancels).toBeGreaterThan(0)
+      if (!reply.settled) answerBot(reply, 'd5')
+      if (!analysis.settled) answer(analysis, { cp: -900 }, ['d5'])
+      await flush()
+      expect(session.game.length).toBe(0)
+      expect(session.game.fen()).toBe(START_FEN)
+      session.userMove('d4')
+      expect(session.feedbackFor(1)).toEqual({ state: 'pending' }) // the stale analysis never applied
+    })
+
+    it(`two engines: new game while the bot is thinking: no bot move, ucinewgame on both engines (${how})`, async () => {
+      const { session, ana, bot } = await toBotThinking()
+      const reply = bot().last('bot')
+      session.newGame('w')
+      expect(bot().newGames).toBe(1)
+      expect(ana().newGames).toBe(1)
+      if (!reply.settled) answerBot(reply, 'd5')
+      await flush()
+      expect(session.game.length).toBe(0)
+      expect(session.feedbackFor(1)).toBeNull()
+    })
+  }
+
+  it('two engines: a bot engine failure is shown, the feedback is not affected, and a fresh bot engine retries', async () => {
+    const { session, ana, bot, botEngines, analysisEngines, wake } = setupLanes()
+    session.start()
+    await flush()
+    answer(ana().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('d4')
+    await flush()
+    bot().last('bot').reject(new EngineFailedError('no bestmove within 2700 ms'))
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'error', message: 'engine failed: no bestmove within 2700 ms' })
+    expect(session.engineRecovery()).toBe('restarting')
+    expect(botEngines[0].disposed).toBe(true)
+    expect(analysisEngines[0].disposed).toBe(false)
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' }) // not an error: its engine is fine
+    answer(ana().last(), { cp: 25 }, ['d5'])
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated' } })
+
+    wake()
+    await flush()
+    expect(botEngines).toHaveLength(2)
+    answerBot(bot().last('bot'), 'd5')
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['d4', 'd5'])
+    expect(session.botStatus()).toEqual({ kind: 'your-move' })
+    expect(session.engineRecovery()).toBeNull()
+  })
+})
+
+describe('GameSession: book replies are paced like engine replies (T-215, D21)', () => {
+  it('BOOK_REPLY_DELAY_MS equals the bot search time', () => {
+    expect(BOT_BUDGET).toEqual({ movetimeMs: BOOK_REPLY_DELAY_MS })
+  })
+
+  it('a book reply waits for the pause; undo during the pause drops it; without the option there is no pause', async () => {
+    const sleeps: number[] = []
+    const wakes: Array<() => void> = []
+    const { session, ana, botEngines } = setupLanes(undefined, {
+      bookReplyDelayMs: BOOK_REPLY_DELAY_MS,
+      sleep: (ms) => {
+        sleeps.push(ms)
+        return new Promise<void>((r) => wakes.push(r))
+      },
+    })
+    session.start()
+    await flush()
+    answer(ana().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('e4')
+    await flush()
+    expect(sleeps).toEqual([BOOK_REPLY_DELAY_MS])
+    expect(session.game.length).toBe(1) // pending during the pause
+    session.undo()
+    wakes.shift()?.()
+    await flush()
+    expect(session.game.length).toBe(0)
+
+    session.userMove('e4')
+    await flush()
+    wakes.shift()?.()
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', viennaBook.lookup(fenAfter('e4')).bookMoves[0]])
+    expect(botEngines).toHaveLength(0) // a book reply never asks an engine
+
+    const plain = setupLanes()
+    plain.session.start()
+    plain.session.userMove('e4')
+    await flush()
+    expect(plain.session.game.length).toBe(2) // default: no pause
+  })
+})
+
+describe('GameSession: the engine error message once no request is pending (T-215)', () => {
+  const variants = [
+    { name: 'one engine', make: () => {
+      const wakes: Array<() => void> = []
+      const s = setup(parseBotMode('?testBot=d5'), { sleep: () => new Promise<void>((r) => wakes.push(r)) })
+      return { session: s.session, engine: s.engine, count: () => s.engines.length }
+    } },
+    { name: 'two engines', make: () => {
+      const s = setupLanes(parseBotMode('?testBot=d5'))
+      return { session: s.session, engine: s.ana, count: () => s.analysisEngines.length }
+    } },
+  ]
+  for (const v of variants) {
+    it(`after an engine failure, undo to a fully cached position clears the "Restarting the engine" state (${v.name})`, async () => {
+      const { session, engine, count } = v.make()
+      session.start()
+      await flush()
+      answer(engine().last(), { cp: 30 }, ['e4'])
+      await flush()
+      session.userMove('d4')
+      await flush()
+      answer(engine().last(), { cp: 25 }, ['d5'])
+      await flush()
+      expect(session.game.sanHistory()).toEqual(['d4', 'd5'])
+      const advance = engine().last()
+      expect(advance).toMatchObject({ kind: 'analyse', fen: fenAfter('d4', 'd5') })
+      advance.reject(new EngineFailedError('worker failed to load or crashed'))
+      await flush()
+      expect(session.botStatus()).toMatchObject({ kind: 'error' })
+      expect(session.engineRecovery()).toBe('restarting') // waiting for the retry delay
+
+      session.undo() // back to the start: its analysis is cached and no move needs feedback
+      await flush()
+      expect(session.game.length).toBe(0)
+      expect(session.botStatus()).toEqual({ kind: 'your-move' })
+      expect(session.engineRecovery()).toBeNull()
+      expect(session.engineRecovering()).toBe(false)
+      expect(count()).toBe(1) // no engine request was needed
+
+      // Replaying 1.d4 uses the cached analyses; the next new position asks a fresh engine.
+      session.userMove('d4')
+      await flush()
+      expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated' } })
+      expect(count()).toBe(2)
+      expect(engine().last()).toMatchObject({ kind: 'analyse', fen: fenAfter('d4', 'd5') })
+    })
+  }
+
+  it('once the automatic retries are used up the message asks for an action; that action retries', async () => {
+    const { session, engine, engines } = setup(parseBotMode('?testBot=d5'), { retryDelaysMs: [] })
+    session.start()
+    await flush()
+    engine().last().reject(new EngineFailedError('worker failed to load or crashed'))
+    await flush()
+    expect(session.botStatus()).toMatchObject({ kind: 'error' })
+    expect(session.engineRecovery()).toBe('needs-action')
+
+    session.userMove('d4') // needs the start position analysed again: a fresh engine
+    await flush()
+    expect(engines).toHaveLength(2)
+    expect(session.engineRecovery()).toBe('restarting') // a request is in flight
+    answer(engine().last(), { cp: 30 }, ['e4'])
+    await flush()
+    expect(session.engineRecovery()).toBeNull()
+    expect(session.botStatus()).toMatchObject({ kind: 'thinking' })
+  })
+
+  it('a fatal (non-engine) error is not reported as a restart', async () => {
+    const { session, engine } = setup(parseBotMode('?testBot=Ke2'))
+    session.start()
+    await flush()
+    answer(engine().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('e4') // the scripted reply Ke2 is not legal for Black here
+    await flush()
+    expect(session.botStatus()).toMatchObject({ kind: 'error' })
+    expect(session.engineRecovery()).toBeNull()
+    expect(session.engineRecovering()).toBe(false)
   })
 })

@@ -732,8 +732,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Reorders the session task loop (bot reply vs feedback vs advance analysis) in the engine orchestration; races are subtle. Reviewer finding on T-202.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-215-out-of-book-latency",
       "acceptance": [
         "A new e2e on the real engine plays at least 3 out-of-book user moves (no book data, e.g. after 1.d4 d5 2.h4) with the user moving as soon as the board accepts input, and asserts bot reply < 3 s and feedback < 2 s per move (the MVP targets in docs/milestones/MVP.md); measured times are printed and recorded as evidence",
         "The bot reply does not wait for analysis that is not needed to choose the reply (e.g. the bot move is requested before, or concurrently with, feedback analysis), or the analysis cap is lowered with the T-202 stability spec still passing; the choice and the measured worst case are recorded in docs/DECISIONS.md",

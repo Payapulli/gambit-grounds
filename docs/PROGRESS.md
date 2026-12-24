@@ -6,6 +6,7 @@ T-202 (engine determinism, opus) done 2026-12-24: PR #26 (branch task/T-202-engi
 Reviewer follow-ups: new task T-215 (priority 2, opus): out-of-book latency guard (bot reply < 3 s / feedback < 2 s can be exceeded when the user moves during an advance analysis; the timing e2e only uses book moves) and a stale "Restarting the engine" banner. `?testEngineFault` production gating added to T-203.
 Next: T-215, from the updated origin/main in the next pass.
 Note: three regenerated PNGs under docs/screenshots/ are left uncommitted in the working tree (stray from an earlier e2e run; `git stash` was refused). The lead may discard them. Note: e2e "Inaccuracy 2.Qh5" is flaky in some full runs (45 cp loss near threshold; T-202 should fix). Plain Left/Right no longer move board square focus (D19).
+T-215 (opus) in_progress 2026-12-24 on branch task/T-215-out-of-book-latency: chess-domain builder delegated; next step is verify.sh, independent-reviewer, PR.
 Blocked: cloud execution while laptop is closed (policy on this login). Preview hosting needs owner approval.
 
 ## Needs lead
