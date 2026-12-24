@@ -694,8 +694,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Weakness/idea modelling: the riskiest output in M2 (off-plan claims) combining ideas, detectors and engine data.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-212-plan-tag",
       "acceptance": [
         "Each user move in a covered opening gets a plan tag On plan / Neutral / Against the plan from the matching ideas, independent of the engine label; the sentence uses the idea text with provenance (idea id + source)",
         "Safety rule: 'against the plan', 'slow' or similar wording only when the played move is outside the engine top 3 AND more than 30 cp below the best; otherwise soft wording ('another common idea here is ...'); unit tests at 29/30/31 cp and on top-3 membership",
@@ -705,9 +705,19 @@
         "The idea sentence appears in the feedback card's Idea slot (e2e)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK at 8ea95b4: 31 files, 571 tests passed (TPM run)",
+        "npm run test:e2e: 57 passed, 4 skipped incl. e2e/plan-tag.spec.ts (builder run)",
+        "npm run ideas:sanity 25/25 with real Stockfish depth 18 (builder run)",
+        "Unit: plan.test.ts safety rule at 29/30/31 cp and top-3 membership; Good+Against, Inaccuracy+On plan; golden KID/Vienna; negative no-tag",
+        "PR #37"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "8ea95b44f0210d1a5f8d4a33fe16a5683f2b9c73",
+        "notes": "Opus review: all criteria met; Vienna exf4 note within cited quote. Minor: 'Against the plan: Against 3.f4...' wording clumsy; against/soft notes lack real-engine e2e/screenshot (T-214)."
+      }
     },
     {
       "id": "T-213",
