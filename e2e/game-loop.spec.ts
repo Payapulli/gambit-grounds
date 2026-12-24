@@ -66,6 +66,35 @@ test('owner feedback: 1.d4 is allowed, shows "No book data for this line" and en
   await expect(page.getByTestId('bot-status')).not.toHaveAttribute('data-status', 'error')
 })
 
+test('non-Vienna position shows the Lichess dataset opening name (T-204): 1.d4 Nf6 2.c4 g6', async ({ page }) => {
+  await page.goto('/?testBot=Nf6,g6')
+  await expect(page.getByTestId('dataset-opening')).toHaveCount(0) // start position: nothing to name
+  await clickMove(page, 'd2', 'd4')
+  await expect(page.getByTestId('move-2')).toHaveText('Nf6')
+  await clickMove(page, 'c2', 'c4')
+  await expect(page.getByTestId('move-4')).toHaveText('g6')
+  // data/raw/lichess-chess-openings/e.tsv line 248: E60, "Indian Defense: West Indian Defense", 1. d4 Nf6 2. c4 g6
+  await expect(page.getByTestId('dataset-opening')).toHaveText(
+    'Opening (Lichess dataset): Indian Defense: West Indian Defense (E60)',
+  )
+  // The Vienna book status is unchanged for lines it does not cover.
+  await expect(page.getByTestId('book-status')).toHaveText('No book data for this line')
+})
+
+test('Vienna positions keep the book name and show no dataset line', async ({ page }) => {
+  await page.goto('/?testBot=e5,Nf6')
+  await expect(page.getByTestId('book-status')).toHaveText('Opening: starting position')
+  await clickMove(page, 'e2', 'e4')
+  await expect(page.getByTestId('move-2')).toHaveText('e5')
+  await clickMove(page, 'b1', 'c3')
+  await expect(page.getByTestId('move-4')).toHaveText('Nf6')
+  await expect(page.getByTestId('book-status')).toHaveText(/^Opening: /)
+  await expect(page.getByTestId('book-status')).not.toHaveText('No book data for this line')
+  // Wait until the lazily loaded dataset has loaded, so the absence below is meaningful.
+  await expect(page.getByTestId('feedback')).toHaveAttribute('data-eco', 'ready')
+  await expect(page.getByTestId('dataset-opening')).toHaveCount(0)
+})
+
 test('leaving book shows the book move', async ({ page }) => {
   await page.goto('/?testBot=e5')
   await clickMove(page, 'e2', 'e4')

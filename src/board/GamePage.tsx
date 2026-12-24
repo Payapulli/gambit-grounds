@@ -3,6 +3,7 @@ import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
 import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState } from '../coach/session'
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
+import type { EcoNames } from '../openings/eco'
 import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_STEP } from '../engine/strength'
 import type { Sentence } from '../coach/templates'
@@ -411,9 +412,34 @@ function BotStatusLine({ status, recovery }: { status: ReturnType<GameSession['b
   }
 }
 
+/**
+ * The full opening-name dataset (T-204) is large, so it is loaded lazily and
+ * kept out of the initial bundle; null until the chunk has loaded.
+ */
+function useEcoNames(): EcoNames | null {
+  const [names, setNames] = useState<EcoNames | null>(null)
+  useEffect(() => {
+    let live = true
+    import('../openings/eco')
+      .then((m) => {
+        if (live) setNames(m.ecoNames)
+      })
+      .catch(() => {
+        // No dataset names if the chunk cannot load; the book status still works.
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+  return names
+}
+
 function FeedbackPanel({ session }: { session: GameSession }) {
   const ply = session.feedbackPly()
   const book = session.bookStatus()
+  const ecoNames = useEcoNames()
+  // Dataset name of the shown position, for positions the Vienna book does not name.
+  const dataset = book.kind === 'none' ? ecoNames?.lookup(session.game.fen()) ?? null : null
   const bookLine =
     book.kind === 'start'
       ? 'Opening: starting position'
@@ -434,11 +460,17 @@ function FeedbackPanel({ session }: { session: GameSession }) {
       aria-busy={fb?.state === 'pending'}
       data-testid="feedback"
       data-state={state}
+      data-eco={ecoNames ? 'ready' : 'loading'}
     >
       <h2 id="feedback-heading">Move feedback</h2>
       <p className="book-status" data-testid="book-status">
         {bookLine}
       </p>
+      {dataset && (
+        <p className="book-status" data-testid="dataset-opening">
+          Opening (Lichess dataset): {dataset.name} ({dataset.eco})
+        </p>
+      )}
       {fb === null && <p className="muted">Make a move to get feedback.</p>}
       {fb?.state === 'pending' && (
         <p className="muted" data-testid="feedback-pending">
