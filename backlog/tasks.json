@@ -34,6 +34,7 @@
         "`npm run dev` serves a page titled 'Gambit Grounds' at a documented local URL",
         "`npm run test:e2e` runs Playwright and a smoke test asserts the page title is 'Gambit Grounds'",
         "README.md has a 'Run it' section with the exact commands (install, dev, test, test:e2e)",
+        "One command starts the app for the owner: `npm start` (after a one-time `npm install --ignore-scripts`) serves the app and prints the local URL; documented in README.md",
         "No dependency requires install scripts to work (installs use --ignore-scripts)"
       ],
       "evidence": [],
@@ -205,8 +206,11 @@
         "Playwright: a known blunder position/move (chosen and verified with the engine; FEN and engine eval recorded in the test) shows 'Blunder' and an explanation naming the concrete problem (e.g. the hanging piece or allowed mate)",
         "Playwright: undo restores the previous position and feedback; game as Black works end to end",
         "Playwright: play out to a checkmate (scripted) and see the game-over result",
-        "Screenshots saved under docs/screenshots/: main screen, and one each for book, good, inaccuracy, mistake and blunder feedback",
-        "`npm run test:e2e` passes locally; command and summary recorded as evidence; scripts/verify.sh exits 0"
+        "Playwright: one test each reaches good, inaccuracy and mistake feedback; the FEN, move played and engine evaluation used for each are recorded in the test file",
+        "Screenshots saved under docs/screenshots/: main screen, and one each for book, good, inaccuracy, mistake and blunder feedback; README.md (or a docs/screenshots/README.md) lists them with a one-line caption each, ready to link from docs/BRIEFING.md",
+        "Playwright timing check on the finished app: bot reply under 3 s and feedback under 2 s per move across the scripted game, asserted in the test, with measured numbers recorded as evidence",
+        "Starting the app with `npm start` from a clean checkout (after `npm install --ignore-scripts`) and opening the printed URL shows the board, verified by a Playwright run against that server; exact command recorded for docs/BRIEFING.md",
+        "`npm run test:e2e` passes locally; command and summary recorded as evidence; scripts/verify.sh exits 0; PR CI green"
       ],
       "evidence": [],
       "attempts": 0,

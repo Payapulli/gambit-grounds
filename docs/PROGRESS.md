@@ -1,7 +1,8 @@
 # Progress
 State (2026-12-23): MVP milestone active (brief: docs/milestones/MVP.md). MVP planned into 8 tasks, T-101..T-108, in backlog/tasks.json (each has a priority, dependencies, an owner agent, a model and a reason, plus measurable acceptance criteria). No code yet. The plan is saved through PR `task/T-100-plan-mvp`.
 Order: T-101 scaffold, then T-102 rules (Opus), then T-103 board UI, T-104 Stockfish engine (Opus) and T-105 Vienna book. After those: T-106 classification and explanations (Opus), T-107 game loop wiring (Opus), T-108 e2e suite and screenshots.
-Next: build T-101 (scaffold, Sonnet).
+The TPM writes docs/BRIEFING.md at the milestone checkpoint, using the `npm start` command and screenshots that T-101 and T-108 produce.
+Next: build T-101 (scaffold, Sonnet) once PR #4 (this plan) is approved and merged.
 Blocked: cloud execution while the laptop is closed (policy on this login). Preview hosting needs owner approval.
 
 ## Needs owner
