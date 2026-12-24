@@ -1,4 +1,6 @@
-# White Ke1 Pe7 vs Black Ka2, White to move: promotion move in UCI (e7e8q).
+# White Ke1 Pe7 vs Black Ka2, White to move. Originally recorded hoping for a
+# promotion bestmove, but the engine's bestmove here is the king move e1e2, not
+# e7e8q. Not used by any test; kept only as a genuine recording (unused).
 # Recorded 2026-12-24T03:33:33.370Z from the real engine: stockfish@19.0.2
 # bin/stockfish-19-lite-single.js in a Web Worker, via e2e/record-uci.spec.ts
 # (npm run record:uci). Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
