@@ -12,7 +12,26 @@
  *   test can act while a reply is pending (0..10000 ms, default 0).
  * - `?testBot=off` : no bot and no coach: one person plays both sides (board
  *   mechanics tests).
+ * - `?testEngineFault=crash|hang[&testEngineFaultCount=N]` (T-202): the first
+ *   N engine workers that start a search (default 1, 1..5) fail on it: `crash`
+ *   reports a worker error, `hang` never answers (the watchdog fires). Later
+ *   workers are normal. Used by the engine-recovery e2e test; see
+ *   src/engine/faults.ts.
  */
+import type { EngineFault } from '../engine/faults'
+
+export const MAX_TEST_FAULT_COUNT = 5
+
+/** Engine fault injection from the URL; null (no injection) by default. */
+export function parseEngineFault(search: string): EngineFault | null {
+  const params = new URLSearchParams(search)
+  const raw = params.get('testEngineFault')?.trim().toLowerCase()
+  if (raw !== 'crash' && raw !== 'hang') return null
+  const n = Number(params.get('testEngineFaultCount') ?? '1')
+  const count = Number.isFinite(n) ? Math.min(MAX_TEST_FAULT_COUNT, Math.max(1, Math.round(n))) : 1
+  return { kind: raw, count }
+}
+
 export type BotMode =
   | { kind: 'engine' }
   | { kind: 'off' }

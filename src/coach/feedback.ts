@@ -13,13 +13,16 @@
  *   cannot be trusted against each other, so "Misses mate" and engine-only
  *   "Allows mate" facts are dropped. An "Allows mate in 1" whose mating move
  *   chess.js confirms (facts.ts) does not depend on search depth and is kept.
+ *   If the label itself rests on an engine mate score that is not verified
+ *   that way, it is withheld ("not evaluated"), never kept from a dropped
+ *   mate claim (T-202).
  * - A book position whose name is null is shown as "book, unnamed".
  *
  * All text comes from the fixed templates in explain.ts plus the two fixed
  * sentences below; nothing is invented.
  */
 import type { Analysis } from '../engine/engine'
-import { engineView, type BookInfo, type MoveClass } from './classify'
+import { engineView, type BookInfo, type Eval, type MoveClass } from './classify'
 import { explainMove, renderFact, type Fact, type MoveExplanation, type MoveExplanationInput } from './explain'
 
 /** Shown for a book position whose book data has no name. */
@@ -116,8 +119,25 @@ export function dropUnreliableMateFacts(facts: readonly Fact[]): Fact[] {
 }
 
 /**
+ * True when the engine judgement for these evaluations is not a pure cp
+ * comparison (one side is an engine `mate` score, so lila's MateAdvice rules
+ * decide the label) and no kept fact verifies that mate on the board. A
+ * `mated` evaluation is the game status (chess.js), not a search result, and
+ * a kept "Allows mate in 1 (move)" fact is chess.js-verified, so neither
+ * counts as an unconfirmed engine claim.
+ */
+function labelRestsOnEngineMate(before: Eval, after: Eval, keptFacts: readonly Fact[]): boolean {
+  if (!('mate' in before) && !('mate' in after)) return false
+  const verifiedMateInOne = keptFacts.some((f) => f.kind === 'allows-mate' && f.moves === 1 && f.mateMove !== null)
+  if (verifiedMateInOne && !('mate' in before)) return false
+  return true
+}
+
+/**
  * Feedback for one played move. Never calls `explain` (and so never
- * classifies) unless both analyses have a usable score.
+ * classifies) unless both analyses have a usable score. When the search after
+ * the move is shallower and the label rests on an engine mate score, the
+ * label is withheld (T-202): never kept from a dropped mate claim.
  */
 export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainMove): MoveFeedback {
   if (input.book.status === 'in-book') return bookFeedback(input.playedSan, input.book)
@@ -127,7 +147,20 @@ export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainM
   const va = engineView(after)
   if (!vb || !va) return notEvaluated(input)
   const e = explain({ fenBefore: input.fenBefore, move: input.move, before: vb, after: va, book: input.book })
-  const facts = after.depth < before.depth ? dropUnreliableMateFacts(e.facts) : e.facts
+  const shallower = after.depth < before.depth
+  const facts = shallower ? dropUnreliableMateFacts(e.facts) : e.facts
+  if (shallower && labelRestsOnEngineMate(vb.eval, va.eval, facts)) {
+    // T-202: the label came from the Lichess mate rules on an engine mate
+    // score that the two searches cannot confirm against each other. There
+    // is no cp score on the mate side to recompute it from, so the label is
+    // withheld (shown as "Not evaluated"); the remaining verified facts stay.
+    return {
+      kind: 'not-evaluated',
+      playedSan: e.playedSan,
+      text: facts.map(renderFact).join(' '),
+      book: input.book,
+    }
+  }
   return {
     kind: 'evaluated',
     label: e.label,

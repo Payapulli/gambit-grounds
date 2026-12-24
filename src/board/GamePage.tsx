@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
 import { GameSession, type FeedbackState } from '../coach/session'
-import { parseBotMode } from '../coach/testMode'
+import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
+import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_MAX, ENGINE_ELO_MIN, ENGINE_ELO_STEP } from '../engine/strength'
 import { Board } from './Board'
 import { LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
@@ -30,7 +31,10 @@ function colorName(c: Color): string {
 
 function createSession(): GameSession {
   const search = typeof window === 'undefined' ? '' : window.location.search
-  return new GameSession({ createEngine: () => createBrowserEngine(), mode: parseBotMode(search) })
+  // Test-only fault injection (?testEngineFault=...); off by default.
+  const fault = parseEngineFault(search)
+  const wrap = fault ? injectFaults(fault) : undefined
+  return new GameSession({ createEngine: () => createBrowserEngine(undefined, undefined, wrap), mode: parseBotMode(search) })
 }
 
 /** The session lives for the page; React re-renders on every session change. */
@@ -239,7 +243,7 @@ export function GamePage() {
           {game.inCheck() && !status.over ? ' (check)' : ''}
         </p>
 
-        <BotStatusLine status={botStatus} />
+        <BotStatusLine status={botStatus} recovering={session.engineRecovering()} />
 
         {result && (
           <div className="game-over" role="status" data-testid="game-over">
@@ -361,12 +365,15 @@ export function GamePage() {
   )
 }
 
-function BotStatusLine({ status }: { status: ReturnType<GameSession['botStatus']> }) {
+function BotStatusLine({ status, recovering }: { status: ReturnType<GameSession['botStatus']>; recovering: boolean }) {
   switch (status.kind) {
     case 'error':
       return (
         <p className="bot-status error" role="alert" data-testid="bot-status" data-status="error">
-          Engine error: {status.message}. Start a new game to try again.
+          Engine error: {status.message}.{' '}
+          {recovering
+            ? 'Restarting the engine; this message goes away once it answers. New game also restarts it.'
+            : 'Start a new game to try again.'}
         </p>
       )
     case 'thinking':

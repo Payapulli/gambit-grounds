@@ -375,8 +375,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine integration: changes the analysis limits that drive every label and the worker failure paths; label regressions are subtle.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-202-engine-determinism",
       "acceptance": [
         "Analysis used for move classification is depth- or nodes-limited with a wall-clock cap (not movetime-only); the setting is one named constant documented in docs/ARCHITECTURE.md",
         "Stability test: a fixed set of at least 10 position+move cases (including at least 3 whose cp loss is within 15 cp of an Inaccuracy/Mistake/Blunder threshold) analysed 3 times with the real Stockfish engine yields identical labels on every run; the run output is recorded as evidence",

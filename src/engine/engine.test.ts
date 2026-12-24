@@ -5,10 +5,14 @@ import {
   EngineCancelledError,
   EngineFailedError,
   fromWebWorker,
+  goCommand,
   pickInfo,
+  searchWatchdogMs,
   uciLineToSan,
   type EngineWorker,
 } from './engine'
+import { moveFeedback } from '../coach/feedback'
+import { ANALYSIS_BUDGET } from '../coach/session'
 import { engineWorkerUrl } from './browser'
 import { parseInfo, type InfoLine } from './uci'
 
@@ -565,3 +569,159 @@ describe('Engine.newGame (ucinewgame)', () => {
     expect(w.drain()).toEqual(['ucinewgame', 'isready'])
   })
 })
+
+/*
+ * T-202: deterministic analysis limit (depth + wall-clock cap), Clear Hash
+ * before every analysis, reached depth when the cap stops a search, and a
+ * watchdog grace that scales with the requested limit. Engine output below is
+ * TEST DATA (fake worker), not Stockfish output.
+ */
+async function readyEngineWithClearHash(): Promise<{ engine: Engine; w: FakeWorker }> {
+  const w = new FakeWorker()
+  const engine = new Engine(() => w)
+  w.emit(
+    'option name Clear Hash type button',
+    'option name UCI_LimitStrength type check default false',
+    TEST_ELO_OPTION,
+    'uciok',
+  )
+  w.emit('readyok')
+  await engine.whenReady()
+  w.drain()
+  return { engine, w }
+}
+
+// 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6: White has Qxf7# (h5f7).
+const MATE_AVAILABLE = (() => {
+  const c = new Chess()
+  for (const s of ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6']) c.move(s)
+  return c.fen()
+})()
+const AFTER_D3 = (() => {
+  const c = new Chess(MATE_AVAILABLE)
+  c.move('d3')
+  return c.fen()
+})()
+
+describe('T-202 analysis limit: depth-limited with a wall-clock cap', () => {
+  it('ANALYSIS_BUDGET (the classification limit) is depth-limited with a time cap, not movetime-only', () => {
+    expect('depth' in ANALYSIS_BUDGET).toBe(true)
+    expect('movetimeMs' in ANALYSIS_BUDGET).toBe(false)
+    expect(ANALYSIS_BUDGET).toEqual({ depth: 18, maxTimeMs: 1500 })
+    expect(goCommand(ANALYSIS_BUDGET)).toBe('go depth 18 movetime 1500')
+    expect(goCommand({ depth: 12 })).toBe('go depth 12')
+    expect(goCommand({ movetimeMs: 700 })).toBe('go movetime 700')
+  })
+
+  it('an analysis clears the hash (when advertised) and sends go depth D movetime T; a bot search does not clear it', async () => {
+    const { engine, w } = await readyEngineWithClearHash()
+    const p = engine.analyse(START, ANALYSIS_BUDGET)
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value false',
+      'setoption name Clear Hash',
+      'position fen ' + START,
+      'go depth 18 movetime 1500',
+    ])
+    w.emit('info depth 18 multipv 1 score cp 30 pv e2e4 e7e5', 'bestmove e2e4')
+    // Reached the target depth: no targetDepth field.
+    await expect(p).resolves.toEqual({
+      fen: START,
+      score: { cp: 30 },
+      bestMove: { uci: 'e2e4', san: 'e4' },
+      pv: ['e4', 'e5'],
+      depth: 18,
+    })
+    const b = engine.botMove(START, 1500, { movetimeMs: 700 })
+    expect(w.drain()).not.toContain('setoption name Clear Hash')
+    w.emit('bestmove d2d4')
+    await expect(b).resolves.toMatchObject({ uci: 'd2d4' })
+  })
+
+  it('cap stops the search before the target depth: the result carries the reached depth, and the shallower-search rule applies', async () => {
+    const { engine, w } = await readyEngineWithClearHash()
+    const before = engine.analyse(MATE_AVAILABLE, ANALYSIS_BUDGET)
+    w.emit('info depth 17 multipv 1 score mate 1 pv h5f7', 'info depth 18 multipv 1 score mate 1 pv h5f7', 'bestmove h5f7')
+    const vb = await before
+    expect(vb).toMatchObject({ depth: 18, score: { mate: 1 } })
+    expect(vb.targetDepth).toBeUndefined()
+
+    // Search after 4.d3: the wall-clock cap (movetime) stops it at depth 11.
+    const cut = engine.analyse(AFTER_D3, ANALYSIS_BUDGET)
+    w.drain()
+    w.emit(
+      'info depth 10 multipv 1 score cp -480 pv h7h6',
+      'info depth 11 multipv 1 score cp -500 pv h7h6',
+      'info depth 12 multipv 1 score cp -510 upperbound pv a7a6',
+      'bestmove h7h6',
+    )
+    const va = await cut
+    expect(va).toMatchObject({ depth: 11, targetDepth: 18, score: { cp: 500 }, bestMove: { san: 'h6' } })
+
+    const fbInput = { fenBefore: MATE_AVAILABLE, playedSan: 'd3', move: 'd3', book: { status: 'no-book-data' as const, name: null, bookMoves: [] } }
+    // Shallower after-search: the "Misses mate" claim is dropped and the
+    // label (which came from that mate score) is withheld.
+    const shallow = moveFeedback({ ...fbInput, before: vb, after: va })
+    expect(shallow.kind).toBe('not-evaluated')
+    expect(shallow.text).not.toContain('Misses mate')
+    // Control: the same scores from a full-depth after-search keep both.
+    const full = moveFeedback({ ...fbInput, before: vb, after: { ...va, depth: 18, targetDepth: undefined } })
+    expect(full).toMatchObject({ kind: 'evaluated', label: 'blunder' })
+    expect(full.text).toContain('Misses mate in 1')
+  })
+})
+
+describe('T-202 watchdog grace scales with the requested search limit', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('searchWatchdogMs = limit + max(min grace, factor x limit); uncapped depth uses the depth timeout', () => {
+    // Defaults: min grace 2000 ms, factor 1.
+    expect(searchWatchdogMs({ movetimeMs: 700 })).toBe(2700)
+    expect(searchWatchdogMs({ movetimeMs: 5000 })).toBe(10_000)
+    expect(searchWatchdogMs({ movetimeMs: 20_000 })).toBe(40_000)
+    expect(searchWatchdogMs(ANALYSIS_BUDGET)).toBe(3500)
+    expect(searchWatchdogMs({ depth: 18, maxTimeMs: 6000 })).toBe(12_000)
+    expect(searchWatchdogMs({ depth: 18 })).toBe(60_000)
+    // The grace grows with the limit: it is not a fixed movetime + 5 s.
+    const grace = (ms: number) => searchWatchdogMs({ movetimeMs: ms }) - ms
+    expect(grace(20_000)).toBeGreaterThan(grace(5000))
+    expect(grace(5000)).toBeGreaterThan(grace(700))
+  })
+
+  it('a long search is not failed at movetime + 5 s: the watchdog fires at limit + scaled grace', async () => {
+    const { engine, w } = await readyFailingEngineDefaults()
+    vi.useFakeTimers()
+    const p = engine.analyse(START, { movetimeMs: 8000 })
+    p.catch(() => {})
+    expect(w.drain()).toContain('go movetime 8000')
+    vi.advanceTimersByTime(13_000) // the old fixed rule (8000 + 5000) would have failed here
+    expect(engine.failed()).toBeNull()
+    vi.advanceTimersByTime(2999)
+    expect(engine.failed()).toBeNull()
+    vi.advanceTimersByTime(1) // 8000 + 8000
+    await expect(p).rejects.toBeInstanceOf(EngineFailedError)
+  })
+
+  it('a capped depth search fails at cap + scaled grace when no bestmove arrives', async () => {
+    const { engine, w } = await readyFailingEngineDefaults()
+    vi.useFakeTimers()
+    const p = engine.analyse(START, ANALYSIS_BUDGET)
+    p.catch(() => {})
+    expect(w.drain()).toContain('go depth 18 movetime 1500')
+    vi.advanceTimersByTime(3499)
+    expect(engine.failed()).toBeNull()
+    vi.advanceTimersByTime(1)
+    await expect(p).rejects.toThrow(/no bestmove within 3500 ms/)
+  })
+})
+
+async function readyFailingEngineDefaults(): Promise<{ engine: Engine; w: FailingWorker }> {
+  const w = new FailingWorker()
+  const engine = new Engine(() => w)
+  w.emit('option name UCI_LimitStrength type check default false', TEST_ELO_OPTION, 'uciok')
+  w.emit('readyok')
+  await engine.whenReady()
+  w.drain()
+  return { engine, w }
+}
