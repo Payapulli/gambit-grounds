@@ -1,0 +1,21 @@
+# After 1.e4, Black to move: scores are from Black's point of view.
+# Recorded 2026-12-24T03:33:33.102Z from the real engine: stockfish@19.0.2
+# bin/stockfish-19-lite-single.js in a Web Worker, via e2e/record-uci.spec.ts
+# (npm run record:uci). Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+# '#' = note, '> ' = command sent, other lines = verbatim engine output.
+> position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+> go depth 12
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 1 seldepth 2 multipv 1 score cp -6 nodes 20 nps 10000 hashfull 0 time 2 pv e7e5
+info depth 2 seldepth 3 multipv 1 score cp -6 nodes 48 nps 24000 hashfull 0 time 2 pv e7e5 b2b3
+info depth 3 seldepth 4 multipv 1 score cp -6 nodes 124 nps 62000 hashfull 0 time 2 pv e7e5 b2b3 b7b6
+info depth 4 seldepth 9 multipv 1 score cp -34 nodes 1567 nps 391750 hashfull 0 time 4 pv e7e6 g1f3 c7c5 b1c3
+info depth 5 seldepth 8 multipv 1 score cp -32 nodes 2457 nps 491400 hashfull 0 time 5 pv e7e6 b1c3 d7d5 d2d4 d5e4 c3e4
+info depth 6 seldepth 12 multipv 1 score cp -32 nodes 4727 nps 675285 hashfull 0 time 7 pv c7c5 b1c3
+info depth 7 seldepth 12 multipv 1 score cp -36 nodes 7406 nps 740600 hashfull 3 time 10 pv c7c5 d2d4 c5d4
+info depth 8 seldepth 12 multipv 1 score cp -36 nodes 7548 nps 754800 hashfull 3 time 10 pv c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 e7e6 c1e3 g8f6 b1c3
+info depth 9 seldepth 10 multipv 1 score cp -36 nodes 7734 nps 773400 hashfull 3 time 10 pv c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 e7e6 c1e3 g8f6
+info depth 10 seldepth 16 multipv 1 score cp -38 nodes 14111 nps 881937 hashfull 6 time 16 pv e7e6 b1c3 d7d5 d2d4 f8b4 e4e5 c7c5 g1f3 c5d4 d1d4 b4a5
+info depth 11 seldepth 14 multipv 1 score cp -38 nodes 16324 nps 906888 hashfull 7 time 18 pv e7e5 g1f3 b8c6 f1c4 g8f6 e1g1 f8e7 f1e1
+info depth 12 seldepth 17 multipv 1 score cp -34 nodes 23297 nps 896038 hashfull 10 time 26 pv e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6 e4e5 d8e7 d1d4 f6d5
+bestmove e7e5 ponder g1f3
