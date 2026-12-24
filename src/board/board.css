@@ -461,6 +461,16 @@ button {
   cursor: pointer;
 }
 
+.feedback-reason {
+  font-size: 1.02rem;
+}
+
+.feedback-more-list {
+  margin: 4px 0;
+  padding-left: 1.2rem;
+  line-height: 1.35;
+}
+
 .engine-details-toggle::before {
   content: '\25B8\00a0';
 }

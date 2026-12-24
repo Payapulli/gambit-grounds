@@ -24,12 +24,32 @@ async function afterE4E5(page: Page) {
   await expect(page.getByTestId('move-2')).toHaveText('e5')
 }
 
+/** feedback-reason holds exactly one sentence: one terminal full stop, none before it. */
+const ONE_SENTENCE = /^[^.!?]+[.!?]$/
+
+async function expectOneReasonSentence(page: Page) {
+  const reason = page.getByTestId('feedback-reason')
+  await expect(reason).toHaveCount(1)
+  await expect(reason).toBeVisible()
+  const text = ((await reason.textContent()) ?? '').trim()
+  expect(text).toMatch(ONE_SENTENCE)
+}
+
 test('Good move card: badge + move, one reason, no alternative, no idea line, no long engine line', async ({ page }) => {
   await afterE4E5(page)
   await mv(page, 'g1', 'f3')
   await expect(page.getByTestId('feedback-label')).toHaveText('Good', { timeout: 5000 })
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Nf3')
-  await expect(page.getByTestId('feedback-reason')).toContainText("engine's top move")
+  await expectOneReasonSentence(page)
+  // The engine verdict is kept, in the collapsed "More about this move" region.
+  await expect(page.getByTestId('feedback-reason')).not.toContainText("engine's top move")
+  const moreToggle = page.getByTestId('feedback-more-toggle')
+  await expect(moreToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('feedback-more-body')).toBeHidden()
+  await moreToggle.click()
+  await expect(moreToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('feedback-more-body')).toBeVisible()
+  await expect(page.getByTestId('feedback-more-body')).toContainText("engine's top move")
   await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
   await expect(page.getByTestId('feedback-alternative')).toHaveCount(0)
   await expect(page.getByTestId('engine-details')).toHaveCount(0)
@@ -40,6 +60,8 @@ test('Inaccuracy card: one alternative with at most 3 moves; long line only in c
   await mv(page, 'd1', 'h5')
   await expect(page.getByTestId('feedback-label')).toHaveText(/^(Inaccuracy|Mistake|Blunder)$/, { timeout: 5000 })
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Qh5')
+  await expectOneReasonSentence(page)
+  await expect(page.getByTestId('feedback-reason')).not.toContainText('Engine prefers')
   await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
 
   const alt = page.getByTestId('feedback-alternative')
@@ -64,6 +86,10 @@ test('Engine details toggle works from the keyboard and exposes aria-expanded', 
   const toggle = page.getByTestId('engine-details-toggle')
   await expect(toggle).toBeVisible({ timeout: 5000 })
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  // aria-controls points at the (unique, useId-generated) region it toggles.
+  const controls = await toggle.getAttribute('aria-controls')
+  expect(controls).toBeTruthy()
+  await expect(page.getByTestId('engine-details-body')).toHaveAttribute('id', controls!)
   await toggle.focus()
   await page.keyboard.press('Enter')
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')

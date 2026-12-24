@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
 import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState } from '../coach/session'
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
@@ -8,7 +8,7 @@ import { ENGINE_ELO_STEP } from '../engine/strength'
 import type { Sentence } from '../coach/templates'
 import { Board } from './Board'
 import { GlossaryText } from './GlossaryText'
-import { LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
+import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import {
   describeResult,
   kingSquare,
@@ -470,51 +470,80 @@ function FeedbackPanel({ session }: { session: GameSession }) {
 }
 
 /**
- * Card body (T-208): reason sentences, an "Idea" line (only when an idea
- * sentence exists), at most one better alternative (its engine line is
- * already capped at 3 moves by the template), and the long engine line only
- * inside a collapsed "Engine details" section.
+ * Card body (T-208), slots from `cardSlots` (see REASON_PRIORITY in
+ * feedbackView.ts): a small book-data line, exactly one reason sentence, an
+ * "Idea" line (only when an idea sentence exists), at most one better
+ * alternative (its engine line is already capped at 3 moves by the
+ * template), a collapsed "More about this move" region with every other
+ * sentence (so nothing is lost), and the long engine line only inside a
+ * collapsed "Engine details" section.
  */
 function FeedbackBody(props: { sentences: Sentence[]; engineDetails: Sentence | null }) {
-  const [open, setOpen] = useState(false)
-  const alternative = props.sentences.find((s) => s.templateId === 'engine.prefers') ?? null
-  const idea = props.sentences.find((s) => s.provenance.kind === 'idea') ?? null
-  const reason = props.sentences.filter((s) => s !== alternative && s !== idea)
+  const slots = cardSlots(props.sentences)
   return (
     <>
       <div data-testid="feedback-text">
-        <p data-testid="feedback-reason">
-          <GlossaryText text={reason.map((s) => s.text).join(' ')} />
-        </p>
-        {idea && (
-          <p data-testid="feedback-idea">
-            <strong>Idea:</strong> <GlossaryText text={idea.text} />
+        {slots.book.length > 0 && (
+          <p className="muted" data-testid="feedback-book">
+            <GlossaryText text={slots.book.map((s) => s.text).join(' ')} />
           </p>
         )}
-        {alternative && (
-          <p data-testid="feedback-alternative">
-            <GlossaryText text={alternative.text} />
+        {slots.reason && (
+          <p className="feedback-reason" data-testid="feedback-reason">
+            <GlossaryText text={slots.reason.text} />
           </p>
+        )}
+        {slots.idea && (
+          <p data-testid="feedback-idea">
+            <strong>Idea:</strong> <GlossaryText text={slots.idea.text} />
+          </p>
+        )}
+        {slots.alternative && (
+          <p data-testid="feedback-alternative">
+            <GlossaryText text={slots.alternative.text} />
+          </p>
+        )}
+        {slots.more.length > 0 && (
+          <Disclosure label="More about this move" testId="feedback-more">
+            <ul className="feedback-more-list">
+              {slots.more.map((s, i) => (
+                <li key={i}>
+                  <GlossaryText text={s.text} />
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
         )}
       </div>
       {props.engineDetails && (
-        <div className="engine-details" data-testid="engine-details">
-          <button
-            type="button"
-            className="engine-details-toggle"
-            data-testid="engine-details-toggle"
-            aria-expanded={open}
-            aria-controls="engine-details-body"
-            onClick={() => setOpen(!open)}
-          >
-            Engine details
-          </button>
-          <div id="engine-details-body" role="region" aria-label="Engine details" data-testid="engine-details-body" hidden={!open}>
-            <p>{props.engineDetails.text}</p>
-          </div>
-        </div>
+        <Disclosure label="Engine details" testId="engine-details">
+          <p>{props.engineDetails.text}</p>
+        </Disclosure>
       )}
     </>
+  )
+}
+
+/** A collapsed-by-default section with a keyboard-operable toggle button (aria-expanded / aria-controls). */
+function Disclosure(props: { label: string; testId: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const bodyId = useId()
+  return (
+    <div className="disclosure" data-testid={props.testId}>
+      <button
+        type="button"
+        className="engine-details-toggle"
+        data-testid={`${props.testId}-toggle`}
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen(!open)}
+      >
+        {props.label}
+      </button>
+      <div id={bodyId} role="region" aria-label={props.label} data-testid={`${props.testId}-body`} hidden={!open}>
+        {props.children}
+      </div>
+    </div>
   )
 }
 
