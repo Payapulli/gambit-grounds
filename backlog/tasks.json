@@ -1115,7 +1115,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI on top of the T-222 session API; logic (determinism, staleness) is already owned and tested there.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "63020a3ce16226a8796b5e1e773356260a176265",
+        "notes": "independent-reviewer (Sonnet), first attempt: all 7 criteria met by code reading; T-223 nits (aria-haspopup dialog, press-outside e2e) fixed. Non-blocking: bot-turn sampling e2e can pass vacuously if the bot replies between samples; arrows draw under a pending promotion dialog."
+      },
+      "evidence": "At 63020a3 (PR #53). AC1-AC6: e2e/lines-box.spec.ts (4 tests, passed, real Stockfish): 3 rows with eval labels at the start and after a move; data-dimmed attribute on each row; row click plays the move and lines update; from the start position of a 2-move game a row click branches (move list drops e5); 1 best + 2 subtle SVG arrows, Arrows switch in the gear menu hides them and persists across reload; bot mode samples the box during Black's turn: 0 rows, 0 arrows; probe data-fen equals the shown position. Unit: src/board/linesView.test.ts (6 tests: evals from White's view, >50 cp dimming from the side to move, promotion, arrows orientation). T-223 nits: aria-haspopup=dialog and press-outside-closes e2e. AC7: scripts/verify.sh OK (715 tests), npm run test:e2e 111 passed / 6 skipped, LATENCY-TOP3 worst feedback 760 ms, bot reply 755 ms.",
       "acceptance": [
         "The engine-lines box at the top of the right column is titled as engine suggestions and shows, for the position on the board, up to 3 rows: eval (e.g. +0.4, M5, from White's view), first move, and the first few moves of the line; a quiet placeholder (no layout jump) while computing (e2e: start position and after a move show 3 rows with evals)",
         "A row more than 50 cp worse than the best for the side to move is dimmed (class/attribute) with its eval still shown; rows within 50 cp have normal styling (unit test of the view mapping; e2e checks the attribute exists on rows)",

@@ -522,6 +522,15 @@ export class GameSession {
     return this.topLinesCache.get(fen) ?? null
   }
 
+  /**
+   * Whether the top-3 lines of the shown position may be displayed now (T-224):
+   * a move may be played there and the bot is not to move or thinking. In bot
+   * mode nothing shows on the bot's turn.
+   */
+  topLinesVisible(): boolean {
+    return this.linesTarget() !== null
+  }
+
   /** Whether the top-3 lines of `fen` are cached, being searched, or neither. */
   topLinesState(fen: string): TopLinesState {
     if (this.topLinesCache.has(fen)) return 'ready'
