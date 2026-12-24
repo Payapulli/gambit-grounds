@@ -48,7 +48,7 @@ import { isCancelled, isEngineFailure, type Analysis, type AnalyseOptions, type 
 import { clampElo, DEFAULT_BOT_ELO, FALLBACK_ELO_RANGE, resolveEloRange, type EloRange } from '../engine/strength'
 import { viennaBook, type OpeningBook } from '../openings/book'
 import { explorerBook, theoryNote, type ExplorerBook, type TheoryMove } from '../openings/explorer'
-import { bookInfoFromReport, type BookInfo } from './classify'
+import { bookInfoFromReport, resolveScore, type BookInfo, type Eval } from './classify'
 import { bookFeedback, moveFeedback, needsTopMoves, openingLabel, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
 import type { BotMode } from './testMode'
@@ -359,6 +359,16 @@ export class GameSession {
     const error = this.fatal ?? this.analysisLane.error
     if (error) return { state: 'error', message: error }
     return { state: 'pending' }
+  }
+
+  /**
+   * Evaluation of the position `fen` (White's view) for the eval bar (T-216).
+   * Reads only the analyses cache that feedback and advance analysis already
+   * fill (no engine call); null when no result exists for that position.
+   */
+  evalFor(fen: string): Eval | null {
+    const a = this.analyses.get(fen)
+    return a ? resolveScore(fen, a.score) : null
   }
 
   /** The latest user move at or before the shown position (the one the panel describes). */
@@ -702,6 +712,7 @@ export class GameSession {
     this.engineOk(lane)
     this.analyses.set(fen, a)
     this.advanceFailed.delete(fen)
+    this.notify() // the eval bar reads the cache (T-216)
     return a
   }
 
