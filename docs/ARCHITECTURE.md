@@ -45,3 +45,30 @@ Single-user web app, kept simple.
 
 ## M2 note (supersedes the MVP wording on explanations)
 Board-fact explanations still use fixed sentence templates with provenance. Opening ideas and line notes are hand-authored, sourced data (see docs/milestones/M2-coach-brain.md and DECISIONS D17); there is still no runtime LLM text.
+
+## Ideas layer (T-209)
+Code in `src/ideas/`: `schema.ts` (types), `validate.ts` (validator, the executable definition of the format), `registry.ts` (detectors), `sanity.ts` (engine sanity logic), `citations.ts` (citation checker core). No opening content lives in code; T-209 itself adds none (fixtures under `src/ideas/fixtures/` are marked TEST-ONLY and are not opening content).
+
+### Data format: `data/ideas/<opening>.json`, `schemaVersion: 1`
+Top level: `{ schemaVersion: 1, opening, ideas: Idea[], lineNotes: LineNote[] }`. Unknown keys are rejected everywhere.
+- `Idea`: `id` (kebab-case, unique), `opening`, `variation` (string or null), `side` (`white` | `black`, whose plan it is), `detector` (`{ id, params }`, a registry key), `plan` (plain-English statement; must not go beyond the quotes), `onPlan` (`[{ san, note? }]`, at least one), `offPlan` (`[{ san, note? }]`, may be empty), `sources` (`Source[]`), `examples` (`{ positive: [{ fen, origin }], negative: [{ fen, origin }] }`, at least one of each; `origin` says where the position comes from).
+- `LineNote`: `id`, `opening`, `variation`, `moves` (SAN from the initial position), `fen` (where the note is shown; `moves` must reach it), `nextMove` (SAN legal in `fen`, or null), `note`, `deviations` (`[{ san, note }]`: opponent replies legal after `nextMove`, only where the source says so; empty when `nextMove` is null), `sources`.
+- `Source`: `url`, `quote` (verbatim, at most 25 words), `accessed` (`YYYY-MM-DD`), `attribution`, `licence`, `supports` (`plan` | `offPlan` | `lineNote`).
+- Moves are concrete canonical chess.js SAN in version 1 (e.g. `O-O`, not `0-0`); "patterns" beyond single moves would be a schema version 2.
+
+### Validator rules (`validateIdeasFile`, unit tested in `validate.test.ts`, one rejection fixture per rule in `fixtures/invalid.ts`)
+- Every idea has a source, and at least one that supports `plan`; a non-empty `offPlan` needs a source that supports `offPlan`; every line note needs a source that supports `lineNote`.
+- Source URLs: https only, no credentials or port. Allowed: `*.wikipedia.org` only with `oldid=<digits>` (revision permalink); `lichess.org` `/opening` and `/study/<id>` pages; `chess.com` `/article/` and `/openings/` pages. Everything else (blogs, forums, member pages, other hosts) is rejected.
+- Quotes are non-empty and at most 25 whitespace-separated words; `accessed` is a real date; attribution and licence are non-empty.
+- The detector id is in the registry, its params pass the detector's own check, it fires on every positive example and on no negative example.
+- Every positive example allows at least one on-plan move; every on-plan and off-plan move is legal canonical SAN in at least one positive example; no move is both.
+- `data/ideas/*.json` files are validated by `src/ideas/data.test.ts` (part of `npm test`).
+
+### Detector registry (`src/ideas/registry.ts`)
+Plain code keyed by id; board facts only, no theory; each detector checks its params and is unit tested on positions reached by legal moves with chess.js (`registry.test.ts`). Version 1 detectors: `castled` (`color`, `wing`: king and rook stand where castling puts them; a board shape that cannot tell castling from walking there), `can-castle` (`color`, `wing`: that side to move and castling is legal now), `pawn-structure` (`color`, `present[]`, `absent[]` squares), `half-open-file` (`color`, `file`: no own pawn, at least one opponent pawn), `all-of` (`detectors[]`: every listed detector fires). New detectors are added with tests; data files reference them by id.
+
+### Engine sanity harness (`npm run ideas:sanity`)
+`e2e/ideas-sanity.spec.ts`, real Stockfish worker in Chromium (same approach as `e2e/stability.spec.ts`), off unless `IDEAS_SANITY=1`. For every idea in `data/ideas/*.json` plus the TEST-ONLY sample fixture, for every positive example and every on-plan move legal there: analyse the example and the position after the move at `SANITY_BUDGET = { depth: 18, maxTimeMs: 20000 }` (Clear Hash before each search); loss = best score minus score after the move, mover's view (mates map beyond any cp). Pass if loss <= 50 cp, or the move is the engine's best move; a search stopped by the cap before depth 18, or with no score, fails. A second test runs a TEST-ONLY negative control (an on-plan move that loses the queen) and requires the harness to fail it. The output prints the setting and one PASS/FAIL line per move for task evidence. Pure logic is unit tested in `sanity.test.ts`.
+
+### Citation check (`npm run check:citations`)
+`scripts/check-citations.ts` (run by Node with type stripping; core in `src/ideas/citations.ts`). Collects every object with string `url` and `quote` fields from all JSON under `data/` (ideas now, glossary later), fetches each URL once (https on the allowed hosts only; a generic User-Agent, no personal details), and checks the quote occurs in the page text after normalising both sides: tags removed (script, style and comments dropped), HTML entities decoded, whitespace runs (including no-break spaces) collapsed, invisible characters (soft hyphen, zero-width) dropped. Case, punctuation and typographic quotes must match exactly. Prints PASS/FAIL per quote and a summary; exits 1 on any FAIL or unreadable data file. Fetched text is data only. Unit tests use a local TEST-ONLY page and an injected fetcher (no network).

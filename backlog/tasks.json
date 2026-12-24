@@ -575,8 +575,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Architecture of the ideas layer and the anti-fabrication machinery every later ideas task relies on.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-209-ideas-schema",
       "acceptance": [
         "Versioned schema for data/ideas/<opening>.json documented in docs/ARCHITECTURE.md: id, opening/variation, side, detector id + params, plan statement, on-plan moves/patterns, off-plan patterns, sources [{url, quote (max 25 words), accessed, attribution, licence, supports: plan | offPlan | lineNote}], positive and negative example FENs, line notes",
         "Validator unit tests reject (one fixture each): an idea without a source; a quote over 25 words; a Wikipedia URL without oldid=; a URL outside the allowed list (Wikipedia, lichess.org opening/study pages, chess.com /article/ and /openings/); an off-plan list with no source marked supports offPlan; a missing positive or negative example; an unknown detector id",
@@ -585,9 +585,17 @@
         "Engine sanity harness (`npm run ideas:sanity`, real engine): for every idea's positive examples each on-plan move is no worse than 50 cp below the best move at a fixed setting recorded in the test; fails otherwise; runs on a sample idea fixture",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh: verify OK, 28 test files, 495 tests passed (2026-12-24)",
+        "npm run ideas:sanity (real engine, depth 18, 50 cp): sample 1 PASS (loss -9 cp); negative control Qg4 FAIL (905 cp) as required; 2 e2e passed",
+        "PR #32; independent-reviewer (Opus) checked all 6 criteria by reading the diff: one validator fixture per rule, offline citation tests, registry tests on chess.js-derived positions"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "741ea65affe5d3cb3635ae0a6cb94c8d04a30479",
+        "notes": "Non-blocking follow-ups: validator should check example side-to-move matches idea side (before T-210 data); sanity judgeTarget should fail on missing score/depth<18 before best-move shortcut; check-citations should not follow redirects off allowed hosts."
+      }
     },
     {
       "id": "T-210",
