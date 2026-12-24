@@ -91,6 +91,16 @@ describe('bundled snapshots', () => {
     }
   })
 
+  it('have a SOURCE.json with database, licence note, fetch date and per-tree filters matching the data', () => {
+    const src = JSON.parse(readFileSync(join(process.cwd(), 'data/raw/explorer/SOURCE.json'), 'utf8'))
+    expect(src.database).toBe('masters')
+    expect(src.licence).toMatch(/CC0/)
+    expect(src.fetched).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    const [vienna, kid] = explorerBook.snapshots
+    expect(src.trees['masters-vienna.json']).toMatchObject({ min_games: vienna.min_games, min_share: vienna.min_share, max_ply: vienna.max_ply })
+    expect(src.trees['masters-kid.json']).toMatchObject({ min_games: kid.min_games, min_share: kid.min_share, max_ply: kid.max_ply })
+  })
+
   it('stay under 2 MB per tree', () => {
     for (const f of ['masters-vienna.json', 'masters-kid.json']) {
       expect(statSync(join(process.cwd(), 'data/raw/explorer', f)).size).toBeLessThan(2 * 1024 * 1024)
