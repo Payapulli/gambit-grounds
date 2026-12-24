@@ -112,7 +112,7 @@ export function openingLabel(name: string | null): string {
 
 /** Feedback for a move that keeps the game in book (no engine needed). */
 export function bookFeedback(playedSan: string, book: BookInfo, position?: MovePosition): MoveFeedback {
-  const facts: Fact[] = [{ kind: 'book', name: book.name }]
+  const facts: Fact[] = bookFacts(book, playedSan)
   if (position) facts.push(...moveFacts(position.fenBefore, position.move, position.previous))
   // No engine data for a book move: the plan tag can only use soft off-plan wording.
   const plan = position ? planTag(position.fenBefore, position.move, null) : null
@@ -128,7 +128,7 @@ export function bookFeedback(playedSan: string, book: BookInfo, position?: MoveP
 }
 
 function notEvaluated(input: FeedbackInput): MoveFeedback {
-  const facts: Fact[] = [...bookFacts(input.book), ...moveFacts(input.fenBefore, input.move, input.previous), { kind: 'not-evaluated' }]
+  const facts: Fact[] = [...bookFacts(input.book, input.playedSan), ...moveFacts(input.fenBefore, input.move, input.previous), { kind: 'not-evaluated' }]
   const plan = planTag(input.fenBefore, input.move, null)
   return { kind: 'not-evaluated', playedSan: input.playedSan, book: input.book, ...withPlan(composeExplanation(facts), plan) }
 }

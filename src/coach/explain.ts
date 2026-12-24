@@ -26,6 +26,8 @@ export type Fact =
   | { kind: 'book'; name: string | null }
   | { kind: 'left-book'; bookMoves: string[] }
   | { kind: 'no-book-data' }
+  | { kind: 'theory-played'; percent: number; database: string }
+  | { kind: 'theory-deviation'; theoryMove: string; percent: number; played: string; database: string }
   | DetectorFact
   | { kind: 'no-pattern' }
   | { kind: 'allows-mate'; moves: number; mateMove: string | null }
@@ -80,8 +82,17 @@ export interface MoveExplanation extends Composed {
 const BAD: ReadonlySet<MoveClass> = new Set(['inaccuracy', 'mistake', 'blunder'])
 
 /** Book facts for a move's BookInfo. */
-export function bookFacts(book: BookInfo): Fact[] {
-  if (book.status === 'in-book') return [{ kind: 'book', name: book.name }]
+export function bookFacts(book: BookInfo, playedSan?: string): Fact[] {
+  const th = book.theory
+  if (book.status === 'in-book') {
+    const facts: Fact[] = [{ kind: 'book', name: book.name }]
+    if (th && th.playedPercent !== null) facts.push({ kind: 'theory-played', percent: th.playedPercent, database: th.database })
+    return facts
+  }
+  if (th && th.playedPercent !== null) return [{ kind: 'theory-played', percent: th.playedPercent, database: th.database }]
+  if (th && playedSan) {
+    return [{ kind: 'theory-deviation', theoryMove: th.top.san, percent: th.top.percent, played: playedSan, database: th.database }]
+  }
   if (book.status === 'left-book' && book.bookMoves.length > 0) {
     return [{ kind: 'left-book', bookMoves: book.bookMoves }, { kind: 'no-book-data' }]
   }
@@ -150,6 +161,18 @@ export function composeExplanation(facts: readonly Fact[]): Composed {
         break
       case 'left-book':
         book.push(sentence('book.left', { bookMoves: f.bookMoves }, { kind: 'explorer', ref: 'book.bookMoves' }))
+        break
+      case 'theory-played':
+        book.push(sentence('book.share', { percent: f.percent, database: f.database }, { kind: 'explorer', ref: 'explorer.move.percent' }))
+        break
+      case 'theory-deviation':
+        book.push(
+          sentence(
+            'book.deviation',
+            { theoryMove: f.theoryMove, percent: f.percent, played: f.played, database: f.database },
+            { kind: 'explorer', ref: 'explorer.top.percent' },
+          ),
+        )
         break
       case 'no-book-data':
         book.push(sentence('book.none', {}, { kind: 'explorer', ref: 'book.status' }))
@@ -226,7 +249,7 @@ export function explainMove(input: MoveExplanationInput): MoveExplanation {
   const played = chess.move(input.move) // throws on an illegal move
   const fenAfter = played.after
   const label = classify(before.eval, after.eval, mover, book)
-  const facts: Fact[] = [...bookFacts(book), ...moveFacts(fenBefore, input.move, input.previous)]
+  const facts: Fact[] = [...bookFacts(book, played.san), ...moveFacts(fenBefore, input.move, input.previous)]
 
   const best = before.bestMove
   const playedIsBest = best !== null && best.uci === played.lan

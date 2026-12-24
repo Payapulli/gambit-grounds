@@ -66,6 +66,9 @@ const TEMPLATES = {
   // ---- book data (explorer) -------------------------------------------------
   'book.in': (i: { name: string | null }) => (i.name ? `Book move: ${i.name}.` : 'Book move.'),
   'book.left': (i: { bookMoves: readonly string[] }) => `Out of book (book moves here: ${i.bookMoves.join(', ')}).`,
+  'book.share': (i: { percent: number; database: string }) => `Played in ${i.percent}% of ${i.database} games.`,
+  'book.deviation': (i: { theoryMove: string; percent: number; played: string; database: string }) =>
+    `Theory continues ${i.theoryMove} (played in ${i.percent}% of ${i.database} games); you played ${i.played}.`,
   'book.none': () => 'No book data for this line.',
 
   // ---- what the move does (detectors) --------------------------------------

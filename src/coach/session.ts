@@ -47,6 +47,7 @@ import { Game, type Color, type MoveInput, type MoveRecord, type PromotionPiece 
 import { isCancelled, isEngineFailure, type Analysis, type AnalyseOptions, type BotMove, type Budget } from '../engine/engine'
 import { clampElo, DEFAULT_BOT_ELO, FALLBACK_ELO_RANGE, resolveEloRange, type EloRange } from '../engine/strength'
 import { viennaBook, type OpeningBook } from '../openings/book'
+import { explorerBook, theoryNote, type ExplorerBook, type TheoryMove } from '../openings/explorer'
 import { bookInfoFromReport, type BookInfo } from './classify'
 import { bookFeedback, moveFeedback, needsTopMoves, openingLabel, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
@@ -106,6 +107,21 @@ export type BotStatus =
   | { kind: 'script-finished' }
   | { kind: 'error'; message: string }
 
+/**
+ * Pick a theory move weighted by games played; `r` is in [0, 1). Deterministic
+ * for a given `r`, so a seeded rng gives a reproducible reply. Moves are
+ * ordered most played first.
+ */
+export function pickTheoryMove(moves: readonly TheoryMove[], r: number): string {
+  const total = moves.reduce((s, m) => s + m.games, 0)
+  let x = Math.min(Math.max(r, 0), 0.999999999) * total
+  for (const m of moves) {
+    if (x < m.games) return m.san
+    x -= m.games
+  }
+  return moves[0].san
+}
+
 export type BookStatus = { kind: 'start' } | { kind: 'book'; name: string } | { kind: 'none' }
 
 export interface SessionOptions {
@@ -120,6 +136,8 @@ export interface SessionOptions {
   createBotEngine?: () => CoachEngine
   mode?: BotMode
   book?: OpeningBook
+  /** Explorer snapshot used for theory frequencies and deeper bot book replies (default: the bundled one). */
+  explorer?: ExplorerBook
   /** Random source for choosing among book moves (0 <= x < 1). */
   rng?: () => number
   sleep?: (ms: number) => Promise<void>
@@ -184,6 +202,7 @@ export class GameSession {
   /** Slider range: the recorded fallback until an engine reports its UCI_Elo range (T-203). */
   private eloRangeValue: EloRange = FALLBACK_ELO_RANGE
   private readonly book: OpeningBook
+  private readonly explorer: ExplorerBook
   private readonly rng: () => number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly analysisBudget: Budget
@@ -210,6 +229,7 @@ export class GameSession {
   constructor(options: SessionOptions) {
     this.mode = options.mode ?? { kind: 'engine' }
     this.book = options.book ?? viennaBook
+    this.explorer = options.explorer ?? explorerBook
     this.rng = options.rng ?? Math.random
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
     this.analysisBudget = options.analysisBudget ?? ANALYSIS_BUDGET
@@ -709,7 +729,9 @@ export class GameSession {
 
   private bookInfo(m: MoveRecord): BookInfo {
     const report = this.book.reportMove(m.before, { from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined })
-    return bookInfoFromReport(report) ?? { status: 'no-book-data', name: null, bookMoves: [] }
+    const info = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    // Theory frequency from the explorer snapshot (T-206); never changes the status or label.
+    return { ...info, theory: theoryNote(m.before, m.san, this.explorer) }
   }
 
   private async computeFeedback(epoch: number, lane: Lane, ply: number, m: MoveRecord, previous?: MoveRecord): Promise<boolean> {
@@ -749,8 +771,13 @@ export class GameSession {
       if (this.mode.delayMs > 0) await this.guarded(epoch, this.sleep(this.mode.delayMs))
       move = this.mode.moves[index]
     } else {
+      const theory = this.explorer.lookup(fen)
       const inBook = this.book.lookup(fen)
-      if (inBook.inBook && inBook.bookMoves.length > 0) {
+      if (theory.inTree && theory.moves.length > 0) {
+        // Deeper theory (T-206): a move chosen from the snapshot, weighted by games played.
+        move = pickTheoryMove(theory.moves, this.rng())
+        if (this.bookReplyDelayMs > 0) await this.guarded(epoch, this.sleep(this.bookReplyDelayMs))
+      } else if (inBook.inBook && inBook.bookMoves.length > 0) {
         const i = Math.min(inBook.bookMoves.length - 1, Math.floor(this.rng() * inBook.bookMoves.length))
         move = inBook.bookMoves[i]
         // Pacing (D21): an undo / new game during the pause drops the reply.
