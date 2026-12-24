@@ -915,8 +915,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Multi-component async orchestration in GameSession (epochs, two engine lanes, feedback/advance caches); stale bot moves or feedback after a branch are subtle race bugs.",
-      "status": "todo",
-      "branch": "task/T-217-branch-from-earlier",
+      "status": "in_progress",
+      "branch": "task/T-217-branch-from-earlier-v2",
       "acceptance": [
         "Game/session logic: when an earlier position is shown and the side to move there may move (user's colour with bot on; either side in manual mode after T-218), a legal move truncates every later move and continues the game from there; unit tests in src/coach/session.test.ts (and game tests if Game changes) cover: branch mid-game, branch at the very start (ply 0), branch while the bot is thinking, branch while analysis is in flight",
       "A bot reply, feedback or analysis/eval belonging to the discarded line that arrives after the branch is ignored: no stale move appended, no stale feedback label or eval shown for the new line (unit tests with delayed fake engines and e2e with ?testBot&testBotDelayMs)",

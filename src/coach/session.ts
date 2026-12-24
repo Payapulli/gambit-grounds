@@ -23,11 +23,22 @@
  * 3. If it is the user's turn: analyse the current position in advance, so
  *    the feedback for the next user move only needs one more search.
  *
- * Staleness: every undo / jump / resign / new game bumps `epoch` and cancels
- * the engine. Every await is followed by an epoch check, so a bot move or
- * feedback computed for an earlier state is never applied. Analyses are
- * cached by FEN (an analysis of a position does not go stale); a failed
- * analysis is not cached, so a later request analyses the position again.
+ * Staleness: every undo / resign / new game / branch bumps `epoch` and
+ * cancels the engines (a jump only changes the view; work goes on). Every
+ * await is followed by an epoch check, so a bot move, feedback or analysis
+ * requested for an earlier state is never applied. Analyses are cached by FEN
+ * (an analysis of a position does not go stale; the eval bar reads them by
+ * the FEN of the shown position); a failed analysis is not cached, so a later
+ * request analyses the position again. Feedback is cached under a key made of
+ * everything it is computed from (ply, position before, previous move, move),
+ * so a cached entry is never shown for a different move; entries for moves
+ * that are no longer in the history are dropped.
+ *
+ * Branching (T-217, D42): while an earlier position is shown, a move by a
+ * side the user may move there (`canMoveAt`) truncates every later move and
+ * continues the game from there (like undo + move). It bumps the epoch, so a
+ * bot reply, feedback or analysis of the discarded line that arrives later is
+ * dropped; the view follows the new move to the live end.
  *
  * Engine failures (T-202): a worker crash, load failure or watchdog timeout
  * shows an engine error, drops the failed engine (of that lane) and retries
@@ -40,8 +51,9 @@
  * the automatic retries are used up (the next user action retries).
  *
  * Undo (T-103 follow-up): takes back the user's last move and the bot's
- * reply to it, so it is the user's turn again. Resign resigns for the
- * user's colour.
+ * reply to it, so it is the user's turn again. While an earlier position is
+ * shown it still acts on the live end of the game, and the view goes to the
+ * new end (D42). Resign resigns for the user's colour.
  */
 import { Game, type Color, type MoveInput, type MoveRecord, type PromotionPiece } from '../chess/game'
 import { isCancelled, isEngineFailure, type Analysis, type AnalyseOptions, type BotMove, type Budget } from '../engine/engine'
@@ -157,8 +169,18 @@ class StaleError extends Error {
   }
 }
 
-function moveKey(ply: number, m: MoveRecord): string {
-  return `${ply}|${m.before}|${m.lan}`
+/**
+ * Feedback cache key (T-217): everything the feedback of a move is computed
+ * from (its ply, the position before it, the previous move and the move
+ * itself), so an entry can never describe a different move of another line.
+ */
+function moveKey(ply: number, m: MoveRecord, previous: MoveRecord | undefined): string {
+  return `${ply}|${m.before}|${previous?.lan ?? '-'}|${m.lan}`
+}
+
+/** Feedback key of the move at `ply` (1-based) in `moves`. */
+function keyAt(moves: readonly MoveRecord[], ply: number): string {
+  return moveKey(ply, moves[ply - 1], ply >= 2 ? moves[ply - 2] : undefined)
 }
 
 function uciToInput(uci: string): MoveInput {
@@ -303,8 +325,38 @@ export class GameSession {
     return this.gameRef.ply === this.gameRef.length
   }
 
+  /** The user may move at the live end of the game (the latest position is shown and it is a user side's turn). */
   canUserMove(): boolean {
-    return this.atLatest() && !this.gameRef.status().over && this.isUserColor(this.gameRef.turn())
+    return this.atLatest() && this.canMoveAt(this.gameRef.length)
+  }
+
+  /**
+   * Whether moves at an earlier (not the latest) position are allowed: with
+   * the bot and coach on (T-217). Two-player test mode (`?testBot=off`) keeps
+   * earlier positions read-only. T-218's manual mode enables it here too.
+   */
+  private canBranch(): boolean {
+    return this.coaching
+  }
+
+  /**
+   * The one rule for "may a move be played at position `ply`" (0 = start,
+   * up to the history length), for the live end and earlier positions alike
+   * (T-217, D42). The side to move at `ply` must be a side the user plays
+   * (with the bot on: the user's colour; `isUserColor` covers modes where the
+   * user plays both sides) and the game must not be over there. At an earlier
+   * position it also needs `canBranch()`; such a move truncates every later
+   * move. A bot-to-move earlier position stays read-only.
+   */
+  canMoveAt(ply: number): boolean {
+    const g = this.gameRef
+    if (!Number.isInteger(ply) || ply < 0 || ply > g.length) return false
+    if (ply < g.length && !this.canBranch()) return false
+    // The position at `ply`: the shown one, the live end, or (earlier in the
+    // history) a position play went on from, so not a finished one.
+    const at = ply === g.ply ? g : ply === g.length ? g.latest() : null
+    if (at) return !at.status().over && this.isUserColor(at.turn())
+    return this.isUserColor(g.moves()[ply].color)
   }
 
   canUndo(): boolean {
@@ -351,9 +403,10 @@ export class GameSession {
   /** Feedback for the move at `ply` (1-based); null if it is not a user move or there is no coach. */
   feedbackFor(ply: number): FeedbackState | null {
     if (!this.coaching) return null
-    const m = this.gameRef.moves()[ply - 1]
+    const moves = this.gameRef.moves()
+    const m = moves[ply - 1]
     if (!m || !this.isUserColor(m.color)) return null
-    const fb = this.feedback.get(moveKey(ply, m))
+    const fb = this.feedback.get(keyAt(moves, ply))
     if (fb) return { state: 'ready', feedback: fb }
     // Only a failure of the engine that computes feedback (or a fatal error) affects it.
     const error = this.fatal ?? this.analysisLane.error
@@ -406,21 +459,32 @@ export class GameSession {
 
   // ---- user actions --------------------------------------------------------
 
-  /** Play the user's move. Returns the move, or null if it is not the user's turn or illegal. */
+  /**
+   * Play the user's move at the shown position. Returns the move, or null if
+   * no move may be played there (`canMoveAt`) or it is illegal (then nothing
+   * changes). At an earlier position the move branches (T-217): every later
+   * move is discarded, all work of the old line becomes stale, and the view
+   * moves to the new live end.
+   */
   userMove(input: MoveInput | string): MoveRecord | null {
-    if (!this.canUserMove()) return null
-    const rec = this.gameRef.move(input)
+    const g = this.gameRef
+    if (!this.canMoveAt(g.ply)) return null
+    const branching = g.ply < g.length
+    const rec = g.move(input) // truncates the later moves; an illegal move changes nothing
     if (!rec) return null
+    if (branching) {
+      // Drop the old line: results requested for it are ignored from here on.
+      this.invalidate()
+      this.scriptFinished = false
+      this.pruneFeedback()
+    }
     if (this.coaching) {
       // A book move needs no engine: show its feedback at once.
       const info = this.bookInfo(rec)
       if (info.status === 'in-book') {
-        const moves = this.gameRef.moves()
+        const moves = g.moves()
         const previous = moves.length >= 2 ? moves[moves.length - 2] : undefined
-        this.feedback.set(
-          moveKey(this.gameRef.ply, rec),
-          bookFeedback(rec.san, info, { fenBefore: rec.before, move: rec.san, previous }),
-        )
+        this.feedback.set(keyAt(moves, g.ply), bookFeedback(rec.san, info, { fenBefore: rec.before, move: rec.san, previous }))
       }
     }
     this.changed()
@@ -553,7 +617,8 @@ export class GameSession {
   }
 
   private pruneFeedback(): void {
-    const keep = new Set(this.gameRef.moves().map((m, i) => moveKey(i + 1, m)))
+    const moves = this.gameRef.moves()
+    const keep = new Set(moves.map((_, i) => keyAt(moves, i + 1)))
     for (const k of [...this.feedback.keys()]) if (!keep.has(k)) this.feedback.delete(k)
   }
 
@@ -657,7 +722,7 @@ export class GameSession {
     const moves = this.gameRef.moves()
     for (let i = 0; i < moves.length; i++) {
       const m = moves[i]
-      if (this.isUserColor(m.color) && !this.feedback.has(moveKey(i + 1, m))) {
+      if (this.isUserColor(m.color) && !this.feedback.has(keyAt(moves, i + 1))) {
         const previous = i > 0 ? moves[i - 1] : undefined
         return (epoch) => this.computeFeedback(epoch, lane, i + 1, m, previous)
       }
@@ -760,7 +825,7 @@ export class GameSession {
       fb = moveFeedback(input)
     }
     if (epoch !== this.epoch) throw new StaleError()
-    this.feedback.set(moveKey(ply, m), fb)
+    this.feedback.set(moveKey(ply, m, previous), fb)
     this.notify()
     return true
   }
