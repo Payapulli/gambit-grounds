@@ -21,3 +21,10 @@ Chess.com import, accounts, spaced repetition, hosting, mobile polish, sound.
 ## Constraints added after review
 - Engine move time budget: bot replies in under 3 s on a typical laptop; analysis feedback under 2 s per move.
 - Stockfish is GPL-3: keep it as a separately loaded dependency, record the licence in docs/ARCHITECTURE.md, and keep this repo's licence compatible.
+
+## Amendment 2026-12-24 (owner): free play
+- A new game always starts from the standard starting position, either colour. The user may play any legal opening; nothing steers or forces the Vienna.
+- Book data exists only for the Vienna for now (the book is data, so more openings can be added later). Inside Vienna lines: show the book label and name. Outside any known book line: show "no book data for this line" (neutral, never a mistake) and classify moves by engine evaluation only.
+- Leaving a Vienna line for a different reasonable move is "out of book", not a mistake; only the engine decides good / inaccuracy / mistake / blunder.
+- Acceptance: e2e test plays 1.d4 (non-Vienna) and sees a neutral no-book message plus engine-based feedback; e2e test plays a Vienna line and sees the book label; a Vienna deviation shows the book move without calling the deviation an error unless the engine says so.
+- Licence: GPL-3.
