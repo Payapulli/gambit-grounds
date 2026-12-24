@@ -254,7 +254,7 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Multi-component orchestration (UI, engine worker, book, classifier) with async races on undo/new game.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-107-game-loop",
       "acceptance": [
         "Playing as White or Black, the bot replies automatically after each user move; when in book the bot may play a book move, otherwise the engine at the chosen strength",
@@ -284,7 +284,9 @@
       "attempts": 1,
       "pr": 21,
       "review": {
-        "verdict": "pending"
+        "verdict": "APPROVE",
+        "sha": "259471d1cfeaf6c3933cf40f91e47d64f4586e0f",
+        "notes": "PR #21 review APPROVE by independent-reviewer (Opus) at 259471d (code from a1193b8; 259471d touches only backlog/docs); CI verify pass. The earlier branch review (Opus) was also APPROVE at a1193b8. Non-blocking follow-ups: the real-engine stale-move e2e test clicks Undo before the bot search starts (moved to T-108 as an AC; unit tests already cover it); engine errors persist until New game; a null analysis is cached per FEN; the label is kept when mate claims are dropped on a shallower search; the watchdog grace is a fixed movetime + 5 s; unused promotion.txt recording committed (header corrected); ?testBot ships in production builds (gate before any public deploy); session ELO range fixed vs engine-reported range; bot reply waits for feedback (~2.1 s worst case)."
       }
     },
     {
@@ -309,6 +311,7 @@
         "Screenshots saved under docs/screenshots/: main screen, and one each for book, good, inaccuracy, mistake and blunder feedback; README.md (or a docs/screenshots/README.md) lists them with a one-line caption each, ready to link from docs/BRIEFING.md",
         "Playwright timing check on the finished app: bot reply under 3 s and feedback under 2 s per move across the scripted game, asserted in the test, with measured numbers recorded as evidence",
         "Starting the app with `npm start` from a clean checkout (after `npm install --ignore-scripts`) and opening the printed URL shows the board, verified by a Playwright run against that server; exact command recorded for docs/BRIEFING.md",
+        "T-107 review follow-up: a real-engine e2e test clicks Undo/New game while the bot's own search is in flight (after the feedback label appears, before the bot's move lands) and asserts no stale bot move is applied",
         "`npm run test:e2e` passes locally; command and summary recorded as evidence; scripts/verify.sh exits 0; PR CI green"
       ],
       "evidence": [],
