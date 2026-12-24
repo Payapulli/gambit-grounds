@@ -22,6 +22,22 @@
  *    testMode.ts.)
  * 3. If it is the user's turn: analyse the current position in advance, so
  *    the feedback for the next user move only needs one more search.
+ * 4. Top-3 engine lines (T-222, only with `topLines: true`, which the app
+ *    passes): a MultiPV 3 search of the SHOWN position at TOP_LINES_BUDGET,
+ *    cached by FEN, when a move may be played there (`canMoveAt`: in bot
+ *    mode the user's turn, in manual mode either side) and the bot is not to
+ *    move at the live end. It runs on the analysis lane, LAST: only when
+ *    there is no feedback, (one-lane) bot move or advance analysis to do, so
+ *    it never runs before them. When such work appears while a top-3 search
+ *    is running (a user move, a bot reply, a view change to another
+ *    position), the search is stopped at once (`preemptLines`, engine
+ *    `cancel()` = UCI `stop`, measured about 20 ms in the browser) and the
+ *    loop goes on with that work; the partial search is thrown away and a
+ *    later request searches again from scratch (Clear Hash, node/depth
+ *    budget: the same result). The bot lane is never used for it. A result
+ *    is applied only if its epoch is still current and its position is still
+ *    the one wanted (shown), so results of a discarded line or another
+ *    position are ignored (D42/D43 epoch rule). See docs/DECISIONS.md D44.
  *
  * Staleness: every undo / resign / new game / branch bumps `epoch` and
  * cancels the engines (a jump only changes the view; work goes on). Every
@@ -75,6 +91,7 @@ import { bookInfoFromReport, resolveScore, type BookInfo, type Eval } from './cl
 import { bookFeedback, moveFeedback, needsTopMoves, openingLabel, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
 import type { BotMode } from './testMode'
+import { TOP_LINES_COUNT, topLinesResult, type TopLinesResult } from './topLines'
 
 /** The engine operations the session needs (src/engine/engine.ts `Engine`). */
 export interface CoachEngine {
@@ -101,6 +118,16 @@ export interface CoachEngine {
 export const ANALYSIS_BUDGET: Budget = { depth: 18, maxTimeMs: 1500 }
 /** The bot's move search (strength-limited; not used for labels). */
 export const BOT_BUDGET: Budget = { movetimeMs: 700 }
+/**
+ * Top-3 engine lines (T-222, docs/DECISIONS.md D44): MultiPV 3 (TOP_LINES_COUNT)
+ * to depth 16, capped at 1.5 million nodes, no time limit, with Clear Hash
+ * before the search (as every analysis, D20). Both limits count work, not
+ * time, so the same position gives the same lines on any machine and load.
+ * Measured in Chromium: depth 16 took 0.24 to 1.0 s (at most about 1.0
+ * million nodes) on 12 opening/middlegame positions; the node cap bounds a
+ * slow position at about 1.5 s. Not used for labels.
+ */
+export const TOP_LINES_BUDGET: Budget = { depth: 16, nodes: 1_500_000 }
 /**
  * Pause before a book reply in the app (T-215, D21): the same as the bot's
  * search time (BOT_BUDGET), so replies take about as long in book as out of
@@ -174,7 +201,14 @@ export interface SessionOptions {
   bookReplyDelayMs?: number
   /** Whether the bot replies (default true). False starts in manual mode (T-218). */
   botReplies?: boolean
+  /** Run top-3 engine line searches (T-222; default false, the app passes true). */
+  topLines?: boolean
+  /** Budget of the top-3 search (default TOP_LINES_BUDGET). */
+  topLinesBudget?: Budget
 }
+
+/** Top-3 lines status of a position (T-222). */
+export type TopLinesState = 'ready' | 'searching' | 'none'
 
 /** Thrown inside the loop when the state changed during an await. */
 class StaleError extends Error {
@@ -225,6 +259,8 @@ interface Lane {
   error: string | null
   /** Loops of this lane currently waiting for a retry delay. */
   retryWaits: number
+  /** FEN of the top-3 search this lane is running (T-222), else null. */
+  linesFen: string | null
 }
 
 /** How a recoverable engine error is being dealt with (for the UI). */
@@ -254,6 +290,12 @@ export class GameSession {
   private topMovesCache = new Map<string, readonly string[]>()
   /** Positions whose advance analysis failed: not analysed in advance again (feedback still retries them). */
   private advanceFailed = new Set<string>()
+  private readonly topLinesOn: boolean
+  private readonly topLinesBudget: Budget
+  /** Top-3 lines by FEN (T-222). Only complete results are cached. */
+  private topLinesCache = new Map<string, TopLinesResult>()
+  /** Positions whose top-3 search gave no complete result: not searched again until New game. */
+  private linesFailed = new Set<string>()
   private epoch = 0
   /** An error the session does not recover from by itself (New game clears it). */
   private fatal: string | null = null
@@ -276,6 +318,8 @@ export class GameSession {
     this.retryDelaysMs = options.retryDelaysMs ?? ENGINE_RETRY_DELAYS_MS
     this.bookReplyDelayMs = Math.max(0, options.bookReplyDelayMs ?? 0)
     this.botOn = options.botReplies ?? true
+    this.topLinesOn = options.topLines ?? false
+    this.topLinesBudget = options.topLinesBudget ?? TOP_LINES_BUDGET
     const lane = (id: Lane['id'], create: () => CoachEngine): Lane => ({
       id,
       create,
@@ -284,6 +328,7 @@ export class GameSession {
       retries: 0,
       error: null,
       retryWaits: 0,
+      linesFen: null,
     })
     const bot = options.createBotEngine
     this.lanes = bot ? [lane('analysis', options.createEngine), lane('bot', bot)] : [lane('main', options.createEngine)]
@@ -453,6 +498,20 @@ export class GameSession {
     return a ? resolveScore(fen, a.score) : null
   }
 
+  /**
+   * Top-3 engine lines of `fen` (T-222): the cached result, or null when none
+   * exists yet. Reads the cache only (no engine call).
+   */
+  topLinesFor(fen: string): TopLinesResult | null {
+    return this.topLinesCache.get(fen) ?? null
+  }
+
+  /** Whether the top-3 lines of `fen` are cached, being searched, or neither. */
+  topLinesState(fen: string): TopLinesState {
+    if (this.topLinesCache.has(fen)) return 'ready'
+    return this.lanes.some((l) => l.linesFen === fen) ? 'searching' : 'none'
+  }
+
   /** The latest user move at or before the shown position (the one the panel describes). */
   feedbackPly(): number | null {
     if (!this.coaching) return null
@@ -601,6 +660,8 @@ export class GameSession {
     this.analyses.clear()
     this.topMovesCache.clear()
     this.advanceFailed.clear()
+    this.topLinesCache.clear()
+    this.linesFailed.clear()
     this.scriptFinished = false
     const hadError = this.error !== null
     this.fatal = null
@@ -681,6 +742,23 @@ export class GameSession {
       lane.runningEpoch = epoch
       void this.loop(lane, epoch)
     }
+    this.preemptLines()
+  }
+
+  /**
+   * Stop a running top-3 search (T-222) when it is no longer the work to do:
+   * feedback, a one-lane bot move or advance analysis is now waiting, or the
+   * position it searches is no longer the one wanted. The search's task sees
+   * the cancellation and the lane's loop goes on with the next task.
+   */
+  private preemptLines(): void {
+    const lane = this.analysisLane
+    const fen = lane.linesFen
+    if (fen === null || !lane.engine) return
+    const other = this.feedbackTask(lane) ?? (lane.id === 'main' ? this.botTask(lane) : null) ?? this.advanceTask(lane)
+    if (other === null && this.linesTarget() === fen) return
+    lane.linesFen = null
+    lane.engine.cancel()
   }
 
   private async loop(lane: Lane, epoch: number): Promise<void> {
@@ -764,7 +842,63 @@ export class GameSession {
       const bot = this.botTask(lane)
       if (bot) return bot
     }
-    return this.advanceTask(lane)
+    return this.advanceTask(lane) ?? this.linesTask(lane)
+  }
+
+  /**
+   * The position whose top-3 lines are wanted now (T-222), or null: the
+   * shown position, when a move may be played there (`canMoveAt`: a user
+   * side to move, game not over) and the bot is not to move at the live end
+   * (in bot mode nothing is searched for the bot's turn or while it thinks).
+   */
+  private linesTarget(): string | null {
+    if (!this.topLinesOn || !this.coaching) return null
+    const g = this.gameRef
+    if (!this.canMoveAt(g.ply)) return null
+    if (this.botOn && !this.scriptFinished) {
+      const live = this.atLatest() ? g : g.latest()
+      if (!live.status().over && live.turn() !== this.color) return null
+    }
+    return g.fen()
+  }
+
+  /** The top-3 search of the wanted position, when it is not cached yet. */
+  private linesTask(lane: Lane): Task | null {
+    const fen = this.linesTarget()
+    if (fen === null || this.topLinesCache.has(fen) || this.linesFailed.has(fen)) return null
+    return (epoch) => this.computeTopLines(epoch, lane, fen)
+  }
+
+  private async computeTopLines(epoch: number, lane: Lane, fen: string): Promise<boolean> {
+    const engine = this.getEngine(lane)
+    lane.linesFen = fen
+    this.notify()
+    let a: Analysis
+    try {
+      a = await engine.analyse(fen, this.topLinesBudget, { multiPv: TOP_LINES_COUNT })
+    } catch (e) {
+      // Undo / branch / new game / bot toggle: stale, whatever the error.
+      if (epoch !== this.epoch) throw new StaleError()
+      // Pre-empted by other work or a view change (preemptLines): go on.
+      if (isCancelled(e)) return true
+      if (isEngineFailure(e)) throw e
+      this.engineOk(lane) // the engine answered (e.g. "engine sent no score")
+      this.linesFailed.add(fen)
+      return true
+    } finally {
+      if (lane.linesFen === fen) lane.linesFen = null
+      this.notify()
+    }
+    if (epoch !== this.epoch) throw new StaleError()
+    this.engineOk(lane)
+    // A result for a position that is no longer the wanted one is ignored; it
+    // is searched again if that position is shown again.
+    if (this.linesTarget() !== fen) return true
+    const result = topLinesResult(fen, a)
+    if (result) this.topLinesCache.set(fen, result)
+    else this.linesFailed.add(fen)
+    this.notify()
+    return true
   }
 
   /** Feedback for the first user move that has none yet. */
