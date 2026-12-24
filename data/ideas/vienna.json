@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "opening": "Vienna Game",
+  "ideas": [
+    {
+      "id": "vienna-delayed-f4",
+      "opening": "Vienna Game",
+      "variation": null,
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
+          ]
+        }
+      },
+      "plan": "The original idea behind the Vienna Game was a delayed King's Gambit with f4.",
+      "onPlan": [{ "san": "f4" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "The original idea behind the Vienna Game was to play a delayed King's Gambit with f4",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984: 2...Nf6, Falkbeer Variation, before 3.f4)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nf3 Nc6 (position named in Wikipedia 'Vienna Game' oldid=1391574984, Other lines; no knight on c3)" },
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation; f4 already played)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-quiet-bc4-g3",
+      "opening": "Vienna Game",
+      "variation": null,
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["f1"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2", "g2"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
+          ]
+        }
+      },
+      "plan": "In modern play White often adopts a more quiet approach, such as 3.Bc4 or 3.g3.",
+      "onPlan": [{ "san": "Bc4" }, { "san": "g3" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "in modern play White often adopts a more quiet approach, such as by playing 3.Bc4 or 3.g3.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984: 3.Bc4 Stanley and 3.g3 Mieses are listed from here)" },
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 (Wikipedia 'Vienna Game' oldid=1391574984: 3.Bc4 and 3.g3 Paulsen are listed from here)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation; g3 already played)" },
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nf3 Nc6 (position named in Wikipedia 'Vienna Game' oldid=1391574984, Other lines; no knight on c3)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-falkbeer-d5",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation (2...Nf6 3.f4)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["f6"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["e5", "d7"] } }
+          ]
+        }
+      },
+      "plan": "Against 3.f4 Black usually replies with 3...d5, striking back in the center with a similar idea to the Falkbeer Countergambit.",
+      "onPlan": [{ "san": "d5" }],
+      "offPlan": [{ "san": "exf4", "note": "Black should not capture the pawn: 4.e5 forces Black to retreat with 4...Ng8." }],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "Black usually replies with 3...d5, striking back in the center with a similar idea to the Falkbeer Countergambit.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "Black should not capture the pawn as 3...exf4 4.e5 forces Black to retreat with 4...Ng8",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "offPlan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; White to move, f4 not played)" },
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Vienna Gambit with 2...Nc6; no knight on f6)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-breyer-h4-attack",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation, Breyer Variation (5...Be7)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "castled", "params": { "color": "white", "wing": "queen" } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e5", "h2"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c5"] } }
+          ]
+        }
+      },
+      "plan": "In the Breyer Variation (6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6) White often launches an attack on the kingside, most often playing 10.h4 (or a later h4).",
+      "onPlan": [{ "san": "h4" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "In the Breyer Variation, the most common line continues 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.0-0-0 Be6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "White then often launches an attack on the kingside, most often playing 10.h4 (or a later h4).",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r2qk2r/pp2bppp/2n1b3/2ppP3/5B2/2P2N2/PPP1Q1PP/2KR1B1R w kq - 4 10", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6 (Wikipedia 'Vienna Game' oldid=1391574984, Breyer Variation main line)" }
+        ],
+        "negative": [
+          { "fen": "r1bqk2r/pp2bppp/2n5/2ppP3/5B2/2P2N2/PPP1Q1PP/R3KB1R w KQkq - 2 9", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 (Wikipedia 'Vienna Game' oldid=1391574984, Breyer Variation main line; White not yet castled)" },
+          { "fen": "r2qk2r/pp2bppp/2n1b3/2ppP3/5B1P/2P2N2/PPP1Q1P1/2KR1B1R b kq - 0 10", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6 10.h4 (Wikipedia 'Vienna Game' oldid=1391574984, Breyer Variation main line; h4 already played)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-breyer-qa5-counterplay",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation, Breyer Variation (5...Be7)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "castled", "params": { "color": "white", "wing": "queen" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "q", "squares": ["d8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c5"] } }
+          ]
+        }
+      },
+      "plan": "In the Breyer Variation Black often attempts to counterattack on the queenside, frequently playing ...Qa5 at some point.",
+      "onPlan": [{ "san": "Qa5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "In the Breyer Variation, the most common line continues 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.0-0-0 Be6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "Black often attempts to counterattack on the queenside, frequently playing ...Qa5 at some point.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r2qk2r/pp2bppp/2n1b3/2ppP3/5B1P/2P2N2/PPP1Q1P1/2KR1B1R b kq - 0 10", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6 10.h4 (Wikipedia 'Vienna Game' oldid=1391574984, Breyer Variation main line diagram)" }
+        ],
+        "negative": [
+          { "fen": "r2qk2r/pp2bppp/2n1b3/2ppP3/5B2/2P2N2/PPP1Q1PP/2KR1B1R w kq - 4 10", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6 (Wikipedia 'Vienna Game' oldid=1391574984, Breyer Variation main line; White to move)" },
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation; not the Breyer structure)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-mieses-fianchetto",
+      "opening": "Vienna Game",
+      "variation": "Mieses Variation (2...Nf6 3.g3)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["f1"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["g3"] } }
+          ]
+        }
+      },
+      "plan": "In the Mieses Variation, 3.g3, a quiet continuation, White fianchettoes the king's bishop.",
+      "onPlan": [{ "san": "Bg2" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "The move 3.g3, the Mieses Variation, is a quiet continuation in which White fianchettoes the king's bishop",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "White often plays 4.Bg2 and 5.Nge2.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR w KQkq - 1 4", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 Bc5 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation: 3...Bc5, then White often plays 4.Bg2)" },
+          { "fen": "rnbqkb1r/ppp2ppp/8/3np3/8/2N3P1/PPPP1P1P/R1BQKBNR w KQkq - 0 5", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 d5 4.exd5 Nxd5 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation main line, before 5.Bg2)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation; Black to move)" },
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; g3 not played)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-gambit-nc6-f4",
+      "opening": "Vienna Game",
+      "variation": "Vienna Gambit (2...Nc6 3.f4)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["c6"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
+          ]
+        }
+      },
+      "plan": "With 2...Nc6 3.f4 White sacrifices a pawn to gain control of the center, with a similar idea to the King's Gambit.",
+      "onPlan": [{ "san": "f4" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "With 2...Nc6 3.f4, White sacrifices a pawn to gain control of the center, with a similar idea to the King's Gambit.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 (Wikipedia 'Vienna Game' oldid=1391574984, Vienna Gambit: 2...Nc6 3.f4)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; no knight on c6)" },
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Vienna Gambit; f4 already played)" }
+        ]
+      }
+    },
+    {
+      "id": "vienna-stanley-nd6",
+      "opening": "Vienna Game",
+      "variation": "Stanley Variation (2...Nf6 3.Bc4)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "q", "squares": ["h5"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["c4"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["f7"] } }
+          ]
+        }
+      },
+      "plan": "After 3...Nxe4 4.Qh5 (threatening Qxf7#), Black almost always replies with 4...Nd6.",
+      "onPlan": [{ "san": "Nd6" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "After 3...Nxe4, White usually plays 4.Qh5 (threatening Qxf7#), and Black almost always replies with 4...Nd6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pppp1ppp/8/4p2Q/2B1n3/2N5/PPPP1PPP/R1B1K1NR b KQkq - 1 4", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4 4.Qh5 (Wikipedia 'Vienna Game' oldid=1391574984, Stanley Variation)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkb1r/pppp1ppp/8/4p3/2B1n3/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 4", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4 (Wikipedia 'Vienna Game' oldid=1391574984, Stanley Variation; before 4.Qh5)" },
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation; not the Stanley line)" }
+        ]
+      }
+    }
+  ],
+  "lineNotes": [
+    {
+      "id": "vienna-2-nc3",
+      "opening": "Vienna Game",
+      "variation": null,
+      "moves": ["e4", "e5"],
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "nextMove": "Nc3",
+      "note": "2.Nc3 develops the queen's knight instead of immediately committing to Nf3, White's most common second move.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "White develops the queen's knight instead of immediately committing to Nf3, White's most common second move.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-falkbeer-exf4-e5",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation (2...Nf6 3.f4)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "f4", "exf4"],
+      "fen": "rnbqkb1r/pppp1ppp/5n2/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "nextMove": "e5",
+      "note": "After 3...exf4, 4.e5 forces Black to retreat with 4...Ng8.",
+      "deviations": [{ "san": "Qe7", "note": "4...Qe7 is even weaker and can be met with 5.Qe2, forcing 5...Ng8." }],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "3...exf4 4.e5 forces Black to retreat with 4...Ng8 (4...Qe7 is even weaker and can be met with 5.Qe2, forcing 5...Ng8)",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-falkbeer-5-nf3",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation (2...Nf6 3.f4)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "f4", "d5", "fxe5", "Nxe4"],
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 5",
+      "nextMove": "Nf3",
+      "note": "5.Nf3 is the traditional main move here (5.Qf3 and 5.d3 are also seen). White obtains open lines and attacking chances, but Black can usually hold the balance with correct play.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "The classical main line continues 4.fxe5 Nxe4, reaching a sharp position. 5.Nf3, the traditional main move, 5.Qf3, and 5.d3 are all seen.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "This is the most common continuation. White obtains open lines and attacking chances, but Black can usually hold the balance with correct play.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-falkbeer-5-be7",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation (2...Nf6 3.f4)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "f4", "d5", "fxe5", "Nxe4", "Nf3"],
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R b KQkq - 1 5",
+      "nextMove": "Be7",
+      "note": "Black's most common reply is 5...Be7, the Breyer Variation.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "Black's most common reply is 5...Be7, the Breyer Variation.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-breyer-6-qe2",
+      "opening": "Vienna Game",
+      "variation": "Falkbeer Variation, Breyer Variation (5...Be7)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "f4", "d5", "fxe5", "Nxe4", "Nf3", "Be7"],
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "nextMove": "Qe2",
+      "note": "In the Breyer Variation the most common line continues 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.O-O-O Be6.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "In the Breyer Variation, the most common line continues 6.Qe2 Nxc3 7.dxc3 c5 8.Bf4 Nc6 9.0-0-0 Be6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-mieses-3-d5",
+      "opening": "Vienna Game",
+      "variation": "Mieses Variation (2...Nf6 3.g3)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "g3"],
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3",
+      "nextMove": "d5",
+      "note": "The main line of the Mieses Variation begins with 3...d5, usually continuing 4.exd5 Nxd5 5.Bg2 Nxc3 6.bxc3.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "The main line of the variation begins with 3...d5, usually continuing 4.exd5 Nxd5 5.Bg2 Nxc3 6.bxc3",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "vienna-stanley-4-qh5",
+      "opening": "Vienna Game",
+      "variation": "Stanley Variation (2...Nf6 3.Bc4)",
+      "moves": ["e4", "e5", "Nc3", "Nf6", "Bc4", "Nxe4"],
+      "fen": "rnbqkb1r/pppp1ppp/8/4p3/2B1n3/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 4",
+      "nextMove": "Qh5",
+      "note": "After 3...Nxe4, White usually plays 4.Qh5 (threatening Qxf7#), and Black almost always replies with 4...Nd6.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984",
+          "quote": "After 3...Nxe4, White usually plays 4.Qh5 (threatening Qxf7#), and Black almost always replies with 4...Nd6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Vienna Game\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    }
+  ]
+}

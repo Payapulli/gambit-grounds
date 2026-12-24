@@ -17,7 +17,7 @@ const ITALIAN = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5']
 
 describe('registry', () => {
   it('has the documented detectors', () => {
-    expect(Object.keys(DETECTORS).sort()).toEqual(['all-of', 'can-castle', 'castled', 'half-open-file', 'pawn-structure'])
+    expect(Object.keys(DETECTORS).sort()).toEqual(['all-of', 'can-castle', 'castled', 'half-open-file', 'pawn-structure', 'piece-on', 'side-to-move'])
     expect(isKnownDetector('castled')).toBe(true)
     expect(isKnownDetector('toString')).toBe(false)
     expect(isKnownDetector('no-such')).toBe(false)
@@ -91,6 +91,31 @@ describe('half-open-file', () => {
   })
 })
 
+describe('side-to-move', () => {
+  it('fires for the side to move', () => {
+    expect(runDetector({ id: 'side-to-move', params: { color: 'white' } }, after())).toBe(true)
+    expect(runDetector({ id: 'side-to-move', params: { color: 'black' } }, after('e4'))).toBe(true)
+  })
+  it('does not fire for the other side', () => {
+    expect(runDetector({ id: 'side-to-move', params: { color: 'black' } }, after())).toBe(false)
+    expect(runDetector({ id: 'side-to-move', params: { color: 'white' } }, after('e4'))).toBe(false)
+  })
+})
+
+describe('piece-on', () => {
+  it('fires when every listed square holds that piece of that colour', () => {
+    expect(runDetector({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: ['b1', 'g1'] } }, after())).toBe(true)
+    expect(runDetector({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: ['c3'] } }, after('e4', 'e5', 'Nc3'))).toBe(true)
+    expect(runDetector({ id: 'piece-on', params: { color: 'black', piece: 'q', squares: ['d8'] } }, after('e4'))).toBe(true)
+  })
+  it('does not fire for an empty square, another piece type or the other colour', () => {
+    expect(runDetector({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: ['c3'] } }, after('e4', 'e5', 'Nf3'))).toBe(false)
+    expect(runDetector({ id: 'piece-on', params: { color: 'white', piece: 'b', squares: ['b1'] } }, after())).toBe(false)
+    expect(runDetector({ id: 'piece-on', params: { color: 'black', piece: 'n', squares: ['b1'] } }, after())).toBe(false)
+    expect(runDetector({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: ['b1', 'c3'] } }, after('e4', 'e5', 'Nc3'))).toBe(false)
+  })
+})
+
 describe('all-of', () => {
   const ref = {
     id: 'all-of',
@@ -121,6 +146,12 @@ describe('checkDetectorRef', () => {
     expect(checkDetectorRef({ id: 'pawn-structure', params: { color: 'white' } }).join()).toMatch(/at least one square/)
     expect(checkDetectorRef({ id: 'pawn-structure', params: { color: 'white', present: ['e9'] } }).join()).toMatch(/array of squares/)
     expect(checkDetectorRef({ id: 'half-open-file', params: { color: 'white', file: 'i' } }).join()).toMatch(/file letter/)
+    expect(checkDetectorRef({ id: 'side-to-move', params: {} }).join()).toMatch(/color/)
+    expect(checkDetectorRef({ id: 'side-to-move', params: { color: 'white', wing: 'king' } }).join()).toMatch(/unknown param "wing"/)
+    expect(checkDetectorRef({ id: 'piece-on', params: { color: 'white', piece: 'x', squares: ['e4'] } }).join()).toMatch(/param "piece"/)
+    expect(checkDetectorRef({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: [] } }).join()).toMatch(/at least one square/)
+    expect(checkDetectorRef({ id: 'piece-on', params: { color: 'white', piece: 'n' } }).join()).toMatch(/at least one square/)
+    expect(checkDetectorRef({ id: 'piece-on', params: { color: 'white', piece: 'n', squares: ['z1'] } }).join()).toMatch(/array of squares/)
     expect(checkDetectorRef({ id: 'all-of', params: { detectors: [] } }).join()).toMatch(/non-empty array/)
     expect(checkDetectorRef({ id: 'all-of', params: { detectors: [{ id: 'nope', params: {} }] } }).join()).toMatch(/detectors\[0\]: unknown detector id/)
   })
