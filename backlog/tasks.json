@@ -37,8 +37,12 @@
         "One command starts the app for the owner: `npm start` (after a one-time `npm install --ignore-scripts`) serves the app and prints the local URL; documented in README.md",
         "No dependency requires install scripts to work (installs use --ignore-scripts)"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "2026-12-24 local: scripts/verify.sh exit 0 (tasks.json valid, secret scan clean, task gate ok, lint, typecheck, Vitest 1/1 passed)",
+        "2026-12-24 local: npm run test:e2e -> 1 passed (e2e/smoke.spec.ts, page title 'Gambit Grounds')",
+        "Branch task/T-101-scaffold-v2 pushed; README 'Run it' section added; npm start prints http://localhost:5173"
+      ],
+      "attempts": 1,
       "review": {
         "verdict": "pending"
       }

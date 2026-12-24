@@ -1,7 +1,7 @@
 # Progress
 State: MVP milestone planned (T-101..T-108; see docs/ROADMAP.md and docs/milestones/MVP.md). Free-play amendment merged (2026-12-24).
 The first build passes were refused at the shell (the allowlist had no npm); this change adds build commands and makes the runner stop after 2 no-progress passes.
-In progress (2026-12-24 pass): T-101 scaffold on branch task/T-101-scaffold-v2 (old stale branch task/T-101-scaffold left alone). Builder (frontend-ux, Sonnet) is running; verify.sh, independent review, PR and merge are still to do.
+In progress (2026-12-24 pass): T-101 scaffold on branch task/T-101-scaffold-v2 (old stale branch task/T-101-scaffold left alone). Builder could not run Bash, so the lead wrote the scaffold. verify.sh and e2e pass locally; branch pushed (commit on task/T-101-scaffold-v2). independent-reviewer is running. Still to do: record verdict, remove accidentally committed tsconfig.tsbuildinfo (git rm --cached was denied), open PR, merge on APPROVE + green CI.
 Next: finish T-101 (verify, review, PR, merge), then T-102 onward in dependency order.
 Blocked: cloud execution while laptop is closed (policy on this login). Preview hosting needs owner approval.
 
