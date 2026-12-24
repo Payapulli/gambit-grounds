@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu } from './menu'
 
 /*
  * Eval bar (T-216), real Stockfish worker, scripted bot replies (?testBot=...).
@@ -82,7 +83,7 @@ test('review mode shows the viewed position evaluation, "-" when none; flip move
 
 test('playing Black puts Black at the bottom of the bar', async ({ page }) => {
   await page.goto('/?testBot=e4,Nf3')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(bar(page)).toHaveAttribute('data-bottom', 'b')
   await expect(page.getByTestId('eval-bar-white')).toHaveClass(/from-top/)
 })

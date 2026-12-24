@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu } from './menu'
 
 /*
  * T-217: play a different move from an earlier position (branch). Bot replies
@@ -142,7 +143,7 @@ test('Undo while viewing an earlier position acts on the live end and shows the 
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
-  await page.getByTestId('undo').click() // one full move back: 2.Nc3 Nc6
+  await clickMenu(page, 'undo') // one full move back: 2.Nc3 Nc6
   await expect(page.getByTestId('move-3')).toHaveCount(0)
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await expect(page.getByTestId('move-2')).toHaveAttribute('aria-current', 'step')

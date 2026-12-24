@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu, openGear } from './menu'
 
 /*
  * M2 acceptance (T-214): one spec that walks each bullet of the M2 Acceptance
@@ -86,6 +87,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
     await page.goto('/')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-1')).toBeVisible()
+    await openGear(page)
     const slider = page.getByTestId('elo-slider')
     const before = await slider.inputValue()
     await slider.focus()
@@ -98,7 +100,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
 /** Black vs the scripted Averbakh KID line used by e2e/plan-tag.spec.ts, up to (not including) move 6. */
 async function playAverbakhToMove6(page: Page) {
   await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   const replies: Array<[string, string, string]> = [
     ['g8', 'f6', 'c4'],
     ['g7', 'g6', 'Nc3'],
@@ -119,7 +121,7 @@ test.describe('M2 acceptance: KID ideas', () => {
   test('Mar del Plata: the sourced kingside idea is shown in that structure and ...Nd7 is on plan', async ({ page }) => {
     const kingside = idea('kings-indian.json', 'kid-mar-del-plata-black-kingside')
     await page.goto('/?testBot=d4,c4,Nc3,e4,Nf3,Be2,O-O,d5,Ne1')
-    await page.getByTestId('new-game-black').click()
+    await clickMenu(page, 'new-game-black')
     await expect(page.getByTestId('move-1')).toHaveText('d4')
     // 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1
     const blackMoves: Array<[string, string, string]> = [

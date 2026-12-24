@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { openGear } from './menu'
 
 /*
  * Production build (T-203). These tests run against `vite preview` of the
@@ -29,6 +30,7 @@ test.describe('production build ignores test-only URL parameters', () => {
     await page.goto(`${PREVIEW}/?testBot=off`)
     await expect(page.getByTestId('bot-status')).toBeVisible()
     await expect(page.getByTestId('feedback')).toBeVisible()
+    await openGear(page)
     await expect(page.getByTestId('elo-slider')).toBeVisible()
   })
 

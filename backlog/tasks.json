@@ -1087,7 +1087,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Layout/CSS restructuring of existing components; no new logic beyond a menu.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "Layout at >= 1024 px wide: board with the eval bar beside it on the left; one right column in this order: engine-lines box (placeholder container until T-224), move list, navigation row, feedback card, ideas panel (e2e checks vertical order by bounding boxes)",
         "Player strips above and below the board: 'You' and 'Bot (<Elo>)' in bot mode (bottom strip = the owner's colour), 'White' and 'Black' in manual mode; they swap when the board is flipped (e2e)",

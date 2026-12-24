@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu, openGear } from './menu'
 
 /*
  * T-218: "Bot replies" ON/OFF switch. OFF = manual mode: the owner moves both
@@ -26,19 +27,22 @@ test('bot off: 1.e4 e5 2.Nc3 Nc6 entirely by hand, feedback for both sides, Elo 
   await expect(toggle(page)).toBeVisible()
   await expect(toggle(page)).toBeChecked()
   await expect(page.getByTestId('bot-replies-state')).toHaveText('On')
+  await openGear(page)
   await expect(page.getByTestId('elo-slider')).toBeVisible()
 
   // Elo slider hidden while the bot is off, back when it is on.
   await toggle(page).uncheck()
   await expect(page.getByTestId('elo-slider')).toHaveCount(0)
   await toggle(page).check()
+  await openGear(page)
   await expect(page.getByTestId('elo-slider')).toBeVisible()
   await toggle(page).uncheck()
   await expect(toggle(page)).not.toBeChecked()
   await expect(page.getByTestId('bot-replies-state')).toHaveText('Off')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'manual')
-  await expect(page.getByTestId('player-w')).toContainText('(you)')
-  await expect(page.getByTestId('player-b')).toContainText('(you)')
+  // T-223: manual mode names the strips by colour.
+  await expect(page.getByTestId('player-w')).toContainText('White')
+  await expect(page.getByTestId('player-b')).toContainText('Black')
 
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
@@ -89,6 +93,7 @@ test('bot off: 1.e4 e5 2.Nc3 Nc6 entirely by hand, feedback for both sides, Elo 
   await toggle(page).check()
   await page.reload()
   await expect(toggle(page)).toBeChecked()
+  await openGear(page)
   await expect(page.getByTestId('elo-slider')).toBeVisible()
 })
 
@@ -170,7 +175,7 @@ test('branching from an earlier position in manual mode, Black to move and White
 test("with the bot on, 'Play as Black' still flips the board and the bot opens", async ({ page }) => {
   await page.goto('/?testBot=e4')
   await expect(toggle(page)).toBeChecked()
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('eval-bar')).toHaveAttribute('data-bottom', 'b')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
   const top = await page.getByTestId('player-w').boundingBox()

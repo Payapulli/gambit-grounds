@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu } from './menu'
 
 /*
  * M2b acceptance (T-219): one spec that walks the M2b features end to end with
@@ -125,7 +126,7 @@ test.describe('M2b acceptance: branch from an earlier position', () => {
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await mv(page, 'b1', 'c3')
     await expect(page.getByTestId('move-4')).toHaveText('Nc6')
-    await page.getByTestId('undo').click()
+    await clickMenu(page, 'undo')
     await expect(page.getByTestId('move-3')).toHaveCount(0)
     await expect(page.getByTestId('move-4')).toHaveCount(0)
     await expect(page.getByTestId('move-2')).toHaveText('e5')
