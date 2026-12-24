@@ -12,7 +12,7 @@ mkdir -p logs; LOCK=logs/loop.lock
 # Fingerprint of real progress (ignores PROGRESS.md notes and logs): a pass that changes nothing counts as failed.
 sig() { { git rev-parse HEAD; git branch --show-current; jq -S -c . backlog/tasks.json
           git diff -- . ':!docs/PROGRESS.md'; git ls-files -o --exclude-standard | grep -v '^logs/'
-          gh pr list --state all --json number,state,headRefName 2>/dev/null; } 2>/dev/null | shasum | cut -d' ' -f1; }
+          { gh pr list --state all --json number,state,headRefName || echo gh-unavailable; } 2>/dev/null; } 2>/dev/null | shasum | cut -d' ' -f1; }
 if [ -e "$LOCK" ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "loop already running"; exit 1; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 start=$(date +%s); pass=0; fails=0
@@ -33,7 +33,7 @@ while :; do
   echo "pass $pass model=$model" | tee -a logs/runs.log
   caffeinate -i claude -p --agent tpm --model "$model" --permission-mode dontAsk \
     "Run one milestone-loop pass now." >"$log" 2>&1 &
-  pid=$!; ( sleep "$PASS_SECONDS"; kill "$pid" 2>/dev/null ) & wd=$!
+  pid=$!; ( sleep "$PASS_SECONDS"; pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null ) & wd=$!
   if wait "$pid" && [ "$before" != "$(sig)" ]; then fails=0
   else fails=$((fails+1)); echo "pass $pass made no progress or failed ($fails in a row)" | tee -a logs/runs.log; fi
   kill "$wd" 2>/dev/null
