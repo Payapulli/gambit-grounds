@@ -1,0 +1,281 @@
+import { Chess } from 'chess.js'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { Engine, EngineCancelledError, uciLineToSan, type EngineWorker } from './engine'
+
+/*
+ * Fake UCI worker: records commands and lets the test emit engine output.
+ * No real engine runs in unit tests. The option ranges and scores emitted
+ * below are TEST DATA only; they are not Stockfish's real UCI_Elo range or
+ * evaluations (those are checked against the real engine in e2e).
+ */
+class FakeWorker implements EngineWorker {
+  sent: string[] = []
+  terminated = false
+  private handler: ((line: string) => void) | null = null
+  send(command: string): void {
+    this.sent.push(command)
+  }
+  onLine(handler: (line: string) => void): void {
+    this.handler = handler
+  }
+  terminate(): void {
+    this.terminated = true
+  }
+  emit(...lines: string[]): void {
+    for (const l of lines) this.handler?.(l)
+  }
+  /** Commands sent since the last call. */
+  drain(): string[] {
+    const out = this.sent
+    this.sent = []
+    return out
+  }
+}
+
+const TEST_ELO_OPTION = 'option name UCI_Elo type spin default 1500 min 1000 max 2000'
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'
+// Position after 1.f3 e5 2.g4 Qh4# (White is checkmated, White to move).
+const MATED = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'
+
+async function readyEngine(withLimit = true): Promise<{ engine: Engine; w: FakeWorker }> {
+  const w = new FakeWorker()
+  const engine = new Engine(() => w)
+  expect(w.drain()).toEqual(['uci'])
+  w.emit('id name FakeFish', 'option name Hash type spin default 16 min 1 max 1024')
+  if (withLimit) w.emit('option name UCI_LimitStrength type check default false', TEST_ELO_OPTION)
+  w.emit('uciok')
+  expect(w.drain()).toEqual(['isready'])
+  w.emit('readyok')
+  await engine.whenReady()
+  return { engine, w }
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0))
+
+describe('uciLineToSan', () => {
+  it('converts UCI moves to SAN, including promotion', () => {
+    expect(uciLineToSan(AFTER_E4, ['e7e5', 'g1f3', 'b8c6'])).toEqual(['e5', 'Nf3', 'Nc6'])
+    expect(uciLineToSan('8/4P3/8/8/8/8/k7/4K3 w - - 0 1', ['e7e8q'])).toEqual(['e8=Q'])
+  })
+
+  it('stops at the first illegal move', () => {
+    expect(uciLineToSan(START, ['e2e4', 'e2e4', 'd7d5'])).toEqual(['e4'])
+  })
+})
+
+describe('Engine handshake', () => {
+  it('waits for uciok and readyok, and exposes the advertised UCI_Elo range', async () => {
+    const { engine } = await readyEngine()
+    expect(engine.eloRange()).toEqual({ min: 1000, max: 2000 })
+    expect(engine.spinOption('Hash')?.max).toBe(1024)
+  })
+
+  it('does not send a search before the engine is ready', async () => {
+    const w = new FakeWorker()
+    const engine = new Engine(() => w)
+    void engine.analyse(START).catch(() => {})
+    expect(w.drain()).toEqual(['uci'])
+    w.emit('uciok')
+    expect(w.drain()).toEqual(['isready'])
+    w.emit('readyok')
+    expect(w.drain()).toEqual(['position fen ' + START, 'go movetime 1000'])
+  })
+})
+
+describe('Engine.analyse', () => {
+  let engine: Engine
+  let w: FakeWorker
+  beforeEach(async () => {
+    ;({ engine, w } = await readyEngine())
+  })
+
+  it('sends position and go, and returns score, best move, SAN pv and depth', async () => {
+    const p = engine.analyse(START, { depth: 12 })
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value false',
+      'position fen ' + START,
+      'go depth 12',
+    ])
+    w.emit(
+      'info depth 11 multipv 1 score cp 25 nodes 1 nps 1 time 1 pv d2d4 d7d5',
+      'info depth 12 multipv 1 score cp 30 nodes 2 nps 1 time 2 pv e2e4 e7e5 g1f3',
+      'bestmove e2e4 ponder e7e5',
+    )
+    await expect(p).resolves.toEqual({
+      fen: START,
+      score: { cp: 30 },
+      bestMove: { uci: 'e2e4', san: 'e4' },
+      pv: ['e4', 'e5', 'Nf3'],
+      depth: 12,
+    })
+  })
+
+  it('normalises scores to White when Black is to move', async () => {
+    const p = engine.analyse(AFTER_E4)
+    w.emit('info depth 8 multipv 1 score cp 40 pv e7e5', 'bestmove e7e5')
+    await expect(p).resolves.toMatchObject({ score: { cp: -40 }, pv: ['e5'] })
+    const q = engine.analyse(AFTER_E4)
+    w.emit('info depth 8 multipv 1 score mate -2 pv e7e5', 'bestmove e7e5')
+    await expect(q).resolves.toMatchObject({ score: { mate: 2 } })
+  })
+
+  it('prefers the last exact score over later lowerbound/upperbound lines', async () => {
+    const p = engine.analyse(START)
+    w.emit(
+      'info depth 10 multipv 1 score cp 20 pv e2e4',
+      'info depth 11 multipv 1 score cp 60 lowerbound pv d2d4',
+      'info depth 11 multipv 1 score cp 5 upperbound pv c2c4',
+      'bestmove e2e4',
+    )
+    await expect(p).resolves.toMatchObject({ score: { cp: 20 }, depth: 10, pv: ['e4'] })
+  })
+
+  it('falls back to a bound line when no exact score was sent', async () => {
+    const p = engine.analyse(START)
+    w.emit('info depth 4 multipv 1 score cp 15 lowerbound pv g1f3', 'bestmove g1f3')
+    await expect(p).resolves.toMatchObject({ score: { cp: 15 }, depth: 4 })
+  })
+
+  it('ignores multipv lines other than the first', async () => {
+    const p = engine.analyse(START)
+    w.emit(
+      'info depth 6 multipv 1 score cp 10 pv e2e4',
+      'info depth 6 multipv 2 score cp -90 pv a2a3',
+      'bestmove e2e4',
+    )
+    await expect(p).resolves.toMatchObject({ score: { cp: 10 } })
+  })
+
+  it('handles bestmove (none) in a checkmated position', async () => {
+    expect(new Chess(MATED).isCheckmate()).toBe(true)
+    const p = engine.analyse(MATED)
+    w.emit('info depth 0 score mate 0', 'bestmove (none)')
+    await expect(p).resolves.toEqual({ fen: MATED, score: { mate: 0 }, bestMove: null, pv: [], depth: 0 })
+  })
+
+  it('rejects an illegal best move instead of guessing', async () => {
+    const p = engine.analyse(START)
+    w.emit('info depth 1 score cp 0 pv e2e5', 'bestmove e2e5')
+    await expect(p).rejects.toThrow(/illegal move e2e5/)
+  })
+
+  it('rejects an invalid FEN without sending anything', async () => {
+    await expect(engine.analyse('not a fen')).rejects.toThrow()
+    expect(w.drain()).toEqual([])
+  })
+})
+
+describe('Engine cancellation and stale results', () => {
+  let engine: Engine
+  let w: FakeWorker
+  beforeEach(async () => {
+    ;({ engine, w } = await readyEngine())
+  })
+
+  it('cancel() sends stop, rejects the request and ignores its bestmove', async () => {
+    const p = engine.analyse(START)
+    w.drain()
+    engine.cancel()
+    expect(w.drain()).toEqual(['stop'])
+    await expect(p).rejects.toBeInstanceOf(EngineCancelledError)
+    w.emit('info depth 3 score cp 99 pv e2e4', 'bestmove e2e4')
+    await flush()
+    expect(w.drain()).toEqual([])
+  })
+
+  it('a newer request waits for the stopped search to finish and never sees its output', async () => {
+    const old = engine.analyse(START)
+    w.drain()
+    const fresh = engine.analyse(AFTER_E4)
+    // Old search is stopped; the new one is not sent until its bestmove.
+    expect(w.drain()).toEqual(['stop'])
+    await expect(old).rejects.toBeInstanceOf(EngineCancelledError)
+    // Late output from the stopped search (for START) must not reach `fresh`.
+    w.emit('info depth 15 multipv 1 score cp 777 pv d2d4', 'bestmove d2d4')
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value false',
+      'position fen ' + AFTER_E4,
+      'go movetime 1000',
+    ])
+    w.emit('info depth 9 multipv 1 score cp 20 pv c7c5', 'bestmove c7c5')
+    await expect(fresh).resolves.toEqual({
+      fen: AFTER_E4,
+      score: { cp: -20 },
+      bestMove: { uci: 'c7c5', san: 'c5' },
+      pv: ['c5'],
+      depth: 9,
+    })
+  })
+
+  it('a queued request superseded before it starts is cancelled and never sent', async () => {
+    const a = engine.analyse(START)
+    const b = engine.analyse(AFTER_E4)
+    const c = engine.botMove(START, 1500)
+    await expect(a).rejects.toBeInstanceOf(EngineCancelledError)
+    await expect(b).rejects.toBeInstanceOf(EngineCancelledError)
+    w.drain()
+    w.emit('bestmove e2e4') // the stopped search for `a`
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 1500',
+      'position fen ' + START,
+      'go movetime 1000',
+    ])
+    w.emit('bestmove g1f3')
+    await expect(c).resolves.toEqual({ fen: START, uci: 'g1f3', san: 'Nf3' })
+  })
+
+  it('cancel() with nothing running sends nothing', () => {
+    engine.cancel()
+    expect(w.drain()).toEqual([])
+  })
+
+  it('dispose() terminates the worker and rejects new requests', async () => {
+    engine.dispose()
+    expect(w.terminated).toBe(true)
+    await expect(engine.analyse(START)).rejects.toThrow(/disposed/)
+  })
+})
+
+describe('Engine.botMove', () => {
+  it('sets UCI_LimitStrength and UCI_Elo, then returns the move in UCI and SAN', async () => {
+    const { engine, w } = await readyEngine()
+    const p = engine.botMove(AFTER_E4, 1200, { movetimeMs: 500 })
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 1200',
+      'position fen ' + AFTER_E4,
+      'go movetime 500',
+    ])
+    w.emit('info depth 5 score cp 10 pv e7e5', 'bestmove e7e5 ponder g1f3')
+    await expect(p).resolves.toEqual({ fen: AFTER_E4, uci: 'e7e5', san: 'e5' })
+  })
+
+  it('rejects ELO outside the range advertised by the engine, without searching', async () => {
+    const { engine, w } = await readyEngine()
+    await expect(engine.botMove(START, 999)).rejects.toBeInstanceOf(RangeError)
+    await expect(engine.botMove(START, 2001)).rejects.toBeInstanceOf(RangeError)
+    await expect(engine.botMove(START, 1500.5)).rejects.toBeInstanceOf(RangeError)
+    expect(w.drain()).toEqual([])
+    // Boundaries are accepted.
+    const p = engine.botMove(START, 1000)
+    expect(w.drain()).toContain('setoption name UCI_Elo value 1000')
+    w.emit('bestmove e2e4')
+    await expect(p).resolves.toMatchObject({ uci: 'e2e4' })
+  })
+
+  it('rejects when the engine does not advertise UCI_Elo', async () => {
+    const { engine } = await readyEngine(false)
+    expect(engine.eloRange()).toBeNull()
+    await expect(engine.botMove(START, 1500)).rejects.toThrow(/UCI_Elo/)
+  })
+
+  it('rejects when there is no legal move', async () => {
+    const { engine, w } = await readyEngine()
+    const p = engine.botMove(MATED, 1500)
+    w.emit('info depth 0 score mate 0', 'bestmove (none)')
+    await expect(p).rejects.toThrow(/no legal move/)
+  })
+})
