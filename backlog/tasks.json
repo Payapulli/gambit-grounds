@@ -655,8 +655,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opening-theory content under strict anti-fabrication rules; the owner's flagship example (kingside attack idea).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-211-kid-ideas",
       "acceptance": [
         "data/ideas/kings-indian.json has at least 6 ideas covering both colours and the common structures, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
         "If an allowed source supports it, an idea covers Black's kingside attacking plan in the structure where the source says it applies (wording and moves from the source, not from the brief)",
@@ -667,9 +667,19 @@
         "An idea has an off-plan list only when a source marked supports offPlan backs it",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/verify.sh: verify OK, 538 tests passed (2026-12-24, sha 1068e14)",
+        "npm run check:citations: 60 quote(s), 60 PASS, 0 FAIL",
+        "npm run ideas:sanity: 2 e2e passed (real engine + negative control); 25/25 targets PASS earlier in pass",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/36",
+        "independent-reviewer (Opus) APPROVE at 1068e14; fetched 7 citations from Wikipedia oldid pages and confirmed quotes"
+      ],
       "attempts": 0,
-      "review": null
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "1068e146ca33df90a4c3100647e1287ea44fc6cf",
+        "notes": "All 8 criteria met. Low-severity follow-ups: kid-samisch-black-breaks lists only c5 on-plan (e5 would be Neutral in T-212); Mar del Plata Black detector also fires after 9.b4/9.Nd2 but sanity covers only 9.Ne1/10.Nd3."
+      }
     },
     {
       "id": "T-212",
