@@ -1,0 +1,586 @@
+Chess opening
+
+Chess opening
+
+The French Defence is a chess opening characterised by the moves:
+
+1. e4 e6
+
+This is most commonly followed by 2.d4 d5. Black usually plays ...c5 soon after, attacking White's pawn centre and gaining space on the queenside. The French has a reputation for solidity and resilience, although some lines such as the Winawer Variation can lead to sharp complications. Black's position is often somewhat cramped in the early game; in particular, the pawn on e6 can impede the development of the bishop on c8, known by many players as the "French bishop".
+
+Contents
+
+1 History
+
+2 Basics
+
+3 General themes
+
+4 Classical Variation: 3.Nc3 Nf6
+
+4.1 Old main line: 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7
+
+4.2 Alekhine–Chatard Attack: 6.h4
+
+4.3 Burn Variation: 4.Bg5 dxe4
+
+4.4 McCutcheon Variation: 4.Bg5 Bb4
+
+4.5 Steinitz Variation: 4.e5
+
+5 Winawer Variation: 3.Nc3 Bb4
+
+5.1 Main line: 4.e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7
+
+5.1.1 7.Qg4
+
+5.1.2 7.Nf3
+
+5.1.3 7.a4
+
+5.1.4 7.h4
+
+5.2 5...Ba5
+
+5.3 White's fifth-move alternatives
+
+5.4 Black's fourth-move alternatives
+
+5.5 White's fourth-move alternatives
+
+6 Rubinstein Variation: 3.Nc3 dxe4 4.Nxe4
+
+6.1 Main line: 4.Nxe4 Nd7
+
+6.2 Fort Knox Variation: 4.Nxe4 Bd7 5.Nf3 Bc6
+
+7 Other replies to 3.Nc3
+
+8 Tarrasch Variation: 3.Nd2
+
+8.1 Open Variation: 3...c5
+
+8.1.1 4.exd5 exd5
+
+8.1.2 4.exd5 Qxd5
+
+8.1.3 4.Ngf3
+
+8.2 Closed Variation: 3...Nf6
+
+8.3 Morozevich Variation: 3...Be7
+
+8.4 Other lines
+
+9 Advance Variation: 3.e5
+
+9.1 Main line: 3...c5 4.c3 Nc6 5.Nf3 Qb6 6.a3
+
+9.2 6.Be2
+
+9.3 Milner-Barry Gambit: 6.Bd3
+
+9.4 Euwe Variation: 5...Bd7
+
+9.5 Others
+
+10 Exchange Variation: 3.exd5
+
+11 Early deviations
+
+11.1 Alternatives to 2.d4
+
+11.2 Alternatives to 2...d5
+
+11.3 Other replies to 2...d5
+
+12 ECO codes
+
+13 See also
+
+14 References
+
+15 Further reading
+
+16 External links
+
+This article uses algebraic notation to describe chess moves.
+
+History
+
+The French Defence dates back to the beginning of modern chess, appearing in the works of Lucena (1497), Polerio (late 16th century) and Greco (1620). The name "French Defence" originates from a correspondence match between the cities of London and Paris in 1834. Jacques Chamouillet, a member of the Paris team, persuaded the others to adopt the defence.
+
+The French has consistently been among Black's most popular replies to 1.e4, comprising about 5–10% of all recorded chess games in most years. It has also had its detractors, however. The first world chess champion, Wilhelm Steinitz, wrote "I have never in my life played the French Defence, which is the dullest of all openings".  In the early 20th century, Géza Maróczy was among the first world-class players to use it as his primary weapon against 1.e4. Since the rise of the Sicilian Defence (1...c5) in the 1950s, it has been the third most popular response to 1.e4, after 1...c5 and 1...e5.
+
+Historically important contributors to the theory of the French Defence include Mikhail Botvinnik, Viktor Korchnoi, Akiba Rubinstein, Aron Nimzowitsch, Tigran Petrosian, Lev Psakhis, Wolfgang Uhlmann, and Rafael Vaganian. More recently, its leading practitioners include Evgeny Bareev, Alexey Dreev, Mikhail Gurevich, Alexander Khalifman, Smbat Lputian, Alexander Morozevich, Teimour Radjabov, Nigel Short, Gata Kamsky, Ding Liren, and Yury Shulman.
+
+The Exchange Variation was recommended by Howard Staunton in the 19th century, but has been in decline ever since. In the early 1990s, Garry Kasparov briefly experimented with it before switching to 3.Nc3. Black's game is made much easier as his queen's bishop has been liberated and it has the reputation of giving immediate equality to Black due to the symmetrical pawn structure.
+
+The Advance Variation was also frequently played during the early history of the French Defence. Aron Nimzowitsch believed it to be White's best choice and enriched its theory with many ideas. The Advance declined in popularity, however, throughout most of the 20th century until it was revived in the 1980s by grandmaster (GM) and prominent opening theoretician Evgeny Sveshnikov, who continued to be a leading expert in this line. In recent years, it has become nearly as popular as 3.Nd2; GM Alexander Grischuk has championed it successfully at the highest levels. It is also a popular choice at the club level due to the availability of a simple, straightforward plan involving attacking chances and extra space.
+
+Basics
+
+Position after 1.e4 e6 2.d4 d5
+
+After 1.e4 e6, the main line of the French Defence continues 2.d4 d5. White establishes a pawn centre, which Black immediately challenges by attacking the pawn on e4. The same position can be reached by transposition from the Queen's Pawn Game after 1.d4 e6 2.e4 d5, or from the declined Blackmar–Diemer Gambit after 1.d4 d5 2.e4 e6.
+
+White can defend the e4-pawn with 3.Nc3 or 3.Nd2, advance it with 3.e5, or exchange it with 3.exd5. Each move leads to different types of positions. Defending the pawn with 3.Bd3 allows 3...dxe4 4.Bxe4 Nf6, when Black can gain a tempo or the advantage of the two bishops.
+
+After 3.Nc3, which is played in over 40% of all games after 1.e4 e6 2.d4 d5, Black has three main options, treated separately: 3...Bb4 (the Winawer Variation), 3...Nf6 (the Classical Variation), and 3...dxe4 (the Rubinstein Variation).
+
+General themes
+
+ Typical pawn structure
+
+The diagram shows a pawn structure commonly found in the French Defence. Black has more space on the queenside and often plays there, usually with ...c7–c5 to attack the base of White's pawn chain. Black can follow this with advances of the a- and b-pawns. Black can also challenge White's centre, which restricts Black's position. If the queenside attack doesn't provide sufficient counterplay, Black may also play ...f7–f6. 
+
+In 2025, a study that used Stockfish 17 simulations showed that the Advance Variation and Exchange Variation were more likely to favour White than the other three variations examined.
+
+ Position after 1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Nc6 5.f4 Qb6 6.Nf3 Nh6
+
+In many positions, White supports the pawn on e5 with f2–f4, with the possibility of advancing it to f5. However, moving the f-pawn opens the g1–a7 diagonal, which can be significant when Black's queen is on b6 and puts pressure on d4. In some lines of the Advance Variation, White may not have time to play f2–f4, as the move does not help defend the pawn. For example, after 1. e4 e6 2.d4 d5 3.e5 c5 4.c3 Nc6 5.f4? Qb6 6.Nf3 Nh6! (diagram), Black can play ...Nf5 to increase the pressure on d4. White may be unable to capture on c5 because of the resulting position after ...Bxc5, which would leave the king in the centre. White can instead play Nf3 before f4, hindering the advance of the f-pawn. 
+
+ Classical French with 9.Bd3
+
+White usually seeks to use the extra space on the kingside to launch an attack against Black's king. The Alekhine–Chatard Attack is one example. Another is the following line of the Classical French: 1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4 0-0 8.Nf3 c5 9.Bd3 (diagram). White's light-square bishop can target the h7-pawn, which is usually defended by a knight on f6. In this line, the knight has moved to d7 after being displaced by e5. If Black plays 9...cxd4, White can play the Greek gift sacrifice 10.Bxh7 + Kxh7 11.Ng5 + Qxg5! 12.fxg5 dxc3 13.Qh5+!. Black has three minor pieces for the queen, but the king is exposed and White has attacking chances. Black can avoid this line with moves such as 9...f5 or 9...f6. White may also advance the kingside pawns, particularly in the endgame. This plan often involves f2–f4, g2–g4, and f4–f5, using the space on that side of the board. A pawn on f5 can threaten to capture on e6 or advance to f6. In some positions, advancing the h-pawn to h5 or h6 can also be effective. White can also seek space on the queenside with a2–a3 and b2–b4, which can restrict Black's pieces.
+
+ Position after 15...Nxc5 
+Tarrasch–Teichmann, San Sebastián 1912
+
+One drawback of the French Defence for Black is the queen's bishop, which is blocked by the pawn on e6 and can remain passive. An example of this potential weakness is the game Siegbert Tarrasch–Richard Teichmann, played at San Sebastián in 1912. After 15 moves of a Classical French (diagram), Black's light-squared bishop is restricted by pawns on a6, b5, d5, e6, and f7. White can seek to exchange Black's knight, which has more mobility than the other pieces. Although Black could attempt a draw, the position offers little opportunity for counterplay if White avoids mistakes. 
+
+For many years, the classical lines fell out of favour, and 3...Bb4 began to be seen more frequently after World War I owing to the efforts of Aron Nimzowitsch and Mikhail Botvinnik. In Tarrasch–Teichmann, White won after 41 moves. In order to avoid this fate, Black usually makes it a priority early in the game to find a useful post for the bishop. Black can play ...Bd7–a4 to attack a pawn on c2, which occurs in many lines of the Winawer Variation. If Black's f-pawn has moved to f6, then Black may also consider bringing the bishop to g6 or h5 via d7 and e8. If White's light-square bishop is on the f1–a6 diagonal, Black can try to exchange it by playing ...b6 and ...Ba6, or ...Qb6 followed by ...Bd7–b5.
+
+Classical Variation: 3.Nc3 Nf6
+
+Classical Variation: 3.Nc3 Nf6
+
+3.Nc3 Nf6 reaches a major system in the French. The position was seen as so normal that no one thought about claiming it. White's most common responses are 4.e5 (the Steinitz Variation) and 4.Bg5, pinning Black's knight to Black's queen. White threatens 5.e5, attacking the pinned knight; Black has a number of ways to meet this threat: 4...Be7, the classical continuation; 4...dxe4, the Burn Variation; and 4...Bb4, the McCutcheon Variation, which counterattacks rather than deal with the threat immediately.
+
+Old main line: 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7
+
+Position after 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4
+
+4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 used to be the main line of the French Defence, but the Burn Variation (4...dxe4) has overtaken 4...Be7 in popularity, 4.e5 is now comparably popular to 4.Bg5, and 6.h4 rivals 6.Bxe7 in frequency.
+
+After 6.Bxe7 Qxe7, White's usual move is 7.f4, which was extremely rare in the 19th century (though played once by Wilhelm Steinitz), but became dominant during the 20th century. It typically continues 7...0-0 (not 7...c5? 8.Nb5!) 8.Nf3 c5 or 7...a6 8.Nf3 c5. White has a number of ninth move options, including (for both lines) 9.Bd3, 9.Qd2, and 9.dxc5.
+
+White has the following common seventh-move alternatives:
+
+7.Nb5, the Alapin Variation, was also played several times by Emanuel Lasker. The main reply is 7...Nb6.
+
+7.Qd2, played by Akiba Rubinstein and Siegbert Tarrasch, typically continues with 7...a6 or 7...0-0; transposition to the 7.f4 line after 8.f4 and 9.Nf3 is very common.
+
+7.Qg4 is the aggressive Pollock Variation; the most common reply is 7...0-0.
+
+7.Bd3 is occasionally seen.
+
+Alekhine–Chatard Attack: 6.h4
+
+Alekhine–Chatard Attack Declined: White forces an attack after 6...h6 7.Bxe7 Qxe7 8.f4 a6 9.g4.
+
+An alternative for White is the gambit 6.h4, which was devised by Adolf Albin and played by Chatard, but not taken seriously until the game Alekhine–Fahrni, Mannheim 1914. It is known today as the Albin–Chatard Attack or the Alekhine–Chatard Attack. Additional names are Chatard–Alekhine Attack, Albin Attack, and Alekhine Attack. After 6...Bxg5 7.hxg5 Qxg5 8.Nh3 Qe7 9.Qg4 g6 10.Ng5 (the reason for 8.Nh3 rather than 8.Nf3 is to play Qg4), White has sacrificed a pawn to keep the black king in the centre, as castling neither queenside nor kingside appears safe. Another point of the gambit is that Black's natural French Defence move 6...c5 runs into 7.Bxe7 when Black must either move the king with 7...Kxe7 or allow 7...Qxe7 8.Nb5! with a dual threat of Nc7+, winning the rook on a8, and Nd6+, when Black's king must move and the knight is very strong on d6. Black may decline the gambit in several ways such as 6...a6 and 6...h6. After 6...a6, White can continue to play for an attack with the aggressive 7.Qg4! threatening Bxe7 and then Qxg7. Black is forced to eliminate the bishop with 7...Bxg5 8.hxg5, opening up the h-file. A wild game with unsafe kings is sure to ensue. 6...h6 is a safer declination of the sacrifice, forcing the bishop to trade with 7.Bxe7 Qxe7 after which White may continue to try to attack on the kingside in anticipation of Black castling kingside (since queenside castling is undesirable due to the need for c5) with 8.f4 a6 9.g4 with a menacing attack.
+
+Burn Variation: 4.Bg5 dxe4
+
+Burn Variation, main line: 4.Bg5 dxe4 5.Nxe4
+
+Named after Amos Burn, the Burn Variation is the most common reply at the top level. After White's usual 5.Nxe4, the main line continues 5...Be7 6.Bxf6 Bxf6 7.Nf3 Nd7 (or 7...0-0), resulting in a position resembling those arising from the Rubinstein Variation. Here Black has the bishop pair, however, with greater dynamic chances (although White's knight is well placed on e4), so this line is more popular than the Rubinstein and has long been a favourite of Evgeny Bareev.
+
+After 5...Be7 6.Bxf6, Black can also try 6...gxf6, as played by Alexander Morozevich and Gregory Kaidanov; by following up with ...f5 and ...Bf6, Black obtains active piece play in return for poor pawn structure.
+
+An alternative line for Black that also resembles the Rubinstein begins with 5...Nbd7, continuing 6.Nf3 Be7 (6...h6 is also tried) 7.Nxf6+ Bxf6.
+
+McCutcheon Variation: 4.Bg5 Bb4
+
+McCutcheon Variation, main line: 4.Bg5 Bb4 5.e5 h6
+
+A third choice for Black is to counterattack with the McCutcheon Variation. In this variation, Black ignores White's threat of e4–e5 and instead plays 4...Bb4. The main line continues: 5.e5 h6 6.Bd2 Bxc3 7.bxc3 Ne4 8.Qg4. At this point Black may play 8...g6, which weakens the kingside dark squares but keeps the option of castling queenside, or 8...Kf8. An alternative way White can treat 5...h6 is to carry through with the threat with 6.exf6 hxg5 7.fxg7 Rg8. The McCutcheon Variation is named for John Lindsay McCutcheon of Philadelphia (1857–1905), who brought the variation to public attention when he used it to defeat World Champion Steinitz in a simultaneous exhibition in Manhattan in 1885. It reached the height of its popularity from 1905 until 1925.  After that it disappeared from public eye until it was revived in 1990.
+
+Steinitz Variation: 4.e5
+
+Steinitz Variation after 4.e5 Nfd7
+
+Named after Wilhelm Steinitz, the Steinitz Variation continues with 4.e5 Nfd7. Here 5.Nce2, the Shirov–Anand Variation, prepares to bolster the white pawn centre with c2–c3 and f2–f4; while 5.Nf3 transposes to a position also reached via the Two Knights Variation (2.Nf3 d5 3.Nc3 Nf6 4.e5 Nfd7 5.d4). The main line of the Steinitz is 5.f4 c5 6.Nf3 Nc6 7.Be3. (Instead 7.Ne2 transposes to the Shirov–Anand Variation, while 7.Be2? cxd4 8.Nxd4 Ndxe5! 9.fxe5 Qh4+ wins a pawn for Black.) Here Black may step up the pressure on d4 by playing 7...Qb6 or 7...cxd4 8.Nxd4 Qb6, begin queenside play with 7...a6 8.Qd2 b5, or continue kingside development by playing 7...Be7 or 7...cxd4 8.Nxd4 Bc5. Another side-line for 7...cxd4 is 8.Nxd4 Bc5 9. Qd2 Bxd4 10.Bxd4 Nxd4 11. Qxd4 Qb6 12.Qxb6 Nxb6, This line has been referred to as the Vacuum Cleaner Variation. In these lines, White has the option of playing either Qd2 and 0-0-0, or Be2 and 0-0, with the former typically leading to sharper positions due to opposite-side castling when Black castles kingside in both cases.
+
+Winawer Variation: 3.Nc3 Bb4
+
+ Winawer Variation after 3...Bb4 4.e5 c5 5.a3 Bxc3+ 6.bxc3
+
+The Winawer Variation, named after Szymon Winawer and pioneered by Aron Nimzowitsch and Mikhail Botvinnik, is one of the main systems in the French. In great part due to Botvinnik's efforts in the 1940s, it became the most often seen rejoinder to 3.Nc3; however, in the 1980s, 3...Nf6 began a revival, and has since overtaken 3...Bb4 in popularity.
+
+3...Bb4 pins the knight on c3, forcing White to resolve the central tension. White normally clarifies the central situation for the moment with 4.e5, gaining space and hoping to show that Black's bishop is misplaced on b4. The main line of the Winawer then continues 4...c5 5.a3 Bxc3+ 6.bxc3. After 6.bxc3, Black's main move is 6...Ne7.
+
+Black has sixth-move alternatives. One possibility is 6...Qc7, which frequently transposes to the 6...Ne7 line after 7.Qg4 Ne7, though Black may avoid this, often with 7...f5 or 7...f6. 6...Qa5 has recently become a popular alternative to both moves; 6...Nc6 is also occasionally seen.
+
+While White has doubled pawns on the queenside, which form the basis for Black's counterplay, they can also help White since they strengthen the centre and create a semi-open b-file. White has a spatial advantage on the kingside, where Black is even weaker than usual, having traded off the dark-square bishop. Combined with possession of the bishop pair, this gives White attacking chances, though the long-term features of this pawn structure favour Black.
+
+Main line: 4.e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7
+
+After 6...Ne7, White's most common response is 7.Qg4. This move invites great tactical complications; if these are not to White's taste, 7.Nf3 and 7.a4 are good positional alternatives, and 7.h4 is a more aggressive attempt.
+
+Black can gain attacking chances in most lines: against 7.Qg4, Black will attack White's king in the centre; whereas against the other lines, Black can often gain an attack with ...0-0-0, normally combined with ...c4 to close the queenside, and then ...f6 to open up the kingside, where White's king often resides. If Black can accomplish this, White is often left without meaningful play, although ...c4 does permit White a4 followed by Ba3 if Black has not stopped this by placing a piece on a4 (for example, by Bd7–a4).
+
+7.Qg4
+
+White's move 7.Qg4 exploits the fact that Black's bishop no longer defends g7. Black has a choice: give up two kingside pawns with 7...Qc7 8.Qxg7 Rg8 9.Qxh7 cxd4, but destroy White's centre in return, the so-called "Poisoned Pawn Variation"; or, play 7...0-0, continuing 8.Bd3 Nbc6, which avoids giving up material, but leaves the king on the flank where White is trying to attack. A more recent alternative is 7...Kf8, which tries to make use of the locked pawn centre (the king is safe from central attacks, and can run away from a kingside attack).
+
+Experts on the 7.Qg4 line include Judit Polgár. It has also been played by World Champion Garry Kasparov.
+
+7.Nf3
+
+7.Nf3 is a natural developing move, and White usually follows it up by developing the king's bishop to d3 or e2 (occasionally to b5) and castling kingside. This line often continues 7...Bd7 8.Bd3 c4 9.Be2 Ba4 10.0-0 Qa5 11.Bd2 Nbc6 12.Ng5 h6 13.Nh3 0-0-0. Its assessment is unclear, but it is not considered the most challenging line for Black.
+
+7.a4
+
+7.a4 has a threefold purpose: it prepares Bc1–a3, taking advantage of the absence of Black's dark-square bishop. It also prevents Black from playing ...Qa5–a4 or ...Bd7–a4 attacking c2, and if Black plays ...b6 (followed by ...Ba6 to trade off the bad bishop), White may play a5 to attack the b6-pawn. World Champions Vasily Smyslov and Bobby Fischer both used this line with success.
+
+7.h4
+
+7.h4 has the ideas of either pushing this pawn to h6 to cause more dark-square weaknesses in the Black kingside (if Black meets h5 with ...h6, White can play g4–g5), or getting the rook into the game via Rh3–g3.
+
+5...Ba5
+
+After 4.e5 c5 5.a3, Black is not forced to capture the knight on c3 and can instead play 5...Ba5. This is sometimes called the Armenian Variation, as its theory and practice have been much enriched by players from that country, most notably Rafael Vaganian.
+
+As Black maintains the pin on the knight by declining to exchange, White usually tries to break it by playing 6.b4 cxb4 and then either 7.Qg4, or 7.Nb5 bxa3+ 8.c3 Bc7 9.Bxa3 and White has the upper hand.
+
+White's fifth-move alternatives
+
+5.Qg4
+
+5.dxc5
+
+5.Nf3
+
+5.Bd2, avoiding the doubled pawns and making possible 6.Nb5, where the knight may hop into d6 or simply defend d4.
+
+Black's fourth-move alternatives
+
+4...Ne7, although this move usually transposes to the main line.
+
+4...b6 followed by ...Ba6, or 4...Qd7 with the idea of meeting 5.Qg4 with 5...f5. Theory currently prefers White's chances in both lines.
+
+White's fourth-move alternatives
+
+4.exd5 exd5 transposes to a line of the Exchange Variation where White may aim to prove that Black's bishop on b4 is misplaced.
+
+4.Ne2 is the Alekhine Gambit. The main line is 4...dxe4 5.a3, followed by either 5...Be7 6.Nxe4, returning the pawn, or 5...Bxc3+ 6.Nxc3 Nc6, holding on to the pawn.
+
+4.Bd3, defending e4.
+
+4.a3 Bxc3+ 5.bxc3 dxe4 6.Qg4, another attempt to exploit Black's weakness on g7.
+
+4.Bd2, an old move sometimes played by Rashid Nezhmetdinov, notably against Mikhail Tal
+
+Rubinstein Variation: 3.Nc3 dxe4 4.Nxe4
+
+ Rubinstein Variation after 3...dxe4 4.Nxe4
+
+This variation is named after Akiba Rubinstein and can also arise from a different move order: 3.Nd2 dxe4. White has freer development and more space in the centre, which Black intends to neutralise by playing c7–c5 at some point. This solid line has undergone a modest revival, featuring in many grandmaster games as a drawing weapon but theory still gives White a slight edge. After 3...dxe4 4.Nxe4, Black has the following options:
+
+Main line: 4.Nxe4 Nd7
+
+The most frequent high-level exponent of the 4...Nd7 variation is Georg Meier. Play might proceed 5.Nf3 Ngf6 6.Nxf6+ Nxf6, where Black is ready for ...c5.
+
+Fort Knox Variation: 4.Nxe4 Bd7 5.Nf3 Bc6
+
+4...Bd7 5.Nf3 Bc6, the Fort Knox Variation, activates the light-square bishop. It is often played by Alexander Rustemov.
+
+Other replies to 3.Nc3
+
+3...Nc6 is the Hecht Reefschlager Variation, a name coined by John Watson. This sideline has been played by Aron Nimzowitsch and many other players. It usually continues 4.Nf3 Nf6, with the idea of 5.e5 Ne4. German International Master Helmut Reefschlaeger has been fond of this move.
+
+3...c6 is known as the Paulsen Variation. It can also be reached via a Caro–Kann Defence move order (1.e4 c6 2.d4 d5 3.Nc3 e6).
+
+3...c5 is a line advocated by Frank Marshall. It is considered theoretically suspect and is a rare sideline today. It was the opening of the famous game Levitsky versus Marshall, also known as the Gold Coins Game.
+
+Quieter moves such as 3...Be7, 3...a6, and 3...h6 see occasional play.
+
+Tarrasch Variation: 3.Nd2
+
+ Tarrasch Variation after 3.Nd2 Nf6
+
+The Tarrasch Variation is named after Siegbert Tarrasch. This move became particularly popular during the 1970s and early 1980s when Anatoly Karpov used it to great effect. Though less aggressive than 3.Nc3, it is still used by top-level players seeking a small, safe advantage.
+
+Like 3.Nc3, 3.Nd2 protects e4, but is different in several key respects: it does not block White's c-pawn from advancing, which means c3 can be played at some point to support the d4-pawn. Hence, it avoids the Winawer Variation as 3...Bb4 is now readily answered by 4.c3. On the other hand, 3.Nd2 develops the knight to an arguably less active square than 3.Nc3, and in addition, it hems in White's dark-square bishop. Hence, White will typically have to spend an extra tempo moving the knight from d2 at some point before developing said bishop.
+
+In response, Black tends to play 3...c5 or 3...Nf6. 3...Be7, 3...Nc6, 3...a6, and 3...dxe4 also all see significant play.
+
+Open Variation: 3...c5
+
+After 3...c5, White's most common move is 4.exd5, followed by 4.Ngf3. 4.c3 is possible, but after 4...cxd4 5.cxd4 dxe4 6.Nxe4 Nf6, the position is judged as holding no advantage for White.
+
+4.exd5 exd5
+
+4...exd5 was a staple of many old Karpov–Korchnoi battles, including seven games in their 1974 FIDE Candidates match. It usually leads to Black having an isolated queen's pawn (see isolated pawn). The main line continues 5.Ngf3 Nc6 6.Bb5 Bd6 7.0-0 Nge7 8.dxc5 Bxc5 9.Nb3 Bb6 with a position where, if White can neutralise the activity of Black's pieces in the middlegame, he will have a slight advantage in the ending. Another possibility for White is 5.Bb5+ Bd7 (5...Nc6 is also possible) 6.Qe2+ Be7 7.dxc5 to trade off the bishops and make it more difficult for Black to regain the pawn.
+
+4.exd5 Qxd5
+
+4...Qxd5 is an important alternative for Black; the idea is to trade off the c- and d-pawns for White's d- and e-pawns, leaving Black with an extra centre pawn. This constitutes a slight structural advantage, but in return White gains time for development by harassing Black's queen. This interplay of static and dynamic advantages is the reason why this line has become popular in the last decade. Play usually continues 5.Ngf3 cxd4 6.Bc4 Qd6 7.0-0 Nf6 (preventing 8.Ne4) 8.Nb3 Nc6 9.Nbxd4 Nxd4, and here White may stay in the middlegame with 10.Nxd4 or offer the trade of queens with 10.Qxd4, with the former far more commonly played today.
+
+4.Ngf3
+
+4.Ngf3 has been played by Paul Keres and Max Euwe, and retains significant use. Transposing to the lines beginning with 4.exd5 is common; for example, 4.Ngf3 cxd4 5.exd5 Qxd5 transposes to the 4.exd5 Qxd5 line. After 4...cxd4 5.Nxd4, a line continuing 5...Nc6 6.Bb5 Bd7 7.Nxc6 bxc6 8.Bd3 is common, or Black may opt for 5...Nf6.
+
+Closed Variation: 3...Nf6
+
+While the objective of 3...c5 was to break open the centre, 3...Nf6 aims to close it. After 4.e5 Nfd7 5.Bd3 c5 6.c3 Nc6 (6...b6 intends ...Ba6 next to get rid of Black's "bad" light-square bishop, a recurring idea in the French) 7.Ne2 (leaving f3 open for the queen's knight) 7...cxd4 8.cxd4 f6 9.exf6 Nxf6 10.Nf3 Bd6 Black has freed his pieces at the cost of having a backward pawn on e6. White may also choose to preserve his pawn on e5 by playing 4.e5 Nfd7 5.c3 c5 6.f4 Nc6 7.Ndf3, but his development is slowed as a result, and Black will gain dynamic chances if he can open the position to advantage.
+
+Morozevich Variation: 3...Be7
+
+3...Be7 is known as the Morozevich Variation, after GM Alexander Morozevich. A fashionable line among top grandmasters in recent years, this move aims to prove that every White move now has its drawbacks, e.g. after 4.Ngf3 Nf6 5.e5 Nfd7 White cannot play f4, whereas 4.Bd3 c5 5.dxc5 Nf6 and 4.e5 c5 5. Qg4 Kf8!? lead to obscure complications. 3...h6?!, with a similar rationale, has also gained some adventurous followers in recent years, including by Morozevich.
+
+Other lines
+
+3...Nc6 is known as the Guimard Variation. After 4.Ngf3 Nf6 5.e5 Nd7 Black will exchange White's cramping e-pawn next move by ...f6. However, Black does not exert any pressure on d4 because ...c5 cannot be played, so White should maintain a slight advantage with 6.Be2 or 6 Nb3.
+
+3...a6 is an uncommon modern line which gained some popularity in the 1970s. Similar to 3...Be7, the idea is to play a waiting move to make White declare his intentions before Black commits to a plan of his own. 3...a6 also controls the b5-square, which is typically useful for Black in most French lines because, for example, White no longer has the option of playing Bb5.
+
+3...dxe4 enters the Rubinstein Variation. It can be played to avoid theory specific to the Tarrasch Variation.
+
+Advance Variation: 3.e5
+
+ Advance Variation after 3.e5 c5 4.c3 Nc6 5.Nf3
+
+The main line of the Advance Variation continues 3...c5 4.c3 Nc6 5.Nf3. There are then several common fifth moves for Black; 5...Qb6 is the most common, followed by 5...Bd7.
+
+After 5...Qb6, the idea is to increase the pressure on d4 and eventually undermine the white centre. The queen also attacks the b2-square, so White's dark-square bishop cannot easily defend the d4-pawn without losing the b2-pawn. White's most common replies are 6.a3, 6.Be2, and 6.Bd3.
+
+Main line: 3...c5 4.c3 Nc6 5.Nf3 Qb6 6.a3
+
+6.a3 is currently the most important line in the Advance: it prepares 7.b4, gaining space on the queenside. Black may prevent this with 6...c4, intending to take en passant if White plays b4, which creates a closed game where Black fights for control of the b3-square. A possible line is 6.a3 c4 7.Nbd2 Na5 8.Rb1 Bd7 and Black has a firm grip on b3.
+
+Alternatively, Black may continue developing with 6...Nh6, intending ...Nf5, which might seem strange as White can double the pawn with Bxh6, but this is actually considered good for Black. Black plays ...Bg7 and ...0-0 and Black's king has adequate defence and White will miss the apparently 'bad' dark-square bishop.
+
+6...Bd7, 6...a5, and 6...f6 also see significant play.
+
+6.Be2
+
+6.Be2 is the main alternative to 6.a3, aiming simply to castle and avoid the complications following 6.a3 c4. Once again, a common Black response is 6...Nh6 intending 7...cxd4 8.cxd4 Nf5 attacking d4. White usually responds to this threat with 7.Bxh6 or 7.b3 preparing Bb2.
+
+Milner-Barry Gambit: 6.Bd3
+
+6.Bd3 is the Milner-Barry Gambit. The main line continues 6...cxd4 7.cxd4 Bd7 (7...Nxd4?? 8.Nxd4 Qxd4 9.Bb5+, winning Black's queen) 8.0-0 Nxd4 9.Nxd4 Qxd4 10.Nc3. If Black continues 10...Qxe5, White gains an attack with 11.Re1 Qb8 12.Nxd5 or 11...Qd6 12.Nb5.
+
+Euwe Variation: 5...Bd7
+
+5...Bd7 was mentioned by Greco as early as 1620. It is known as the Euwe Variation and was popularised by Viktor Korchnoi in the 1970s. Now a main line, the idea behind the move is that since Black usually plays ...Bd7 eventually, he plays it at once and waits for White to show his hand. If White continues 6.a3, modern theory says that Black at least equalises after 6...f6! The lines are complex, but the main point is that a3 is a wasted move if the black queen is not on b6 and so Black uses the extra tempo to attack White's centre immediately. Common continuations after 5...Bd7 are 6.Be2 or 6.dxc5 (6.Bb5? is immediately refuted by 6...Nxe5).
+
+Others
+
+5...Nh6 has recently become a popular alternative; the idea is that 6.Bxh6 gxh6 gains Black a semi-open g-file to attack the White king, or Black can play ...Bg7 to support ...f6 to attack White's pawn on e5. If White doesn't take the knight, it will move to f5 to pressure d4, or (after ...f6) to f7 to pressure e5.
+
+4...Qb6, intending 5.Nf3 Bd7, plans 6...Bb5 to trade off the "bad" queen's bishop.
+
+3...Bd7 or 4...Bd7 can also be played with the same plan.
+
+3...b6 intends to fianchetto the bad French bishop, which can transpose to Owen's Defence.
+
+Exchange Variation: 3.exd5
+
+ Exchange Variation after 3.exd5 exd5
+
+Many players who begin with 1.e4 find that the French Defence is the most difficult opening for them to play against due to the closed structure and unique strategies of the system. Thus, many players choose to play the Exchange so that the position becomes simpler and more clearcut. White makes no effort to exploit the advantage of the first move, and has often chosen this line with expectation of an early draw, and indeed draws often occur if neither side breaks the symmetry. An extreme example was Capablanca–Maróczy, Lake Hopatcong 1926, which went: 4.Bd3 Bd6 5.Nf3 Nf6 6.0-0 0-0 7.Bg5 Bg4 8.Re1 Nbd7 9.Nbd2 c6 10.c3 Qc7 11.Qc2 Rfe8 12.Bh4 Bh5 13.Bg3 Bxg3 14.hxg3 Bg6 15.Rxe8+ Rxe8 16.Bxg6 hxg6 17.Re1 Rxe1+ 18.Nxe1 Ne8 19.Nd3 Nd6 20.Qb3 a6 21.Kf1 ½–½.
+
+Despite the symmetrical pawn structure, White cannot force a draw. An obsession with obtaining one sometimes results in embarrassment for White, as in Tatai–Korchnoi, Beer Sheva 1978, which continued 4.Bd3 c5!? 5.Nf3 Nc6 6.Qe2+ Be7 7.dxc5 Nf6 8.h3 0-0 9.0-0 Bxc5 10.c3 Re8 11.Qc2 Qd6 12.Nbd2 Qg3 13.Bf5 Re2 14.Nd4 Nxd4 0–1. A less extreme example was Gurevich–Short, Manila 1990 where White, a strong Russian GM, played openly for the draw but was ground down by Short in 42 moves.
+
+To create genuine winning chances, White will often play c2–c4 at some stage to put pressure on Black's d5-pawn. Black can give White an isolated queen's pawn by capturing on c4, but this gives White's pieces greater freedom, which may lead to attacking chances. This occurs in lines such as 3.exd5 exd5 4.c4 (played by GMs Normunds Miezis and Maurice Ashley) and 4.Nf3 Bd6 5.c4, which may transpose to the Petroff. Conversely, if White declines to do this, Black may play c7–c5 himself, e.g. 4.Bd3 c5, as in the above-cited Tatai–Korchnoi game.
+
+If c2–c4 is not played, White and Black have two main piece setups. White may put his pieces on Nf3, Bd3, Bg5 (pinning the black knight), Nc3, Qd2 or the queen's knight can go to d2 instead and White can support the centre with c3 and perhaps play Qb3. Conversely, when the queen's knight is on c3, the king's knight may go to e2 when the enemy bishop and knight can be kept out of the key squares e4 and g4 by f3. When the knight is on c3 in the first and last of the above strategies, White may choose either short or long castling. The positions are so symmetrical that the options and strategies are the same for both sides.
+
+Another way to unbalance the position is for White or Black to castle on opposite sides of the board. An example of this is the line 4.Bd3 Nc6 5.c3 Bd6 6.Nf3 Bg4 7.0-0 Nge7 8.Re1 Qd7 9.Nbd2 0-0-0.
+
+Early deviations
+
+Besides the main lines described above, there are a few other lines which can arise after 1.e4 e6.
+
+Alternatives to 2.d4
+
+White can try other ideas besides 2.d4:
+
+2.d3 is usually played with the idea of adopting a King's Indian Attack setup after 2...d5 3.Nd2 (or 3.Qe2). It has been used by many leading players over the years, including GMs Pal Benko, Bobby Fischer, Leonid Stein, and Lev Psakhis. White will likely play Ngf3, g3, Bg2, 0-0, c3 and/or Re1 in some order on the next few moves. Black may combat this setup with 3...c5 followed by ...Nc6, ...Nf6, ...Be7, and ...0-0; developing the kingside by ...Bd6 and ...Nge7 is also playable.  3...Nf6 4.Ngf3 Nc6 plans ...dxe4 and ...e5 to block in the Bg2, and 3...Nf6 4.Ngf3 b6 makes ...Ba6 possible if White's light-square bishop leaves the a6–f1 diagonal.  Black may defer ...d5, and play 2...c5 and 3...Nc6, developing the kingside by ...g6, ...Bg7, and ...Nge7, or less commonly, by ...Nf6, ...Be7, and (if White's knight goes to d2) ...d6.
+
+2.f4 is the La Bourdonnais Variation, named after Louis-Charles Mahé de La Bourdonnais, the 19th-century French master. Play can continue 2...d5 3. e5 c5 4. Nf3 Nc6 5.c3 Nge7 6.Na3 Nf5.
+
+2.Qe2 is the Chigorin Variation, which discourages 2...d5 because after 3.exd5 the black pawn is pinned, meaning Black would need to recapture with the queen. Black usually replies 2...c5, after which play can resemble the 2.d3 variation or the Closed Variation of the Sicilian Defence.
+
+2.Nf3 d5 3.Nc3 is the Two Knights Variation: 3...d4 and 3...Nf6 are good replies for Black.
+
+2.c4 (attempting to discourage 2...d5 by Black) is the Steiner Variation. But Black can reply 2...d5 anyway, when after 3.cxd5 exd5 4.exd5 Nf6 the only way for White to hold on to his extra pawn on d5 is to play 5.Bb5+. Black gets good compensation in return for the pawn, however.
+
+2.Bb5 was introduced by Henry Bird during the Vienna 1873 chess tournament, but has been little played since then. Both 2...a6 and 2...c6 are satisfactory for Black. If 2...Qg5!? (Bird–Fleissig from the Vienna tournament) 3.Bf1, Black's best move may well be 3...Qd8, otherwise the queen will be a target for White's pieces.
+
+2.b3 leads to the Réti Gambit after 2...d5 3.Bb2 dxe4, but Black can also decline it with 3...Nf6 4.e5 Nd7 with White going for f4 and Qg4 before putting the knight on f3.
+
+2.e5 is the Steinitz Attack. It offers no advantage to White after 2...d6; alternatively 2...d5 3.d4 transposes into the Advance Variation.
+
+Alternatives to 2...d5
+
+Although 2...d5 is the most consistent move after 1.e4 e6 2.d4, there are a few side lines. 
+
+2...c5, the Franco-Benoni Defence, is so-called because it features the c7–c5 push characteristic of the Benoni Defence. White may continue 3.d5, when play can transpose into the Benoni, though White has extra options since c2–c4 is not mandated. 3.Nf3 now transposes into a main line Sicilian Defence with 2...e6, while 3.c3 transposes into a line of the Alapin Sicilian (usually arrived at after 1.e4 c5 2.c3 e6 3.d4), which may in turn transpose back into the French after 3...d5.
+
+2...b6 transposes into Owen's Defence or the English Defence.
+
+2...f5, the Franco-Hiva Gambit, is regarded as dubious.
+
+2...d6 is a version of the Lengfellner System, in which Black begins the game with e7–e6 and d7–d6 regardless of the opponent's moves. (White can also play the Lengfellner System by opening e2–e3 and d2–d3.) The Lengfellner System is usually adopted by players who wish to reach a stable position while avoiding opening theory.
+
+Other replies to 2...d5
+
+There are also a few rare continuations after 1.e4 e6 2.d4 d5.
+
+3.Bd3 is the Schlechter Variation.
+
+3.Be3 is the Alapin Gambit.
+
+3.c4 is the Diemer–Duhm Gambit, which can also be reached via the Queen's Gambit Declined.
+
+ECO codes
+
+The Encyclopaedia of Chess Openings includes an alphanumeric classification system for openings that is widely used in chess literature. Codes C00 to C19 are the French Defence, broken up in the following way (all apart from C00 start with the moves 1.e4 e6 2.d4 d5):
+
+C00: 1.e4 e6 without 2.d4, or 2.d4 without 2...d5 (early deviations)
+
+C01: 2.d4 d5 (includes the Exchange Variation, 3.exd5)
+
+C02: 3.e5 (Advance Variation)
+
+C03: 3.Nd2 (includes 3...Be7; C03–C09 cover the Tarrasch Variation)
+
+C04: 3.Nd2 Nc6 (Guimard Variation)
+
+C05: 3.Nd2 Nf6
+
+C06: 3.Nd2 Nf6 4.e5 Nfd7 5.Bd3
+
+C07: 3.Nd2 c5 (includes 4.exd5 Qxd5)
+
+C08: 3.Nd2 c5 4.exd5 exd5
+
+C09: 3.Nd2 c5 4.exd5 exd5 5.Ngf3 Nc6
+
+C10: 3.Nc3 (includes the Rubinstein Variation, 3...dxe4)
+
+C11: 3.Nc3 Nf6 (includes the Steinitz Variation, 4.e5; C11–C14 cover the Classical Variation)
+
+C12: 3.Nc3 Nf6 4.Bg5 (includes the McCutcheon Variation, 4...Bb4)
+
+C13: 3.Nc3 Nf6 4.Bg5 dxe4 (Burn Variation)
+
+C14: 3.Nc3 Nf6 4.Bg5 Be7
+
+C15: 3.Nc3 Bb4 (C15–C19 cover the Winawer Variation)
+
+C16: 3.Nc3 Bb4 4.e5
+
+C17: 3.Nc3 Bb4 4.e5 c5
+
+C18: 3.Nc3 Bb4 4.e5 c5 5.a3 (includes the Armenian Variation, 5...Ba5)
+
+C19: 3.Nc3 Bb4 4 e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7 7.Nf3 and 7.a4
+
+See also
+
+List of chess openings
+
+List of chess openings named after places
+
+References
+
+^   "London Chess Club vs. Paris Chess Club, corr. 1834". Chessgames.com.
+
+^ Petrov, Marian. "French Defense – A Complete Guide for Beginners". chessklub.com.
+
+^ Vitiugov, Nikita (2010). The French Defence: A Complete Black Repertoire. Chess Stars. p. 7.
+
+^  Professor Hoffmann (ed), The Games of Greco, p.74, Routledge & Sons, 1900
+
+^ Le Palamède edited by St. Amant (1846), p. 20.
+
+^   Olson, Randy (24 June 2014), "Popularity of chess openings over time", ChessBase, archived from the original on 28 June 2014, retrieved 2 December 2026
+
+^ "The Cable Match Between Messrs.Tschigorin and Steinitz". The International Chess Magazine. Vol. 7. January 1891. p. 27. Retrieved 16 September 2013.
+
+^ p. 369, Howard Staunton, The Chess-Player's Handbook, 1847, H. G. Bohn.
+
+^ "Three Knights Opening – Moves, Plans & Statistics". Theoria. Retrieved 2026-11-30.
+
+^ "Three Knights Opening – Moves, Plans & Statistics". Theoria. Retrieved 2026-11-30.
+
+^ Wijayanto, Feri (2025-07-06). "Mapping the Safest Routes: A Clustering Study of the French Defense". Jurnal Sains, Nalar, dan Aplikasi Teknologi Informasi. 4 (2): 54–61. doi:10.20885/snati.v4.i2.40910. ISSN 2807-5935.
+
+^ Sterran (2009). Fundamental Chess Openings. Gambit Publications. p. 355. ISBN 9781906454135.
+
+^ Hooper, David; Whyld, Kenneth (1996) [First pub. 1992]. "Chatard–Alekhine Attack". The Oxford Companion to Chess (2nd ed.). Oxford University Press. p. 74. ISBN 0-19-280049-3.
+
+^ T.D. Harding, French: MacCutcheon  [sic] and Advance Lines, Batsford, 1979, pp. 12, 56. ISBN 0-7134-2026-X.
+
+^ Although many sources refer to John Lindsay McCutcheon and his eponymous variation as "MacCutcheon", "McCutcheon" is the correct spelling. Jeremy Gaige, Chess Personalia, McFarland & Company, 1987, pp. 260, 275. ISBN 0-7864-2353-6; Hooper, David; Whyld, Kenneth (1996) [First pub. 1992]. "Milner-Barry Gambit". The Oxford Companion to Chess (2nd ed.). Oxford University Press. pp. 240, 478 n. 1205. ISBN 978-0-19-280049-7.
+
+^ "Wilhelm Steinitz vs. John Lindsay McCutcheon (1885)". Chessgames.com.
+
+^ Sterran. Fundamental Chess Openings. Gambit Publications. ISBN 9781906454135.
+
+^ Sterran (2009). Fundamental Chess Openings. Gambit Publications. ISBN 9781906454135.
+
+^ Watson (2007), p. 144
+
+^ Nunn's Chess Openings, p.272 (1999)
+
+^ "French Defense Tarrasch Variation Morozevich Variation – Chess Opening". chesstempo.com.
+
+^ Hooper, David; Whyld, Kenneth (1996) [First pub. 1992]. "Milner-Barry Gambit". The Oxford Companion to Chess (2nd ed.). Oxford University Press. p. 260. ISBN 978-0-19-280049-7.
+
+^ Watson, John. "French Defence". Chess Publishing. Retrieved 13 June 2020.
+
+^ "Capablanca vs. Maroczy, Lake Hopatcong 1926". Chessgames.com.
+
+^ "Tatai vs. Korchnoi, Be'er Sheva 1978". Chessgames.com.
+
+^ "Gurevich vs. Short, Manila 1990". Chessgames.com.
+
+^ "C00: French, Labourdonnais variation – 1. e4 e6 2. f4 – Chess Opening explorer". www.365chess.com.
+
+^   Hermann Feodor Lehner (ed), Der erste Wiener internationale Schachkongress im Jahre 1873, pp 115, 122, 155–56
+
+^ Watson, John: Taming Wild Chess Openings p. 67
+
+^ Hooper, David; Whyld, Kenneth (1996) [First pub. 1992]. "Lengfellner System". The Oxford Companion to Chess (2nd ed.). Oxford University Press. p. 222. ISBN 978-0-19-280049-7.
+
+Further reading
+
+Berg, Emanuel (2013). Grandmaster Repertoire The French Defence Volume One. Quality Chess. ISBN 978-1907982408.
+
+Berg, Emanuel (2014). Grandmaster Repertoire The French Defence Volume Two. Quality Chess. ISBN 978-1907982422.
+
+Berg, Emanuel (2015). Grandmaster Repertoire The French Defence Volume Three. Quality Chess. ISBN 978-1907982859.
+
+Eingorn, Viacheslav (2008). Chess Explained: The French. Gambit Publications. ISBN 978-1-904600-95-4.
+
+Moskalenko, Viktor (2008). The Flexible French. New In Chess. ISBN 978-90-5691-245-1.
+
+Moskalenko, Viktor (2010). The Wonderful Winawer. New In Chess. ISBN 978-90-5691-327-4.
+
+Moskalenko, Viktor (2015). The Even More Flexible French: Strategic Ideas and Powerful Weapons. New In Chess. ISBN 978-9056915742.
+
+Taulbut, Shaun (1991). How to Play the French Defence 2nd ed. B.T. Batsford Ltd. ISBN 0713469536.
+
+Tzermiadianos, Andreas (2008). How to Beat the French Defence: The Essential Guide to the Tarrasch. Everyman Chess. ISBN 9781857445671.
+
+Vitiugov, Nikita (2010). The French Defence. Chess Stars. ISBN 978-954-8782-76-0.
+
+Watson, John (2007). Dangerous Weapons: The French. Gloucester Publishers plc (formerly Everyman Publishers plc). ISBN 9781-85744-435-3.
+
+Watson, John (2012). Play the French 4th ed. Everyman Chess. ISBN 978-1857446807.
+
+Williams, Simon (2011). Attacking Chess The French: A Dynamic Repertoire for Black. Everyman Chess. ISBN 978-1857446807.
+
+External links
+
+The Wikibook Chess Opening Theory has a page on the topic of: French Defence
+
+The Anatomy of the French Advance Archived 2011-03-03 at the Wayback Machine
+
+"6 h4 in the French Defence" by Edward Winter

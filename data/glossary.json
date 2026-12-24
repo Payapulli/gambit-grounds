@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "term": "fianchetto",
+      "definition": "Developing a bishop to the board's longest diagonal on the file of the adjacent knight.",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?title=Glossary_of_chess&oldid=1391668782",
+        "quote": "To develop a bishop to the board's longest diagonal on the file of the adjacent knight",
+        "accessed": "2026-12-24",
+        "attribution": "Wikipedia contributors, \"Glossary of chess\"",
+        "licence": "CC BY-SA 4.0",
+        "supports": "definition"
+      }
+    },
+    {
+      "term": "outpost",
+      "definition": "A square protected by a pawn that is in or near the enemy's stronghold.",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?title=Glossary_of_chess&oldid=1391668782",
+        "quote": "An outpost is a square protected by a pawn that is in or near the enemy's stronghold.",
+        "accessed": "2026-12-24",
+        "attribution": "Wikipedia contributors, \"Glossary of chess\"",
+        "licence": "CC BY-SA 4.0",
+        "supports": "definition"
+      }
+    },
+    {
+      "term": "pawn storm",
+      "definition": "An attacking technique where a group of pawns on one wing is advanced to break up the defense.",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?title=Glossary_of_chess&oldid=1391668782",
+        "quote": "An attacking technique where a group of pawns on one wing is advanced to break up the defense.",
+        "accessed": "2026-12-24",
+        "attribution": "Wikipedia contributors, \"Glossary of chess\"",
+        "licence": "CC BY-SA 4.0",
+        "supports": "definition"
+      }
+    },
+    {
+      "term": "pawn break",
+      "definition": "A pawn move that attacks an enemy pawn in order to open up lines or challenge the opponent's pawn structure.",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?title=Glossary_of_chess&oldid=1391668782",
+        "quote": "A pawn move that attacks an enemy pawn in order to open up lines or challenge the opponent's pawn structure.",
+        "accessed": "2026-12-24",
+        "attribution": "Wikipedia contributors, \"Glossary of chess\"",
+        "licence": "CC BY-SA 4.0",
+        "supports": "definition"
+      }
+    },
+    {
+      "term": "open file",
+      "definition": "A file on which there are no pawns.",
+      "source": {
+        "url": "https://en.wikipedia.org/w/index.php?title=Glossary_of_chess&oldid=1391668782",
+        "quote": "A file on which there are no pawns.",
+        "accessed": "2026-12-24",
+        "attribution": "Wikipedia contributors, \"Glossary of chess\"",
+        "licence": "CC BY-SA 4.0",
+        "supports": "definition"
+      }
+    }
+  ]
+}
