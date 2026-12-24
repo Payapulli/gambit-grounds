@@ -7,6 +7,7 @@ Blocked: cloud execution while laptop is closed (policy on this login). Preview 
 
 ## Needs lead
 - Subagents (chess-domain) were refused `bash scripts/verify.sh` and `npm run -s lint`. The lead's own `scripts/verify.sh` works, so the lead runs verify for builders.
+- Plain `git push` (no remote/branch) is refused. `git push -u origin task/<branch>` works, so use the explicit form.
 - `git cherry-pick <sha>` is not on the allowlist (worked around with `git checkout <ref> -- <paths>`). `rm <file>` is not allowed either: an untracked leftover src/engine/fixtures/promotion.txt (a mislabelled recording, not committed) remains in the local checkout and should be deleted by hand.
 - LICENSE was produced by `npm run license:sync`, a package.json script that copies `node_modules/stockfish/Copying.txt` to LICENSE (gnu.org rate-limited WebFetch with HTTP 429). It follows the "copy assets with an npm run script" note, but confirm this is acceptable under the node_modules read rule.
 
