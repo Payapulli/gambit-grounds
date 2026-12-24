@@ -61,6 +61,41 @@ test('bot reply arriving while viewing an earlier position leaves the view alone
   await expect(piece(page, 'c3')).toBeVisible()
 })
 
+test('drag moves are rejected while viewing; state unchanged; game continues after End', async ({ page }) => {
+  await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1000')
+  await clickMove(page, 'e2', 'e4')
+  await page.keyboard.press('ArrowLeft') // view start while the bot is thinking
+  const from = await sq(page, 'd2').boundingBox()
+  const to = await sq(page, 'd4').boundingBox()
+  if (!from || !to) throw new Error('no board boxes')
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await expect(piece(page, 'd2')).toBeVisible()
+  await expect(piece(page, 'd4')).toHaveCount(0)
+  await page.waitForTimeout(1500) // bot reply lands meanwhile
+  await expect(page.getByTestId('move-2')).toHaveText('e5')
+  await expect(page.getByTestId('move-3')).toHaveCount(0) // the rejected drag added nothing
+  await page.keyboard.press('End')
+  await expect(piece(page, 'e5')).toBeVisible()
+  await expect(piece(page, 'e4')).toBeVisible()
+  await clickMove(page, 'b1', 'c3')
+  await expect(piece(page, 'c3')).toBeVisible()
+})
+
+test('an analysis result arriving while an earlier position is viewed is applied without moving the view', async ({
+  page,
+}) => {
+  await page.goto('/?testBot=d5&testBotDelayMs=1500')
+  await clickMove(page, 'd2', 'd4') // not in the Vienna book: needs engine analysis
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
+  await expect(page.getByTestId('move-label-1')).toBeVisible({ timeout: 8000 })
+  await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
+  await expect(piece(page, 'd2')).toBeVisible()
+})
+
 test('arrow keys do not navigate from the ELO slider', async ({ page }) => {
   await page.goto('/')
   await clickMove(page, 'e2', 'e4')
