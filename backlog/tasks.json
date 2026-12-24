@@ -884,7 +884,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Mostly UI plus a pure mapping function; it only reads the session's existing analyses map, no new engine search.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-216-eval-bar",
       "acceptance": [
         "A pure function (e.g. src/board/evalBar.ts) maps an evaluation (centipawns from White's view, or mate in N) to White's share of the bar: documented smooth formula in a code comment and docs/DECISIONS.md entry, 0 cp -> exactly 50%, monotonic, clamped to a stated range (for example 5%..95% for any cp score), mate for White -> 100%, mate for Black -> 0%; plus a label formatter (+0.3, -1.2, 0.0, M3, -M2). Unit tests cover 0, small +/-, large +/-, clamping, both mates, and symmetry f(-x) = 100 - f(x)",
@@ -897,7 +897,14 @@
       "Existing tests pass with no assertion removed or weakened; latency e2e (feedback < 2 s, bot < 3 s) still passes; screenshot docs/screenshots/m2b-eval-bar.png",
       "scripts/verify.sh exits 0 and npm run test:e2e passes"
     ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "9baa31f022508604cb5ced5da8ebc93b1af2364a",
+        "notes": "No engine call added (evalFor reads analyses cache only; notify() after cache miss is safe); no assertions weakened; original CSS. Accepted deviation: start label is the engine's honest value (~+0.2/+0.3) since e2e cannot assert exactly 0.0 against the real engine; formatter gives 0.0 at 0 cp (unit-tested)."
+      },
+      "evidence": "PR #44. scripts/verify.sh OK (635 tests); npm run test:e2e 78 passed, 4 skipped (7 new eval-bar tests in e2e/eval-bar.spec.ts: '-' before eval, centred start bar, review mode, flip, Black, transition/reduced motion, toggle persistence, forced mate M1 at 100%); npm run test:stability labels SAME across 3 runs (15 cases); screenshot docs/screenshots/m2b-eval-bar.png; formula D41 in docs/DECISIONS.md.",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/44"
     },
     {
       "id": "T-217",
