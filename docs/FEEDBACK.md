@@ -1,5 +1,11 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-24 [PRODUCT VISION, long term; NOT M2 scope, but M2 data must not block it]: The point of the app is to REINFORCE LINES WITH REPETITION and build the owner's opening REPERTOIRE. Two modes:
+  1. Explorer mode (what exists now, being improved in M2): free play with feedback and ideas.
+  2. DAILY LINES mode (to become the DEFAULT mode and the reason to open the app every day, like chess.com daily puzzles): the app plays the first ~5-10 moves of a RANDOM opening from the owner's repertoire; the bot varies the lines it throws so repetition sinks in. Mistakes are saved and feed a strength score for that opening and for that specific line.
+  - Repertoire view: for each opening (Vienna, KID, Caro-Kann, ...) show how strong the owner's lines are. Click into an opening (e.g. Vienna) to see its lines and which ones are solid vs weak.
+  - An Elo-style rating for opening knowledge, like the chess.com puzzle rating (overall and per opening).
+  - Eventually: read the owner's repertoire (and Chess.com games) to show strengths and gaps and suggest what to add, e.g. "you have nothing against the Scandinavian Defence".
 - 2026-12-24 [MVP ACCEPTED; NEW MILESTONE M2, convert to tasks]: "Overall this looks great." Feedback after playing it:
   1. Left/right arrow keys should step back and forth through the moves, like chess.com.
   2. Explanations need work. Most moves just say "No book data for this line; judged by engine evaluation only. This is the engine's top move." Mistake/blunder detection is good, keep it.
