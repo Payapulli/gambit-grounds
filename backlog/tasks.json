@@ -339,7 +339,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI keyboard handling on top of the existing view state; async edge cases are specified and testable with ?testBot delays.",
-      "status": "todo",
+      "status": "done",
       "branch": "task/T-201-arrow-key-navigation",
       "acceptance": [
         "Left/Right step one half-move back/forward through the played game; Home jumps to the start position and End to the latest position; Left at the start and Right at the latest position do nothing and throw no error (e2e)",
@@ -352,9 +352,19 @@
         "Screenshot docs/screenshots/m2-arrow-navigation.png shows an earlier move being viewed with the 'Back to latest' control",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh: verify OK (298 unit tests incl. new gameAppend.test.ts, rewritten session viewing tests)",
+        "npx playwright test e2e/arrow-nav.spec.ts: 5 passed (navigation, read-only click+drag, bot reply and analysis arriving while viewing, slider focus)",
+        "npm run test:e2e full: 41 passed 1 skipped (Inaccuracy test is engine-timing flaky in some runs, passes alone; T-202 covers determinism); board/game-loop/acceptance specs unchanged in diff",
+        "docs/screenshots/m2-arrow-navigation.png committed",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/24"
+      ],
+      "attempts": 2,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "e84dead287ae485573e2d9174f154a34f793c82f",
+        "notes": "Attempt 1 (abd1b97) CHANGES_REQUESTED for missing e2e coverage (drag, analysis while viewing); fixed. Re-review APPROVE. Reviewer could not run Bash; relied on lead's verify/e2e runs."
+      }
     },
     {
       "id": "T-202",
