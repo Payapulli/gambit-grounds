@@ -732,7 +732,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Reorders the session task loop (bot reply vs feedback vs advance analysis) in the engine orchestration; races are subtle. Reviewer finding on T-202.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-215-out-of-book-latency",
       "acceptance": [
         "A new e2e on the real engine plays at least 3 out-of-book user moves (no book data, e.g. after 1.d4 d5 2.h4) with the user moving as soon as the board accepts input, and asserts bot reply < 3 s and feedback < 2 s per move (the MVP targets in docs/milestones/MVP.md); measured times are printed and recorded as evidence",
@@ -742,9 +742,21 @@
         "`npm run test:stability` still passes (labels identical across 3 runs)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes twice in a row"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh: verify OK (17 unit files, 329 tests passed)",
+        "npm run test:e2e: 46 passed, 2 skipped, run twice in a row; includes new e2e/out-of-book-latency.spec.ts (real engine, 3+ out-of-book moves, user moves at once): worst feedback 685 ms (< 2 s), worst bot reply 1228 ms (< 3 s); acceptance timing spec: feedback 326-573 ms, reply 856-1239 ms",
+        "Bot moves run on a second engine worker; choice and worst case recorded in docs/DECISIONS.md D21",
+        "Stale-result tests unchanged: session.test.ts diff is additions only (45 tests pass); existing undo/new game e2e pass",
+        "Banner clears/needs-action states covered by new unit tests (undo to cached position clears restarting state)",
+        "npm run test:stability: 15 cases, labels identical across 3 runs (9 near a threshold)",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/27"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "de2c11a89d4ea89f030252907385ed05aaa071ab",
+        "notes": "Opus independent-reviewer: all criteria met, no race defects. Non-blocking follow-ups: stability not tested with bot search running in parallel on the 2nd worker; latency e2e accepts not-evaluated label; ARCHITECTURE.md line 26 still says one engine; needs-action banner text wrong when bot lane failed."
+      }
     }
   ]
 }

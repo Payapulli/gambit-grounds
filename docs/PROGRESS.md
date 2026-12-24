@@ -6,7 +6,8 @@ T-202 (engine determinism, opus) done 2026-12-24: PR #26 (branch task/T-202-engi
 Reviewer follow-ups: new task T-215 (priority 2, opus): out-of-book latency guard (bot reply < 3 s / feedback < 2 s can be exceeded when the user moves during an advance analysis; the timing e2e only uses book moves) and a stale "Restarting the engine" banner. `?testEngineFault` production gating added to T-203.
 Next: T-215, from the updated origin/main in the next pass.
 Note: three regenerated PNGs under docs/screenshots/ are left uncommitted in the working tree (stray from an earlier e2e run; `git stash` was refused). The lead may discard them. Note: e2e "Inaccuracy 2.Qh5" is flaky in some full runs (45 cp loss near threshold; T-202 should fix). Plain Left/Right no longer move board square focus (D19).
-T-215 (opus) in_progress 2026-12-24 on branch task/T-215-out-of-book-latency: chess-domain builder delegated; next step is verify.sh, independent-reviewer, PR.
+T-215 (opus) done 2026-12-24: PR #27 (branch task/T-215-out-of-book-latency), reviewer (Opus) APPROVE at de2c11a, first attempt; awaiting runner merge. Bot runs on a second engine worker (D21); worst out-of-book feedback 685 ms, bot reply 1228 ms. Reviewer follow-ups (non-blocking, fold into T-203/T-214): stability with parallel bot search, stricter latency assertion (real label), ARCHITECTURE.md line 26 (one engine), needs-action banner wording when the bot lane fails.
+Next: T-203 (production hardening) in the next pass, from the updated origin/main. Needs lead: delete untracked `.tmp-pr215.md` in the repo root.
 Blocked: cloud execution while laptop is closed (policy on this login). Preview hosting needs owner approval.
 
 ## Needs lead
