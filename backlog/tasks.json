@@ -945,7 +945,7 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Adds a coached no-bot mode to GameSession (today 'off' mode disables coaching) and must switch safely mid-game without stale bot moves; same race class as T-217.",
-      "status": "todo",
+      "status": "done",
       "branch": "task/T-218-bot-toggle",
       "acceptance": [
         "A visible 'Bot replies' ON/OFF switch near the settings (accessible checkbox/switch with a label). ON = current behaviour. OFF = the owner can move both White and Black, the bot never moves (e2e: play 1.e4 e5 2.Nc3 Nc6 entirely by hand)",
@@ -957,7 +957,14 @@
       "Label stability and latency budgets unchanged (test:stability and latency e2e pass); screenshot docs/screenshots/m2b-manual-mode.png",
       "Existing tests pass with no assertion removed or weakened; scripts/verify.sh exits 0 and npm run test:e2e passes"
     ],
-      "attempts": 0
+      "attempts": 0,
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/46",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "043a8e5a565b7ace1b59b7e769c337cde98a7512",
+        "notes": "Opus reviewer, first attempt. All 8 criteria met. The reviewer's Bash was refused, so it reviewed statically and approved on condition that the test diff is additions only. The TPM confirmed this with `git diff --numstat origin/main...043a8e5`: session.test.ts +234/-0, e2e/manual-mode.spec.ts new, no other test files touched. Non-blocking follow-ups for T-219: unit test for the topMoves() stale-rejection path; toggling restarts in-flight analysis (no latency budget covers this); document script-mode counting of hand-played moves in testMode.ts; stored setting also applies to ?testBot script runs (safe with fresh Playwright profiles); hidden cached feedback after switching back on; no test for switching on while viewing an earlier position."
+      },
+      "evidence": "TPM-run at 043a8e5. (1) scripts/verify.sh: verify OK, 655 tests in 37 files (was 645: 9 new session tests plus 1 stale-rejection test). (2) npm run test:e2e: 88 passed, 4 skipped, 0 failed. The 5 new tests in e2e/manual-mode.spec.ts cover: 1.e4 e5 2.Nc3 Nc6 played entirely by hand with no bot move after 2 s; side-prefixed cards 'White: 1. e4' / 'Black: 1... e5'; line note, Vienna idea and eval bar ready in manual mode; Elo slider hidden while off and shown again when on; switch off during a testBotDelayMs=1500 reply with no move appended after 2.5 s; switch on during the bot's turn (bot moves) and during the user's turn (bot waits); setting persists across reload, both off and on; branching in manual mode at a Black-to-move ply and at ply 0; with the bot on, Play as Black flips the board and the bot opens. The latency e2e passed, and all existing ?testBot specs pass. (3) Unit tests in src/coach/session.test.ts (lines 1337-1544): delayed fake engine switched off mid-search, run twice (cancelled request rejected / late result delivered), no bot move appended; scripted delay ends after switch-off; switch on at the bot's vs the user's turn; branch for either side; Undo/Resign/New game in manual mode; ?testBot=off unchanged. (4) npm run test:stability: 15/15 cases SAME across 3 runs (9 near a threshold). (5) Screenshot docs/screenshots/m2b-manual-mode.png, checked by the reviewer: hand-played 1.e4 e5 2.Nc3 Nc6, card 'Book Black: 2... Nc6', ideas panel, eval bar, switch Off, no Elo slider. (6) Test diff is additions only (numstat above). Decision D43."
     },
     {
       "id": "T-219",

@@ -35,6 +35,25 @@ function colorName(c: Color): string {
   return c === 'w' ? 'White' : 'Black'
 }
 
+const BOT_REPLIES_KEY = 'gambit-grounds.botReplies'
+
+/** Bot replies are on unless the user switched them off (persisted in localStorage, T-218). */
+function readBotRepliesPref(): boolean {
+  try {
+    return window.localStorage.getItem(BOT_REPLIES_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function writeBotRepliesPref(on: boolean): void {
+  try {
+    window.localStorage.setItem(BOT_REPLIES_KEY, on ? 'on' : 'off')
+  } catch {
+    // storage unavailable: the choice lasts until reload
+  }
+}
+
 function createSession(): GameSession {
   const search = typeof window === 'undefined' ? '' : window.location.search
   // Test-only fault injection (?testEngineFault=...); off by default.
@@ -48,6 +67,7 @@ function createSession(): GameSession {
     createBotEngine: () => createBrowserEngine(undefined, undefined, wrap),
     bookReplyDelayMs: BOOK_REPLY_DELAY_MS,
     mode: parseBotMode(search),
+    botReplies: typeof window === 'undefined' ? true : readBotRepliesPref(),
   })
 }
 
@@ -235,6 +255,13 @@ export function GamePage() {
     setPending(null)
   }
 
+  const setBotReplies = (on: boolean) => {
+    session.setBotReplies(on)
+    writeBotRepliesPref(on)
+    setSelected(null)
+    setPending(null)
+  }
+
   const topColor: Color = bottom === 'w' ? 'b' : 'w'
   const pairs = movePairs(game.sanHistory())
 
@@ -243,7 +270,7 @@ export function GamePage() {
       (a, b) => CAPTURE_ORDER.indexOf(a) - CAPTURE_ORDER.indexOf(b),
     )
     const lost: Color = color === 'w' ? 'b' : 'w'
-    const who = session.coaching ? (color === playerColor ? ' (you)' : ' (bot)') : ''
+    const who = session.coaching ? (session.manual || color === playerColor ? ' (you)' : ' (bot)') : ''
     return (
       <div
         className="player-strip"
@@ -417,6 +444,30 @@ export function GamePage() {
           Eval bar
         </label>
 
+        {session.coaching && (
+          <div className="bot-toggle">
+            <label>
+              <input
+                type="checkbox"
+                role="switch"
+                data-testid="bot-replies-toggle"
+                checked={session.botReplies}
+                aria-describedby="bot-replies-note"
+                onChange={(e) => setBotReplies(e.target.checked)}
+              />{' '}
+              Bot replies
+            </label>{' '}
+            <span className="bot-toggle-state" data-testid="bot-replies-state" aria-hidden="true">
+              {session.botReplies ? 'On' : 'Off'}
+            </span>
+            <p id="bot-replies-note" className="note" data-testid="bot-replies-note">
+              {session.botReplies
+                ? 'On: the bot answers your moves.'
+                : 'Off: you move both sides; every move gets feedback.'}
+            </p>
+          </div>
+        )}
+
         <fieldset className="new-game">
           <legend>New game</legend>
           <button type="button" data-testid="new-game-white" onClick={() => newGame('w')}>
@@ -427,7 +478,7 @@ export function GamePage() {
           </button>
         </fieldset>
 
-        {session.mode.kind === 'engine' && (
+        {session.mode.kind === 'engine' && session.botReplies && (
           <div className="strength">
             <label htmlFor="elo-slider">
               Bot strength (approx. Elo): <output data-testid="elo-value" htmlFor="elo-slider">{session.elo}</output>
@@ -536,6 +587,12 @@ function BotStatusLine({ status, recovery }: { status: ReturnType<GameSession['b
           Bot is thinking&hellip;
         </p>
       )
+    case 'manual':
+      return (
+        <p className="bot-status" role="status" data-testid="bot-status" data-status="manual">
+          Bot replies are off: you move both sides.
+        </p>
+      )
     case 'your-move':
       return (
         <p className="bot-status" role="status" data-testid="bot-status" data-status="your-move">
@@ -589,7 +646,9 @@ function FeedbackPanel({ session }: { session: GameSession }) {
         : 'No book data for this line'
   const fb = ply === null ? null : session.feedbackFor(ply)
   const san = ply === null ? '' : session.game.sanHistory()[ply - 1]
-  const name = ply === null ? '' : moveName(ply, san)
+  // Manual mode (T-218): both sides get feedback, so the card says which side moved.
+  const side = session.manual && ply !== null ? `${colorName(session.game.moves()[ply - 1].color)}: ` : ''
+  const name = ply === null ? '' : `${side}${moveName(ply, san)}`
   const meta = fb ? feedbackMeta(fb) : null
   const state = fb === null ? 'none' : fb.state === 'ready' ? (fb.feedback.kind === 'evaluated' ? fb.feedback.label : 'not-evaluated') : fb.state
 
