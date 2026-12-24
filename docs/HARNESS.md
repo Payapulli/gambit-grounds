@@ -18,3 +18,12 @@
 
 ## Model routing
 Default Sonnet. Each task carries `model` and `why` (set by the TPM when planning). Opus is used for complex orchestration/logic, for planning a milestone, and automatically after a task's first failed attempt (the loop runner picks `--model` per pass; the TPM sets the model per delegated subagent). Cost note: Opus uses the usage allowance faster, so it is reserved for work that needs it.
+
+## Supervisor: keeping the loop alive (added 2026-12-24)
+Why: the loop halts after two passes with no progress, and every real stall so far had a cause a program could have fixed or at least reported (dirty tree from regenerated screenshots, stale PR branch, a data file nobody had downloaded, a command the builder may not run). `scripts/supervise.sh` wraps the loop:
+1. **Self-heal before every start:** discard regenerated screenshots and scratch files, return to `main` and fast-forward, run `gh pr update-branch` on stale task PRs.
+2. **Preflight:** a task may declare `"requires": ["path", ...]`; if a todo task needs a file that does not exist the supervisor says so immediately instead of burning passes. The TPM must add `requires` whenever a task depends on a file it cannot create itself (downloads, snapshots).
+3. **Diagnose** why the loop ended from the last pass output (permission wall, missing input, CI failure, merge conflict, unclassified) and restart, up to MAX_RESTARTS (8).
+4. **Same blocker twice with no task progress:** stop spinning, write `logs/needs-lead.txt` (shown as "NEEDS LEAD" on the status screen) and send a macOS notification.
+It never merges, never edits protected files, never widens permissions, and stops on the STOP file. The lead (interactive Claude session) clears `needs-lead.txt` after fixing the cause.
+Lead rule: when the builder asks for something it cannot do (download, delete, restore), the lead does it in the SAME turn it is noticed, and checks `logs/needs-lead.txt` and the status screen at the start of every turn.
