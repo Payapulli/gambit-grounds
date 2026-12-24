@@ -53,7 +53,9 @@
       "title": "Chess rules and game-state module (wrap chess.js): history, rewind/undo, game-end detection, perft-verified",
       "milestone": "MVP",
       "priority": 2,
-      "depends_on": ["T-101"],
+      "depends_on": [
+        "T-101"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Chess-rules edge cases (castling, en passant, promotion, draws) must be exactly right; mistakes here poison everything downstream.",
@@ -85,7 +87,10 @@
       "title": "Chess.com-style board UI: board, click/drag moves, highlights, move list, captured pieces, flip, new game, rewind, resign",
       "milestone": "MVP",
       "priority": 3,
-      "depends_on": ["T-101", "T-102"],
+      "depends_on": [
+        "T-101",
+        "T-102"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI work on top of a tested rules module; standard React.",
@@ -122,7 +127,10 @@
       "title": "Stockfish (WASM) engine integration: worker, UCI wrapper, analysis API and strength-limited bot",
       "milestone": "MVP",
       "priority": 4,
-      "depends_on": ["T-101", "T-102"],
+      "depends_on": [
+        "T-101",
+        "T-102"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opponent/engine integration: async worker lifecycle, UCI parsing, strength limits and licence handling are error-prone.",
@@ -140,14 +148,19 @@
       "attempts": 0,
       "review": {
         "verdict": "pending"
-      }
+      },
+      "branch": "task/T-104-stockfish",
+      "resume_note": "Partly built and pushed on task/T-104-stockfish (stockfish@19.0.2 added, UCI parser, typed analyse/botMove API, cancellation guard, 38 engine tests). RESUME that branch (git switch task/T-104-stockfish; git merge --no-edit origin/main) instead of creating a new one. Open: AC1 worker file (use npm pack --dry-run stockfish@19.0.2 or unpkg to find it) and LICENSE with verbatim GPL-3.0 text (WebFetch gnu.org); AC3 replace hand-written UCI fixtures with recorded real output; AC4; AC6; then review."
     },
     {
       "id": "T-105",
       "title": "Vienna opening book as versioned, sourced data with position lookup",
       "milestone": "MVP",
       "priority": 5,
-      "depends_on": ["T-101", "T-102"],
+      "depends_on": [
+        "T-101",
+        "T-102"
+      ],
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Data import from a cited dataset plus a simple lookup; the risk (invented theory) is controlled by requiring every line to come from a cited source.",
@@ -171,7 +184,11 @@
       "title": "Move classification and grounded explanations (book / good / inaccuracy / mistake / blunder)",
       "milestone": "MVP",
       "priority": 6,
-      "depends_on": ["T-102", "T-104", "T-105"],
+      "depends_on": [
+        "T-102",
+        "T-104",
+        "T-105"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core coaching logic: thresholds, mate-score handling and fact-based explanations must be correct and never invent chess claims.",
@@ -195,7 +212,12 @@
       "title": "Wire the game loop: bot replies, ELO slider, live feedback panel and move-list annotations",
       "milestone": "MVP",
       "priority": 7,
-      "depends_on": ["T-103", "T-104", "T-105", "T-106"],
+      "depends_on": [
+        "T-103",
+        "T-104",
+        "T-105",
+        "T-106"
+      ],
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Multi-component orchestration (UI, engine worker, book, classifier) with async races on undo/new game.",
@@ -220,7 +242,9 @@
       "title": "MVP acceptance e2e suite and briefing screenshots",
       "milestone": "MVP",
       "priority": 8,
-      "depends_on": ["T-107"],
+      "depends_on": [
+        "T-107"
+      ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test writing and screenshot capture against finished features.",
