@@ -1,0 +1,102 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+/*
+ * Feedback card v2 (T-208). Feedback comes from the real Stockfish worker;
+ * bot replies are scripted with ?testBot=... . Positions (after 1.e4 e5):
+ *   2.Nf3 -> Good (engine top move); 2.Qh5 -> Inaccuracy (engine prefers Nf3 with a
+ *   line longer than 3 moves, so the long line sits in "Engine details"). Labels near a
+ *   threshold can flip, so the Inaccuracy test accepts "Inaccuracy or worse".
+ */
+const sq = (page: Page, s: string) => page.getByTestId(`square-${s}`)
+const SHOTS = 'docs/screenshots'
+
+async function mv(page: Page, from: string, to: string) {
+  await sq(page, from).click()
+  await sq(page, to).click()
+}
+
+test.setTimeout(60000)
+
+async function afterE4E5(page: Page) {
+  await page.goto('/?testBot=e5')
+  await mv(page, 'e2', 'e4')
+  await expect(page.getByTestId('move-2')).toHaveText('e5')
+}
+
+test('Good move card: badge + move, one reason, no alternative, no idea line, no long engine line', async ({ page }) => {
+  await afterE4E5(page)
+  await mv(page, 'g1', 'f3')
+  await expect(page.getByTestId('feedback-label')).toHaveText('Good', { timeout: 5000 })
+  await expect(page.getByTestId('feedback-move')).toHaveText('2. Nf3')
+  await expect(page.getByTestId('feedback-reason')).toContainText("engine's top move")
+  await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
+  await expect(page.getByTestId('feedback-alternative')).toHaveCount(0)
+  await expect(page.getByTestId('engine-details')).toHaveCount(0)
+})
+
+test('Inaccuracy card: one alternative with at most 3 moves; long line only in collapsed Engine details', async ({ page }) => {
+  await afterE4E5(page)
+  await mv(page, 'd1', 'h5')
+  await expect(page.getByTestId('feedback-label')).toHaveText(/^(Inaccuracy|Mistake|Blunder)$/, { timeout: 5000 })
+  await expect(page.getByTestId('feedback-move')).toHaveText('2. Qh5')
+  await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
+
+  const alt = page.getByTestId('feedback-alternative')
+  await expect(alt).toHaveCount(1)
+  await expect(alt).toContainText('Engine prefers Nf3')
+  const line = /\(engine line: ([^)]*)\)/.exec((await alt.textContent()) ?? '')?.[1] ?? ''
+  const moves = line.split(' ').filter(Boolean)
+  expect(moves.length).toBeGreaterThan(0)
+  expect(moves.length).toBeLessThanOrEqual(3)
+
+  const toggle = page.getByTestId('engine-details-toggle')
+  const body = page.getByTestId('engine-details-body')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(body).toBeHidden()
+  await expect(page.getByTestId('feedback-text')).not.toContainText('Engine line:')
+  await page.screenshot({ path: `${SHOTS}/m2-feedback-card.png`, fullPage: true })
+})
+
+test('Engine details toggle works from the keyboard and exposes aria-expanded', async ({ page }) => {
+  await afterE4E5(page)
+  await mv(page, 'd1', 'h5')
+  const toggle = page.getByTestId('engine-details-toggle')
+  await expect(toggle).toBeVisible({ timeout: 5000 })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  const body = page.getByTestId('engine-details-body')
+  await expect(body).toBeVisible()
+  await expect(body).toContainText('Engine line: Nf3')
+  await page.keyboard.press('Space')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(body).toBeHidden()
+})
+
+test('Glossary term in an explanation shows an accessible definition tooltip', async ({ page }) => {
+  await page.goto('/?testBot=d5')
+  await mv(page, 'd2', 'd4')
+  await expect(page.getByTestId('move-2')).toHaveText('d5')
+  await mv(page, 'c2', 'c4') // attacks the defended d5 pawn with a pawn: "(a pawn break)"
+  const term = page.getByTestId('glossary-term').first()
+  await expect(term).toHaveAttribute('data-term', 'pawn break', { timeout: 5000 })
+  const tip = page.getByTestId('glossary-tooltip').first()
+  const id = await term.getAttribute('aria-describedby')
+  expect(id).toBeTruthy()
+  await expect(tip).toHaveAttribute('id', id!)
+  await expect(tip).toBeHidden()
+
+  // keyboard focus opens it, Escape closes it
+  await term.focus()
+  await expect(tip).toBeVisible()
+  await expect(tip).toContainText('A pawn move that attacks an enemy pawn')
+  await page.keyboard.press('Escape')
+  await expect(tip).toBeHidden()
+  await term.blur()
+
+  // hover also opens it
+  await term.hover()
+  await expect(tip).toBeVisible()
+})

@@ -5,7 +5,9 @@ import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
 import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_STEP } from '../engine/strength'
+import type { Sentence } from '../coach/templates'
 import { Board } from './Board'
+import { GlossaryText } from './GlossaryText'
 import { LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import {
   describeResult,
@@ -460,16 +462,59 @@ function FeedbackPanel({ session }: { session: GameSession }) {
           {fb.feedback.kind === 'evaluated' && fb.feedback.opening && (
             <p data-testid="feedback-opening">Opening: {fb.feedback.opening}</p>
           )}
-          <p data-testid="feedback-text">{fb.feedback.text}</p>
-          {fb.feedback.engineDetails && (
-            <details className="engine-details" data-testid="engine-details">
-              <summary>Engine details</summary>
-              <p>{fb.feedback.engineDetails.text}</p>
-            </details>
-          )}
+          <FeedbackBody key={ply} sentences={fb.feedback.sentences} engineDetails={fb.feedback.engineDetails} />
         </>
       )}
     </section>
+  )
+}
+
+/**
+ * Card body (T-208): reason sentences, an "Idea" line (only when an idea
+ * sentence exists), at most one better alternative (its engine line is
+ * already capped at 3 moves by the template), and the long engine line only
+ * inside a collapsed "Engine details" section.
+ */
+function FeedbackBody(props: { sentences: Sentence[]; engineDetails: Sentence | null }) {
+  const [open, setOpen] = useState(false)
+  const alternative = props.sentences.find((s) => s.templateId === 'engine.prefers') ?? null
+  const idea = props.sentences.find((s) => s.provenance.kind === 'idea') ?? null
+  const reason = props.sentences.filter((s) => s !== alternative && s !== idea)
+  return (
+    <>
+      <div data-testid="feedback-text">
+        <p data-testid="feedback-reason">
+          <GlossaryText text={reason.map((s) => s.text).join(' ')} />
+        </p>
+        {idea && (
+          <p data-testid="feedback-idea">
+            <strong>Idea:</strong> <GlossaryText text={idea.text} />
+          </p>
+        )}
+        {alternative && (
+          <p data-testid="feedback-alternative">
+            <GlossaryText text={alternative.text} />
+          </p>
+        )}
+      </div>
+      {props.engineDetails && (
+        <div className="engine-details" data-testid="engine-details">
+          <button
+            type="button"
+            className="engine-details-toggle"
+            data-testid="engine-details-toggle"
+            aria-expanded={open}
+            aria-controls="engine-details-body"
+            onClick={() => setOpen(!open)}
+          >
+            Engine details
+          </button>
+          <div id="engine-details-body" role="region" aria-label="Engine details" data-testid="engine-details-body" hidden={!open}>
+            <p>{props.engineDetails.text}</p>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

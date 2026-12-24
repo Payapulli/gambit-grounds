@@ -11,9 +11,9 @@
  * Run by Node directly (type stripping), so imports carry the .ts extension.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkCitations, collectCitations, formatReport, type Citation, type Fetcher } from '../src/ideas/citations.ts'
+import { checkCitations, collectCitations, formatReport, type Citation, type Fetcher, type LocalSnapshot } from '../src/ideas/citations.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DATA = join(ROOT, 'data')
@@ -38,6 +38,26 @@ const realFetcher: Fetcher = async (url) => {
   return { status: res.status, body: await res.text() }
 }
 
+/** Saved Wikipedia revisions (data/raw/sources); citations to these permalinks are checked offline. */
+function loadSnapshots(): LocalSnapshot[] {
+  const dir = join(DATA, 'raw', 'sources')
+  let index: Array<{ permalink: string; file: string }>
+  try {
+    index = JSON.parse(readFileSync(join(dir, 'wikipedia-index.json'), 'utf8'))
+  } catch {
+    return []
+  }
+  const out: LocalSnapshot[] = []
+  for (const e of index) {
+    try {
+      out.push({ permalink: e.permalink, text: readFileSync(join(dir, basename(e.file)), 'utf8') })
+    } catch {
+      // no readable snapshot: that citation falls back to the network fetch
+    }
+  }
+  return out
+}
+
 async function main(): Promise<number> {
   const citations: Citation[] = []
   let unreadable = 0
@@ -50,7 +70,7 @@ async function main(): Promise<number> {
       unreadable++
     }
   }
-  const results = await checkCitations(citations, realFetcher)
+  const results = await checkCitations(citations, realFetcher, loadSnapshots())
   const { text, failed } = formatReport(results)
   console.log(text)
   return failed + unreadable > 0 ? 1 : 0
