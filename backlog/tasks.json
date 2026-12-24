@@ -1087,7 +1087,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Layout/CSS restructuring of existing components; no new logic beyond a menu.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f3e8a41732eba8aa7cf05204d4eea5698c39d90f",
+        "notes": "independent-reviewer (Sonnet), first attempt: ran verify.sh (709 tests) and full e2e (107 passed, 6 skipped); all 8 criteria met; no existing assertion removed or weakened. Declutter allow-list extras accepted: the 'Start position' move-list entry (jump-start), glossary-term buttons inside the feedback card, and footer licence links. Nit: aria-haspopup=\"true\" on a role=dialog (axe did not flag it); no e2e for press-outside-closes."
+      },
+      "evidence": "At f3e8a41 (PR #52). AC1/AC2/AC3/AC4/AC5/AC6: e2e/layout.spec.ts (9 tests, all passed): left-to-right eval bar/board/right column and top-to-bottom order lines-box, move-list, move-nav, feedback, ideas-panel by bounding boxes; strips You / Bot (<Elo>) and White / Black swapping on flip; gear menu aria-expanded, Escape closes and returns focus, Elo slider, Undo, New game as Black used; declutter allow-list (squares, Bot replies switch, flip, gear, engine-line rows, moves, Start position entry, 4 nav buttons, feedback expanders and glossary terms, ideas links, footer licence links) fails on anything else; @axe-core/playwright color-contrast clean on the main screen and with the menu open (src/footer.css colours changed to fix real violations); 1280x720 and 390x844 no horizontal scroll, column stacks on mobile; screenshots docs/screenshots/m2c-layout-1280.png and m2c-layout-mobile.png. AC7: existing e2e changed only to open the gear menu through the new e2e/menu.ts helper (files: acceptance, arrow-nav, board, branch, eval-bar, game-loop, m2-acceptance, m2b-acceptance, manual-mode, plan-tag, production) plus manual-mode strip text '(you)' -> 'White'/'Black' as the criterion mandates; no expect removed. AC8: scripts/verify.sh OK (709 tests), npm run lint clean, npm run test:e2e 107 passed / 6 skipped.",
       "acceptance": [
         "Layout at >= 1024 px wide: board with the eval bar beside it on the left; one right column in this order: engine-lines box (placeholder container until T-224), move list, navigation row, feedback card, ideas panel (e2e checks vertical order by bounding boxes)",
         "Player strips above and below the board: 'You' and 'Bot (<Elo>)' in bot mode (bottom strip = the owner's colour), 'White' and 'Black' in manual mode; they swap when the board is flipped (e2e)",

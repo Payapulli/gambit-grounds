@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { openGear } from './menu'
 
 /* Arrow-key navigation and read-only review (T-201). Scripted bot via ?testBot. */
 const sq = (page: Page, s: string) => page.getByTestId(`square-${s}`)
@@ -138,6 +139,7 @@ test('arrow keys do not navigate from the ELO slider', async ({ page }) => {
   await page.goto('/')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-1')).toBeVisible()
+  await openGear(page)
   const slider = page.getByTestId('elo-slider')
   const before = await slider.inputValue()
   await slider.focus()

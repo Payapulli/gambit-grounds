@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu } from './menu'
 
 /*
  * Plan tag in the feedback card's Idea slot (T-212). Bot replies are scripted
@@ -43,7 +44,7 @@ test('Vienna Gambit 3.f4: the Idea slot shows the sourced attacking idea (on pla
 
 test("King's Indian Averbakh 6...c5 (playing Black): the Idea slot shows the sourced idea (on plan)", async ({ page }) => {
   await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   const replies: Array<[string, string, string]> = [
     ['g8', 'f6', 'c4'],
     ['g7', 'g6', 'Nc3'],

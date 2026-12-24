@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu, openGear } from './menu'
 
 /*
  * Game loop (T-107). Bot replies are scripted with the documented test mode
@@ -108,7 +109,7 @@ test('stale bot move: undo while the scripted reply is pending never applies it'
   await page.goto('/?testBot=e5&testBotDelayMs=1500')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'thinking')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await page.waitForTimeout(2500)
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(piece(page, 'e7')).toHaveAttribute('data-piece', 'bp')
@@ -119,7 +120,7 @@ test('stale bot move: undo while the scripted reply is pending never applies it'
 test('stale bot move: new game while the scripted reply is pending never applies it', async ({ page }) => {
   await page.goto('/?testBot=e5&testBotDelayMs=1500')
   await clickMove(page, 'e2', 'e4')
-  await page.getByTestId('new-game-white').click()
+  await clickMenu(page, 'new-game-white')
   await page.waitForTimeout(2500)
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)
@@ -128,7 +129,7 @@ test('stale bot move: new game while the scripted reply is pending never applies
 test('stale bot move with the real engine: undo right after 1.d4 leaves the start position', async ({ page }) => {
   await page.goto('/')
   await clickMove(page, 'd2', 'd4')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await page.waitForTimeout(3500)
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)
@@ -139,7 +140,7 @@ test('undo takes back the user move and the bot reply', async ({ page }) => {
   await page.goto('/?testBot=e5')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(piece(page, 'e2')).toHaveAttribute('data-piece', 'wp')
   await expect(piece(page, 'e7')).toHaveAttribute('data-piece', 'bp')
@@ -151,21 +152,22 @@ test('real engine bot replies automatically as White and as Black', async ({ pag
   await clickMove(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toBeVisible({ timeout: 5000 })
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('move-1')).toBeVisible({ timeout: 5000 }) // bot (White) moves first
   await expect(page.getByTestId('turn-indicator')).toHaveText('Black to move')
 })
 
 test('resign as Black: White wins', async ({ page }) => {
   await page.goto('/?testBot=e4')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
-  await page.getByTestId('resign').click()
+  await clickMenu(page, 'resign')
   await expect(page.getByTestId('game-over-headline')).toHaveText('White wins by resignation')
 })
 
 test('ELO slider is limited to 1320..3190 and labelled approximate', async ({ page }) => {
   await page.goto('/')
+  await openGear(page)
   const slider = page.getByTestId('elo-slider')
   await expect(slider).toHaveAttribute('min', '1320')
   await expect(slider).toHaveAttribute('max', '3190')
@@ -213,6 +215,7 @@ test('injected watchdog timeout: the engine error clears after an automatic rest
 
 test('test mode is off by default: no script, the real bot plays', async ({ page }) => {
   await page.goto('/')
+  await openGear(page)
   await expect(page.getByTestId('elo-slider')).toBeVisible() // only shown for the engine bot
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
 })

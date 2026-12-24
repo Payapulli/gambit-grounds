@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu } from './menu'
 
 const sq = (page: Page, s: string) => page.getByTestId(`square-${s}`)
 const piece = (page: Page, s: string) => page.getByTestId(`piece-${s}`)
@@ -93,7 +94,7 @@ test('flip reverses the board orientation', async ({ page }) => {
 
 test('new game as Black puts Black at the bottom and resets the game', async ({ page }) => {
   await clickMove(page, 'e2', 'e4')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('board')).toHaveAttribute('data-orientation', 'black')
   const a1 = (await sq(page, 'a1').boundingBox())!
   const a8 = (await sq(page, 'a8').boundingBox())!
@@ -102,13 +103,13 @@ test('new game as Black puts Black at the bottom and resets the game', async ({ 
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)
 
-  await page.getByTestId('new-game-white').click()
+  await clickMenu(page, 'new-game-white')
   await expect(page.getByTestId('board')).toHaveAttribute('data-orientation', 'white')
 })
 
 test('resign shows the result and reason and locks the board', async ({ page }) => {
   await clickMove(page, 'e2', 'e4')
-  await page.getByTestId('resign').click()
+  await clickMenu(page, 'resign')
   await expect(page.getByTestId('game-over')).toBeVisible()
   await expect(page.getByTestId('game-over-headline')).toHaveText('Black wins by resignation')
   await expect(page.getByTestId('game-over-result')).toHaveText('0-1')
@@ -122,13 +123,13 @@ test('undo restores the previous position', async ({ page }) => {
   await expect(page.getByTestId('undo')).toBeDisabled()
   await clickMove(page, 'e2', 'e4')
   await clickMove(page, 'e7', 'e5')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await expect(piece(page, 'e7')).toHaveAttribute('data-piece', 'bp')
   await expect(piece(page, 'e5')).toHaveCount(0)
   await expect(piece(page, 'e4')).toHaveAttribute('data-piece', 'wp')
   await expect(page.getByTestId('move-2')).toHaveCount(0)
   await expect(page.getByTestId('turn-indicator')).toHaveText('Black to move')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await expect(piece(page, 'e2')).toHaveAttribute('data-piece', 'wp')
   await expect(page.getByTestId('undo')).toBeDisabled()
 })

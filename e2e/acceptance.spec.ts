@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { clickMenu, openGear } from './menu'
 import { Chess } from 'chess.js'
 
 /*
@@ -147,7 +148,7 @@ test('undo restores the previous position and feedback', async ({ page }) => {
   await mv(page, 'b1', 'c3')
   await expect(page.getByTestId('move-4')).toHaveText('Nf6')
   await expect(page.getByTestId('feedback-opening')).toHaveText('Opening: Vienna Game')
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await expect(page.getByTestId('move-3')).toHaveCount(0)
   await expect(piece(page, 'b1')).toHaveAttribute('data-piece', 'wn')
   await expect(page.getByTestId('turn-indicator')).toHaveText('White to move')
@@ -157,7 +158,7 @@ test('undo restores the previous position and feedback', async ({ page }) => {
 
 test('game as Black works end to end', async ({ page }) => {
   await page.goto('/?testBot=e4,Nc3')
-  await page.getByTestId('new-game-black').click()
+  await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
   await mv(page, 'e7', 'e5')
   await expect(label(page)).toHaveText('Book')
@@ -165,17 +166,18 @@ test('game as Black works end to end', async ({ page }) => {
   await mv(page, 'g8', 'f6')
   await expect(label(page)).toHaveText('Book')
   await expect(page.getByTestId('feedback-opening')).toContainText('Vienna Game') // book names it "Vienna Game: Falkbeer Variation"
-  await page.getByTestId('resign').click()
+  await clickMenu(page, 'resign')
   await expect(page.getByTestId('game-over-headline')).toHaveText('White wins by resignation')
 })
 
 test('real engine: undo / new game while the bot search is in flight applies no stale bot move', async ({ page }) => {
   await page.goto('/')
+  await openGear(page)
   await page.getByTestId('elo-slider').fill('3190') // longest bot search, widens the in-flight window
   await mv(page, 'e2', 'e4')
   await expect(label(page)).toHaveText('Book') // feedback is out; the bot is still searching
   await expect(page.getByTestId('move-2')).toHaveCount(0)
-  await page.getByTestId('undo').click()
+  await clickMenu(page, 'undo')
   await page.waitForTimeout(4000)
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(piece(page, 'e2')).toHaveAttribute('data-piece', 'wp')
@@ -183,7 +185,7 @@ test('real engine: undo / new game while the bot search is in flight applies no 
 
   await mv(page, 'e2', 'e4')
   await expect(label(page)).toHaveText('Book')
-  await page.getByTestId('new-game-white').click()
+  await clickMenu(page, 'new-game-white')
   await page.waitForTimeout(4000)
   await expect(page.getByTestId('move-1')).toHaveCount(0)
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)

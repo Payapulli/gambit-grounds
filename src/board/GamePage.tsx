@@ -280,7 +280,13 @@ export function GamePage() {
       (a, b) => CAPTURE_ORDER.indexOf(a) - CAPTURE_ORDER.indexOf(b),
     )
     const lost: Color = color === 'w' ? 'b' : 'w'
-    const who = session.coaching ? (session.manual || color === playerColor ? ' (you)' : ' (bot)') : ''
+    // Bot mode: "You" / "Bot (Elo)"; manual mode (and the test bots) show the colour names.
+    const label =
+      session.coaching && !session.manual
+        ? color === playerColor
+          ? 'You'
+          : `Bot (${session.elo})`
+        : colorName(color)
     return (
       <div
         className="player-strip"
@@ -288,9 +294,8 @@ export function GamePage() {
         role="group"
         aria-label={`${colorName(color)} player`}
       >
-        <span className="player-name">
-          {colorName(color)}
-          {who}
+        <span className="player-name" data-testid={`player-name-${color}`}>
+          {label}
         </span>
         <span
           className="captured"
@@ -347,6 +352,15 @@ export function GamePage() {
       </div>
 
       <aside className="side-panel">
+        <Toolbar
+          session={session}
+          setBotReplies={setBotReplies}
+          onFlip={() => setFlipped((f) => !f)}
+          newGame={newGame}
+          undo={undo}
+          resign={resign}
+        />
+
         <p className="turn" data-testid="turn-indicator" aria-live="polite">
           {status.over ? 'Game over' : `${colorName(game.turn())} to move`}
           {game.inCheck() && !status.over ? ' (check)' : ''}
@@ -364,9 +378,11 @@ export function GamePage() {
           </div>
         )}
 
-        {session.coaching && <FeedbackPanel session={session} />}
-        {session.coaching && <LineNoteStrip fen={game.fen()} />}
-        {session.coaching && <IdeasPanel fen={game.fen()} />}
+        {/* Placeholder for the engine-lines box (T-224 fills it). */}
+        <section className="lines-box" aria-label="Engine lines" data-testid="lines-box">
+          <h2>Engine lines</h2>
+          <p className="muted">Top engine lines will appear here.</p>
+        </section>
 
         <nav aria-label="Moves" className="moves">
           <button
@@ -455,18 +471,49 @@ export function GamePage() {
           </div>
         </nav>
 
-        <div className="controls">
-          <button type="button" data-testid="undo" onClick={undo} disabled={!session.canUndo()}>
-            Undo
-          </button>
-          <button type="button" data-testid="flip" onClick={() => setFlipped((f) => !f)}>
-            Flip board
-          </button>
-          <button type="button" data-testid="resign" onClick={resign} disabled={!session.canResign()}>
-            Resign
-          </button>
-        </div>
+        {session.coaching && <FeedbackPanel session={session} />}
+        {session.coaching && <LineNoteStrip fen={game.fen()} />}
+        {session.coaching && <IdeasPanel fen={game.fen()} />}
+      </aside>
+      <TopLinesProbe fen={game.fen()} state={session.topLinesState(game.fen())} result={session.topLinesFor(game.fen())} />
+    </div>
+  )
+}
 
+/** Toolbar (T-223): the Bot replies switch, the flip button and the gear menu are the only extra controls. */
+function Toolbar(props: {
+  session: GameSession
+  setBotReplies: (on: boolean) => void
+  onFlip: () => void
+  newGame: (c: Color) => void
+  undo: () => void
+  resign: () => void
+}) {
+  const { session, setBotReplies } = props
+  const [open, setOpen] = useState(false)
+  const menuId = useId()
+  const gearRef = useRef<HTMLButtonElement>(null)
+  const close = () => {
+    setOpen(false)
+    gearRef.current?.focus()
+  }
+  // A press outside the menu closes it (focus stays where the user put it).
+  const wrapRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+  // Game actions close the menu and return focus to the gear button.
+  const act = (fn: () => void) => {
+    fn()
+    close()
+  }
+  return (
+    <div className="toolbar" data-testid="toolbar">
         {session.coaching && (
           <div className="bot-toggle">
             <label className="switch">
@@ -501,16 +548,59 @@ export function GamePage() {
           </div>
         )}
 
-        <fieldset className="new-game">
-          <legend>New game</legend>
-          <button type="button" data-testid="new-game-white" onClick={() => newGame('w')}>
-            Play as White
-          </button>
-          <button type="button" data-testid="new-game-black" onClick={() => newGame('b')}>
-            Play as Black
-          </button>
-        </fieldset>
+        <button type="button" data-testid="flip" aria-label="Flip board" title="Flip board" onClick={props.onFlip}>
+          Flip
+        </button>
 
+        <div
+          className="gear"
+          ref={wrapRef}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && open) {
+              e.stopPropagation()
+              close()
+            }
+          }}
+        >
+          <button
+            type="button"
+            ref={gearRef}
+            data-testid="gear"
+            aria-haspopup="true"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen(!open)}
+          >
+            Settings
+          </button>
+          <div id={menuId} className="gear-menu" role="dialog" aria-label="Settings" data-testid="gear-menu" hidden={!open}>
+            <fieldset className="new-game">
+              <legend>New game</legend>
+              <button type="button" data-testid="new-game-white" onClick={() => act(() => props.newGame('w'))}>
+                Play as White
+              </button>
+              <button type="button" data-testid="new-game-black" onClick={() => act(() => props.newGame('b'))}>
+                Play as Black
+              </button>
+            </fieldset>
+            <div className="controls">
+              <button type="button" data-testid="undo" onClick={() => act(props.undo)} disabled={!session.canUndo()}>
+                Undo
+              </button>
+              <button type="button" data-testid="resign" onClick={() => act(props.resign)} disabled={!session.canResign()}>
+                Resign
+              </button>
+            </div>
+            <GearStrength session={session} />
+          </div>
+        </div>
+      </div>
+  )
+}
+
+function GearStrength({ session }: { session: GameSession }) {
+  return (
+    <>
         {session.mode.kind === 'engine' && session.botReplies && (
           <div className="strength">
             <label htmlFor="elo-slider">
@@ -534,9 +624,7 @@ export function GamePage() {
             </p>
           </div>
         )}
-      </aside>
-      <TopLinesProbe fen={game.fen()} state={session.topLinesState(game.fen())} result={session.topLinesFor(game.fen())} />
-    </div>
+    </>
   )
 }
 
