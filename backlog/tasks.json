@@ -27,7 +27,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Routine scaffolding and tooling; no tricky logic.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "package.json and package-lock.json exist; `npm ci --ignore-scripts` succeeds on a clean checkout",
         "`npm run lint`, `npm run typecheck` and `npm run test` (Vitest, unit only) exist and pass; scripts/verify.sh exits 0 and actually runs them",
