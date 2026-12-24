@@ -7,6 +7,22 @@
  * Model: a starting FEN plus a list of played moves. `ply` is how many of
  * those moves are currently applied (0 = starting position). Playing a move
  * while viewing an earlier ply discards the moves after that ply.
+ *
+ * Rules for the UI (T-103 onward):
+ * - "Game over" is evaluated at the current ply only. After checkmate or
+ *   resignation the user can jump back and play a new move, which discards
+ *   the ending (like analysis mode). Lock the board in the UI if that is not
+ *   wanted.
+ * - Resigning while viewing an earlier ply discards the later moves.
+ * - Undo after a resignation (at the final ply) takes back only the
+ *   resignation; any undo that truncates history also clears it.
+ * - A pawn move to the last rank needs `promotion`; without it chess.js
+ *   rejects the move and `move()` returns null (the UI shows a picker).
+ * - A promoted piece that is later captured is reported as its promoted type
+ *   (e.g. 'q'), not as 'p'.
+ * - Threefold repetition and the fifty-move rule end the game automatically
+ *   (Lichess/Chess.com behaviour; under FIDE they must be claimed). See
+ *   docs/DECISIONS.md.
  */
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import type { Color, Move, PieceSymbol, Square } from 'chess.js'
@@ -190,6 +206,8 @@ export class Game {
     }
     if (this.cursor === 0) return false
     this.played = this.played.slice(0, this.cursor - 1)
+    // Truncating history discards any resignation recorded at the old end.
+    this.resignedBy = null
     this.rebuild(this.played.length)
     return true
   }

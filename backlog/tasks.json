@@ -67,9 +67,10 @@
         "All tests run in `npm run test` and scripts/verify.sh exits 0"
       ],
       "evidence": [],
-      "attempts": 0,
+      "attempts": 1,
       "review": {
-        "verdict": "pending"
+        "verdict": "CHANGES_REQUESTED",
+        "notes": "Attempt 1 branch review (Opus): undo after resign + jump-back left a stale resignation. Fixed in attempt 2 with a test; non-blocking notes (UI rules, auto-draw decision D13, promotion-without-piece test, EP-from-FEN test, perft comment) addressed."
       }
     },
     {

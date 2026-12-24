@@ -5,8 +5,9 @@
  *   chessprogramming.org, "Perft Results"
  *   https://www.chessprogramming.org/Perft_Results
  *
- * Coverage: Kiwipete (Position 2) exercises castling, en passant and
- * promotion; Position 3 exercises en passant and discovered checks;
+ * Coverage: Kiwipete (Position 2) exercises castling and en passant (its
+ * first promotions appear only at depth 4, not tested here); Position 3
+ * exercises en passant and discovered checks;
  * Position 4 exercises promotion (incl. underpromotion) and castling;
  * Position 5 exercises promotion and castling.
  */

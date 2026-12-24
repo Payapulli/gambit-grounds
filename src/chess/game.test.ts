@@ -341,4 +341,35 @@ describe('undo and jump to ply', () => {
     expect(g.undo()).toBe(true)
     expect(g.sanHistory()).toEqual(['e4'])
   })
+
+  it('resign, jump back, undo: the resignation is discarded with the truncated moves', () => {
+    const g = new Game()
+    play(g, ['e4', 'e5', 'Nf3'])
+    g.resign('w')
+    g.jumpTo(2)
+    expect(g.undo()).toBe(true)
+    expect(g.sanHistory()).toEqual(['e4'])
+    expect(g.ply).toBe(1)
+    expect(g.status()).toEqual({ over: false })
+    expect(g.legalMoves('e7').length).toBeGreaterThan(0)
+    expect(g.move('e5')?.san).toBe('e5')
+  })
+})
+
+describe('edge cases pinned for the UI', () => {
+  it('en passant is available from a FEN that already has an en passant square', () => {
+    const g = new Game('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2')
+    expect(targets(g, 'e5')).toContain('d6')
+    const m = g.move({ from: 'e5', to: 'd6' })
+    expect(m?.san).toBe('exd6')
+    expect(m?.flags).toContain('e')
+    expect(g.fen()).toBe('4k3/8/3P4/8/8/8/8/4K3 b - - 0 2')
+  })
+
+  it('a pawn move to the last rank without a promotion piece is rejected', () => {
+    const g = new Game('4k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+    expect(g.move({ from: 'a7', to: 'a8' })).toBeNull()
+    expect(g.fen()).toBe('4k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+    expect(g.length).toBe(0)
+  })
 })
