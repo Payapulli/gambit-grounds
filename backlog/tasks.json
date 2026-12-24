@@ -375,7 +375,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine integration: changes the analysis limits that drive every label and the worker failure paths; label regressions are subtle.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-202-engine-determinism",
       "acceptance": [
         "Analysis used for move classification is depth- or nodes-limited with a wall-clock cap (not movetime-only); the setting is one named constant documented in docs/ARCHITECTURE.md",
@@ -388,9 +388,23 @@
         "Mistake/blunder detection quality kept: src/coach/classify.test.ts, feedback.test.ts and e2e/acceptance.spec.ts pass with no assertion removed or weakened (lead checks the diff)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "AC1: ANALYSIS_BUDGET = { depth: 18, maxTimeMs: 1500 } in src/coach/session.ts, sent as `go depth 18 movetime 1500` after Clear Hash; documented in docs/ARCHITECTURE.md (Analysis limit) and DECISIONS D20; unit test engine.test.ts 'ANALYSIS_BUDGET (the classification limit) is depth-limited with a time cap, not movetime-only'",
+        "AC2: lead ran `npm run test:stability` (e2e/stability.spec.ts, real Stockfish 19 lite WASM in Chromium) 2026-12-24 at 1b1791d: 15 cases x 3 runs (fresh engine; same engine reversed order; fresh engine with bot searches between), every search reached d18, labels SAME on all 15: 2.Nf3 good; 2.Qh5 inaccuracy (loss 63, 8.6 cp from threshold); 3.f3 mistake; 3.Qxe5+ blunder; 1.f3 e5 2.g4 blunder (mate); 1.d4 d5 2.h4 inaccuracy (5.6 cp); 1.f4 good (2.4 cp); 1.b4 inaccuracy (4.6 cp); 1.g4 mistake; 2.f3 inaccuracy (4.2 cp); 2.Ke2 mistake (1.5 cp); 2.Ba6 blunder; 1.e4 a5 good (2.0 cp); 1.d4 f6 inaccuracy (2.4 cp); 1.e4 e5 2.Nf3 f6 mistake (7.1 cp). 'STABILITY cases 15, near a threshold (<= 15 cp): 9', 1 passed (35.7s)",
+        "AC3: engine.test.ts 'cap stops the search before the target depth: the result carries the reached depth, and the shallower-search rule applies' (depth 11, targetDepth 18, label withheld; full-depth control = blunder)",
+        "AC4: session.test.ts 'worker crash: the next request restarts the worker, succeeds, and the error message disappears', 'watchdog timeout: ...', 'a request that fails again keeps the error; ...'; e2e game-loop.spec.ts 'injected worker crash: ...' and 'injected watchdog timeout: ...' (both passed in lead e2e run)",
+        "AC5: session.test.ts 'a null (failed) analysis of a position is analysed again by a later request' (+ control 'a successful analysis is cached')",
+        "AC6: feedback.test.ts describe 'a label is never kept from a dropped mate claim (T-202)' (5 tests)",
+        "AC7: engine.test.ts describe 'T-202 watchdog grace scales with the requested search limit' (3 tests; limit + max(2000, limit))",
+        "AC8: lead checked `git diff origin/main -U0` of test files: classify.test.ts and e2e/acceptance.spec.ts unchanged; feedback.test.ts, engine.test.ts, session.test.ts, game-loop.spec.ts additions only (one import line replaced by a wider import); reviewer confirmed",
+        "AC9: lead ran scripts/verify.sh at 1b1791d: 'verify OK', 17 files / 317 tests passed; `npm run test:e2e`: 45 passed, 2 skipped (record-uci, stability: opt-in). Builder saw one earlier failure of the acceptance timing test under 7 workers; follow-up T-215 opened for latency"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "1b1791d4d936749c4aefb44766518a7cc3b1cdc2",
+        "notes": "independent-reviewer (Opus): all 9 criteria pass; no stale-result race after worker restart. Non-blocking: (1) medium: user move during an advance analysis can push out-of-book feedback/bot reply past 2 s/3 s targets; timing e2e only uses book moves -> T-215; (2) low: 'Restarting the engine' banner can persist when no engine request is needed -> T-215; (3) low: ?testEngineFault reachable in production build -> added to T-203; (4) retries capped at 4 per streak (documented); (5) targetDepth marker conservative. ARCHITECTURE.md wording on speed-independence corrected after review (docs only)."
+      }
     },
     {
       "id": "T-203",
@@ -405,6 +419,7 @@
       "branch": null,
       "acceptance": [
         "`?testBot` has no effect in a production build: with `npm run build` + `vite preview`, /?testBot=e5 is ignored and the real bot plays (test); dev server and e2e still support it",
+        "`?testEngineFault` (T-202 fault injection) likewise has no effect in a production build (same test); dev server and e2e still support it",
         "App footer shows a GPL-3.0 notice with a link to this repository's source and the Stockfish licence (e2e asserts the text and both links)",
         "ELO slider min/max come from the engine's reported UCI_Elo option at runtime, with the recorded 1320..3190 only as the pre-handshake fallback (unit test with a fake handshake reporting a different range)",
         "`npm audit` output recorded; non-breaking upgrades applied; any remaining advisories are listed in docs/DECISIONS.md with why each is dev-only or accepted",
@@ -701,6 +716,31 @@
         "Full `npm run check:citations` run passes; output recorded as evidence",
         "No existing test removed or weakened across M2 (lead checks `git diff` of test files against the MVP tag/commit)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes via `npm start`"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-215",
+      "title": "Latency guard after deterministic analysis: bot reply and feedback within targets out of book; engine-error banner clears",
+      "milestone": "M2",
+      "priority": 2,
+      "depends_on": [
+        "T-202"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Reorders the session task loop (bot reply vs feedback vs advance analysis) in the engine orchestration; races are subtle. Reviewer finding on T-202.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "A new e2e on the real engine plays at least 3 out-of-book user moves (no book data, e.g. after 1.d4 d5 2.h4) with the user moving as soon as the board accepts input, and asserts bot reply < 3 s and feedback < 2 s per move (the MVP targets in docs/milestones/MVP.md); measured times are printed and recorded as evidence",
+        "The bot reply does not wait for analysis that is not needed to choose the reply (e.g. the bot move is requested before, or concurrently with, feedback analysis), or the analysis cap is lowered with the T-202 stability spec still passing; the choice and the measured worst case are recorded in docs/DECISIONS.md",
+        "Stale-result guarantees kept: existing undo/new game/stale bot move unit and e2e tests pass unchanged",
+        "After an engine failure, the 'Restarting the engine' banner clears (or is replaced by an actionable message) when no engine request is pending, e.g. after undo to a fully cached position (unit test)",
+        "`npm run test:stability` still passes (labels identical across 3 runs)",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes twice in a row"
       ],
       "evidence": [],
       "attempts": 0,
