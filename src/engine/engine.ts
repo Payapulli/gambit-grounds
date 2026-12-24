@@ -65,12 +65,28 @@ export interface EngineMove {
 export interface Analysis {
   /** The position that was analysed (results always carry their FEN). */
   fen: string
-  /** From White's point of view. */
-  score: Score
+  /**
+   * From White's point of view, for the line starting with `bestMove`. null
+   * when the engine reported no score for its final best move (e.g. a search
+   * stopped mid-iteration switched to a move it never sent an info line for);
+   * a score that belongs to another move is never returned. `{ mate: 0 }`
+   * means the side to move is checkmated (UCI gives it no sign); resolve it
+   * from the game status (see `resolveScore` in src/coach/classify.ts).
+   */
+  score: Score | null
   /** null when the side to move has no legal moves (`bestmove (none)`). */
   bestMove: EngineMove | null
-  /** Principal variation in SAN, starting from `fen`. */
+  /**
+   * Principal variation in SAN, starting from `fen`. When `bestMove` is set
+   * and `score` is not null, `pv[0]` is `bestMove.san`.
+   */
   pv: string[]
+  /**
+   * Search depth of the info line that `score` and `pv` come from (0 when
+   * `score` is null). Because of the fallback in `pickInfo`, this can be
+   * shallower than the deepest iteration the engine reached: callers (T-107)
+   * should check it before trusting a classification.
+   */
   depth: number
 }
 
@@ -122,8 +138,8 @@ interface Job {
   budget: Budget
   elo?: number
   cancelled: boolean
-  lastExact?: InfoLine
-  lastAny?: InfoLine
+  /** Scored multipv-1 info lines of this search, in arrival order. */
+  infos: InfoLine[]
   resolve: (value: Analysis | BotMove) => void
   reject: (err: Error) => void
 }
@@ -220,7 +236,7 @@ export class Engine {
     }
     this.cancel()
     return new Promise((resolve, reject) => {
-      this.next = { ...spec, cancelled: false, resolve, reject }
+      this.next = { ...spec, cancelled: false, infos: [], resolve, reject }
       this.pump()
     })
   }
@@ -270,8 +286,7 @@ export class Engine {
       if (!a || a.cancelled) return
       if (info.multipv !== undefined && info.multipv !== 1) return
       if (info.score === undefined) return
-      a.lastAny = info
-      if (info.bound === 'exact') a.lastExact = info
+      a.infos.push(info)
       return
     }
     const bm = parseBestMove(trimmed)
@@ -299,9 +314,21 @@ export class Engine {
       else job.resolve({ ...bestMove, fen: job.fen })
       return
     }
-    const info = job.lastExact ?? job.lastAny
-    if (!info?.score) {
+    if (job.infos.length === 0) {
       job.reject(new Error(`engine sent no score for ${job.fen}`))
+      return
+    }
+    const info = pickInfo(job.infos, bestUci)
+    if (!info?.score) {
+      // No reported line starts with the final best move: do not attach a
+      // score or PV that belongs to a different move.
+      job.resolve({
+        fen: job.fen,
+        score: null,
+        bestMove,
+        pv: bestMove ? [bestMove.san] : [],
+        depth: 0,
+      })
       return
     }
     job.resolve({
@@ -312,4 +339,24 @@ export class Engine {
       depth: info.depth ?? 0,
     })
   }
+}
+
+/**
+ * Choose the info line whose score and PV describe `bestUci`.
+ *
+ * Preference: the last exact (non-bound) line, then the last bound line. When
+ * there is a best move, only lines whose PV starts with it qualify, so a
+ * search stopped during a partial iteration (where `bestmove` can differ from
+ * the PV head of the last info line) falls back to the last line that does
+ * describe the best move. Returns undefined when no line qualifies.
+ *
+ * The fallback can pick a shallow exact line (e.g. depth 5 when the engine
+ * reached depth 14 with a different PV head): the returned line's depth is
+ * reported as `Analysis.depth`, and callers should check it.
+ */
+export function pickInfo(infos: readonly InfoLine[], bestUci: string | null): InfoLine | undefined {
+  const matches = bestUci === null ? infos : infos.filter((i) => i.pv[0] === bestUci)
+  const scored = matches.filter((i) => i.score !== undefined)
+  for (let i = scored.length - 1; i >= 0; i--) if (scored[i].bound === 'exact') return scored[i]
+  return scored[scored.length - 1]
 }
