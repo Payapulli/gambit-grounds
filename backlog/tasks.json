@@ -1001,7 +1001,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Small UI change on existing, already-persisted behaviour; no engine or session logic.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "348b165",
+        "notes": "Reviewer (Sonnet): switch role/aria/Space/Enter/focus ring OK; T-218 logic untouched; eval bar always on, stale key cleared; only the eval-bar toggle test replaced (removed UI) and a keyboard switch test added. PR #49."
+      },
+      "evidence": "verify.sh OK 655 tests; e2e files manual-mode, m2b-acceptance, eval-bar, m2-acceptance all pass (one known-flaky Averbakh case failed once in a full run, passed alone and in its file). Changed tests: e2e/eval-bar.spec.ts toggle test replaced by always-visible + stale-key test (UI removed); e2e/manual-mode.spec.ts keyboard switch test added.",
       "branch": "task/T-220-switch-evalbar",
       "acceptance": [
         "The 'Bot replies' control is an on/off switch (original CSS, track + thumb, iOS/Material style) with a visible label, role=\"switch\" and aria-checked reflecting the state; it toggles with click, Space and Enter and has a visible focus ring (e2e: keyboard toggle changes aria-checked)",
