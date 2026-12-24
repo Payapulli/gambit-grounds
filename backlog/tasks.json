@@ -1,6 +1,6 @@
 {
   "active_milestone": "MVP",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
