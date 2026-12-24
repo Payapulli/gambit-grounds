@@ -64,7 +64,8 @@ describe('moveFeedback: never classifies without a score (T-106 follow-up)', () 
     )
     expect(explain).not.toHaveBeenCalled()
     expect(fb.kind).toBe('not-evaluated')
-    expect(fb.text).toBe(`No book data for this line; judged by engine evaluation only. ${NOT_EVALUATED_TEXT}`)
+    expect(fb.text).toBe(`No book data for this line. Occupies the centre square d4 and attacks e5. ${NOT_EVALUATED_TEXT}`)
+    expect(NOT_EVALUATED_TEXT).toBe('Not evaluated: the engine returned no usable score for this move.')
   })
 
   it('after.score null: not evaluated, explain/classify not called', () => {
@@ -112,14 +113,15 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   it('same or deeper search after the move: "Misses mate" is shown', () => {
     const fb = missedMate(20)
     expect(fb.kind === 'evaluated' && fb.label).toBe('blunder')
-    expect(fb.text).toContain('Misses mate in 1 (engine line: Qxf7#).')
+    expect(fb.text).toContain('Misses mate in 1.')
+    expect(fb.text).toContain('Engine prefers Qxf7# (engine line: Qxf7#).')
   })
 
   it('shallower search after the move: no "Misses mate" claim; plain reason-not-determined instead', () => {
     const fb = missedMate(12)
     expect(fb.text).not.toContain('Misses mate')
     expect(fb.text).toBe(
-      'No book data for this line; judged by engine evaluation only. Engine prefers Qxf7# (engine line: Qxf7#); reason not determined.',
+      'No book data for this line. Defends the pawn on e4. Engine prefers Qxf7# (engine line: Qxf7#). Reason for the lower evaluation not determined.',
     )
   })
 
@@ -134,7 +136,7 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
     )
     expect(fb.text).not.toContain('Misses mate')
     expect(fb.text).toContain('Leaves the queen on h5 undefended and it can be captured (Nxh5).')
-    expect(fb.text).toContain('Better was Qxf7#')
+    expect(fb.text).toContain('Engine prefers Qxf7#')
   })
 
   const allowedMate = (afterDepth: number) =>
@@ -155,7 +157,7 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   it('shallower search after the move: engine-only "Allows mate" is not shown', () => {
     const fb = allowedMate(9)
     expect(fb.text).not.toContain('Allows mate')
-    expect(fb.text).toContain('reason not determined')
+    expect(fb.text).toContain('Reason for the lower evaluation not determined.')
   })
 
   it('shallower search: a chess.js-verified "Allows mate in 1 (Qxf7#)" is kept', () => {
@@ -172,16 +174,8 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
 
   it('dropUnreliableMateFacts on a top move keeps "top move" and uses the neutral fallback', () => {
     expect(
-      dropUnreliableMateFacts([
-        { kind: 'no-book-data', bookMoves: [] },
-        { kind: 'top-move' },
-        { kind: 'misses-mate', moves: 2, line: [] },
-      ]),
-    ).toEqual([
-      { kind: 'no-book-data', bookMoves: [] },
-      { kind: 'top-move' },
-      { kind: 'reason-not-determined', engineMove: null, line: [] },
-    ])
+      dropUnreliableMateFacts([{ kind: 'no-book-data' }, { kind: 'top-move' }, { kind: 'misses-mate', moves: 2 }]),
+    ).toEqual([{ kind: 'no-book-data' }, { kind: 'top-move' }, { kind: 'no-tactic' }])
   })
 })
 
@@ -206,7 +200,7 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
     expect(fb.kind).toBe('not-evaluated')
     expect('label' in fb).toBe(false)
     expect(fb.text).not.toContain('Misses mate')
-    expect(fb.text).toContain('reason not determined')
+    expect(fb.text).toContain('Reason for the lower evaluation not determined.')
   })
 
   it('engine-only "Allows mate", shallower search: claim dropped, label withheld (not blunder)', () => {
@@ -250,7 +244,13 @@ describe('moveFeedback: book', () => {
     const book: BookInfo = { status: 'in-book', name: 'Vienna Game', bookMoves: ['Nc3'] }
     const fb = moveFeedback(input(fenAfter('e4', 'e5'), 'Nc3', null, null, book), explain)
     expect(explain).not.toHaveBeenCalled()
-    expect(fb).toMatchObject({ kind: 'evaluated', label: 'book', opening: 'Vienna Game', text: 'Book move: Vienna Game.' })
+    expect(fb).toMatchObject({
+      kind: 'evaluated',
+      label: 'book',
+      opening: 'Vienna Game',
+      text: 'Book move: Vienna Game. Develops the knight to c3.',
+    })
+    expect(bookFeedback('Nc3', book).text).toBe('Book move: Vienna Game.') // no position given: book sentence only
   })
 
   it('a book position with name null is shown as "book, unnamed"', () => {

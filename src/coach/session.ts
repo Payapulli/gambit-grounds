@@ -377,7 +377,14 @@ export class GameSession {
     if (this.coaching) {
       // A book move needs no engine: show its feedback at once.
       const info = this.bookInfo(rec)
-      if (info.status === 'in-book') this.feedback.set(moveKey(this.gameRef.ply, rec), bookFeedback(rec.san, info))
+      if (info.status === 'in-book') {
+        const moves = this.gameRef.moves()
+        const previous = moves.length >= 2 ? moves[moves.length - 2] : undefined
+        this.feedback.set(
+          moveKey(this.gameRef.ply, rec),
+          bookFeedback(rec.san, info, { fenBefore: rec.before, move: rec.san, previous }),
+        )
+      }
     }
     this.changed()
     return rec
@@ -613,7 +620,8 @@ export class GameSession {
     for (let i = 0; i < moves.length; i++) {
       const m = moves[i]
       if (this.isUserColor(m.color) && !this.feedback.has(moveKey(i + 1, m))) {
-        return (epoch) => this.computeFeedback(epoch, lane, i + 1, m)
+        const previous = i > 0 ? moves[i - 1] : undefined
+        return (epoch) => this.computeFeedback(epoch, lane, i + 1, m, previous)
       }
     }
     return null
@@ -674,15 +682,15 @@ export class GameSession {
     return bookInfoFromReport(report) ?? { status: 'no-book-data', name: null, bookMoves: [] }
   }
 
-  private async computeFeedback(epoch: number, lane: Lane, ply: number, m: MoveRecord): Promise<boolean> {
+  private async computeFeedback(epoch: number, lane: Lane, ply: number, m: MoveRecord, previous?: MoveRecord): Promise<boolean> {
     const info = this.bookInfo(m)
     let fb: MoveFeedback
     if (info.status === 'in-book') {
-      fb = bookFeedback(m.san, info)
+      fb = bookFeedback(m.san, info, { fenBefore: m.before, move: m.san, previous })
     } else {
       const before = await this.analysis(epoch, lane, m.before)
       const after = await this.analysis(epoch, lane, m.after)
-      fb = moveFeedback({ fenBefore: m.before, playedSan: m.san, move: m.san, book: info, before, after })
+      fb = moveFeedback({ fenBefore: m.before, playedSan: m.san, move: m.san, book: info, before, after, previous })
     }
     if (epoch !== this.epoch) throw new StaleError()
     this.feedback.set(moveKey(ply, m), fb)

@@ -461,6 +461,12 @@ function FeedbackPanel({ session }: { session: GameSession }) {
             <p data-testid="feedback-opening">Opening: {fb.feedback.opening}</p>
           )}
           <p data-testid="feedback-text">{fb.feedback.text}</p>
+          {fb.feedback.engineDetails && (
+            <details className="engine-details" data-testid="engine-details">
+              <summary>Engine details</summary>
+              <p>{fb.feedback.engineDetails.text}</p>
+            </details>
+          )}
         </>
       )}
     </section>
