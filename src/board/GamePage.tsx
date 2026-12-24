@@ -10,6 +10,7 @@ import type { Sentence } from '../coach/templates'
 import { ideasForPanel, lineNoteFor } from '../ideas/panel'
 import type { Source } from '../ideas/schema'
 import { Board } from './Board'
+import { evalAria, evalLabel, leader, whiteShare, type BarEval } from './evalBar'
 import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import {
@@ -69,6 +70,47 @@ function useGameSession(): GameSession {
   return session
 }
 
+const EVAL_BAR_KEY = 'gambit-grounds.evalBar'
+
+/** The eval bar is shown unless the user turned it off (persisted in localStorage). */
+function readEvalBarPref(): boolean {
+  try {
+    return window.localStorage.getItem(EVAL_BAR_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+/** Vertical bar beside the board (T-216). White's segment grows from White's side. */
+function EvalBar({ value, bottom }: { value: BarEval | null; bottom: Color }) {
+  const share = value ? whiteShare(value) : 50
+  const who = value ? leader(value) : null
+  const label = value ? evalLabel(value) : '-'
+  // The number sits at the winning side's end; equal and unknown sit at White's end.
+  const labelSide: Color = who ?? 'w'
+  const at = (c: Color) => (c === bottom ? 'bottom' : 'top')
+  return (
+    <div
+      className="eval-bar"
+      role="img"
+      aria-label={evalAria(value)}
+      data-testid="eval-bar"
+      data-state={value ? 'ready' : 'none'}
+      data-white-share={share.toFixed(1)}
+      data-bottom={bottom}
+    >
+      <div className={`eval-white from-${at('w')}`} style={{ height: `${share}%` }} data-testid="eval-bar-white" />
+      <span
+        className={`eval-label at-${at(labelSide)} ${labelSide === 'w' ? 'on-white' : 'on-black'}`}
+        data-testid="eval-bar-label"
+        aria-hidden="true"
+      >
+        {label}
+      </span>
+    </div>
+  )
+}
+
 function feedbackMeta(f: FeedbackState): LabelMeta | null {
   if (f.state !== 'ready') return null
   return f.feedback.kind === 'evaluated' ? LABEL_META[f.feedback.label] : NOT_EVALUATED_META
@@ -98,6 +140,15 @@ export function GamePage() {
   }, [session])
 
   const [flipped, setFlipped] = useState(false)
+  const [showEvalBar, setShowEvalBarState] = useState(readEvalBarPref)
+  const setShowEvalBar = (on: boolean) => {
+    setShowEvalBarState(on)
+    try {
+      window.localStorage.setItem(EVAL_BAR_KEY, on ? 'on' : 'off')
+    } catch {
+      // storage unavailable: the choice lasts until reload
+    }
+  }
   const [selected, setSelected] = useState<Square | null>(null)
   const [pending, setPending] = useState<{ from: Square; to: Square } | null>(null)
 
@@ -226,27 +277,32 @@ export function GamePage() {
     <div className="game">
       <div className="board-column">
         {strip(topColor)}
-        <Board
-          placement={placement}
-          bottom={bottom}
-          selected={selected}
-          targets={targets}
-          lastMove={last ? { from: last.from, to: last.to } : null}
-          checkSquare={checkSquare}
-          canPickUp={(sq) => interactive && ownPiece(sq)}
-          onPickUp={setSelected}
-          onActivate={activate}
-          onDrop={attemptMove}
-          onEscape={() => setSelected(null)}
-        >
-          {pending && (
-            <PromotionPicker
-              color={game.turn()}
-              onPick={completePromotion}
-              onCancel={cancelPromotion}
-            />
-          )}
-        </Board>
+        <div className="board-row">
+          {showEvalBar && <EvalBar value={session.evalFor(game.fen())} bottom={bottom} />}
+          <div className="board-slot">
+            <Board
+              placement={placement}
+              bottom={bottom}
+              selected={selected}
+              targets={targets}
+              lastMove={last ? { from: last.from, to: last.to } : null}
+              checkSquare={checkSquare}
+              canPickUp={(sq) => interactive && ownPiece(sq)}
+              onPickUp={setSelected}
+              onActivate={activate}
+              onDrop={attemptMove}
+              onEscape={() => setSelected(null)}
+            >
+              {pending && (
+                <PromotionPicker
+                  color={game.turn()}
+                  onPick={completePromotion}
+                  onCancel={cancelPromotion}
+                />
+              )}
+            </Board>
+          </div>
+        </div>
         {strip(bottom)}
       </div>
 
@@ -341,6 +397,16 @@ export function GamePage() {
             Resign
           </button>
         </div>
+
+        <label className="eval-toggle">
+          <input
+            type="checkbox"
+            data-testid="eval-bar-toggle"
+            checked={showEvalBar}
+            onChange={(e) => setShowEvalBar(e.target.checked)}
+          />{' '}
+          Eval bar
+        </label>
 
         <fieldset className="new-game">
           <legend>New game</legend>

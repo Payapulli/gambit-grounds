@@ -549,3 +549,79 @@ button {
 .glossary-tip[hidden] {
   display: none;
 }
+
+/* Eval bar (T-216): original styling. White's segment grows from White's side. */
+.board-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.board-slot {
+  flex: 1;
+  min-width: 0;
+}
+
+.eval-bar {
+  position: relative;
+  flex: 0 0 28px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #3b3835;
+  border: 1px solid #1c1b19;
+}
+
+.eval-white {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #f3f1ea;
+  transition: height 0.4s ease;
+}
+
+.eval-white.from-bottom {
+  bottom: 0;
+}
+
+.eval-white.from-top {
+  top: 0;
+}
+
+.eval-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.eval-label.at-top {
+  top: 0;
+}
+
+.eval-label.at-bottom {
+  bottom: 0;
+}
+
+.eval-label.on-white {
+  color: #262421;
+}
+
+.eval-label.on-black {
+  color: #f3f1ea;
+}
+
+.eval-toggle {
+  display: block;
+  margin: 8px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eval-white {
+    transition: none;
+  }
+}

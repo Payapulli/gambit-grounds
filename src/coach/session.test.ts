@@ -212,6 +212,22 @@ describe('GameSession: bot replies (AC1)', () => {
   })
 })
 
+describe('GameSession: evalFor reads only the analyses cache (T-216)', () => {
+  it('null until a result exists; then the White-view eval; no extra engine call', async () => {
+    const { session, engine } = setup()
+    session.start()
+    expect(session.evalFor(START_FEN)).toBeNull()
+    await flush()
+    const callsBefore = engine().calls.length
+    expect(session.evalFor(START_FEN)).toBeNull() // asked for, not answered yet
+    expect(engine().calls.length).toBe(callsBefore) // the accessor never calls the engine
+    answer(engine().last(), { cp: 31 }, ['e4'])
+    await flush()
+    expect(session.evalFor(START_FEN)).toEqual({ cp: 31 })
+    expect(session.evalFor(AFTER_D4)).toBeNull()
+  })
+})
+
 describe('GameSession: stale results never apply (AC6)', () => {
   async function toBotThinking(rejectOnCancel: boolean) {
     const s = setup()

@@ -884,7 +884,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Mostly UI plus a pure mapping function; it only reads the session's existing analyses map, no new engine search.",
-      "status": "todo",
+      "status": "in_progress",
       "branch": "task/T-216-eval-bar",
       "acceptance": [
         "A pure function (e.g. src/board/evalBar.ts) maps an evaluation (centipawns from White's view, or mate in N) to White's share of the bar: documented smooth formula in a code comment and docs/DECISIONS.md entry, 0 cp -> exactly 50%, monotonic, clamped to a stated range (for example 5%..95% for any cp score), mate for White -> 100%, mate for Black -> 0%; plus a label formatter (+0.3, -1.2, 0.0, M3, -M2). Unit tests cover 0, small +/-, large +/-, clamping, both mates, and symmetry f(-x) = 100 - f(x)",
