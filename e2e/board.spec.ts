@@ -146,7 +146,7 @@ test('clicking a move in the list rewinds the board; moves are locked until back
   await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
   await sq(page, 'e7').click()
   await expect(page.locator('[data-testid^="legal-"]')).toHaveCount(0)
-  await page.getByTestId('jump-latest').click()
+  await page.getByTestId('nav-last').click()
   await expect(piece(page, 'f3')).toHaveAttribute('data-piece', 'wn')
 })
 

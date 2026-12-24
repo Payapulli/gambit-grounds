@@ -58,7 +58,7 @@ test('review mode shows the viewed position evaluation, "-" when none; flip move
   await page.screenshot({ path: `${SHOTS}/m2b-eval-bar.png`, fullPage: true })
 
   await page.keyboard.press('ArrowLeft') // after 1.e4: bot to move, never analysed
-  await expect(page.getByTestId('viewing-earlier')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await expect(bar(page)).toHaveAttribute('data-state', 'none')
   await expect(barLabel(page)).toHaveText('-')
 

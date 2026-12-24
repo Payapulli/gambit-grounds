@@ -37,7 +37,7 @@ test('after 1.e4 e5 2.Nc3 Nc6, go back to 1...e5 and play 2.Nf3: new line, new f
   // After 2.Nc3 (Black, the bot, to move): read-only, as before T-217.
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByTestId('move-3')).toHaveAttribute('aria-current', 'step')
-  await expect(page.getByTestId('branch-hint')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await mv(page, 'g8', 'f6')
   await mv(page, 'd2', 'd4')
   await expect(piece(page, 'f6')).toHaveCount(0)
@@ -48,10 +48,10 @@ test('after 1.e4 e5 2.Nc3 Nc6, go back to 1...e5 and play 2.Nf3: new line, new f
   // After 1...e5 (White, the user, to move): a move branches.
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByTestId('move-2')).toHaveAttribute('aria-current', 'step')
-  await expect(page.getByTestId('branch-hint')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await mv(page, 'g1', 'f3')
   await expect(page.getByTestId('move-3')).toHaveText('Nf3')
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0) // the view is at the new live end
+  await expect(page.getByTestId('nav-next')).toBeDisabled() // the view is at the new live end
   await expect(page.getByTestId('move-4')).toHaveText('Nc6') // the bot answers 2.Nf3
   await expect(page.getByTestId('move-1')).toHaveText('e4') // move list: 1.e4 e5 2.Nf3 Nc6
   await expect(page.getByTestId('move-2')).toHaveText('e5')
@@ -83,7 +83,7 @@ test('after 1.e4 e5 2.Nc3 Nc6, go back to 1...e5 and play 2.Nf3: new line, new f
   await expect(piece(page, 'c3')).toHaveCount(0)
   await page.keyboard.press('End')
   await expect(page.getByTestId('move-4')).toHaveAttribute('aria-current', 'step')
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
   await page.keyboard.press('ArrowRight') // at the end: no-op
   await expect(page.getByTestId('move-4')).toHaveAttribute('aria-current', 'step')
   await expect(page.getByTestId('move-5')).toHaveCount(0)
@@ -121,7 +121,7 @@ test('branch at the very start replaces the whole game', async ({ page }) => {
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await page.keyboard.press('Home')
-  await expect(page.getByTestId('branch-hint')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await mv(page, 'd2', 'd4')
   await expect(page.getByTestId('move-1')).toHaveText('d4')
   await expect(page.getByTestId('move-2')).toHaveText('e5') // the script starts again
@@ -146,7 +146,7 @@ test('Undo while viewing an earlier position acts on the live end and shows the 
   await expect(page.getByTestId('move-3')).toHaveCount(0)
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await expect(page.getByTestId('move-2')).toHaveAttribute('aria-current', 'step')
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
   await expect(piece(page, 'e5')).toHaveAttribute('data-piece', 'bp')
   await expect(piece(page, 'b1')).toHaveAttribute('data-piece', 'wn')
 })

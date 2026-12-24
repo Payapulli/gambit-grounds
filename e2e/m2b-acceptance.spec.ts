@@ -89,11 +89,11 @@ test.describe('M2b acceptance: branch from an earlier position', () => {
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowLeft')
     await expect(page.getByTestId('move-2')).toHaveAttribute('aria-current', 'step')
-    await expect(page.getByTestId('branch-hint')).toBeVisible()
+    await expect(page.getByTestId('nav-next')).toBeEnabled()
     await mv(page, 'g1', 'f3')
     await expect(page.getByTestId('move-3')).toHaveText('Nf3')
     await expect(page.getByTestId('move-4')).toHaveCount(0)
-    await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+    await expect(page.getByTestId('nav-next')).toBeDisabled()
     // Stale-feedback check: right away the feedback is for the new move, never the discarded 3.Bc4.
     await expect(page.getByTestId('feedback-move')).toHaveText('2. Nf3')
 

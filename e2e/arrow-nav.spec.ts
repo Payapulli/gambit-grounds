@@ -18,10 +18,10 @@ test('Left/Right/Home/End navigate; edges are no-ops; review is read-only', asyn
 
   await page.keyboard.press('ArrowRight') // at latest: no-op
   await expect(piece(page, 'f6')).toBeVisible()
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
 
   await page.keyboard.press('ArrowLeft')
-  await expect(page.getByTestId('viewing-earlier')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await expect(page.getByTestId('move-3')).toHaveAttribute('aria-current', 'step')
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Nc3')
   await expect(piece(page, 'f6')).toHaveCount(0)
@@ -46,7 +46,7 @@ test('Left/Right/Home/End navigate; edges are no-ops; review is read-only', asyn
   await page.keyboard.press('ArrowRight')
   await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
   await page.keyboard.press('End')
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
   await expect(piece(page, 'f6')).toBeVisible()
 })
 
@@ -58,9 +58,9 @@ test('bot reply arriving while viewing an earlier position leaves the view alone
   await expect(page.getByTestId('move-2')).toHaveText('e5', { timeout: 5000 })
   await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
   await expect(piece(page, 'e2')).toBeVisible() // still the start position
-  await expect(page.getByTestId('viewing-earlier')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await page.screenshot({ path: 'docs/screenshots/m2-arrow-navigation.png' })
-  await page.getByTestId('jump-latest').click()
+  await page.getByTestId('nav-last').click()
   await expect(piece(page, 'e5')).toBeVisible()
   await clickMove(page, 'b1', 'c3') // the user can continue
   await expect(piece(page, 'c3')).toBeVisible()
@@ -117,7 +117,7 @@ test('a drag at a user-to-move earlier position branches (T-217)', async ({ page
   await expect(page.getByTestId('move-2')).toHaveAttribute('aria-current', 'step')
   await drag(page, 'd2', 'd4')
   await expect(page.getByTestId('move-3')).toHaveText('d4')
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
   await expect(piece(page, 'c3')).toHaveCount(0)
   await expect(piece(page, 'b1')).toBeVisible()
 })
@@ -143,5 +143,5 @@ test('arrow keys do not navigate from the ELO slider', async ({ page }) => {
   await slider.focus()
   await page.keyboard.press('ArrowLeft')
   expect(await slider.inputValue()).not.toBe(before)
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
 })
