@@ -4,7 +4,7 @@ import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackSta
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
 import { injectFaults } from '../engine/faults'
-import { ENGINE_ELO_MAX, ENGINE_ELO_MIN, ENGINE_ELO_STEP } from '../engine/strength'
+import { ENGINE_ELO_STEP } from '../engine/strength'
 import { Board } from './Board'
 import { LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import {
@@ -354,8 +354,8 @@ export function GamePage() {
               id="elo-slider"
               type="range"
               data-testid="elo-slider"
-              min={ENGINE_ELO_MIN}
-              max={ENGINE_ELO_MAX}
+              min={session.eloRange.min}
+              max={session.eloRange.max}
               step={ENGINE_ELO_STEP}
               value={session.elo}
               aria-valuetext={`about ${session.elo} (approximate)`}
@@ -363,7 +363,7 @@ export function GamePage() {
               onChange={(e) => session.setElo(Number(e.target.value))}
             />
             <p id="elo-note" className="note" data-testid="elo-note">
-              Approximate: Stockfish&apos;s own strength scale ({ENGINE_ELO_MIN} to {ENGINE_ELO_MAX}, roughly CCRL
+              Approximate: Stockfish&apos;s own strength scale ({session.eloRange.min} to {session.eloRange.max}, roughly CCRL
               Blitz), not a Lichess or Chess.com rating. Applies from the bot&apos;s next move.
             </p>
           </div>
