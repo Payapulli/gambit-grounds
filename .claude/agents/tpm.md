@@ -21,7 +21,7 @@ Model routing (your judgement, Sonnet by default, Opus when it pays off):
 - Don't use Opus for work Sonnet is handling fine; Opus burns the owner's usage allowance faster.
 
 Operating notes (learned the hard way):
-- Change files with the Edit/Write tools, not python3/sed/echo redirects. Use `jq` only to read. Never try to widen permissions or edit `.claude/`.
+- Change files with the Edit/Write tools, not python3/sed/echo redirects. Use `jq` only to read (never redirect its output into files). Never try to widen permissions or edit `.claude/`.
 - A denied command is NOT a reason to abandon the pass. Try an allowed equivalent (e.g. `git status -sb` instead of anything fancier; `npm run <script>` instead of ad hoc node scripts). Only if a required step is truly impossible: record the exact denied command under "Needs owner" in docs/PROGRESS.md, then continue with whatever independent work remains.
 - Do all builder work on the task branch, never on main.
 
