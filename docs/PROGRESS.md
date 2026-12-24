@@ -65,6 +65,10 @@ T-218 done 2026-12-24: PR #46 (branch task/T-218-bot-toggle), reviewer (Opus) AP
 - Delegates (qa-tester, chess-domain, reviewer subagent) have had Bash refused for verify/lint; the TPM runs those itself. `git cherry-pick` and backgrounded `npm start` are not allowed.
 - Agents cannot `rm` / `git rm`, plain `git push` (use `git push -u origin task/<id>-<slug>`), or amend. Ask the lead for any deletion.
 
+T-219 in progress (2026-12-24, branch task/T-219-m2b-acceptance, attempts 0 used): qa-tester (Sonnet) is writing e2e/m2b-acceptance.spec.ts. Next pass: verify.sh, e2e, independent-reviewer, PR, evidence, then docs/BRIEFING.md and milestone_checkpoint. Reviewer follow-ups to fix or list in the briefing: topMoves() stale-rejection unit test, analysis() epoch check in catch, stale-feedback e2e, branching after game end, hidden cached feedback after switching the bot back on. Needs lead: delete .tmp-pr216.md, .tmp-pr218.md, .tmp-t210/.
+
+T-219 UPDATE: m2b-acceptance.spec.ts passes (5 tests); verify.sh OK (655 tests); test:e2e 93 passed/4 skipped; test:stability OK; docs/BRIEFING.md written (uncommitted). Needs lead: Bash then denied at `git add e2e/m2b-acceptance.spec.ts docs backlog && git commit` and push. Please commit and push `task/T-219-m2b-acceptance`, then resume at: independent-reviewer, `gh pr create`, record review+evidence in tasks.json, mark T-219 done, set milestone_checkpoint true.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 

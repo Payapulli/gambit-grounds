@@ -975,7 +975,7 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test and evidence work across finished features.",
-      "status": "todo",
+      "status": "in_progress",
       "branch": "task/T-219-m2b-acceptance",
       "acceptance": [
         "e2e/m2b-acceptance.spec.ts covers, against the real engine: eval bar visible, updates after a move, flips with the board, shows a mate score; Left then a different move branches and old-line results are ignored; Undo button; bot toggle OFF lets White and Black both be moved by hand with feedback each time; toggle persists after reload",
