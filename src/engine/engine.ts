@@ -11,9 +11,14 @@
  *   on undo / new game).
  * - Failure handling (T-107): if the worker fails to load, crashes
  *   (`onError`), or does not answer in time (watchdog on the handshake, on
- *   `isready` after `ucinewgame`, and on every search: movetime + grace), the
- *   engine is marked failed and every pending and later request rejects with
- *   EngineFailedError, so callers never wait forever.
+ *   `isready` after `ucinewgame`, and on every search: the time limit plus a
+ *   grace that scales with it, see `searchWatchdogMs`), the engine is marked
+ *   failed and every pending and later request rejects with
+ *   EngineFailedError, so callers never wait forever. An Engine instance
+ *   stays failed; recovery (T-202) creates a fresh Engine, and so a fresh
+ *   worker, on the next request (GameSession in src/coach/session.ts).
+ * - Analyses clear the engine's hash and search state first (`Clear Hash`),
+ *   so a depth-limited analysis is reproducible (T-202).
  * - An invalid bot request (ELO outside the advertised range) is rejected
  *   without cancelling the running search.
  * - `newGame()` sends `ucinewgame` + `isready` once the engine is idle.
@@ -78,7 +83,16 @@ export function fromWebWorker(worker: WorkerLike): EngineWorker {
   }
 }
 
-export type Budget = { movetimeMs: number } | { depth: number }
+/**
+ * Search limit for one `go` command.
+ * - `{ movetimeMs }`: `go movetime N` (time-limited: results depend on speed).
+ * - `{ depth, maxTimeMs? }`: `go depth D [movetime T]`. Stockfish stops at
+ *   whichever limit comes first, so `maxTimeMs` is a wall-clock cap on a
+ *   depth-limited search. If the cap stops the search before depth D, the
+ *   Analysis carries `targetDepth` (see below) and `depth` is the depth that
+ *   was actually used.
+ */
+export type Budget = { movetimeMs: number } | { depth: number; maxTimeMs?: number }
 
 export interface EngineMove {
   uci: string
@@ -111,6 +125,12 @@ export interface Analysis {
    * should check it before trusting a classification.
    */
   depth: number
+  /**
+   * Present only when a depth-limited search (`{ depth, maxTimeMs }`) ended
+   * before its requested depth, e.g. because the wall-clock cap stopped it:
+   * the requested depth. `depth` is then the (shallower) depth reached.
+   */
+  targetDepth?: number
 }
 
 export interface BotMove extends EngineMove {
@@ -146,16 +166,43 @@ export function isEngineFailure(err: unknown): err is EngineFailedError {
 export interface EngineOptions {
   /** Max time for the uci/isready handshake (and isready after ucinewgame). */
   handshakeTimeoutMs?: number
-  /** Extra time allowed after a `go movetime N` search before giving up. */
+  /**
+   * Minimum extra time allowed after a time-limited search (`movetime N`, or
+   * a depth search capped at `maxTimeMs` N) before giving up. The grace is
+   * `max(watchdogGraceMs, watchdogGraceFactor * N)`, so it scales with the
+   * requested limit (see `searchWatchdogMs`).
+   */
   watchdogGraceMs?: number
-  /** Max time for a `go depth N` search. */
+  /** Grace per millisecond of requested search time (see `watchdogGraceMs`). */
+  watchdogGraceFactor?: number
+  /** Max time for a `go depth N` search with no time cap. */
   depthSearchTimeoutMs?: number
 }
 
 const DEFAULT_ENGINE_OPTIONS: Required<EngineOptions> = {
   handshakeTimeoutMs: 20_000,
-  watchdogGraceMs: 5_000,
+  watchdogGraceMs: 2_000,
+  watchdogGraceFactor: 1,
   depthSearchTimeoutMs: 60_000,
+}
+
+/** The `go` command for a budget. */
+export function goCommand(b: Budget): string {
+  if ('movetimeMs' in b) return `go movetime ${b.movetimeMs}`
+  return b.maxTimeMs === undefined ? `go depth ${b.depth}` : `go depth ${b.depth} movetime ${b.maxTimeMs}`
+}
+
+/**
+ * How long to wait for `bestmove` before the engine is declared failed: the
+ * requested time limit plus a grace that scales with it,
+ * `limit + max(watchdogGraceMs, watchdogGraceFactor * limit)`. A depth
+ * search without a time cap gets `depthSearchTimeoutMs`.
+ */
+export function searchWatchdogMs(b: Budget, options: EngineOptions = {}): number {
+  const o = { ...DEFAULT_ENGINE_OPTIONS, ...options }
+  const limit = 'movetimeMs' in b ? b.movetimeMs : b.maxTimeMs
+  if (limit === undefined) return o.depthSearchTimeoutMs
+  return limit + Math.max(o.watchdogGraceMs, o.watchdogGraceFactor * limit)
 }
 
 /** Split a UCI move (e2e4, e7e8q) into chess.js move input. */
@@ -421,17 +468,24 @@ export class Engine {
       }
       this.worker.send('setoption name UCI_LimitStrength value true')
       this.worker.send(`setoption name UCI_Elo value ${job.elo}`)
-    } else if (limit) {
-      this.worker.send('setoption name UCI_LimitStrength value false')
+    } else {
+      if (limit) this.worker.send('setoption name UCI_LimitStrength value false')
+      // Determinism (T-202): clear the hash table and search histories before
+      // every analysis, so a depth-limited result depends only on the
+      // position, not on earlier searches (bot moves, other positions). In
+      // Stockfish sf_19 the `Clear Hash` button calls `search_clear()`
+      // (engine.cpp), which clears the transposition table and the threads'
+      // search state. Sent only when the engine advertises the option.
+      if (this.optionNames.has('Clear Hash')) this.worker.send('setoption name Clear Hash')
     }
     this.active = job
     this.worker.send(`position fen ${job.fen}`)
     const b = job.budget
-    this.worker.send('movetimeMs' in b ? `go movetime ${b.movetimeMs}` : `go depth ${b.depth}`)
+    this.worker.send(goCommand(b))
     // Watchdog: a search that never reports `bestmove` fails the engine
-    // instead of leaving the caller waiting forever.
-    if ('movetimeMs' in b) this.arm(b.movetimeMs + this.opts.watchdogGraceMs, 'no bestmove')
-    else this.arm(this.opts.depthSearchTimeoutMs, 'no bestmove')
+    // instead of leaving the caller waiting forever. The grace scales with
+    // the requested limit (searchWatchdogMs).
+    this.arm(searchWatchdogMs(b, this.opts), 'no bestmove')
   }
 
   private handleLine(line: string): void {
@@ -506,13 +560,20 @@ export class Engine {
       })
       return
     }
-    job.resolve({
+    const result: Analysis = {
       fen: job.fen,
       score: toWhitePov(info.score, sideToMove(job.fen)),
       bestMove,
       pv: uciLineToSan(job.fen, info.pv),
       depth: info.depth ?? 0,
-    })
+    }
+    // A depth-limited search whose result is shallower than requested (the
+    // wall-clock cap stopped it, or pickInfo fell back to an earlier line):
+    // record the requested depth. `depth` above is the depth actually used,
+    // so the shallower-search rule in src/coach/feedback.ts applies to it.
+    const b = job.budget
+    if (bestMove && 'depth' in b && result.depth < b.depth) result.targetDepth = b.depth
+    job.resolve(result)
   }
 }
 

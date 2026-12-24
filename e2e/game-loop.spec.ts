@@ -154,6 +154,33 @@ test('engine load failure shows an engine error instead of thinking forever', as
   await expect(page.getByTestId('feedback-error')).toBeVisible()
 })
 
+// T-202: injected engine failures (test-only hook ?testEngineFault=..., see
+// src/coach/testMode.ts). The session restarts the worker by itself; New game
+// is never clicked, and the error message goes away once a retry succeeds.
+test('injected worker crash: the engine error clears after an automatic restart, without New game', async ({ page }) => {
+  await page.goto('/?testBot=d5&testEngineFault=crash&testEngineFaultCount=2')
+  // The advance analysis of the start position crashes (twice): an error is shown ...
+  await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'error', { timeout: 10000 })
+  await expect(page.getByTestId('bot-status')).toContainText('test fault: injected worker crash')
+  // ... and goes away once a fresh worker answers.
+  await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move', { timeout: 15000 })
+  await clickMove(page, 'd2', 'd4')
+  await expect(page.getByTestId('feedback-label')).toHaveText(/^(Good|Inaccuracy|Mistake|Blunder)$/, { timeout: 5000 })
+  await expect(page.getByTestId('move-2')).toHaveText('d5')
+  await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
+  await expect(page.getByTestId('feedback-error')).toHaveCount(0)
+})
+
+test('injected watchdog timeout: the engine error clears after an automatic restart, without New game', async ({ page }) => {
+  await page.goto('/?testBot=d5&testEngineFault=hang')
+  await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'error', { timeout: 15000 })
+  await expect(page.getByTestId('bot-status')).toContainText('no bestmove within')
+  await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move', { timeout: 15000 })
+  await clickMove(page, 'd2', 'd4')
+  await expect(page.getByTestId('feedback-label')).toHaveText(/^(Good|Inaccuracy|Mistake|Blunder)$/, { timeout: 5000 })
+  await expect(page.getByTestId('feedback-error')).toHaveCount(0)
+})
+
 test('test mode is off by default: no script, the real bot plays', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('elo-slider')).toBeVisible() // only shown for the engine bot

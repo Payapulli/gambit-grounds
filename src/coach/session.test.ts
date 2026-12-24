@@ -1,12 +1,14 @@
 import { Chess } from 'chess.js'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { START_FEN } from '../chess/game'
 import {
+  Engine,
   EngineCancelledError,
   EngineFailedError,
   type Analysis,
   type BotMove,
   type Budget,
+  type EngineWorker,
   type Score,
 } from '../engine/engine'
 import { ENGINE_ELO_MAX, ENGINE_ELO_MIN } from '../engine/strength'
@@ -513,5 +515,203 @@ describe('GameSession: test mode and settings (AC3, AC8)', () => {
     expect(session.elo).toBe(3190)
     session.setElo(2004)
     expect(session.elo).toBe(2000)
+  })
+})
+
+/*
+ * T-202: engine error recovery with the real Engine class over fake UCI
+ * workers (no Stockfish). Engine output below is TEST DATA.
+ */
+class TestWorker implements EngineWorker {
+  sent: string[] = []
+  terminated = false
+  private lineHandler: ((line: string) => void) | null = null
+  private errorHandler: ((message: string) => void) | null = null
+  send(command: string): void {
+    this.sent.push(command)
+  }
+  onLine(handler: (line: string) => void): void {
+    this.lineHandler = handler
+  }
+  onError(handler: (message: string) => void): void {
+    this.errorHandler = handler
+  }
+  terminate(): void {
+    this.terminated = true
+  }
+  emit(...lines: string[]): void {
+    for (const l of lines) this.lineHandler?.(l)
+  }
+  crash(message: string): void {
+    this.errorHandler?.(message)
+  }
+  /** uci/isready handshake, advertising Clear Hash like the real engine. */
+  boot(): void {
+    this.emit('option name Clear Hash type button', 'uciok')
+    this.emit('readyok')
+  }
+  searches(): string[] {
+    return this.sent.filter((c) => c.startsWith('go'))
+  }
+}
+
+function realEngineSetup(mode: BotMode, extra: Partial<ConstructorParameters<typeof GameSession>[0]> = {}) {
+  const workers: TestWorker[] = []
+  const wakes: Array<() => void> = []
+  const session = new GameSession({
+    createEngine: () =>
+      new Engine(() => {
+        const w = new TestWorker()
+        workers.push(w)
+        return w
+      }),
+    mode,
+    rng: () => 0,
+    // Retry delays are controlled by the test.
+    sleep: () => new Promise<void>((r) => wakes.push(r)),
+    ...extra,
+  })
+  const wake = () => wakes.shift()?.()
+  return { session, workers, wake }
+}
+
+describe('GameSession: engine errors clear and retry without New game (T-202)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('worker crash: the next request restarts the worker, succeeds, and the error message disappears', async () => {
+    const { session, workers, wake } = realEngineSetup(parseBotMode('?testBot=d5'))
+    const newGame = vi.spyOn(session, 'newGame')
+    session.start()
+    await flush()
+    workers[0].boot()
+    await flush()
+    expect(workers[0].searches()).toEqual(['go depth 18 movetime 1500']) // advance analysis of the start position
+    workers[0].crash('RuntimeError: unreachable')
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'error', message: 'engine failed: RuntimeError: unreachable' })
+    expect(session.engineRecovering()).toBe(true)
+    expect(workers[0].terminated).toBe(true)
+    expect(workers).toHaveLength(1) // waiting for the retry delay
+
+    wake() // retry
+    await flush()
+    expect(workers).toHaveLength(2) // a fresh worker
+    workers[1].boot()
+    await flush()
+    expect(workers[1].sent).toContain('position fen ' + START_FEN)
+    workers[1].emit('info depth 18 multipv 1 score cp 30 pv e2e4 e7e5', 'bestmove e2e4')
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'your-move' }) // the error is gone
+    expect(session.engineRecovering()).toBe(false)
+
+    // The game goes on with the restarted engine: feedback for 1.d4.
+    session.userMove('d4')
+    await flush()
+    expect(workers[1].sent).toContain('position fen ' + AFTER_D4)
+    workers[1].emit('info depth 18 multipv 1 score cp -25 pv d7d5', 'bestmove d7d5')
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', label: 'good' } })
+    expect(session.game.sanHistory()).toEqual(['d4', 'd5'])
+    expect(newGame).not.toHaveBeenCalled()
+    expect(workers).toHaveLength(2)
+  })
+
+  it('watchdog timeout: the next request restarts the worker and succeeds; the error message disappears', async () => {
+    vi.useFakeTimers()
+    const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
+    const { session, workers, wake } = realEngineSetup(parseBotMode('?testBot=d5'))
+    session.start()
+    await tick()
+    workers[0].boot()
+    await tick()
+    expect(workers[0].searches()).toEqual(['go depth 18 movetime 1500'])
+    // No bestmove: the watchdog fires at cap + scaled grace (1500 + 2000 ms).
+    await tick(3499)
+    expect(session.botStatus()).toEqual({ kind: 'your-move' })
+    await tick(1)
+    expect(session.botStatus()).toEqual({ kind: 'error', message: 'engine failed: no bestmove within 3500 ms' })
+    expect(workers[0].terminated).toBe(true)
+
+    wake()
+    await tick()
+    expect(workers).toHaveLength(2)
+    workers[1].boot()
+    await tick()
+    workers[1].emit('info depth 18 multipv 1 score cp 30 pv e2e4 e7e5', 'bestmove e2e4')
+    await tick()
+    expect(session.botStatus()).toEqual({ kind: 'your-move' })
+    expect(session.engineRecovering()).toBe(false)
+  })
+
+  it('a request that fails again keeps the error; once the automatic retries are used up, the next user action retries', async () => {
+    const { session, workers, wake } = realEngineSetup(parseBotMode('?testBot=d5'), { retryDelaysMs: [10] })
+    session.start()
+    await flush()
+    workers[0].crash('Failed to load worker script')
+    await flush()
+    expect(session.botStatus()).toMatchObject({ kind: 'error' })
+    wake() // the one automatic retry
+    await flush()
+    expect(workers).toHaveLength(2)
+    workers[1].crash('Failed to load worker script')
+    await flush()
+    expect(session.botStatus()).toMatchObject({ kind: 'error' })
+    await flush()
+    expect(workers).toHaveLength(2) // no more automatic retries
+
+    session.userMove('d4') // a user action retries at once
+    await flush()
+    expect(workers).toHaveLength(3)
+    workers[2].boot()
+    await flush()
+    // The failed advance analysis of the start position was not cached: it is requested again.
+    expect(workers[2].sent).toContain('position fen ' + START_FEN)
+    workers[2].emit('info depth 18 multipv 1 score cp 30 pv e2e4', 'bestmove e2e4')
+    await flush()
+    expect(session.engineRecovering()).toBe(false)
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' })
+    workers[2].emit('info depth 18 multipv 1 score cp -25 pv d7d5', 'bestmove d7d5')
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated' } })
+  })
+})
+
+describe('GameSession: a failed analysis is not cached (T-202)', () => {
+  it('a null (failed) analysis of a position is analysed again by a later request', async () => {
+    const { session, engine } = setup(parseBotMode('?testBot=d5'))
+    session.start()
+    await flush()
+    const first = engine().last()
+    expect(first).toMatchObject({ kind: 'analyse', fen: START_FEN })
+    first.reject(new Error('engine sent no score')) // non-fatal: result null
+    await flush()
+    // Not retried in a busy loop ...
+    expect(engine().calls.filter((c) => c.fen === START_FEN)).toHaveLength(1)
+    // ... but the feedback for the next move asks for it again.
+    session.userMove('d4')
+    await flush()
+    const again = engine().last()
+    expect(again).toMatchObject({ kind: 'analyse', fen: START_FEN })
+    answer(again, { cp: 30 }, ['e4'])
+    await flush()
+    expect(engine().last()).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
+    answer(engine().last(), { cp: 25 }, ['d5'])
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', label: 'good' } })
+    expect(engine().calls.filter((c) => c.fen === START_FEN)).toHaveLength(2)
+  })
+
+  it('a successful analysis is cached: the position is not analysed twice', async () => {
+    const { session, engine } = setup(parseBotMode('?testBot=d5'))
+    session.start()
+    await flush()
+    answer(engine().last(), { cp: 30 }, ['e4'])
+    await flush()
+    session.userMove('d4')
+    await flush()
+    expect(engine().last()).toMatchObject({ kind: 'analyse', fen: AFTER_D4 })
+    expect(engine().calls.filter((c) => c.fen === START_FEN)).toHaveLength(1)
   })
 })

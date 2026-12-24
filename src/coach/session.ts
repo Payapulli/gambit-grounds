@@ -17,7 +17,13 @@
  * Staleness: every undo / jump / resign / new game bumps `epoch` and cancels
  * the engine. Every await is followed by an epoch check, so a bot move or
  * feedback computed for an earlier state is never applied. Analyses are
- * cached by FEN (an analysis of a position does not go stale).
+ * cached by FEN (an analysis of a position does not go stale); a failed
+ * analysis is not cached, so a later request analyses the position again.
+ *
+ * Engine failures (T-202): a worker crash, load failure or watchdog timeout
+ * shows an engine error, drops the failed engine and retries with a fresh
+ * one (ENGINE_RETRY_DELAYS_MS, then on the next user action). The error is
+ * cleared as soon as an engine request succeeds; New game is not needed.
  *
  * Undo (T-103 follow-up): takes back the user's last move and the bot's
  * reply to it, so it is the user's turn again. Resign resigns for the
@@ -41,12 +47,24 @@ export interface CoachEngine {
 }
 
 /**
- * Search budgets. Feedback needs at most two analyses (one usually done in
- * advance), the bot reply one more search: well inside the 2 s feedback /
- * 3 s bot reply targets measured in T-104.
+ * Search limit for every analysis used for move classification (T-202): the
+ * one setting, documented in docs/ARCHITECTURE.md ("Analysis limit").
+ * Depth-limited (`go depth 18`), so a label does not depend on machine speed
+ * or load, with a wall-clock cap (`movetime 1500`) so the UI stays
+ * responsive; if the cap stops a search early the Analysis carries
+ * `targetDepth` and its shallower `depth` (src/engine/engine.ts).
  */
-export const ANALYSIS_BUDGET: Budget = { movetimeMs: 700 }
+export const ANALYSIS_BUDGET: Budget = { depth: 18, maxTimeMs: 1500 }
+/** The bot's move search (strength-limited; not used for labels). */
 export const BOT_BUDGET: Budget = { movetimeMs: 700 }
+
+/**
+ * After an engine failure (worker crash, load failure, watchdog timeout) the
+ * session retries with a fresh engine after these delays (ms), one per
+ * attempt. After the last one it waits for the next user action (move, undo,
+ * view change, new game), which retries at once.
+ */
+export const ENGINE_RETRY_DELAYS_MS: readonly number[] = [500, 1000, 2000, 4000]
 
 export type FeedbackState =
   | { state: 'pending' }
@@ -74,6 +92,8 @@ export interface SessionOptions {
   analysisBudget?: Budget
   botBudget?: Budget
   elo?: number
+  /** Delays before automatic retries after an engine failure (default ENGINE_RETRY_DELAYS_MS). */
+  retryDelaysMs?: readonly number[]
 }
 
 /** Thrown inside the loop when the state changed during an await. */
@@ -110,12 +130,20 @@ export class GameSession {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly analysisBudget: Budget
   private readonly botBudget: Budget
+  private readonly retryDelaysMs: readonly number[]
   private engine: CoachEngine | null = null
   private feedback = new Map<string, MoveFeedback>()
-  private analyses = new Map<string, Analysis | null>()
+  /** Analyses by FEN. Only results are cached; a failed (null) analysis is not. */
+  private analyses = new Map<string, Analysis>()
+  /** Positions whose advance analysis failed: not analysed in advance again (feedback still retries them). */
+  private advanceFailed = new Set<string>()
   private epoch = 0
   private runningEpoch = -1
   private error: string | null = null
+  /** True when `error` is an engine failure the session recovers from by restarting the engine. */
+  private errorRecoverable = false
+  /** Automatic retries since the last successful engine request. */
+  private retries = 0
   private scriptFinished = false
   private started = false
   private version = 0
@@ -130,6 +158,7 @@ export class GameSession {
     this.analysisBudget = options.analysisBudget ?? ANALYSIS_BUDGET
     this.botBudget = options.botBudget ?? BOT_BUDGET
     this.eloValue = clampElo(options.elo ?? DEFAULT_BOT_ELO)
+    this.retryDelaysMs = options.retryDelaysMs ?? ENGINE_RETRY_DELAYS_MS
   }
 
   // ---- observation ---------------------------------------------------------
@@ -194,6 +223,11 @@ export class GameSession {
     if (this.gameRef.turn() === this.color) return { kind: 'your-move' }
     if (this.scriptFinished) return { kind: 'script-finished' }
     return { kind: 'thinking' }
+  }
+
+  /** True while an engine failure is shown that the session recovers from by restarting the engine. */
+  engineRecovering(): boolean {
+    return this.error !== null && this.errorRecoverable
   }
 
   /** Feedback for the move at `ply` (1-based); null if it is not a user move or there is no coach. */
@@ -312,10 +346,13 @@ export class GameSession {
     this.color = color
     this.feedback.clear()
     this.analyses.clear()
+    this.advanceFailed.clear()
     this.scriptFinished = false
+    this.retries = 0
     if (this.error) {
       // Start over with a fresh engine after a failure.
       this.error = null
+      this.errorRecoverable = false
       this.engine?.dispose()
       this.engine = null
     } else {
@@ -369,17 +406,47 @@ export class GameSession {
   private async loop(epoch: number): Promise<void> {
     try {
       for (;;) {
-        if (epoch !== this.epoch || this.error) return
-        const task = this.nextTask()
-        if (!task) return
-        if (!(await task(epoch))) return
+        try {
+          for (;;) {
+            if (epoch !== this.epoch || (this.error && !this.errorRecoverable)) return
+            const task = this.nextTask()
+            if (!task) return
+            if (!(await task(epoch))) return
+          }
+        } catch (e) {
+          if (epoch !== this.epoch || e instanceof StaleError || isCancelled(e)) return
+          this.error = errorText(e)
+          this.errorRecoverable = isEngineFailure(e)
+          if (!this.errorRecoverable) {
+            this.notify()
+            return
+          }
+          // Engine failure (T-202): drop the failed engine; the next request
+          // creates a fresh one (a new worker). The error stays shown until a
+          // request succeeds. Retry automatically after a delay; once the
+          // delays are used up, the next user action retries.
+          this.engine?.dispose()
+          this.engine = null
+          this.notify()
+          const delay = this.retryDelaysMs[this.retries]
+          if (delay === undefined) return
+          this.retries++
+          await this.sleep(delay)
+          if (!this.started) return
+        }
       }
-    } catch (e) {
-      if (epoch !== this.epoch || e instanceof StaleError || isCancelled(e)) return
-      this.error = errorText(e)
-      this.notify()
     } finally {
       if (this.runningEpoch === epoch) this.runningEpoch = -1
+    }
+  }
+
+  /** An engine request succeeded: a recoverable engine error is over. */
+  private engineOk(): void {
+    this.retries = 0
+    if (this.error && this.errorRecoverable) {
+      this.error = null
+      this.errorRecoverable = false
+      this.notify()
     }
   }
 
@@ -396,7 +463,15 @@ export class GameSession {
     if (live.status().over) return null
     if (live.turn() !== this.color) return this.scriptFinished ? null : (epoch) => this.playBot(epoch)
     const fen = live.fen()
-    if (!this.analyses.has(fen)) return (epoch) => this.analysis(epoch, fen).then(() => true)
+    if (!this.analyses.has(fen) && !this.advanceFailed.has(fen)) {
+      return (epoch) =>
+        this.analysis(epoch, fen).then((a) => {
+          // Not cached when it failed; do not retry it in a loop here. The
+          // feedback for the next move asks for it again.
+          if (a === null) this.advanceFailed.add(fen)
+          return true
+        })
+    }
     return null
   }
 
@@ -406,17 +481,25 @@ export class GameSession {
     return v
   }
 
-  /** Cached analysis of `fen`; null when the engine gave no result (not fatal). */
+  /**
+   * Cached analysis of `fen`; null when the engine gave no result (not
+   * fatal). A null result is not cached (T-202): a later request for the
+   * same position analyses it again.
+   */
   private async analysis(epoch: number, fen: string): Promise<Analysis | null> {
-    if (this.analyses.has(fen)) return this.analyses.get(fen) ?? null
-    let a: Analysis | null
+    const cached = this.analyses.get(fen)
+    if (cached) return cached
+    let a: Analysis
     try {
       a = await this.guarded(epoch, this.getEngine().analyse(fen, this.analysisBudget))
     } catch (e) {
       if (e instanceof StaleError || isCancelled(e) || isEngineFailure(e)) throw e
-      a = null // e.g. "engine sent no score": the move is shown as not evaluated
+      this.engineOk() // the engine answered (e.g. "engine sent no score")
+      return null // the move is shown as not evaluated
     }
+    this.engineOk()
     this.analyses.set(fen, a)
+    this.advanceFailed.delete(fen)
     return a
   }
 
@@ -464,6 +547,7 @@ export class GameSession {
         move = inBook.bookMoves[i]
       } else {
         const bm = await this.guarded(epoch, this.getEngine().botMove(fen, this.eloValue, this.botBudget))
+        this.engineOk()
         move = uciToInput(bm.uci)
       }
     }

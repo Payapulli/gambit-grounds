@@ -11,7 +11,7 @@
  * base path (`import.meta.env.BASE_URL`), so the app also works when it is
  * served from a sub-path.
  */
-import { Engine, fromWebWorker, type EngineOptions } from './engine'
+import { Engine, fromWebWorker, type EngineOptions, type EngineWorker } from './engine'
 
 export const STOCKFISH_WORKER_FILE = 'stockfish-19-lite-single.js'
 
@@ -23,9 +23,17 @@ export function engineWorkerUrl(base: string): string {
 
 export const STOCKFISH_WORKER_URL = engineWorkerUrl(import.meta.env.BASE_URL)
 
+/**
+ * `wrapWorker` is for test-only fault injection (src/engine/faults.ts,
+ * enabled by `?testEngineFault=`); the app passes nothing by default.
+ */
 export function createBrowserEngine(
   workerUrl: string | URL = STOCKFISH_WORKER_URL,
   options?: EngineOptions,
+  wrapWorker?: (worker: EngineWorker) => EngineWorker,
 ): Engine {
-  return new Engine(() => fromWebWorker(new Worker(workerUrl)), options)
+  return new Engine(() => {
+    const w = fromWebWorker(new Worker(workerUrl))
+    return wrapWorker ? wrapWorker(w) : w
+  }, options)
 }

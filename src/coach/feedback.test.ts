@@ -185,6 +185,65 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   })
 })
 
+describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)', () => {
+  // Same test data as the T-106 cases above; only the label is checked here.
+  const missed = (afterDepth: number, afterScore: Score) =>
+    moveFeedback(
+      input(
+        MATE_AVAILABLE,
+        'd3',
+        analysis(MATE_AVAILABLE, { mate: 1 }, ['Qxf7#'], 20),
+        analysis(afterOf(MATE_AVAILABLE, 'd3'), afterScore, ['h6'], afterDepth),
+      ),
+    )
+
+  it('missed mate, same depth: the mate rule label (blunder) stands', () => {
+    expect(missed(20, { cp: 500 })).toMatchObject({ kind: 'evaluated', label: 'blunder' })
+  })
+
+  it('missed mate, shallower search after the move: "Misses mate" is dropped and the label is withheld', () => {
+    const fb = missed(12, { cp: 500 })
+    expect(fb.kind).toBe('not-evaluated')
+    expect('label' in fb).toBe(false)
+    expect(fb.text).not.toContain('Misses mate')
+    expect(fb.text).toContain('reason not determined')
+  })
+
+  it('engine-only "Allows mate", shallower search: claim dropped, label withheld (not blunder)', () => {
+    const fb = moveFeedback(
+      input(
+        SCHOLAR,
+        'g6',
+        analysis(SCHOLAR, { cp: 0 }, ['Qe7'], 18),
+        analysis(afterOf(SCHOLAR, 'g6'), { mate: 3 }, ['Qf3'], 9),
+      ),
+    )
+    expect(fb.kind).toBe('not-evaluated')
+    expect(fb.text).not.toContain('Allows mate')
+  })
+
+  it('chess.js-verified "Allows mate in 1", shallower search: the claim is kept, so its label stands', () => {
+    const fb = moveFeedback(
+      input(SCHOLAR, 'a6', analysis(SCHOLAR, { cp: 0 }, ['g6'], 18), analysis(afterOf(SCHOLAR, 'a6'), { mate: 1 }, ['Qxf7#'], 5)),
+    )
+    expect(fb).toMatchObject({ kind: 'evaluated', label: 'blunder' })
+    expect(fb.text).toContain('Allows mate in 1 (Qxf7#).')
+  })
+
+  it('both scores in cp, shallower search: the label is computed from the cp scores as usual', () => {
+    // +30 -> -600 cp for White (test data): a blunder by win-chance drop
+    // (lila CpAdvice); no mate claim is involved, so nothing is withheld.
+    const fb = moveFeedback(
+      input(START, 'd4', analysis(START, { cp: 30 }, ['e4'], 20), analysis(afterOf(START, 'd4'), { cp: -600 }, ['d5'], 10)),
+    )
+    expect(fb).toMatchObject({ kind: 'evaluated', label: 'blunder' })
+    const small = moveFeedback(
+      input(START, 'd4', analysis(START, { cp: 30 }, ['e4'], 20), analysis(afterOf(START, 'd4'), { cp: 25 }, ['d5'], 10)),
+    )
+    expect(small).toMatchObject({ kind: 'evaluated', label: 'good' })
+  })
+})
+
 describe('moveFeedback: book', () => {
   it('a book move needs no engine analysis and shows the opening name', () => {
     const explain = vi.fn(explainMove)
