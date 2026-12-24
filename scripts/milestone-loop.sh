@@ -16,22 +16,55 @@ sig() { { git rev-parse HEAD; git branch --show-current; jq -S -c . backlog/task
 if [ -e "$LOCK" ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "loop already running"; exit 1; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 start=$(date +%s); pass=0; fails=0
-# Merge task PRs that are mechanically ready: task is done with reviewer APPROVE + evidence on the PR branch, and CI is green.
-# Uses a regular merge (keeps stacked history compatible) pinned to the reviewed head commit. Never uses --admin/--auto.
+# Merge task PRs that are mechanically ready. For ONE snapshot of a PR (its head commit $sha) we require:
+#  - every task newly "done" vs origin/main has reviewer APPROVE, a recorded review.sha, and non-empty evidence (and the branch's own task is among them)
+#  - each review.sha is an ancestor of $sha and only backlog/tasks.json or docs/ changed since (no unreviewed code)
+#  - all status checks on that PR are SUCCESS
+# Then a regular merge (never squash/--admin/--auto) pinned to $sha. Prints: merged | pending (CI not finished) | notready
+try_merge() {
+  local n="$1" info sha br id tf mf shas rs other ci
+  info=$(gh pr view "$n" --json headRefOid,headRefName,statusCheckRollup </dev/null 2>>logs/merge.err) || { echo notready; return; }
+  sha=$(jq -r .headRefOid <<<"$info"); br=$(jq -r .headRefName <<<"$info")
+  id=$(grep -oE '^task/T-[0-9]+' <<<"$br" | sed 's#task/##'); [ -n "$id" ] || { echo notready; return; }
+  git fetch -q origin "$br" main </dev/null 2>>logs/merge.err || { echo notready; return; }
+  git cat-file -e "$sha^{commit}" 2>>logs/merge.err || { echo notready; return; }
+  tf=$(mktemp); mf=$(mktemp)
+  git show "$sha:backlog/tasks.json" >"$tf" 2>>logs/merge.err; git show origin/main:backlog/tasks.json >"$mf" 2>>logs/merge.err
+  shas=$(jq -rn --slurpfile b "$tf" --slurpfile m "$mf" --arg id "$id" '
+    ($m[0].tasks | map(select(.status=="done") | .id)) as $md
+    | [$b[0].tasks[] | select(.status=="done" and (([.id] | inside($md)) | not))] as $new
+    | if (($new | map(.id)) | index($id)) == null then "no-new"
+      elif ([$new[] | select((.review.verdict // "") != "APPROVE" or ((.evidence // []) | length) == 0 or (.review.sha // "") == "")] | length) > 0 then "unreviewed"
+      else ($new | map(.review.sha) | unique | join(",")) end' 2>>logs/merge.err)
+  rm -f "$tf" "$mf"
+  case "$shas" in ""|no-new|unreviewed) echo notready; return;; esac
+  for rs in ${shas//,/ }; do
+    git merge-base --is-ancestor "$rs" "$sha" 2>>logs/merge.err || { echo notready; return; }
+    other=$(git diff --name-only "$rs" "$sha" 2>>logs/merge.err | grep -vE '^(backlog/tasks\.json|docs/)' || true)
+    [ -z "$other" ] || { echo notready; return; }
+  done
+  ci=$(jq -r '[.statusCheckRollup[]? | (.conclusion // "PENDING")] | if length==0 then "pending" elif all(.=="SUCCESS") then "green" elif any(.=="FAILURE" or .=="CANCELLED" or .=="TIMED_OUT") then "red" else "pending" end' <<<"$info")
+  [ "$ci" = green ] || { [ "$ci" = pending ] && echo pending || echo notready; return; }
+  if [ -n "${DRY_RUN:-}" ]; then echo "would merge PR #$n ($br @ $sha)" >&2; echo merged; return; fi
+  if gh pr merge "$n" --merge --match-head-commit "$sha" </dev/null >/dev/null 2>>logs/merge.err; then
+    echo "merged PR #$n ($br @ ${sha:0:8})" >>logs/runs.log; echo merged
+  else echo "merge of PR #$n failed (see logs/merge.err)" >>logs/runs.log; echo notready; fi
+}
+# Try every open task/* PR; wait up to $1 seconds for CI to finish on otherwise-ready PRs.
 merge_ready() {
-  gh pr list --state open --json number,headRefName,headRefOid -q '.[] | select(.headRefName|startswith("task/")) | "\(.number) \(.headRefName) \(.headRefOid)"' 2>/dev/null |
-  while read -r n br sha; do
-    id=$(echo "$br" | sed -E 's#^task/(T-[0-9]+).*#\1#')
-    git fetch -q origin "$br" 2>/dev/null || continue
-    ok=$(git show "origin/$br:backlog/tasks.json" 2>/dev/null | jq -r --arg id "$id" '.tasks[] | select(.id==$id and .status=="done" and .review.verdict=="APPROVE" and ((.evidence // []) | length) > 0) | .id')
-    [ "$ok" = "$id" ] || continue
-    green=$(gh pr view "$n" --json statusCheckRollup -q '[.statusCheckRollup[]?.conclusion] | (length > 0 and all(. == "SUCCESS"))' 2>/dev/null)
-    [ "$green" = "true" ] || continue
-    if [ -n "${DRY_RUN:-}" ]; then echo "would merge PR #$n ($br @ $sha)"; continue; fi
-    if gh pr merge "$n" --merge --match-head-commit "$sha" >/dev/null 2>&1; then echo "merged PR #$n ($br)" | tee -a logs/runs.log; else echo "merge of PR #$n failed" | tee -a logs/runs.log; fi
+  local wait_total="${1:-0}" waited=0 pending n st
+  mkdir -p logs
+  while :; do
+    pending=0
+    for n in $(gh pr list --state open --json number,headRefName -q '.[] | select(.headRefName|startswith("task/")) | .number' </dev/null 2>>logs/merge.err); do
+      st=$(try_merge "$n"); [ "$st" = pending ] && pending=1
+    done
+    { [ "$pending" = 1 ] && [ "$waited" -lt "$wait_total" ]; } || break
+    sleep 15; waited=$((waited+15))
   done
 }
 
+merge_ready 0   # pick up anything approved before this run started
 while :; do
   [ -e STOP ] && { echo "STOP file present"; break; }
   [ "$(jq -r '.active_milestone // empty' backlog/tasks.json)" = "" ] && { echo "no active milestone"; break; }
@@ -56,7 +89,8 @@ while :; do
   if wait "$pid" && [ "$before" != "$(sig)" ]; then fails=0
   else fails=$((fails+1)); echo "pass $pass made no progress or failed ($fails in a row)" | tee -a logs/runs.log; fi
   kill "$wd" 2>/dev/null
-  merge_ready
+  merge_ready 240
   scripts/verify.sh >>"$log" 2>&1 || { echo "verify failed after pass; halting"; break; }
 done
+merge_ready 240   # last chance for the final PR
 echo "loop ended after $pass passes"
