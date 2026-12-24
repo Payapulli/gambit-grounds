@@ -618,8 +618,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opening-theory content under strict anti-fabrication rules; tricky to source correctly.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-210-vienna-ideas-v2",
       "acceptance": [
         "data/ideas/vienna.json has at least 6 ideas covering both colours, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
         "`npm run check:citations` passes for every Vienna citation (output recorded as evidence); the reviewer fetches at least 2 citations itself and records the quote it saw",
@@ -629,9 +629,20 @@
         "An idea has an off-plan list only when a source marked supports offPlan backs it",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "check:citations: 25 quote(s), 25 PASS, 0 FAIL (20 Vienna, 5 glossary), against local snapshot data/raw/sources/Vienna_Game.txt oldid=1391574984",
+        "ideas:sanity (Stockfish depth 18, max 50 cp): 13 move(s), 13 PASS, 0 FAIL; negative control rejected (905 cp). Largest loss: vienna-gambit-nc6-f4 47 cp",
+        "scripts/verify.sh: verify OK, 536 tests passed at 1e1ca56",
+        "8 ideas (5 White, 3 Black), 7 line notes; only vienna-falkbeer-d5 has offPlan (exf4), backed by a supports:offPlan quote",
+        "Reviewer fetched live permalink and saw verbatim: 'White then often launches an attack on the kingside, most often playing 10.h4 (or a later h4).' and 'Black often attempts to counterattack on the queenside, frequently playing ...Qa5 at some point.'",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/35"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "1e1ca56203d7045bdcb43a99bd21eac5b99fc687",
+        "notes": "Opus re-review after one CHANGES_REQUESTED (detectors too broad, fixed in 1e1ca56). Non-blocking: Mieses card may show in Paulsen line (no piece-absent condition); gambit/delayed-f4 still fire after move 3 in some orders; Vienna Gambit idea 3 cp inside limit; T-212 must soften absolute exf4 wording."
+      }
     },
     {
       "id": "T-211",
