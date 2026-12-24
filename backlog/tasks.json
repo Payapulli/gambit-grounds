@@ -175,7 +175,7 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Data import from a cited dataset plus a simple lookup; the risk (invented theory) is controlled by requiring every line to come from a cited source.",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "Book lives in a versioned data file (e.g. data/openings/vienna.json with a `version` field), not in code; every line has a `source` (e.g. lichess-org/chess-openings dataset with licence and commit/URL, or Lichess Opening Explorer query) and nothing is unsourced",
         "Covers the Vienna Game and Vienna Gambit for White, the common Black replies to 1.e4 e5 2.Nc3 present in the source (at least 2...Nf6, 2...Nc6, 2...Bc5), and a designated Black repertoire answer to the Vienna for when the user plays Black (choice and source recorded)",
@@ -185,10 +185,17 @@
         "Unit tests: a scripted Vienna Gambit line is in book at every ply with the expected names from the source; a deviation reports the correct book alternatives; a validation test replays every book line with the rules module and fails on any illegal move",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "scripts/verify.sh exits 0 at 8c1a056 (lint, typecheck, 140 tests incl. 20 new in src/openings/book.test.ts); PR #18",
+        "data/openings/vienna.json v1: 56 lines from lichess-org/chess-openings c.tsv (CC0-1.0), all with source; Black repertoire answer 2...Nf6 recorded",
+        "Lead cross-checked the data against raw c.tsv C25-C29 (61 rows; the 5 excluded rows are not 1.e4 e5 2.Nc3 lines): every checked line, including all C29 Vienna Gambit rows, matches the source moves and names",
+        "Tests cover: Gambit line in book every ply with names, transposition, deviation alternatives, 1.d4 and 1.e4 c5 give no-book-data, never throws, replay of every line"
+      ],
+      "attempts": 1,
       "review": {
-        "verdict": "pending"
+        "verdict": "APPROVE",
+        "sha": "8c1a05620d1c41c5e194a780f58f584d932d2ad4",
+        "notes": "Reviewer (Sonnet) read-only: all ACs met. It could not run verify.sh or the upstream spot-check (denied); the lead ran verify.sh (green) and the spot-check (matches). Non-blocking: source commit sha not recorded (URL+ref master only); T-107 must treat inBook with name null as 'book, unnamed' and show 'no book data' for non-Vienna lines."
       }
     },
     {
