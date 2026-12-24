@@ -422,6 +422,8 @@ function expectedProvenance(s: Sentence): string[] {
     case 'engine':
     case 'status':
       return ['engine']
+    case 'plan':
+      return ['idea']
     default:
       return []
   }
@@ -613,6 +615,9 @@ const TEMPLATE_STEMS = [
   'Reason for the lower evaluation',
   'Engine line:',
   'Not evaluated: the engine returned',
+  'On plan: ',
+  'Another common idea here',
+  'Against the plan: ',
 ]
 
 /**
@@ -660,6 +665,9 @@ describe('source grep (T-207 acceptance)', () => {
       renderTemplate('engine.no-tactic', {}),
       renderTemplate('engine.details', { line: ['e4', 'e5', 'Nf3', 'Nc6'] }),
       renderTemplate('status.not-evaluated', {}),
+      renderTemplate('plan.on', { plan: 'X.' }),
+      renderTemplate('plan.neutral', { side: 'black', moves: ['f5'], plan: 'X.' }),
+      renderTemplate('plan.against', { plan: 'X.', note: null }),
     ].join('\n')
     for (const stem of TEMPLATE_STEMS) expect(rendered).toContain(stem)
   })

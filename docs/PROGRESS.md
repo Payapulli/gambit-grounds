@@ -32,6 +32,8 @@ T-211 update (2026-12-24): data/ideas/kings-indian.json committed and pushed (10
 
 T-211 done 2026-12-24: PR #36, reviewer (Opus) APPROVE at 1068e14, first attempt; awaiting runner merge. Next: T-212 (plan tag, opus) from updated origin/main; T-204/T-205/T-206 still need Lichess TSVs. Follow-up for T-212: kid-samisch-black-breaks lists only c5 on-plan.
 
+T-212 done 2026-12-24: PR #37, reviewer (Opus) APPROVE at 8ea95b4, first attempt; awaiting runner merge. verify OK 571 tests, e2e 57 passed. Follow-ups for T-214: against/soft notes need a real-engine e2e + screenshot; "Against the plan: Against 3.f4" wording. Next: T-213 (Ideas panel + Line note strip) from updated origin/main; T-204/T-205/T-206 still need the Lichess TSVs. Needs lead: delete `.tmp-pr212.md`, `.tmp-pr208.md`, `.tmp-t210/`; discard regenerated PNGs.
+
 ## Needs lead
 - 2026-12-24 T-211: Bash denied at `git add data/ideas/kings-indian.json && git commit` and push. Please commit and push the branch (or allow Bash) and resume at the reviewer step.
 - 2026-12-24 T-210: Bash is denied to both the TPM and the builders in this session ("don't ask mode"). Needed: `npm run` / `node` / `npx tsx` (FEN generation, `npm run check:citations`, `npm run ideas:sanity`), `scripts/verify.sh`, `git commit`. Please allow them, or re-run the loop with Bash enabled, then resume T-210 on branch task/T-210-vienna-ideas.

@@ -131,6 +131,20 @@ export interface Analysis {
    * the requested depth. `depth` is then the (shallower) depth reached.
    */
   targetDepth?: number
+  /**
+   * Only for an analysis requested with `multiPv` > 1 (T-212): the first
+   * moves (SAN) of the engine's top lines, best first, from the deepest
+   * iteration that reported every line (min(multiPv, legal moves) of them).
+   * null when no iteration was complete or the engine has no MultiPV option.
+   * The other fields always describe the best line (multipv 1).
+   */
+  topMoves?: string[] | null
+}
+
+/** Extra settings for one analysis. */
+export interface AnalyseOptions {
+  /** Number of lines (UCI MultiPV); default 1. Used only for the plan tag's top-3 check. */
+  multiPv?: number
 }
 
 export interface BotMove extends EngineMove {
@@ -240,6 +254,10 @@ interface Job {
   cancelled: boolean
   /** Scored multipv-1 info lines of this search, in arrival order. */
   infos: InfoLine[]
+  /** Requested MultiPV (1 for every search except a top-moves analysis). */
+  multiPv: number
+  /** With multiPv > 1: every info line with a PV, all multipv indices, in arrival order. */
+  lines: InfoLine[]
   resolve: (value: Analysis | BotMove) => void
   reject: (err: Error) => void
 }
@@ -267,6 +285,8 @@ export class Engine {
   private newGamePending = false
   /** Waiting for the `readyok` that follows `ucinewgame`. */
   private awaitingReadyOk = false
+  /** The MultiPV value last sent (the engine default is 1). */
+  private multiPvSent = 1
 
   constructor(factory: WorkerFactory, options: EngineOptions = {}) {
     this.opts = { ...DEFAULT_ENGINE_OPTIONS, ...options }
@@ -331,8 +351,9 @@ export class Engine {
     return o ? { min: o.min, max: o.max } : null
   }
 
-  analyse(fen: string, budget: Budget = DEFAULT_ANALYSIS_BUDGET): Promise<Analysis> {
-    return this.submit({ kind: 'analyse', fen, budget }) as Promise<Analysis>
+  analyse(fen: string, budget: Budget = DEFAULT_ANALYSIS_BUDGET, options: AnalyseOptions = {}): Promise<Analysis> {
+    const multiPv = Math.max(1, Math.floor(options.multiPv ?? 1))
+    return this.submit({ kind: 'analyse', fen, budget, multiPv }) as Promise<Analysis>
   }
 
   /**
@@ -422,7 +443,7 @@ export class Engine {
   }
 
   private submit(
-    spec: Pick<Job, 'kind' | 'fen' | 'budget' | 'elo'>,
+    spec: Pick<Job, 'kind' | 'fen' | 'budget' | 'elo'> & { multiPv?: number },
   ): Promise<Analysis | BotMove> {
     if (this.disposed) return Promise.reject(new Error('engine disposed'))
     if (this.failure) return Promise.reject(this.failure)
@@ -440,7 +461,7 @@ export class Engine {
     }
     this.cancel()
     return new Promise((resolve, reject) => {
-      this.next = { ...spec, cancelled: false, infos: [], resolve, reject }
+      this.next = { ...spec, multiPv: spec.multiPv ?? 1, cancelled: false, infos: [], lines: [], resolve, reject }
       this.pump()
     })
   }
@@ -478,6 +499,15 @@ export class Engine {
       // search state. Sent only when the engine advertises the option.
       if (this.optionNames.has('Clear Hash')) this.worker.send('setoption name Clear Hash')
     }
+    // MultiPV (T-212): only a top-moves analysis asks for more than one line;
+    // the option is set back to 1 for the next other search. Nothing is sent
+    // while it is already at the wanted value, so ordinary searches send the
+    // same commands as before.
+    const wantPv = job.kind === 'analyse' ? job.multiPv : 1
+    if (wantPv !== this.multiPvSent && this.optionNames.has('MultiPV')) {
+      this.worker.send(`setoption name MultiPV value ${wantPv}`)
+      this.multiPvSent = wantPv
+    }
     this.active = job
     this.worker.send(`position fen ${job.fen}`)
     const b = job.budget
@@ -512,6 +542,7 @@ export class Engine {
     if (info) {
       const a = this.active
       if (!a || a.cancelled) return
+      if (a.multiPv > 1 && info.score !== undefined && info.pv.length > 0) a.lines.push(info)
       if (info.multipv !== undefined && info.multipv !== 1) return
       if (info.score === undefined) return
       a.infos.push(info)
@@ -573,8 +604,34 @@ export class Engine {
     // so the shallower-search rule in src/coach/feedback.ts applies to it.
     const b = job.budget
     if (bestMove && 'depth' in b && result.depth < b.depth) result.targetDepth = b.depth
+    if (job.multiPv > 1) result.topMoves = this.optionNames.has('MultiPV') ? topMovesFrom(job.lines, job.fen, job.multiPv) : null
     job.resolve(result)
   }
+}
+
+/**
+ * The first moves (SAN) of the top lines of a MultiPV search, best first,
+ * from the deepest depth at which every line 1..min(multiPv, legal moves)
+ * was reported (the last report per line at that depth). null when no depth
+ * is complete.
+ */
+export function topMovesFrom(lines: readonly InfoLine[], fen: string, multiPv: number): string[] | null {
+  const want = Math.min(multiPv, new Chess(fen).moves().length)
+  if (want === 0) return null
+  const depths = [...new Set(lines.map((l) => l.depth ?? 0))].sort((a, b) => b - a)
+  for (const d of depths) {
+    const byIndex = new Map<number, InfoLine>()
+    for (const l of lines) if ((l.depth ?? 0) === d) byIndex.set(l.multipv ?? 1, l)
+    const sans: string[] = []
+    for (let k = 1; k <= want; k++) {
+      const l = byIndex.get(k)
+      const san = l ? uciLineToSan(fen, l.pv.slice(0, 1))[0] : undefined
+      if (san === undefined) break
+      sans.push(san)
+    }
+    if (sans.length === want) return sans
+  }
+  return null
 }
 
 /**
