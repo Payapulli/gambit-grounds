@@ -1,6 +1,6 @@
 {
   "active_milestone": "M2b",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -975,7 +975,13 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test and evidence work across finished features.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f8b1c85bbdb69ef3fd4749fe4ad278f5836f05a9",
+        "notes": "Sonnet reviewer, first attempt, static review (Bash refused). All 5 spec tests have real assertions; screenshots written by the suite; BRIEFING lists T-216..T-218 follow-ups. Condition (test diff additions only) confirmed by TPM: git diff --numstat origin/main...HEAD -- e2e src shows only e2e/m2b-acceptance.spec.ts +184/-0. Nit: 'bar updates' assertion accepts label or share change."
+      },
+      "evidence": "TPM-run at f8b1c85. scripts/verify.sh: verify OK, 655 tests. npm run test:e2e: 93 passed, 4 skipped, 0 failed (incl. out-of-book latency budgets: feedback < 2 s, bot < 3 s). npx playwright test e2e/m2b-acceptance.spec.ts: 5 passed (eval bar visible/updates/flips/M1 mate; Left then different move branches and delayed old-line bot reply ignored; Undo; bot OFF both colours by hand with feedback, persists after reload). npm run test:stability: 15 cases, labels SAME across 3 runs (9 near a threshold). Screenshots docs/screenshots/m2b-eval-bar.png, m2b-branch.png, m2b-manual-mode.png regenerated and committed. Follow-ups listed in docs/BRIEFING.md. Test diff additions only.",
       "branch": "task/T-219-m2b-acceptance",
       "acceptance": [
         "e2e/m2b-acceptance.spec.ts covers, against the real engine: eval bar visible, updates after a move, flips with the board, shows a mate score; Left then a different move branches and old-line results are ignored; Undo button; bot toggle OFF lets White and Black both be moved by hand with feedback each time; toggle persists after reload",

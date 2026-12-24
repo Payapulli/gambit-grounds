@@ -1,4 +1,5 @@
 # Progress
+T-219 done 2026-12-24 (branch task/T-219-m2b-acceptance), reviewer (Sonnet) APPROVE at f8b1c85, first attempt; verify OK 655 tests, e2e 93 passed/4 skipped, stability 15 SAME. M2b COMPLETE: milestone_checkpoint set, docs/BRIEFING.md written. Awaiting owner approval for the next milestone. Needs lead: delete .tmp-pr216.md, .tmp-pr218.md, .tmp-t210/; discard regenerated PNGs under docs/screenshots (uncommitted); add logs/runs.jsonl line if Bash blocks it.
 State: MVP accepted by the owner (2026-12-24). Milestone M2 (coach brain) is active: see docs/milestones/M2-coach-brain.md, docs/NORTH_STAR.md (ChessReps as the model) and the 2026-12-24 entry in docs/FEEDBACK.md.
 Planned 2026-12-24 (Opus planning pass): M2 split into 14 tasks T-201..T-214 in backlog/tasks.json (arrow keys; engine determinism + error recovery; prod hardening; full ECO names; Lichess explorer snapshot + book depth; deviation-with-frequency; explanation engine v2 with provenance; feedback card + glossary; ideas schema/validator/check-citations; Vienna ideas; KID ideas; plan tag with off-plan safety rule; Ideas panel + line notes; M2 acceptance). Opus: T-202, T-207, T-209, T-210, T-211, T-212.
 T-201 (arrow keys) done 2026-12-24: PR #24 merged into main (f7c8176).
@@ -64,6 +65,10 @@ T-218 done 2026-12-24: PR #46 (branch task/T-218-bot-toggle), reviewer (Opus) AP
 - Resolved by the lead 2026-12-24: unused `src/engine/fixtures/promotion.txt` and `e2e/probe.spec.ts` deleted; `.tmp-openings/` removed; `npm run license:sync` (copies the GPL text from the stockfish package) is accepted.
 - Delegates (qa-tester, chess-domain, reviewer subagent) have had Bash refused for verify/lint; the TPM runs those itself. `git cherry-pick` and backgrounded `npm start` are not allowed.
 - Agents cannot `rm` / `git rm`, plain `git push` (use `git push -u origin task/<id>-<slug>`), or amend. Ask the lead for any deletion.
+
+T-219 in progress (2026-12-24, branch task/T-219-m2b-acceptance, attempts 0 used): qa-tester (Sonnet) is writing e2e/m2b-acceptance.spec.ts. Next pass: verify.sh, e2e, independent-reviewer, PR, evidence, then docs/BRIEFING.md and milestone_checkpoint. Reviewer follow-ups to fix or list in the briefing: topMoves() stale-rejection unit test, analysis() epoch check in catch, stale-feedback e2e, branching after game end, hidden cached feedback after switching the bot back on. Needs lead: delete .tmp-pr216.md, .tmp-pr218.md, .tmp-t210/.
+
+T-219 UPDATE: m2b-acceptance.spec.ts passes (5 tests); verify.sh OK (655 tests); test:e2e 93 passed/4 skipped; test:stability OK; docs/BRIEFING.md written (uncommitted). Needs lead: Bash then denied at `git add e2e/m2b-acceptance.spec.ts docs backlog && git commit` and push. Please commit and push `task/T-219-m2b-acceptance`, then resume at: independent-reviewer, `gh pr create`, record review+evidence in tasks.json, mark T-219 done, set milestone_checkpoint true.
 
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
