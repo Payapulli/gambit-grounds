@@ -57,7 +57,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Chess-rules edge cases (castling, en passant, promotion, draws) must be exactly right; mistakes here poison everything downstream.",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "A pure TypeScript game-state module (no React) exposes: legal moves per square, make move (incl. promotion piece), undo, jump to any earlier ply, SAN move list, FEN, side to move, captured pieces per side",
         "Game end detected and reported with reason: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, resignation",
@@ -66,11 +66,18 @@
         "Unit test: undo and jump-to-ply restore the exact FEN of that ply and truncate future moves when a new move is played",
         "All tests run in `npm run test` and scripts/verify.sh exits 0"
       ],
-      "evidence": [],
+      "evidence": [
+        "AC1: src/chess/game.ts (no React imports) exports Game with legalMoves(square), move({from,to,promotion}|SAN), undo(), jumpTo(ply), sanHistory(), fen(), turn(), captured(); exercised by tests in src/chess/game.test.ts ('Game basics', 'promotion', 'undo and jump to ply')",
+        "AC2: status() returns {over, reason, winner}; tests for checkmate (3), stalemate, insufficient material (2), threefold (2), fifty-move (3 incl. pawn reset and mate precedence), resignation (4 incl. resign+jump+undo) all pass",
+        "AC3: src/chess/perft.test.ts cites https://www.chessprogramming.org/Perft_Results; 17 perft tests pass: start 20/400/8902/197281, Kiwipete 48/2039/97862, Position 3 14/191/2812/43238, Position 4 6/264/9467, Position 5 44/1486/62379. Web fetch denied in sandbox so the page was not re-fetched this pass; independent-reviewer (Opus) judged all FENs/counts to match the published table",
+        "AC4: concrete-FEN tests pass for kingside/queenside castling (W and B), no castling through f1/d1 or out of check, en passant (after double push and from FEN with ep square), underpromotion to N and R, checkmate, stalemate, threefold, 50-move rule",
+        "AC5: tests 'jumpTo restores the exact FEN of every ply', 'a new move after jumping back truncates the future', 'undo restores the previous FEN exactly', 'undo after jumping back truncates from the cursor' pass",
+        "AC6: 2026-12-24 local scripts/verify.sh -> verify OK (tasks.json valid, secret scan clean, task gate ok, lint, typecheck, Vitest 3 files 55 tests passed; start-position depth 4 in 0.84s). PR #11 CI verify: pass (17s)"
+      ],
       "attempts": 1,
       "review": {
-        "verdict": "CHANGES_REQUESTED",
-        "notes": "Attempt 1 branch review (Opus): undo after resign + jump-back left a stale resignation. Fixed in attempt 2 with a test; non-blocking notes (UI rules, auto-draw decision D13, promotion-without-piece test, EP-from-FEN test, perft comment) addressed."
+        "verdict": "APPROVE",
+        "notes": "PR #11 review APPROVE by independent-reviewer (Opus) at ba35d7f; CI verify green. History: attempt 1 branch review CHANGES_REQUESTED (stale resignation after jump-back + undo), fixed with a test in attempt 2, branch re-review APPROVE. Non-blocking follow-ups for T-103: add a test that a captured promoted piece is reported as its promoted type; owner may revisit D13 (auto threefold/fifty-move); jumpTo replays from start (fine for normal games)."
       }
     },
     {
