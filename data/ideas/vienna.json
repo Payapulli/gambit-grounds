@@ -12,7 +12,7 @@
         "params": {
           "detectors": [
             { "id": "side-to-move", "params": { "color": "white" } },
-            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3", "g1"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
           ]
@@ -38,7 +38,8 @@
         "negative": [
           { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
           { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nf3 Nc6 (position named in Wikipedia 'Vienna Game' oldid=1391574984, Other lines; no knight on c3)" },
-          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation; f4 already played)" }
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Falkbeer Variation; f4 already played)" },
+          { "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4", "origin": "after 1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 (Four Knights Game, named in Wikipedia 'Vienna Game' oldid=1391574984 via 2...Nf6 3.Nf3 Nc6; White knight already on f3, not g1)" }
         ]
       }
     },
@@ -52,7 +53,7 @@
         "params": {
           "detectors": [
             { "id": "side-to-move", "params": { "color": "white" } },
-            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3", "g1"] } },
             { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["f1"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2", "g2"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
@@ -80,7 +81,8 @@
         "negative": [
           { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
           { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation; g3 already played)" },
-          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nf3 Nc6 (position named in Wikipedia 'Vienna Game' oldid=1391574984, Other lines; no knight on c3)" }
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nf3 Nc6 (position named in Wikipedia 'Vienna Game' oldid=1391574984, Other lines; no knight on c3)" },
+          { "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4", "origin": "after 1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 (Four Knights Game, named in Wikipedia 'Vienna Game' oldid=1391574984 via 2...Nf6 3.Nf3 Nc6; White knight already on f3, not g1)" }
         ]
       }
     },
@@ -143,6 +145,8 @@
           "detectors": [
             { "id": "side-to-move", "params": { "color": "white" } },
             { "id": "castled", "params": { "color": "white", "wing": "queen" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "q", "squares": ["e2"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["e7"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e5", "h2"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["c5"] } }
           ]
@@ -191,6 +195,8 @@
             { "id": "side-to-move", "params": { "color": "black" } },
             { "id": "castled", "params": { "color": "white", "wing": "queen" } },
             { "id": "piece-on", "params": { "color": "black", "piece": "q", "squares": ["d8"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "q", "squares": ["e2"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["e7"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e5"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["c5"] } }
           ]
@@ -239,7 +245,8 @@
             { "id": "side-to-move", "params": { "color": "white" } },
             { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
             { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["f1"] } },
-            { "id": "pawn-structure", "params": { "color": "white", "present": ["g3"] } }
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["g3", "c2"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
           ]
         }
       },
@@ -271,7 +278,9 @@
         ],
         "negative": [
           { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 3.g3 (Wikipedia 'Vienna Game' oldid=1391574984, Mieses Variation; Black to move)" },
-          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; g3 not played)" }
+          { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; g3 not played)" },
+          { "fen": "r1bqkbnr/pp1ppp1p/2n3p1/2p5/4P3/2N3P1/PPPP1P1P/R1BQKBNR w KQkq - 0 4", "origin": "after 1.e4 c5 2.Nc3 Nc6 3.g3 g6 (not the Vienna Game: Black answered 1.e4 with 1...c5, so there is no Black pawn on e5)" },
+          { "fen": "rnbqkb1r/ppp2ppp/5n2/3pp3/2P5/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 4", "origin": "after 1.c4 e5 2.Nc3 Nf6 3.g3 d5 (not the Vienna Game: White opened 1.c4, so there is no White pawn on c2 or e4)" }
         ]
       }
     },
@@ -285,7 +294,7 @@
         "params": {
           "detectors": [
             { "id": "side-to-move", "params": { "color": "white" } },
-            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3", "g1"] } },
             { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["c6"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e4", "f2"] } },
             { "id": "pawn-structure", "params": { "color": "black", "present": ["e5"] } }
@@ -311,7 +320,8 @@
         ],
         "negative": [
           { "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "origin": "after 1.e4 e5 2.Nc3 Nf6 (Wikipedia 'Vienna Game' oldid=1391574984; no knight on c6)" },
-          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Vienna Gambit; f4 already played)" }
+          { "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3", "origin": "after 1.e4 e5 2.Nc3 Nc6 3.f4 (Wikipedia 'Vienna Game' oldid=1391574984, Vienna Gambit; f4 already played)" },
+          { "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4", "origin": "after 1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 (Four Knights Game, named in Wikipedia 'Vienna Game' oldid=1391574984 via 2...Nf6 3.Nf3 Nc6; White knight already on f3, not g1)" }
         ]
       }
     },
@@ -364,7 +374,7 @@
       "moves": ["e4", "e5"],
       "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
       "nextMove": "Nc3",
-      "note": "2.Nc3 develops the queen's knight instead of immediately committing to Nf3, White's most common second move.",
+      "note": "Instead of immediately committing to Nf3 (White's most common second move), 2.Nc3 develops the queen's knight.",
       "deviations": [],
       "sources": [
         {
