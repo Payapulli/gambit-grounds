@@ -1,5 +1,9 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-24 [ANSWERS on repertoire and Daily Lines, for M3 planning]:
+  - First repertoire to build out: Vienna, Caro-Kann, King's Indian Defence (KID). Later: Alapin (Sicilian), Two Knights against the Caro-Kann, and some line against the French Defence where a bishop is fianchettoed (owner is unsure of its name and may scrap it for something else; identify it with the owner before building, do not guess). Also wants an answer to the Scandinavian eventually. Colours per opening to be confirmed with the owner at M3 planning (Vienna as White, KID and Caro-Kann as Black are the likely defaults).
+  - A Daily Lines session = 3 openings per day, ending with a REVIEW screen: what was wrong, what was right, per line.
+  - Wants to deploy with Vercel (personal account) and will need a hosted database eventually (see D31). Not before M2 is accepted.
 - 2026-12-24 [PRODUCT VISION, long term; NOT M2 scope, but M2 data must not block it]: The point of the app is to REINFORCE LINES WITH REPETITION and build the owner's opening REPERTOIRE. Two modes:
   1. Explorer mode (what exists now, being improved in M2): free play with feedback and ideas.
   2. DAILY LINES mode (to become the DEFAULT mode and the reason to open the app every day, like chess.com daily puzzles): the app plays the first ~5-10 moves of a RANDOM opening from the owner's repertoire; the bot varies the lines it throws so repetition sinks in. Mistakes are saved and feed a strength score for that opening and for that specific line.
