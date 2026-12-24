@@ -1028,7 +1028,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI plus a small pure pairing function; navigation logic (Left/Right/Home/End, branching) already exists.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2f1257908a2752c1774bb93b753ab1a3aab5b36a",
+        "notes": "Reviewer (Sonnet): all 7 criteria met; e2e edits only swap removed-banner assertions for nav-next/nav-last equivalents (branch-hint swap slightly weaker, covered by following move assertions). Minor: icon role=img may double-announce; move aria-label assumes ply 1 is White. PR #50."
+      },
+      "evidence": "verify.sh OK 661 unit tests (6 new moveList tests); e2e 97 passed, 4 pre-existing skips, 0 failed (builder run). New e2e/move-list.spec.ts: nav row labels/titles/disabled states, no 'Back to latest' text, 24-ply short-viewport auto-scroll, Book + engine icons in manual mode. Changed tests (removed banner only): e2e/arrow-nav, m2-acceptance, branch, manual-mode, m2b-acceptance, eval-bar, board specs: viewing-earlier/jump-latest/branch-hint replaced by nav-next/nav-last checks.",
       "acceptance": [
         "A pure function (e.g. src/board/moveList.ts) pairs the SAN history into rows {moveNumber, white, black} including a game started with Black to move or a history that ends on White's move; each half-move carries its ply and its quality label (Book, Good, Inaccuracy, Mistake, Blunder, or none). Unit tests cover empty, odd and even lengths and label attachment",
         "The move list renders as a compact table: move number, White column, Black column; the current ply is highlighted (aria-current or a data attribute); clicking any move jumps to that position; the list auto-scrolls so the current move is visible (e2e: play/step >20 plies in a short viewport, current move is in view)",
