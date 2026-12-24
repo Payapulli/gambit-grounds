@@ -178,3 +178,18 @@ test("with the bot on, 'Play as Black' still flips the board and the bot opens",
   if (!top || !bottom) throw new Error('no boxes')
   expect(top.y).toBeLessThan(bottom.y) // White at the top, Black (the user) at the bottom
 })
+
+test('T-220: Bot replies is a keyboard-operable switch (Space and Enter) with aria-checked', async ({ page }) => {
+  await page.goto('/')
+  const sw = toggle(page)
+  await expect(sw).toHaveAttribute('role', 'switch')
+  await expect(sw).toHaveAttribute('aria-checked', 'true')
+  await sw.focus()
+  await page.keyboard.press('Space')
+  await expect(sw).toHaveAttribute('aria-checked', 'false')
+  await page.keyboard.press('Enter')
+  await expect(sw).toHaveAttribute('aria-checked', 'true')
+  await page.keyboard.press('Space')
+  await page.reload()
+  await expect(sw).toHaveAttribute('aria-checked', 'false')
+})
