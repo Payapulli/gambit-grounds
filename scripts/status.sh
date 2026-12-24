@@ -33,6 +33,7 @@ if [ -f backlog/tasks.json ]; then
   jq -r '.tasks[]|select(.id!="T-000")|"  \(if .status=="done" then "✓" elif .status=="in_progress" then "▶" elif .status=="blocked" then "✗" else "·" end) \(.id) \(.title[0:62])"' backlog/tasks.json
   [ "$(jq -r .milestone_checkpoint backlog/tasks.json)" = true ] && echo "${G}★ Milestone checkpoint reached: see docs/BRIEFING.md${N}"
 fi
+[ -s logs/needs-lead.txt ] && { echo; echo "${Y}! NEEDS LEAD: $(head -c 300 logs/needs-lead.txt)${N}"; }
 echo; echo "${B}Recent events${N}"; tail -4 logs/runs.log 2>/dev/null | sed 's/^/  /'
 cache=logs/.prs.cache
 if [ ! -f "$cache" ] || [ $(( now - $(stat -f %m "$cache") )) -gt 45 ]; then
