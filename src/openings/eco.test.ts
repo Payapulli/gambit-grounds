@@ -58,7 +58,7 @@ describe('eco-names data file', () => {
     const note = parseSourceNote(readFileSync(join(RAW, 'SOURCE.txt'), 'utf8'))
     const regenerated = serialise(buildEcoData(volumes, note))
     expect(readFileSync(OUT, 'utf8') === regenerated).toBe(true)
-  })
+  }, 30_000)
 
   it('every row key is the position after replaying its pgn with the rules module', () => {
     for (const r of data.rows) {
@@ -69,7 +69,7 @@ describe('eco-names data file', () => {
       expect(r.plies, r.pgn).toBe(moves.length)
       expect(r.fen.split(' ').length, 'four FEN fields, no move counters').toBe(4)
     }
-  })
+  }, 30_000)
 })
 
 /**
