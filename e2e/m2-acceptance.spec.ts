@@ -164,6 +164,9 @@ test.describe('M2 acceptance: KID ideas', () => {
     await expect(page.getByTestId('feedback-idea')).toHaveText(`Idea: Against the plan: ${averbakh.plan} ${note}`, {
       timeout: 25000,
     })
+    // No Vienna idea may leak into a King's Indian position.
+    await expect(page.getByTestId('ideas-panel')).not.toContainText('Vienna')
+    await expect(page.locator('[data-idea-id^="vienna-"]')).toHaveCount(0)
     await page.screenshot({ path: `${SHOTS}/m2-against-the-plan.png`, fullPage: true })
   })
 
