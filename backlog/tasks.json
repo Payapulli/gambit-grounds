@@ -57,7 +57,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Chess-rules edge cases (castling, en passant, promotion, draws) must be exactly right; mistakes here poison everything downstream.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "A pure TypeScript game-state module (no React) exposes: legal moves per square, make move (incl. promotion piece), undo, jump to any earlier ply, SAN move list, FEN, side to move, captured pieces per side",
         "Game end detected and reported with reason: checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, resignation",
