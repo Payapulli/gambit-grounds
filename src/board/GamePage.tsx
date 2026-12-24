@@ -7,6 +7,8 @@ import type { EcoNames } from '../openings/eco'
 import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_STEP } from '../engine/strength'
 import type { Sentence } from '../coach/templates'
+import { ideasForPanel, lineNoteFor } from '../ideas/panel'
+import type { Source } from '../ideas/schema'
 import { Board } from './Board'
 import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
@@ -276,6 +278,8 @@ export function GamePage() {
         )}
 
         {session.coaching && <FeedbackPanel session={session} />}
+        {session.coaching && <LineNoteStrip fen={game.fen()} />}
+        {session.coaching && <IdeasPanel fen={game.fen()} />}
 
         <nav aria-label="Moves" className="moves">
           <button
@@ -373,6 +377,68 @@ export function GamePage() {
         )}
       </aside>
     </div>
+  )
+}
+
+function SourceList({ sources, testId }: { sources: readonly Source[]; testId: string }) {
+  return (
+    <ul className="idea-sources" data-testid={testId}>
+      {sources.map((s, i) => (
+        <li key={i}>
+          Source:{' '}
+          <a href={s.url} target="_blank" rel="noreferrer noopener">
+            {s.attribution}
+          </a>
+          , read {s.accessed}. Licence: {s.licence}.
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** "Ideas in this position" (T-213): plans from data/ideas for the viewed position. */
+function IdeasPanel({ fen }: { fen: string }) {
+  const ideas = ideasForPanel(fen)
+  return (
+    <section className="ideas" aria-labelledby="ideas-heading" data-testid="ideas-panel" data-count={ideas.length}>
+      <h2 id="ideas-heading">Ideas in this position</h2>
+      {ideas.length === 0 ? (
+        <p className="muted" data-testid="ideas-empty">
+          No plan is known for this position.
+        </p>
+      ) : (
+        <ul>
+          {ideas.map((idea) => (
+            <li key={idea.id} data-testid="idea" data-idea-id={idea.id}>
+              <strong>{idea.side === 'white' ? 'White' : 'Black'}:</strong> {idea.plan}
+              <SourceList sources={idea.sources} testId="idea-sources" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** "Line note" (T-213): shown only when the viewed position has a note. */
+function LineNoteStrip({ fen }: { fen: string }) {
+  const note = lineNoteFor(fen)
+  if (!note) return null
+  return (
+    <section className="line-note" aria-labelledby="line-note-heading" data-testid="line-note" data-note-id={note.id}>
+      <h2 id="line-note-heading">Line note</h2>
+      <p data-testid="line-note-text">{note.note}</p>
+      {note.deviations.length > 0 && (
+        <ul>
+          {note.deviations.map((d, i) => (
+            <li key={i}>
+              If {d.san}: {d.note}
+            </li>
+          ))}
+        </ul>
+      )}
+      <SourceList sources={note.sources} testId="line-note-sources" />
+    </section>
   )
 }
 

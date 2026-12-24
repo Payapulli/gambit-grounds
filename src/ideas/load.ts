@@ -9,8 +9,23 @@
  */
 import kingsIndian from '../../data/ideas/kings-indian.json'
 import vienna from '../../data/ideas/vienna.json'
-import type { Idea, IdeasFile } from './schema'
+import type { Idea, IdeasFile, LineNote } from './schema'
 import { validateIdeasFile } from './validate'
+
+let noteCache: readonly LineNote[] | null = null
+
+/** Every line note of every data file, validated. Throws if a file is invalid. */
+export function loadLineNotes(): readonly LineNote[] {
+  if (noteCache) return noteCache
+  const out: LineNote[] = []
+  for (const [name, data] of Object.entries(IDEAS_FILES)) {
+    const r = validateIdeasFile(data)
+    if (!r.ok) throw new Error(`data/ideas/${name} is invalid: ${r.errors.join('; ')}`)
+    out.push(...(r.file as IdeasFile).lineNotes)
+  }
+  noteCache = Object.freeze(out)
+  return noteCache
+}
 
 /** The data files, by file name in data/ideas. */
 export const IDEAS_FILES: Readonly<Record<string, unknown>> = Object.freeze({

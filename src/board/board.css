@@ -356,9 +356,44 @@ button {
   border: 1px solid #444;
 }
 
-.feedback h2 {
+.feedback h2,
+.ideas h2,
+.line-note h2 {
   font-size: 1rem;
   margin: 0 0 6px;
+}
+
+.ideas,
+.line-note {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.ideas ul,
+.line-note ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.ideas p,
+.line-note p {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+
+.ideas .idea-sources,
+.line-note .idea-sources {
+  list-style: none;
+  padding-left: 0;
+  font-size: 0.8rem;
+  color: #c8c8c8;
+}
+
+.idea-sources a {
+  color: #9cc3ff;
 }
 
 .feedback p {

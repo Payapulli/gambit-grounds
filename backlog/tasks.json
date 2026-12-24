@@ -749,8 +749,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI over already-validated ideas data.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-213-ideas-panel",
       "acceptance": [
         "Before the user moves, an 'Ideas in this position' panel shows 1 to 3 matching plans for both sides in plain English, each with its source attribution and link; empty state says nothing is known rather than inventing (e2e)",
         "A 'Line note' strip appears when the position matches a line note and is hidden otherwise (e2e)",
@@ -759,9 +759,18 @@
         "Screenshots docs/screenshots/m2-ideas-panel.png and m2-line-note.png",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/verify.sh: verify OK, 598 unit tests passed (33 files), run by TPM at 6dedb2a",
+        "npm run test:e2e: 60 passed, 4 skipped, incl. e2e/ideas-panel.spec.ts (empty state, line note, 1-3 ideas with source link and Licence line, arrow-key/Home/End following)",
+        "Screenshots committed: docs/screenshots/m2-ideas-panel.png, docs/screenshots/m2-line-note.png",
+        "Branch pushed: task/T-213-ideas-panel at 6dedb2a. PR #38 opened with the reviewer verdict as a comment"
+      ],
       "attempts": 0,
-      "review": null
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "6dedb2a2e7a3410050a874eab68e5954b54634ef",
+        "notes": "independent-reviewer (Sonnet): all six criteria met; no invented chess text; sampled Vienna quotes match the pinned page. Non-blocking: no King's Indian position in the e2e; panel only shown when coaching."
+      }
     },
     {
       "id": "T-214",
