@@ -12,7 +12,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "record:uci": "RECORD_UCI=1 playwright test e2e/record-uci.spec.ts"
+    "record:uci": "RECORD_UCI=1 playwright test e2e/record-uci.spec.ts",
+    "license:sync": "node -e \"require('fs').copyFileSync('node_modules/stockfish/Copying.txt','LICENSE')\""
   },
   "dependencies": {
     "chess.js": "^1.4.0",
