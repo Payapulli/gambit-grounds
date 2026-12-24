@@ -227,6 +227,29 @@ describe('Engine cancellation and stale results', () => {
     await expect(c).resolves.toEqual({ fen: START, uci: 'g1f3', san: 'Nf3' })
   })
 
+  it('cancel() while a newer request waits for a stopping search: both reject, late output starts nothing', async () => {
+    const old = engine.analyse(START)
+    w.drain()
+    const queued = engine.botMove(AFTER_E4, 1500)
+    expect(w.drain()).toEqual(['stop'])
+    engine.cancel() // e.g. undo / new game before the stopped search reports back
+    await expect(old).rejects.toBeInstanceOf(EngineCancelledError)
+    await expect(queued).rejects.toBeInstanceOf(EngineCancelledError)
+    expect(w.drain()).toEqual([]) // stop was already sent once
+    w.emit('info depth 12 multipv 1 score cp 50 pv e2e4', 'bestmove e2e4')
+    await flush()
+    expect(w.drain()).toEqual([])
+    // The engine is usable again and the late line never leaked into it.
+    const next = engine.analyse(AFTER_E4)
+    expect(w.drain()).toEqual([
+      'setoption name UCI_LimitStrength value false',
+      'position fen ' + AFTER_E4,
+      'go movetime 1000',
+    ])
+    w.emit('info depth 7 multipv 1 score cp 10 pv e7e5', 'bestmove e7e5')
+    await expect(next).resolves.toMatchObject({ fen: AFTER_E4, score: { cp: -10 }, bestMove: { san: 'e5' } })
+  })
+
   it('cancel() with nothing running sends nothing', () => {
     engine.cancel()
     expect(w.drain()).toEqual([])

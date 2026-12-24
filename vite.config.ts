@@ -1,7 +1,55 @@
-import { defineConfig } from 'vitest/config'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
+/*
+ * Stockfish engine files are loaded straight from the pinned `stockfish` npm
+ * package (stockfish@19.0.2, GPL-3.0); they are never copied into src/ or
+ * committed. The single-threaded lite build is used because it runs without
+ * SharedArrayBuffer / COOP+COEP headers (package README). Its .js expects the
+ * matching .wasm next to it, so both are served under the same URL prefix:
+ * by middleware in dev/preview and as emitted assets in `vite build`.
+ */
+const ENGINE_FILES = ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm'] as const
+export const ENGINE_URL_PREFIX = '/engine/'
+
+function stockfishEngine(): Plugin {
+  const require = createRequire(import.meta.url)
+  const resolve = (file: string) => require.resolve(`stockfish/bin/${file}`)
+  const mime = (file: string) => (file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+  const serve = (
+    req: { url?: string },
+    res: { setHeader(k: string, v: string): void; end(b: Buffer): void },
+    next: () => void,
+  ) => {
+    const path = (req.url ?? '').split('?')[0]
+    const file = ENGINE_FILES.find((f) => path === ENGINE_URL_PREFIX + f)
+    if (!file) return next()
+    res.setHeader('Content-Type', mime(file))
+    res.end(readFileSync(resolve(file)))
+  }
+  return {
+    name: 'stockfish-engine',
+    configureServer(server) {
+      server.middlewares.use(serve)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serve)
+    },
+    generateBundle() {
+      for (const file of ENGINE_FILES) {
+        this.emitFile({
+          type: 'asset',
+          fileName: ENGINE_URL_PREFIX.slice(1) + file,
+          source: readFileSync(resolve(file)),
+        })
+      }
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), stockfishEngine()],
   test: { include: ['src/**/*.test.{ts,tsx}'], exclude: ['e2e/**', 'node_modules/**'] },
 })

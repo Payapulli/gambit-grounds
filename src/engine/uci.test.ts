@@ -9,54 +9,66 @@ import {
 } from './uci'
 
 /*
- * FIXTURE PROVENANCE: these lines are HAND-WRITTEN in the UCI protocol format
- * (engine -> GUI `info`, `bestmove`, `option` messages). They were NOT
- * captured from the pinned Stockfish build, because the builder agent for
- * T-104 could not read node_modules/stockfish or run the engine. The numbers
- * in them are test data, not evaluations of any position. Replace or extend
- * with lines captured from stockfish@19.0.2 once the engine can be run (the
- * e2e engine test is the place to capture them).
+ * FIXTURE PROVENANCE
+ * RECORDED: copied verbatim from real stockfish@19.0.2 output in
+ * ./fixtures/*.txt (recorded by e2e/record-uci.spec.ts; file named per line).
+ * See also uci.fixtures.test.ts, which loads those files directly.
+ * SYNTHETIC: protocol-format edge cases that did not occur in the recordings
+ * (bound lines, currmove, wdl, a bestmove without ponder, negative option
+ * bounds). Their numbers are test data only, not evaluations of any position.
  */
+// RECORDED (startpos-cp.txt)
 const INFO_CP =
-  'info depth 12 seldepth 16 multipv 1 score cp 31 nodes 81234 nps 1015425 hashfull 12 tbhits 0 time 80 pv e2e4 e7e5 g1f3 b8c6'
-const INFO_NEG_CP = 'info depth 3 seldepth 3 multipv 1 score cp -15 nodes 300 nps 30000 time 10 pv d2d4'
-const INFO_MATE = 'info depth 9 seldepth 4 multipv 1 score mate 2 nodes 5000 nps 500000 time 10 pv d1h5 g8f6 h5f7'
-const INFO_NEG_MATE = 'info depth 9 seldepth 4 multipv 1 score mate -3 nodes 5000 nps 500000 time 10 pv a2a3'
+  'info depth 12 seldepth 14 multipv 1 score cp 31 nodes 12743 nps 796437 hashfull 4 time 16 pv e2e4 c7c5 b1c3 b8c6 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 c1g5'
+// RECORDED (after-e4-black-to-move.txt)
+const INFO_NEG_CP =
+  'info depth 12 seldepth 17 multipv 1 score cp -34 nodes 23297 nps 896038 hashfull 10 time 26 pv e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6 e4e5 d8e7 d1d4 f6d5'
+// RECORDED (mate-in-1-white.txt)
+const INFO_MATE = 'info depth 10 seldepth 2 multipv 1 score mate 1 nodes 201 nps 100500 hashfull 0 time 2 pv a1a8'
+// RECORDED (mated-in-1-black.txt)
+const INFO_NEG_MATE = 'info depth 10 seldepth 3 multipv 1 score mate -1 nodes 21 nps 10500 hashfull 0 time 2 pv h8g8 a1a8'
+// RECORDED (checkmated-white.txt)
+const INFO_MATE_ZERO = 'info depth 0 score mate 0'
+// RECORDED (every search fixture)
+const INFO_STRING =
+  'info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.'
+// RECORDED (startpos-cp.txt, checkmated-white.txt)
+const BEST = 'bestmove e2e4 ponder c7c5'
+const BEST_NONE = 'bestmove (none)'
+// RECORDED (uci-handshake.txt)
+const OPT_SPIN = 'option name Hash type spin default 16 min 1 max 33554432'
+const OPT_SPACED = 'option name Skill Level type spin default 20 min 0 max 20'
+const OPT_CHECK = 'option name UCI_LimitStrength type check default false'
+// SYNTHETIC
 const INFO_LOWER = 'info depth 20 seldepth 28 multipv 1 score cp 45 lowerbound nodes 999 nps 1 time 1 pv e2e4'
 const INFO_UPPER = 'info depth 20 seldepth 28 multipv 1 score cp 12 upperbound nodes 999 nps 1 time 1 pv d2d4'
-const INFO_MATE_ZERO = 'info depth 0 score mate 0'
 const INFO_CURRMOVE = 'info depth 5 currmove e2e4 currmovenumber 1'
-const INFO_STRING = 'info string NNUE evaluation using nn-xxxx.nnue enabled'
 const INFO_WDL = 'info depth 10 seldepth 12 multipv 2 score cp 20 wdl 100 850 50 nodes 10 nps 10 time 1 pv g1f3'
-const BEST = 'bestmove e2e4 ponder e7e5'
 const BEST_NO_PONDER = 'bestmove e7e8q'
-const BEST_NONE = 'bestmove (none)'
-const OPT_SPIN = 'option name Hash type spin default 16 min 1 max 33554432'
-const OPT_SPACED = 'option name Some Long Name type spin default 5 min -10 max 10'
-const OPT_CHECK = 'option name UCI_LimitStrength type check default false'
+const OPT_NEG_BOUNDS = 'option name Some Long Name type spin default 5 min -10 max 10'
 
 describe('parseInfo', () => {
   it('parses cp score, depth, multipv and pv', () => {
     expect(parseInfo(INFO_CP)).toEqual({
       depth: 12,
-      seldepth: 16,
+      seldepth: 14,
       multipv: 1,
       score: { cp: 31 },
       bound: 'exact',
-      nodes: 81234,
-      nps: 1015425,
-      time: 80,
-      pv: ['e2e4', 'e7e5', 'g1f3', 'b8c6'],
+      nodes: 12743,
+      nps: 796437,
+      time: 16,
+      pv: ['e2e4', 'c7c5', 'b1c3', 'b8c6', 'g1f3', 'e7e6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'c1g5'],
     })
   })
 
   it('parses negative cp', () => {
-    expect(parseInfo(INFO_NEG_CP)?.score).toEqual({ cp: -15 })
+    expect(parseInfo(INFO_NEG_CP)?.score).toEqual({ cp: -34 })
   })
 
   it('parses positive and negative mate', () => {
-    expect(parseInfo(INFO_MATE)?.score).toEqual({ mate: 2 })
-    expect(parseInfo(INFO_NEG_MATE)?.score).toEqual({ mate: -3 })
+    expect(parseInfo(INFO_MATE)).toMatchObject({ score: { mate: 1 }, pv: ['a1a8'] })
+    expect(parseInfo(INFO_NEG_MATE)).toMatchObject({ score: { mate: -1 }, pv: ['h8g8', 'a1a8'] })
   })
 
   it('parses mate 0 with no pv', () => {
@@ -83,7 +95,7 @@ describe('parseInfo', () => {
 
 describe('parseBestMove', () => {
   it('parses bestmove with and without ponder', () => {
-    expect(parseBestMove(BEST)).toEqual({ bestmove: 'e2e4', ponder: 'e7e5' })
+    expect(parseBestMove(BEST)).toEqual({ bestmove: 'e2e4', ponder: 'c7c5' })
     expect(parseBestMove(BEST_NO_PONDER)).toEqual({ bestmove: 'e7e8q' })
   })
 
@@ -100,7 +112,8 @@ describe('parseBestMove', () => {
 describe('parseSpinOption', () => {
   it('parses spin options, including names with spaces and negative bounds', () => {
     expect(parseSpinOption(OPT_SPIN)).toEqual({ name: 'Hash', type: 'spin', default: 16, min: 1, max: 33554432 })
-    expect(parseSpinOption(OPT_SPACED)).toEqual({
+    expect(parseSpinOption(OPT_SPACED)).toEqual({ name: 'Skill Level', type: 'spin', default: 20, min: 0, max: 20 })
+    expect(parseSpinOption(OPT_NEG_BOUNDS)).toEqual({
       name: 'Some Long Name',
       type: 'spin',
       default: 5,
@@ -118,7 +131,7 @@ describe('parseSpinOption', () => {
 describe('parseOptionDecl', () => {
   it('reads name and type of any option', () => {
     expect(parseOptionDecl(OPT_CHECK)).toEqual({ name: 'UCI_LimitStrength', type: 'check' })
-    expect(parseOptionDecl(OPT_SPACED)).toEqual({ name: 'Some Long Name', type: 'spin' })
+    expect(parseOptionDecl(OPT_SPACED)).toEqual({ name: 'Skill Level', type: 'spin' })
     expect(parseOptionDecl(INFO_CP)).toBeNull()
     expect(parseOptionDecl('option name type spin')).toBeNull()
   })

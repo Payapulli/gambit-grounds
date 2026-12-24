@@ -1,0 +1,19 @@
+# White Kg6 Ra1 vs Black Kh8, White to move (Ra8 is mate): positive mate score.
+# Recorded 2026-12-24T03:33:33.175Z from the real engine: stockfish@19.0.2
+# bin/stockfish-19-lite-single.js in a Web Worker, via e2e/record-uci.spec.ts
+# (npm run record:uci). Browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36
+# '#' = note, '> ' = command sent, other lines = verbatim engine output.
+> position fen 7k/8/6K1/8/8/8/8/R7 w - - 0 1
+> go depth 10
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 1 seldepth 2 multipv 1 score mate 1 nodes 21 nps 10500 hashfull 0 time 2 pv a1a8
+info depth 2 seldepth 2 multipv 1 score mate 1 nodes 41 nps 20500 hashfull 0 time 2 pv a1a8
+info depth 3 seldepth 2 multipv 1 score mate 1 nodes 61 nps 30500 hashfull 0 time 2 pv a1a8
+info depth 4 seldepth 2 multipv 1 score mate 1 nodes 81 nps 40500 hashfull 0 time 2 pv a1a8
+info depth 5 seldepth 2 multipv 1 score mate 1 nodes 101 nps 50500 hashfull 0 time 2 pv a1a8
+info depth 6 seldepth 2 multipv 1 score mate 1 nodes 121 nps 60500 hashfull 0 time 2 pv a1a8
+info depth 7 seldepth 2 multipv 1 score mate 1 nodes 141 nps 47000 hashfull 0 time 3 pv a1a8
+info depth 8 seldepth 2 multipv 1 score mate 1 nodes 161 nps 53666 hashfull 0 time 3 pv a1a8
+info depth 9 seldepth 2 multipv 1 score mate 1 nodes 181 nps 60333 hashfull 0 time 3 pv a1a8
+info depth 10 seldepth 2 multipv 1 score mate 1 nodes 201 nps 67000 hashfull 0 time 3 pv a1a8
+bestmove a1a8
