@@ -1,0 +1,22 @@
+.site-footer {
+  margin: 2rem auto 1rem;
+  max-width: 60rem;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #444;
+}
+
+.site-footer p {
+  margin: 0.25rem 0;
+}
+
+.site-footer a {
+  color: #0b57d0;
+  text-decoration: underline;
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}

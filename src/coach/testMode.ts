@@ -22,8 +22,18 @@ import type { EngineFault } from '../engine/faults'
 
 export const MAX_TEST_FAULT_COUNT = 5
 
+/**
+ * Whether the test-only URL parameters (`?testBot`, `?testEngineFault`) are
+ * honoured (T-203). They work in the Vite dev server (`npm start`, which the
+ * e2e suite uses) and in unit tests, and are ignored in a production build
+ * (`vite build`, where `import.meta.env.DEV` is false), so a visitor to a
+ * deployed copy cannot script the bot or break the engine from the URL.
+ */
+export const TEST_PARAMS_ENABLED: boolean = import.meta.env.DEV
+
 /** Engine fault injection from the URL; null (no injection) by default. */
-export function parseEngineFault(search: string): EngineFault | null {
+export function parseEngineFault(search: string, enabled: boolean = TEST_PARAMS_ENABLED): EngineFault | null {
+  if (!enabled) return null
   const params = new URLSearchParams(search)
   const raw = params.get('testEngineFault')?.trim().toLowerCase()
   if (raw !== 'crash' && raw !== 'hang') return null
@@ -39,7 +49,8 @@ export type BotMode =
 
 export const MAX_TEST_DELAY_MS = 10_000
 
-export function parseBotMode(search: string): BotMode {
+export function parseBotMode(search: string, enabled: boolean = TEST_PARAMS_ENABLED): BotMode {
+  if (!enabled) return { kind: 'engine' }
   const params = new URLSearchParams(search)
   const raw = params.get('testBot')
   if (raw === null) return { kind: 'engine' }

@@ -42,7 +42,7 @@
  */
 import { Game, type Color, type MoveInput, type MoveRecord, type PromotionPiece } from '../chess/game'
 import { isCancelled, isEngineFailure, type Analysis, type BotMove, type Budget } from '../engine/engine'
-import { clampElo, DEFAULT_BOT_ELO } from '../engine/strength'
+import { clampElo, DEFAULT_BOT_ELO, FALLBACK_ELO_RANGE, resolveEloRange, type EloRange } from '../engine/strength'
 import { viennaBook, type OpeningBook } from '../openings/book'
 import { bookInfoFromReport, type BookInfo } from './classify'
 import { bookFeedback, moveFeedback, openingLabel, type MoveFeedback } from './feedback'
@@ -55,6 +55,10 @@ export interface CoachEngine {
   cancel(): void
   newGame(): void
   dispose(): void
+  /** Resolves after the UCI handshake (optional: fakes may omit it). */
+  whenReady?(): Promise<void>
+  /** UCI_Elo range reported by the engine's handshake, or null (optional). */
+  eloRange?(): EloRange | null
 }
 
 /**
@@ -172,6 +176,8 @@ export class GameSession {
   private gameRef = new Game()
   private color: Color = 'w'
   private eloValue: number
+  /** Slider range: the recorded fallback until an engine reports its UCI_Elo range (T-203). */
+  private eloRangeValue: EloRange = FALLBACK_ELO_RANGE
   private readonly book: OpeningBook
   private readonly rng: () => number
   private readonly sleep: (ms: number) => Promise<void>
@@ -250,6 +256,11 @@ export class GameSession {
 
   get elo(): number {
     return this.eloValue
+  }
+
+  /** Bot strength range for the slider: from the engine's handshake once known, else the recorded fallback. */
+  get eloRange(): EloRange {
+    return this.eloRangeValue
   }
 
   /** True when there is a bot and coach (not `?testBot=off`). */
@@ -449,7 +460,7 @@ export class GameSession {
   }
 
   setElo(elo: number): void {
-    const v = clampElo(elo)
+    const v = clampElo(elo, this.eloRangeValue)
     if (v === this.eloValue) return
     this.eloValue = v
     this.notify()
@@ -473,8 +484,27 @@ export class GameSession {
   }
 
   private getEngine(lane: Lane): CoachEngine {
-    if (!lane.engine) lane.engine = lane.create()
+    if (!lane.engine) {
+      const engine = lane.create()
+      lane.engine = engine
+      // Take the slider range from the engine's own handshake (T-203).
+      engine.whenReady?.().then(
+        () => this.adoptEloRange(engine),
+        () => {}, // a failed engine is handled by the request that uses it
+      )
+    }
     return lane.engine
+  }
+
+  private adoptEloRange(engine: CoachEngine): void {
+    if (!engine.eloRange) return
+    const reported = engine.eloRange()
+    if (!reported) return
+    const range = resolveEloRange(reported)
+    if (range.min === this.eloRangeValue.min && range.max === this.eloRangeValue.max) return
+    this.eloRangeValue = range
+    this.eloValue = clampElo(this.eloValue, range)
+    this.notify()
   }
 
   private pruneFeedback(): void {
