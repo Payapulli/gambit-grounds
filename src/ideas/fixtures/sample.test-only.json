@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "opening": "TEST-ONLY fixture (not opening content)",
+  "ideas": [
+    {
+      "id": "test-only-castle-kingside",
+      "opening": "TEST-ONLY fixture (not opening content)",
+      "variation": null,
+      "side": "white",
+      "detector": { "id": "can-castle", "params": { "color": "white", "wing": "king" } },
+      "plan": "TEST-ONLY sample text for the validator and the engine sanity harness; not opening advice.",
+      "onPlan": [{ "san": "O-O" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Test_only_fixture_not_a_real_page&oldid=0",
+          "quote": "TEST-ONLY placeholder; not a quotation from any page.",
+          "accessed": "2026-12-24",
+          "attribution": "TEST-ONLY",
+          "licence": "TEST-ONLY",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "origin": "TEST-ONLY: after 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "TEST-ONLY: initial position" },
+          { "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 6 5", "origin": "TEST-ONLY: after 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O Nf6" }
+        ]
+      }
+    }
+  ],
+  "lineNotes": [
+    {
+      "id": "test-only-line-note",
+      "opening": "TEST-ONLY fixture (not opening content)",
+      "variation": null,
+      "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"],
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "nextMove": "O-O",
+      "note": "TEST-ONLY sample note; not opening advice.",
+      "deviations": [{ "san": "Nf6", "note": "TEST-ONLY sample deviation note." }],
+      "sources": [
+        {
+          "url": "https://lichess.org/study/TestOnlyFixture",
+          "quote": "TEST-ONLY placeholder; not a quotation from any page.",
+          "accessed": "2026-12-24",
+          "attribution": "TEST-ONLY",
+          "licence": "TEST-ONLY",
+          "supports": "lineNote"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "opening": "TEST-ONLY negative control for the engine sanity harness (not opening content)",
+  "ideas": [
+    {
+      "id": "test-only-hangs-the-queen",
+      "opening": "TEST-ONLY negative control (not opening content)",
+      "variation": null,
+      "side": "white",
+      "detector": { "id": "pawn-structure", "params": { "color": "black", "present": ["d5"], "absent": ["d7"] } },
+      "plan": "TEST-ONLY: the on-plan move Qg4 puts the queen where the c8 bishop can take it; the sanity harness must reject it.",
+      "onPlan": [{ "san": "Qg4" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Test_only_fixture_not_a_real_page&oldid=0",
+          "quote": "TEST-ONLY placeholder; not a quotation from any page.",
+          "accessed": "2026-12-24",
+          "attribution": "TEST-ONLY",
+          "licence": "TEST-ONLY",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "origin": "TEST-ONLY: after 1.e4 d5" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "origin": "TEST-ONLY: after 1.e4 e5" }
+        ]
+      }
+    }
+  ],
+  "lineNotes": []
+}
