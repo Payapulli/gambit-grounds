@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { arrowSpecs, lineRows, type LineRow } from './linesView'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
 import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState, type TopLinesState } from '../coach/session'
 import type { TopLinesResult } from '../coach/topLines'
@@ -49,6 +50,57 @@ function writeBotRepliesPref(on: boolean): void {
   } catch {
     // storage unavailable: the choice lasts until reload
   }
+}
+
+const ARROWS_KEY = 'gambit-grounds.arrows'
+
+function readArrowsPref(): boolean {
+  try {
+    return window.localStorage.getItem(ARROWS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function writeArrowsPref(on: boolean): void {
+  try {
+    window.localStorage.setItem(ARROWS_KEY, on ? 'on' : 'off')
+  } catch {
+    // storage unavailable: the choice lasts until reload
+  }
+}
+
+/** Original SVG arrows over the board (best line prominent, the others subtle). */
+function LineArrows({ rows, bottom }: { rows: LineRow[]; bottom: Color }) {
+  const arrows = arrowSpecs(rows, bottom)
+  return (
+    <svg className="line-arrows" viewBox="0 0 8 8" aria-hidden="true" data-testid="line-arrows" focusable="false">
+      <defs>
+        <marker id="arrowhead-best" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="1.1" markerHeight="1.1" orient="auto">
+          <path d="M0,0 L4,2 L0,4 z" fill="#2fa84f" />
+        </marker>
+        <marker id="arrowhead-alt" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="1.1" markerHeight="1.1" orient="auto">
+          <path d="M0,0 L4,2 L0,4 z" fill="#d4a017" />
+        </marker>
+      </defs>
+      {[...arrows].reverse().map((a) => (
+        <line
+          key={a.uci}
+          data-testid={a.best ? 'arrow-best' : 'arrow-alt'}
+          data-uci={a.uci}
+          x1={a.x1}
+          y1={a.y1}
+          x2={a.x2}
+          y2={a.y2}
+          stroke={a.best ? '#2fa84f' : '#d4a017'}
+          strokeOpacity={a.best ? 0.85 : 0.45}
+          strokeWidth={a.best ? 0.2 : 0.12}
+          strokeLinecap="round"
+          markerEnd={`url(#arrowhead-${a.best ? 'best' : 'alt'})`}
+        />
+      ))}
+    </svg>
+  )
 }
 
 function createSession(): GameSession {
@@ -193,6 +245,21 @@ export function GamePage() {
       return
     }
     session.userMove({ from, to })
+    setSelected(null)
+  }
+
+  // Engine suggestions (T-224): only for the shown position, never in the bot's turn.
+  const linesVisible = session.topLinesVisible()
+  const linesResult = linesVisible ? session.topLinesFor(game.fen()) : null
+  const lineRowsNow = linesResult && linesResult.fen === game.fen() ? lineRows(linesResult) : []
+  const [arrowsOn, setArrowsOnState] = useState(readArrowsPref)
+  const setArrowsOn = (on: boolean) => {
+    setArrowsOnState(on)
+    writeArrowsPref(on)
+  }
+  const playLine = (r: LineRow) => {
+    if (!interactive) return
+    session.userMove({ from: r.from, to: r.to, promotion: r.promotion })
     setSelected(null)
   }
 
@@ -345,6 +412,7 @@ export function GamePage() {
                   onCancel={cancelPromotion}
                 />
               )}
+              {arrowsOn && lineRowsNow.length > 0 && <LineArrows rows={lineRowsNow} bottom={bottom} />}
             </Board>
           </div>
         </div>
@@ -355,6 +423,8 @@ export function GamePage() {
         <Toolbar
           session={session}
           setBotReplies={setBotReplies}
+          arrowsOn={arrowsOn}
+          setArrowsOn={setArrowsOn}
           onFlip={() => setFlipped((f) => !f)}
           newGame={newGame}
           undo={undo}
@@ -378,10 +448,29 @@ export function GamePage() {
           </div>
         )}
 
-        {/* Placeholder for the engine-lines box (T-224 fills it). */}
-        <section className="lines-box" aria-label="Engine lines" data-testid="lines-box">
-          <h2>Engine lines</h2>
-          <p className="muted">Top engine lines will appear here.</p>
+        <section className="lines-box" aria-label="Engine suggestions" data-testid="lines-box">
+          <h2>Engine suggestions</h2>
+          <ol className="lines-list" data-testid="lines-list" data-state={linesVisible ? (lineRowsNow.length ? 'ready' : 'searching') : 'hidden'}>
+            {[0, 1, 2].map((i) => {
+              const r = linesVisible ? lineRowsNow[i] : undefined
+              if (!r) return <li key={i} className="line-row placeholder" data-testid={`line-row-${i}`} aria-hidden="true" />
+              return (
+                <li key={r.uci} className="line-row" data-testid={`line-row-${i}`} data-dimmed={r.dimmed ? 'true' : 'false'} data-uci={r.uci}>
+                  <button
+                    type="button"
+                    data-testid={`line-play-${i}`}
+                    disabled={!interactive}
+                    aria-label={`Play ${r.san}: engine eval ${r.eval}, line ${r.text}`}
+                    onClick={() => playLine(r)}
+                  >
+                    <span className="line-eval" data-testid={`line-eval-${i}`}>{r.eval}</span>
+                    <span className="line-move">{r.san}</span>
+                    <span className="line-text">{r.text}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
         </section>
 
         <nav aria-label="Moves" className="moves">
@@ -484,6 +573,8 @@ export function GamePage() {
 function Toolbar(props: {
   session: GameSession
   setBotReplies: (on: boolean) => void
+  arrowsOn: boolean
+  setArrowsOn: (on: boolean) => void
   onFlip: () => void
   newGame: (c: Color) => void
   undo: () => void
@@ -566,7 +657,7 @@ function Toolbar(props: {
             type="button"
             ref={gearRef}
             data-testid="gear"
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen(!open)}
@@ -591,6 +682,15 @@ function Toolbar(props: {
                 Resign
               </button>
             </div>
+            <label className="arrows-setting">
+              <input
+                type="checkbox"
+                data-testid="arrows-toggle"
+                checked={props.arrowsOn}
+                onChange={(e) => props.setArrowsOn(e.target.checked)}
+              />{' '}
+              Arrows
+            </label>
             <GearStrength session={session} />
           </div>
         </div>
