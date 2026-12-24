@@ -12,25 +12,33 @@ import react from '@vitejs/plugin-react'
  * by middleware in dev/preview and as emitted assets in `vite build`.
  */
 const ENGINE_FILES = ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm'] as const
+/** Engine files live under `<base>engine/` (base = Vite `base`, default `/`). */
 export const ENGINE_URL_PREFIX = '/engine/'
 
 function stockfishEngine(): Plugin {
   const require = createRequire(import.meta.url)
   const resolve = (file: string) => require.resolve(`stockfish/bin/${file}`)
   const mime = (file: string) => (file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+  // Prefixes the middleware answers on: `/engine/` and `<base>engine/` (the
+  // app builds its worker URL from import.meta.env.BASE_URL, src/engine/browser.ts).
+  let prefixes: string[] = [ENGINE_URL_PREFIX]
   const serve = (
     req: { url?: string },
     res: { setHeader(k: string, v: string): void; end(b: Buffer): void },
     next: () => void,
   ) => {
     const path = (req.url ?? '').split('?')[0]
-    const file = ENGINE_FILES.find((f) => path === ENGINE_URL_PREFIX + f)
+    const file = ENGINE_FILES.find((f) => prefixes.some((p) => path === p + f))
     if (!file) return next()
     res.setHeader('Content-Type', mime(file))
     res.end(readFileSync(resolve(file)))
   }
   return {
     name: 'stockfish-engine',
+    configResolved(config) {
+      const base = config.base.endsWith('/') ? config.base : `${config.base}/`
+      prefixes = [...new Set([ENGINE_URL_PREFIX, `${base}engine/`])]
+    },
     configureServer(server) {
       server.middlewares.use(serve)
     },

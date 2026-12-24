@@ -1,6 +1,15 @@
 import { Chess } from 'chess.js'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { Engine, EngineCancelledError, pickInfo, uciLineToSan, type EngineWorker } from './engine'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  Engine,
+  EngineCancelledError,
+  EngineFailedError,
+  fromWebWorker,
+  pickInfo,
+  uciLineToSan,
+  type EngineWorker,
+} from './engine'
+import { engineWorkerUrl } from './browser'
 import { parseInfo, type InfoLine } from './uci'
 
 /*
@@ -377,5 +386,182 @@ describe('Engine.botMove', () => {
     const p = engine.botMove(MATED, 1500)
     w.emit('info depth 0 score mate 0', 'bestmove (none)')
     await expect(p).rejects.toThrow(/no legal move/)
+  })
+
+  // T-104 review follow-up: an invalid bot request must not cancel a running analysis.
+  it('an out-of-range botMove does not cancel a running analysis', async () => {
+    const { engine, w } = await readyEngine()
+    const a = engine.analyse(START)
+    w.drain()
+    await expect(engine.botMove(AFTER_E4, 999)).rejects.toBeInstanceOf(RangeError)
+    await expect(engine.botMove(AFTER_E4, 1500.5)).rejects.toBeInstanceOf(RangeError)
+    expect(w.drain()).toEqual([]) // no `stop`
+    w.emit('info depth 9 multipv 1 score cp 20 pv e2e4', 'bestmove e2e4')
+    await expect(a).resolves.toMatchObject({ fen: START, score: { cp: 20 } })
+  })
+})
+
+/** Fake worker that can also report a fatal error (load failure / crash). */
+class FailingWorker extends FakeWorker {
+  private errorHandler: ((message: string) => void) | null = null
+  onError(handler: (message: string) => void): void {
+    this.errorHandler = handler
+  }
+  crash(message = 'boom'): void {
+    this.errorHandler?.(message)
+  }
+}
+
+async function readyFailingEngine(): Promise<{ engine: Engine; w: FailingWorker }> {
+  const w = new FailingWorker()
+  const engine = new Engine(() => w, { handshakeTimeoutMs: 1000, watchdogGraceMs: 500, depthSearchTimeoutMs: 2000 })
+  w.emit('option name UCI_LimitStrength type check default false', TEST_ELO_OPTION, 'uciok')
+  w.emit('readyok')
+  await engine.whenReady()
+  w.drain()
+  return { engine, w }
+}
+
+describe('Engine failure handling (worker onerror + watchdog)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('a worker load failure rejects whenReady and every pending and later request', async () => {
+    const w = new FailingWorker()
+    const engine = new Engine(() => w)
+    const p = engine.analyse(START)
+    w.crash('Failed to load worker script')
+    await expect(engine.whenReady()).rejects.toBeInstanceOf(EngineFailedError)
+    await expect(p).rejects.toBeInstanceOf(EngineFailedError)
+    await expect(p).rejects.toThrow(/Failed to load worker script/)
+    await expect(engine.botMove(START, 1500)).rejects.toBeInstanceOf(EngineFailedError)
+    expect(engine.failed()).toBeInstanceOf(EngineFailedError)
+    expect(w.terminated).toBe(true)
+  })
+
+  it('a factory that throws (e.g. bad worker URL) fails the engine instead of throwing', async () => {
+    const engine = new Engine(() => {
+      throw new Error('bad url')
+    })
+    await expect(engine.whenReady()).rejects.toThrow(/bad url/)
+    await expect(engine.analyse(START)).rejects.toBeInstanceOf(EngineFailedError)
+  })
+
+  it('a crash during a search rejects the running and the queued request', async () => {
+    const { engine, w } = await readyFailingEngine()
+    const running = engine.analyse(START)
+    const queued = engine.botMove(AFTER_E4, 1500)
+    await expect(running).rejects.toBeInstanceOf(EngineCancelledError)
+    w.crash('RuntimeError: unreachable')
+    await expect(queued).rejects.toBeInstanceOf(EngineFailedError)
+    // Late output after the crash is ignored and starts nothing.
+    w.drain()
+    w.emit('bestmove e2e4')
+    expect(w.drain()).toEqual([])
+  })
+
+  it('watchdog: no uciok/readyok within the handshake timeout fails the engine', async () => {
+    vi.useFakeTimers()
+    const w = new FailingWorker()
+    const engine = new Engine(() => w, { handshakeTimeoutMs: 1000 })
+    const p = engine.analyse(START)
+    p.catch(() => {})
+    vi.advanceTimersByTime(999)
+    expect(engine.failed()).toBeNull()
+    vi.advanceTimersByTime(1)
+    await expect(p).rejects.toBeInstanceOf(EngineFailedError)
+    await expect(p).rejects.toThrow(/uciok/)
+  })
+
+  it('watchdog: a search with no bestmove within movetime + grace fails the engine', async () => {
+    const { engine, w } = await readyFailingEngine()
+    vi.useFakeTimers()
+    const p = engine.analyse(START, { movetimeMs: 300 })
+    p.catch(() => {})
+    expect(w.drain()).toContain('go movetime 300')
+    vi.advanceTimersByTime(799)
+    expect(engine.failed()).toBeNull()
+    vi.advanceTimersByTime(1)
+    await expect(p).rejects.toBeInstanceOf(EngineFailedError)
+    await expect(p).rejects.toThrow(/no bestmove/)
+    expect(w.terminated).toBe(true)
+  })
+
+  it('watchdog: a stopped search that never sends bestmove fails the queued request', async () => {
+    const { engine, w } = await readyFailingEngine()
+    vi.useFakeTimers()
+    const old = engine.analyse(START, { movetimeMs: 300 })
+    old.catch(() => {})
+    const next = engine.analyse(AFTER_E4)
+    next.catch(() => {})
+    expect(w.drain()).toContain('stop')
+    vi.advanceTimersByTime(800)
+    await expect(next).rejects.toBeInstanceOf(EngineFailedError)
+  })
+
+  it('watchdog is disarmed by bestmove: a finished search never fails later', async () => {
+    const { engine, w } = await readyFailingEngine()
+    vi.useFakeTimers()
+    const p = engine.analyse(START, { movetimeMs: 300 })
+    w.emit('info depth 5 multipv 1 score cp 10 pv e2e4', 'bestmove e2e4')
+    await expect(p).resolves.toMatchObject({ score: { cp: 10 } })
+    vi.advanceTimersByTime(10_000)
+    expect(engine.failed()).toBeNull()
+  })
+
+  it('fromWebWorker forwards worker onerror and onmessageerror to the error handler', () => {
+    const fake = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: null,
+      onerror: null,
+      onmessageerror: null,
+    } as unknown as Parameters<typeof fromWebWorker>[0]
+    const adapted = fromWebWorker(fake)
+    const errors: string[] = []
+    adapted.onError?.((m) => errors.push(m))
+    fake.onerror?.call(fake as unknown as Worker, { message: 'script 404' } as ErrorEvent)
+    fake.onerror?.call(fake as unknown as Worker, new Event('error') as ErrorEvent)
+    fake.onmessageerror?.call(fake as unknown as Worker, new MessageEvent('messageerror'))
+    expect(errors).toEqual([
+      'script 404',
+      'worker failed to load or crashed',
+      'worker sent a message that could not be read',
+    ])
+  })
+})
+
+describe('engine worker URL respects the Vite base path', () => {
+  it('builds the URL under the base', () => {
+    expect(engineWorkerUrl('/')).toBe('/engine/stockfish-19-lite-single.js')
+    expect(engineWorkerUrl('/gambit-grounds/')).toBe('/gambit-grounds/engine/stockfish-19-lite-single.js')
+    expect(engineWorkerUrl('/sub')).toBe('/sub/engine/stockfish-19-lite-single.js')
+    expect(engineWorkerUrl('./')).toBe('./engine/stockfish-19-lite-single.js')
+  })
+})
+
+describe('Engine.newGame (ucinewgame)', () => {
+  it('sends ucinewgame + isready when idle and waits for readyok before the next search', async () => {
+    const { engine, w } = await readyEngine()
+    engine.newGame()
+    expect(w.drain()).toEqual(['ucinewgame', 'isready'])
+    const p = engine.analyse(START)
+    expect(w.drain()).toEqual([])
+    w.emit('readyok')
+    expect(w.drain()).toEqual(['setoption name UCI_LimitStrength value false', 'position fen ' + START, 'go movetime 1000'])
+    w.emit('info depth 5 multipv 1 score cp 10 pv e2e4', 'bestmove e2e4')
+    await expect(p).resolves.toMatchObject({ score: { cp: 10 } })
+  })
+
+  it('during a search: stops it, and sends ucinewgame only after its bestmove', async () => {
+    const { engine, w } = await readyEngine()
+    const p = engine.analyse(START)
+    w.drain()
+    engine.newGame()
+    expect(w.drain()).toEqual(['stop'])
+    await expect(p).rejects.toBeInstanceOf(EngineCancelledError)
+    w.emit('info depth 7 multipv 1 score cp 99 pv d2d4', 'bestmove d2d4')
+    expect(w.drain()).toEqual(['ucinewgame', 'isready'])
   })
 })

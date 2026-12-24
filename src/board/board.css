@@ -331,3 +331,118 @@ button {
   border-radius: 6px;
   padding: 8px;
 }
+
+/* ---- game loop (T-107): bot status, feedback, labels, strength ---- */
+
+.bot-status {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: #ddd;
+}
+
+.bot-status.error {
+  padding: 8px;
+  border-radius: 6px;
+  background: #5a1f1d;
+  border: 1px solid #e06c66;
+  color: #fff;
+}
+
+.feedback {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.feedback h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+
+.feedback p {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+
+.feedback .muted,
+.book-status {
+  color: #c8c8c8;
+  font-size: 0.9rem;
+}
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 4px;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.label-badge.small {
+  min-width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.65rem;
+  margin-left: 2px;
+}
+
+/* Each label also has its word and symbol; colours are chosen for >= 4.5:1 contrast. */
+.label-book {
+  background: #a88865;
+  color: #1b1208;
+}
+.label-good {
+  background: #81b64c;
+  color: #0f1f05;
+}
+.label-inaccuracy {
+  background: #f7c631;
+  color: #2b2100;
+}
+.label-mistake {
+  background: #ffa459;
+  color: #2b1300;
+}
+.label-blunder {
+  background: #c9302c;
+  color: #fff;
+}
+.label-none {
+  background: #8a8a8a;
+  color: #111;
+}
+
+.move-cell {
+  display: inline-flex;
+  align-items: center;
+}
+
+.strength {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.strength input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.strength .note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #c8c8c8;
+}
