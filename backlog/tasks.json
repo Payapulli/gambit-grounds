@@ -991,6 +991,139 @@
         "scripts/verify.sh exits 0 and CI green"
       ],
       "attempts": 0
+    },
+    {
+      "id": "T-220",
+      "title": "Bot replies as a toggle switch; eval bar always on (remove its hide control and stored setting)",
+      "milestone": "M2c",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Small UI change on existing, already-persisted behaviour; no engine or session logic.",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "348b165",
+        "notes": "Reviewer (Sonnet): switch role/aria/Space/Enter/focus ring OK; T-218 logic untouched; eval bar always on, stale key cleared; only the eval-bar toggle test replaced (removed UI) and a keyboard switch test added. PR #49."
+      },
+      "evidence": "verify.sh OK 655 tests; e2e files manual-mode, m2b-acceptance, eval-bar, m2-acceptance all pass (one known-flaky Averbakh case failed once in a full run, passed alone and in its file). Changed tests: e2e/eval-bar.spec.ts toggle test replaced by always-visible + stale-key test (UI removed); e2e/manual-mode.spec.ts keyboard switch test added.",
+      "branch": "task/T-220-switch-evalbar",
+      "acceptance": [
+        "The 'Bot replies' control is an on/off switch (original CSS, track + thumb, iOS/Material style) with a visible label, role=\"switch\" and aria-checked reflecting the state; it toggles with click, Space and Enter and has a visible focus ring (e2e: keyboard toggle changes aria-checked)",
+        "Switch behaviour is unchanged from T-218: OFF = coached manual mode (owner moves both sides with feedback), ON = bot replies; the choice persists across reload; switching bumps the epoch so a pending bot reply is dropped (existing manual-mode / m2b e2e tests still pass, updated only for the new selector/role)",
+        "The eval bar hide/show control is removed: no element with text or label 'Eval bar' toggle exists (e2e); the bar is visible at start, after moves and after reload",
+        "The M2b eval-bar localStorage key is no longer read; a stale stored 'hidden' value is ignored or cleared on load (e2e: set the old key to hidden, reload, bar still visible)",
+        "Tests that hid the eval bar are replaced by always-visible tests; the evidence lists every changed test and why (removed UI only); no other assertion removed or weakened (lead checks git diff of e2e/ and src/**/*.test.ts)",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-221",
+      "title": "Two-column move list with quality icons and a first/prev/next/last navigation row; remove 'Back to latest'",
+      "milestone": "M2c",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI plus a small pure pairing function; navigation logic (Left/Right/Home/End, branching) already exists.",
+      "status": "todo",
+      "acceptance": [
+        "A pure function (e.g. src/board/moveList.ts) pairs the SAN history into rows {moveNumber, white, black} including a game started with Black to move or a history that ends on White's move; each half-move carries its ply and its quality label (Book, Good, Inaccuracy, Mistake, Blunder, or none). Unit tests cover empty, odd and even lengths and label attachment",
+        "The move list renders as a compact table: move number, White column, Black column; the current ply is highlighted (aria-current or a data attribute); clicking any move jumps to that position; the list auto-scrolls so the current move is visible (e2e: play/step >20 plies in a short viewport, current move is in view)",
+        "Each of the owner's moves shows a quality icon/colour (original SVG/CSS, text alternative via aria-label or title) for Book, Good, Inaccuracy, Mistake, Blunder; in manual mode both sides' moves get icons (e2e checks at least Book and one engine label)",
+        "No element with text 'Back to latest' (or a banner warning about viewing an earlier position) exists anywhere (e2e scans the page while viewing an earlier position)",
+        "Under the move list there is a navigation row: first | previous | next | last, icon buttons each with aria-label and a tooltip (title); first/previous are disabled at ply 0, next/last disabled at the latest ply (e2e checks all four and their disabled states); keyboard Left/Right/Home/End behaviour unchanged (existing arrow-nav e2e still passes)",
+        "Playing a move while viewing an earlier position still branches as in M2b (existing branch e2e still passes); tests that asserted the removed banner are updated, listed in the evidence, nothing else weakened",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-222",
+      "title": "Top-3 engine lines: deterministic MultiPV 3 search per position, cached, stale-safe, without affecting labels or latency",
+      "milestone": "M2c",
+      "priority": 3,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Engine integration with lanes, epochs, determinism and latency budgets (D20/D21); getting this wrong changes move labels or slows the bot.",
+      "status": "todo",
+      "acceptance": [
+        "A fixed analysis budget for the top-3 search (depth and/or nodes, plus Clear Hash before each search as in D20) is defined in one exported constant and recorded as a docs/DECISIONS.md entry with the reason; MultiPV 3; the feedback analysis budget (go depth 18 movetime 1500) and the bot search are unchanged (lead checks the diff of src/engine/ and src/coach/session.ts)",
+        "The session exposes per-FEN top-3 results: up to 3 lines best-first, each {uci, san first move, eval (cp from the side to move and from White, or mate N), pv as SAN for the first few moves (at least 4 plies when available)}; results are cached per FEN and a cached position triggers no new search (unit test with a fake engine)",
+        "Pure helpers (formatting '+0.4' / '-1.2' / 'M5' / '-M3' from White's view, line SAN conversion, 'dimmed' when more than 50 cp worse than the best for the side to move, mate handling) have unit tests",
+        "Stale-result rule: a top-3 result for a position that is no longer on the board, or from a discarded line (epoch changed by branch, undo, new game, bot toggle), is ignored (unit tests with a delayed fake engine for each case)",
+        "Scheduling: top-3 searches never delay the bot reply or the feedback analysis (they run after them, or on their own lane/worker; documented in the session header comment and ARCHITECTURE.md). In bot mode no top-3 search is started for the bot's turn; in manual mode it runs for both sides",
+        "Determinism: the same position gives identical top-3 moves and evals across 3 runs with the real engine for at least 10 positions (added to npm run test:stability or a sibling script, output recorded in evidence)",
+        "A test shows that running the top-3 search never changes feedback labels (same move sequence with top-3 on vs off gives identical labels, real engine), and the latency e2e with top-3 active still meets feedback < 2 s and bot reply < 3 s",
+        "scripts/verify.sh exits 0, npm run test:e2e and npm run test:stability pass"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-223",
+      "title": "Chess.com-style layout: board + eval bar left, single right column, player strips, flip button and gear menu; declutter",
+      "milestone": "M2c",
+      "priority": 4,
+      "depends_on": ["T-220", "T-221"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Layout/CSS restructuring of existing components; no new logic beyond a menu.",
+      "status": "todo",
+      "acceptance": [
+        "Layout at >= 1024 px wide: board with the eval bar beside it on the left; one right column in this order: engine-lines box (placeholder container until T-224), move list, navigation row, feedback card, ideas panel (e2e checks vertical order by bounding boxes)",
+        "Player strips above and below the board: 'You' and 'Bot (<Elo>)' in bot mode (bottom strip = the owner's colour), 'White' and 'Black' in manual mode; they swap when the board is flipped (e2e)",
+        "A flip-board button and a gear (settings) menu button are the only extra controls; the gear menu (keyboard accessible: button with aria-expanded, Escape closes, focus returns) holds Elo slider, New game (with colour choice), Undo, and is where later settings (arrows on/off, T-224) go (e2e opens it and uses each item)",
+        "Declutter is measurable: an e2e test lists every visible interactive control on the main screen outside the gear menu and asserts it is exactly: board squares, Bot replies switch, flip button, gear button, engine-line rows (when present), move-list moves, the 4 navigation buttons, plus the feedback card's own expanders (e.g. Engine details) and ideas panel links; any other permanent control fails the test",
+        "Calm dark theme with original CSS; an automated axe check in Playwright (@axe-core/playwright, owner authorised installs) reports no color-contrast (WCAG AA) violations on the main screen and with the gear menu open",
+        "Responsive: usable at 1280x720 (board and right column visible without page horizontal scroll) and at 390x844 where the right column stacks under the board (e2e at both sizes); screenshots docs/screenshots/m2c-layout-1280.png and m2c-layout-mobile.png",
+        "All existing e2e tests pass; tests updated only for moved controls (selectors/menu opening), listed in the evidence; no assertion removed or weakened",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-224",
+      "title": "Engine lines box and board arrows: show top 3, click to play (branching), dimming, arrows toggle",
+      "milestone": "M2c",
+      "priority": 5,
+      "depends_on": ["T-222", "T-223"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI on top of the T-222 session API; logic (determinism, staleness) is already owned and tested there.",
+      "status": "todo",
+      "acceptance": [
+        "The engine-lines box at the top of the right column is titled as engine suggestions and shows, for the position on the board, up to 3 rows: eval (e.g. +0.4, M5, from White's view), first move, and the first few moves of the line; a quiet placeholder (no layout jump) while computing (e2e: start position and after a move show 3 rows with evals)",
+        "A row more than 50 cp worse than the best for the side to move is dimmed (class/attribute) with its eval still shown; rows within 50 cp have normal styling (unit test of the view mapping; e2e checks the attribute exists on rows)",
+        "Clicking a row (or its first move) plays that move; when an earlier position is viewed it branches as in M2b; the lines update for the new position and after branching (e2e)",
+        "Board arrows: the best line's first move drawn as a prominent arrow, the other two as subtle arrows (original SVG); an 'Arrows' on/off setting lives in the gear menu and persists across reload (e2e: toggle hides/shows arrows)",
+        "In bot mode, while the bot is thinking or it is the bot's turn, the box shows nothing (no flicker of old lines, e2e samples the box during the bot's turn) and no arrows are drawn; in manual mode lines show for both sides",
+        "Viewing an earlier position shows that position's lines (cached or computed) and never lines of another position (e2e)",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes; latency e2e budgets still hold"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-225",
+      "title": "M2c acceptance: end-to-end suite, screenshots, full regression and briefing evidence",
+      "milestone": "M2c",
+      "priority": 6,
+      "depends_on": ["T-220", "T-221", "T-222", "T-223", "T-224"],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Test and evidence work across finished features.",
+      "status": "todo",
+      "acceptance": [
+        "e2e/m2c-acceptance.spec.ts covers, against the real engine: three engine lines with evals at the start position and after a move; clicking a line plays the move; lines update after branching; Bot replies is role=switch and works; no eval-bar hide control and the bar is always visible; no 'Back to latest' element anywhere; navigation row first/prev/next/last works and is disabled at the ends; move list highlights the current move and jumps on click; flip board works",
+        "Screenshots docs/screenshots/m2c-layout-1280.png (1280x720), m2c-layout-mobile.png (mobile width), m2c-engine-lines.png and m2c-gear-menu.png are regenerated by the suite; the reviewer compares them with docs/milestones/M2c-analysis-ui.md",
+        "Full unit + e2e suites pass (counts in evidence); latency budgets (feedback < 2 s, bot < 3 s) hold; npm run test:stability passes with labels unchanged and top-3 results identical across 3 runs; axe contrast check passes",
+        "Evidence lists every earlier test changed during M2c and confirms each change only concerned removed or moved UI",
+        "Reviewer follow-ups from T-220..T-224 are fixed or listed for the owner in docs/BRIEFING.md",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
     }
   ]
 }

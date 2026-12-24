@@ -96,20 +96,15 @@ test('height changes animate, except with reduced motion', async ({ page }) => {
   expect(await duration()).toBe('0s')
 })
 
-test('the Eval bar toggle hides and shows the bar and persists across reload', async ({ page }) => {
+test('the eval bar is always on: no toggle, and a stale "hidden" setting is ignored', async ({ page }) => {
   await page.goto('/?testBot=off')
-  const toggle = page.getByTestId('eval-bar-toggle')
-  await expect(page.getByRole('checkbox', { name: 'Eval bar' })).toBeChecked()
   await expect(bar(page)).toBeVisible()
-  await toggle.uncheck()
-  await expect(bar(page)).toHaveCount(0)
+  await expect(page.getByText('Eval bar', { exact: true })).toHaveCount(0)
+  await expect(page.getByTestId('eval-bar-toggle')).toHaveCount(0)
+  await page.evaluate(() => window.localStorage.setItem('gambit-grounds.evalBar', 'off'))
   await page.reload()
-  await expect(toggle).not.toBeChecked()
-  await expect(bar(page)).toHaveCount(0)
-  await toggle.check()
   await expect(bar(page)).toBeVisible()
-  await page.reload()
-  await expect(toggle).toBeChecked()
+  await mv(page, 'e2', 'e4')
   await expect(bar(page)).toBeVisible()
 })
 

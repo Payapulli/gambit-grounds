@@ -90,14 +90,12 @@ function useGameSession(): GameSession {
   return session
 }
 
-const EVAL_BAR_KEY = 'gambit-grounds.evalBar'
-
-/** The eval bar is shown unless the user turned it off (persisted in localStorage). */
-function readEvalBarPref(): boolean {
+/** The M2b eval-bar preference is retired (T-220: the bar is always on); clear a stale value. */
+function clearOldEvalBarPref(): void {
   try {
-    return window.localStorage.getItem(EVAL_BAR_KEY) !== 'off'
+    window.localStorage.removeItem('gambit-grounds.evalBar')
   } catch {
-    return true
+    // storage unavailable: nothing to clear
   }
 }
 
@@ -160,15 +158,7 @@ export function GamePage() {
   }, [session])
 
   const [flipped, setFlipped] = useState(false)
-  const [showEvalBar, setShowEvalBarState] = useState(readEvalBarPref)
-  const setShowEvalBar = (on: boolean) => {
-    setShowEvalBarState(on)
-    try {
-      window.localStorage.setItem(EVAL_BAR_KEY, on ? 'on' : 'off')
-    } catch {
-      // storage unavailable: the choice lasts until reload
-    }
-  }
+  useEffect(clearOldEvalBarPref, [])
   const [selected, setSelected] = useState<Square | null>(null)
   const [pending, setPending] = useState<{ from: Square; to: Square } | null>(null)
 
@@ -308,7 +298,7 @@ export function GamePage() {
       <div className="board-column">
         {strip(topColor)}
         <div className="board-row">
-          {showEvalBar && <EvalBar value={session.evalFor(game.fen())} bottom={bottom} />}
+          <EvalBar value={session.evalFor(game.fen())} bottom={bottom} />
           <div className="board-slot">
             <Board
               placement={placement}
@@ -434,28 +424,28 @@ export function GamePage() {
           </button>
         </div>
 
-        <label className="eval-toggle">
-          <input
-            type="checkbox"
-            data-testid="eval-bar-toggle"
-            checked={showEvalBar}
-            onChange={(e) => setShowEvalBar(e.target.checked)}
-          />{' '}
-          Eval bar
-        </label>
-
         {session.coaching && (
           <div className="bot-toggle">
-            <label>
+            <label className="switch">
               <input
                 type="checkbox"
                 role="switch"
                 data-testid="bot-replies-toggle"
                 checked={session.botReplies}
+                aria-checked={session.botReplies}
                 aria-describedby="bot-replies-note"
                 onChange={(e) => setBotReplies(e.target.checked)}
-              />{' '}
-              Bot replies
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    setBotReplies(!session.botReplies)
+                  }
+                }}
+              />
+              <span className="switch-track" aria-hidden="true">
+                <span className="switch-thumb" />
+              </span>
+              <span className="switch-label">Bot replies</span>
             </label>{' '}
             <span className="bot-toggle-state" data-testid="bot-replies-state" aria-hidden="true">
               {session.botReplies ? 'On' : 'Off'}
