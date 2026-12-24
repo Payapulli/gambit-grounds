@@ -1,0 +1,17 @@
+{
+  "note": "Sample lines for the book-depth report (T-205). Every line follows the most-played moves of the bundled Lichess masters explorer snapshot (data/raw/explorer/masters-vienna.json and masters-kid.json); SAN, from the starting position. Chosen as the dataset's main lines, not hand-picked to flatter the numbers.",
+  "lines": [
+    { "tree": "vienna", "label": "Vienna 3.Nf3 Nc6 4.d4 main line to 9...O-O", "san": "e4 e5 Nc3 Nf6 Nf3 Nc6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O" },
+    { "tree": "vienna", "label": "Vienna 3.Nf3 Nc6 4.d4 with 8...O-O", "san": "e4 e5 Nc3 Nf6 Nf3 Nc6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 Bd3 O-O O-O d5 exd5 cxd5" },
+    { "tree": "vienna", "label": "Vienna 3.Bc4 Nc6 4.d3 Na5", "san": "e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Na5" },
+    { "tree": "vienna", "label": "Vienna 3.Nf3 Nc6 4.Bb5 Bb4", "san": "e4 e5 Nc3 Nf6 Nf3 Nc6 Bb5 Bb4 O-O O-O d3 d6" },
+    { "tree": "vienna", "label": "Vienna 3.Nf3 Nc6 4.Bb5 Nd4", "san": "e4 e5 Nc3 Nf6 Nf3 Nc6 Bb5 Nd4" },
+    { "tree": "vienna", "label": "Vienna 3.g3", "san": "e4 e5 Nc3 Nf6 g3" },
+    { "tree": "kid", "label": "KID Classical main line to 8.d5 Ne7", "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7" },
+    { "tree": "kid", "label": "KID Classical 7.Be3 Ng4 8.Bg5 f6", "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 Be3 Ng4 Bg5 f6" },
+    { "tree": "kid", "label": "KID Saemisch 5.f3 O-O 6.Be3 c5", "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5" },
+    { "tree": "kid", "label": "KID 5.Nf3 O-O 6.h3 e5 7.d5", "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5" },
+    { "tree": "kid", "label": "KID 5.Be2 O-O 6.Bg5", "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Bg5" },
+    { "tree": "kid", "label": "Gruenfeld branch 4.Nc3 d5", "san": "d4 Nf6 c4 g6 Nc3 d5" }
+  ]
+}
