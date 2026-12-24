@@ -3,7 +3,7 @@ Latest (2026-12-24, pass ~03:30Z): **MVP checkpoint: the loop is stalled until t
 - T-104 (Stockfish, Opus): partly built on branch `task/T-104-stockfish` (pushed). Done there: `stockfish@19.0.2` added, pure UCI parser, typed `analyse`/`botMove` API, cancellation/stale-result guard; 38 engine unit tests; verify.sh OK (93 tests); build OK. Still open: AC1 (pick the worker file from the package; LICENSE with verbatim GPL-3.0 text), AC3 (replace hand-written UCI fixtures with recorded engine output), AC4 (UCI_Elo range from the engine's own `uci` output), AC6 (browser timing test). Not yet reviewed by independent-reviewer.
 - T-105 (Vienna book): blocked; needs the cited Lichess opening data.
 - T-106, T-107, T-108: blocked on T-104/T-105 (T-106 also needs a cited threshold source).
-- This backlog/docs update is on branch `chore/mvp-checkpoint-blocked` (PR into main) because `git merge`/`git rebase` are denied, so the T-104 branch cannot take in main.
+- This backlog/docs update is on branch `task/T-104-checkpoint` (PR into main, docs and backlog only) because `git merge`/`git rebase` are denied, so the T-104 branch cannot take in main. Pushing a `chore/` branch was also denied. The owner needs to merge this PR; the runner won't, because T-104 has no APPROVE.
 
 Next action (after the owner unblocks): switch to `task/T-104-stockfish`, merge origin/main into it, then finish AC1/AC3/AC4/AC6 and run the review. After that, T-105.
 

@@ -34,7 +34,7 @@ Then open **http://localhost:5173**. Right now there is no bot, so you move both
 - **Allow read-only access to `node_modules/stockfish`** (or allow `npm view`). Either one unblocks most of T-104.
 - **Allow WebFetch** for gnu.org, github.com, raw.githubusercontent.com, lichess.org, unpkg.com and stockfishchess.org. Or drop the files into the repo yourself: the GPL-3.0 `LICENSE` text and the lichess-org/chess-openings `c.tsv`.
 - **Allow `git merge --no-edit origin/main`** so task branches can catch up with main.
-- **Merge the checkpoint PR** (`chore/mvp-checkpoint-blocked`). It contains only backlog and docs changes, no code. It is not a task PR, so the runner won't merge it.
+- **Merge the checkpoint PR** (branch `task/T-104-checkpoint`). It contains only backlog and docs changes, no code. It has no reviewer APPROVE, so the runner won't merge it; you need to.
 - After that, **say "continue MVP"** and the loop will resume T-104 from branch `task/T-104-stockfish`.
 
 ## Recommended next milestone
