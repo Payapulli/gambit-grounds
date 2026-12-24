@@ -11,7 +11,7 @@ PASS_SECONDS="${PASS_SECONDS:-1500}"   # 25 min per pass
 mkdir -p logs; LOCK=logs/loop.lock
 # Fingerprint of real progress (ignores PROGRESS.md notes and logs): a pass that changes nothing counts as failed.
 sig() { { git rev-parse HEAD; git branch --show-current; jq -S -c . backlog/tasks.json
-          git diff -- . ':!docs/PROGRESS.md'; git ls-files -o --exclude-standard | grep -v '^logs/'
+          git diff HEAD -- . ':!docs/PROGRESS.md'; git ls-files -o --exclude-standard | grep -v '^logs/'
           { gh pr list --state all --json number,state,headRefName || echo gh-unavailable; } 2>/dev/null; } 2>/dev/null | shasum | cut -d' ' -f1; }
 if [ -e "$LOCK" ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "loop already running"; exit 1; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
