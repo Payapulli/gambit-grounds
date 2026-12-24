@@ -1063,3 +1063,248 @@ describe('GameSession: bot theory replies from the explorer snapshot (T-206)', (
     expect(engine().calls.some((c) => c.kind === 'bot')).toBe(true)
   })
 })
+
+/*
+ * T-217: play a different move from an earlier position (branch). Two engine
+ * lanes as in the app (`setupLanes`); scores and moves are TEST DATA, every
+ * move is legal in its position (chess.js).
+ */
+/** Answer an analysis call with `cp` and the first legal move of its position as the line. */
+function answerAny(call: Call, cp: number): void {
+  const first = new Chess(call.fen).moves()[0]
+  answer(call, { cp }, first ? [first] : [])
+}
+
+describe('GameSession: branch from an earlier position (T-217)', () => {
+  /** 1.e4 e5 2.Nc3 Nc6 against the scripted bot `?testBot=<script>`. */
+  async function toViennaNc6(script = 'e5,Nc6,Nf6') {
+    const s = setupLanes(parseBotMode(`?testBot=${script}`))
+    s.session.start()
+    await flush()
+    s.session.userMove('e4')
+    await flush()
+    s.session.userMove('Nc3')
+    await flush()
+    expect(s.session.game.sanHistory()).toEqual(['e4', 'e5', 'Nc3', 'Nc6'])
+    return s
+  }
+
+  it('mid-game: a move at an earlier user-to-move position truncates the later moves; feedback, book status and the bot follow the new line', async () => {
+    const { session, ana } = await toViennaNc6()
+    expect(session.bookStatus().kind).toBe('book') // 1.e4 e5 2.Nc3 Nc6 is in the Vienna book data
+    expect(session.feedbackFor(3)).toMatchObject({ state: 'ready', feedback: { label: 'book', playedSan: 'Nc3' } })
+
+    session.jumpTo(2) // after 1...e5: White (the user) to move
+    expect(session.canMoveAt(2)).toBe(true)
+    expect(session.canUserMove()).toBe(false) // the live end is not shown
+    expect(session.userMove('Nf3')).toMatchObject({ san: 'Nf3' })
+    // The scripted bot (no delay) answers at once and counts its moves over
+    // the new line: its 2nd entry answers 2.Nf3. 2.Nc3 Nc6 are gone.
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nf3', 'Nc6'])
+    expect(session.game.ply).toBe(4) // the view follows the new line to its live end
+    expect(session.feedbackFor(3)).toEqual({ state: 'pending' }) // the old 2.Nc3 feedback is not reused
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { label: 'book' } }) // kept: still in the line
+    expect(session.bookStatus()).toEqual({ kind: 'none' })
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nf3', 'Nc6'])
+
+    // Feedback for 2.Nf3 is computed for the new line (out of book: engine analyses).
+    let guard = 0
+    while (session.feedbackFor(3)?.state === 'pending' && guard++ < 5) {
+      const call = ana().pending()[0]
+      expect(call).toBeDefined()
+      answerAny(call, 20)
+      await flush()
+    }
+    const fb = session.feedbackFor(3)
+    expect(fb).toMatchObject({ state: 'ready', feedback: { kind: 'evaluated', label: 'good', playedSan: 'Nf3' } })
+    expect(fb?.state === 'ready' && fb.feedback.text).toContain('Out of book (book moves here: Nc3)')
+
+    // Right/End only follow the new line.
+    session.jumpTo(0)
+    session.stepView(1)
+    expect(session.game.ply).toBe(1)
+    session.stepView(10)
+    expect(session.game.ply).toBe(4)
+    expect(session.game.fen()).toBe(fenAfter('e4', 'e5', 'Nf3', 'Nc6'))
+    session.stepView(1) // at the end: no-op
+    expect(session.game.ply).toBe(4)
+  })
+
+  it('at the very start (ply 0): the whole game is replaced', async () => {
+    const { session } = await toViennaNc6()
+    session.jumpTo(0)
+    expect(session.canMoveAt(0)).toBe(true)
+    expect(session.userMove('d4')).not.toBeNull()
+    expect(session.game.sanHistory()).toEqual(['d4', 'e5']) // the script starts again (no delay: at once)
+    expect(session.game.ply).toBe(2)
+    expect(session.feedbackFor(1)).toEqual({ state: 'pending' }) // 1.d4, not the old 1.e4 book feedback
+    expect(session.feedbackFor(3)).toBeNull()
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['d4', 'e5'])
+  })
+
+  it('a bot-to-move earlier position stays read-only (as White and as Black); illegal moves change nothing', async () => {
+    const { session } = await toViennaNc6()
+    for (const ply of [1, 3]) {
+      session.jumpTo(ply)
+      expect(session.canMoveAt(ply)).toBe(false)
+      expect(session.userMove('a6')).toBeNull()
+      expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nc3', 'Nc6'])
+      expect(session.game.ply).toBe(ply)
+    }
+    session.jumpTo(2)
+    expect(session.userMove('Nf6')).toBeNull() // illegal for White
+    expect(session.userMove({ from: 'e4', to: 'e6' })).toBeNull()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nc3', 'Nc6'])
+    expect(session.game.ply).toBe(2)
+    expect(session.canMoveAt(4)).toBe(true) // the live end
+    expect(session.canMoveAt(5)).toBe(false)
+    expect(session.canMoveAt(-1)).toBe(false)
+
+    const black = setupLanes(parseBotMode('?testBot=e4,Nc3'))
+    black.session.start()
+    black.session.newGame('b')
+    await flush()
+    black.session.userMove('e5')
+    await flush()
+    expect(black.session.game.sanHistory()).toEqual(['e4', 'e5', 'Nc3'])
+    black.session.jumpTo(0) // White (the bot) to move
+    expect(black.session.canMoveAt(0)).toBe(false)
+    expect(black.session.userMove('d4')).toBeNull()
+    black.session.jumpTo(1) // Black (the user) to move: branch
+    expect(black.session.userMove('c5')).not.toBeNull()
+    await flush()
+    expect(black.session.game.sanHistory()).toEqual(['e4', 'c5', 'Nc3'])
+  })
+
+  it('while the scripted bot is thinking (delayed reply): the old line reply never appears', async () => {
+    const s = setupLanes(parseBotMode('?testBot=e5,Nc6,Nf6&testBotDelayMs=1000'))
+    const { session } = s
+    session.start()
+    await flush()
+    session.userMove('e4')
+    await flush()
+    s.wake()
+    await flush()
+    session.userMove('Nc3')
+    await flush()
+    s.wake()
+    await flush()
+    session.userMove('Bc4') // the bot now waits to play its 3rd entry, Nf6
+    await flush()
+    expect(session.botStatus()).toEqual({ kind: 'thinking' })
+    session.jumpTo(2)
+    session.userMove('Nf3') // branch while the reply to 3.Bc4 is pending
+    await flush()
+    s.wake() // the old line's delay ends: its reply is dropped
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nf3'])
+    expect(session.botStatus()).toEqual({ kind: 'thinking' })
+    s.wake() // the new line's reply
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nf3', 'Nc6'])
+  })
+
+  for (const rejectOnCancel of [true, false]) {
+    const how = rejectOnCancel ? 'engine rejects the cancelled request' : 'late result still arrives'
+
+    it(`while the engine bot is thinking: no stale bot move, the bot answers the new line (${how})`, async () => {
+      const { session, bot } = setupLanes()
+      session.start()
+      await flush()
+      session.userMove('d4')
+      await flush()
+      answerBot(bot().last('bot'), 'Nf6')
+      await flush()
+      session.userMove('Bg5')
+      await flush()
+      bot().rejectOnCancel = rejectOnCancel
+      const stale = bot().last('bot')
+      expect(stale).toMatchObject({ fen: fenAfter('d4', 'Nf6', 'Bg5'), settled: false })
+
+      session.jumpTo(2)
+      expect(session.userMove('Nf3')).not.toBeNull()
+      expect(bot().cancels).toBeGreaterThan(0)
+      if (!stale.settled) answerBot(stale, 'e6') // the old line's reply arrives late
+      await flush()
+      expect(session.game.sanHistory()).toEqual(['d4', 'Nf6', 'Nf3'])
+      const fresh = bot().last('bot')
+      expect(fresh).not.toBe(stale)
+      expect(fresh).toMatchObject({ kind: 'bot', fen: fenAfter('d4', 'Nf6', 'Nf3') })
+      answerBot(fresh, 'g6')
+      await flush()
+      expect(session.game.sanHistory()).toEqual(['d4', 'Nf6', 'Nf3', 'g6'])
+    })
+
+    it(`while analysis is in flight: the stale analysis, eval and feedback of the old line are ignored (${how})`, async () => {
+      const { session, ana } = setupLanes(parseBotMode('?testBot=d5,Nf6'))
+      session.start()
+      await flush()
+      ana().rejectOnCancel = rejectOnCancel
+      answer(ana().last(), { cp: 30 }, ['e4'])
+      await flush()
+      session.userMove('d4')
+      await flush()
+      answer(ana().last(), { cp: 25 }, ['d5'])
+      await flush()
+      expect(session.feedbackFor(1)).toMatchObject({ state: 'ready', feedback: { label: 'good' } })
+      answer(ana().last(), { cp: 20 }, ['c4']) // advance analysis after 1...d5
+      await flush()
+      session.userMove('c4')
+      await flush()
+      expect(session.game.sanHistory()).toEqual(['d4', 'd5', 'c4', 'Nf6'])
+      const stale = ana().last()
+      expect(stale).toMatchObject({ kind: 'analyse', fen: fenAfter('d4', 'd5', 'c4'), settled: false })
+
+      session.jumpTo(2)
+      session.userMove('Nf3') // branch while 2.c4 is being analysed
+      expect(ana().cancels).toBeGreaterThan(0)
+      if (!stale.settled) answer(stale, { cp: -900 }, ['dxc4'])
+      await flush()
+      expect(session.game.sanHistory()).toEqual(['d4', 'd5', 'Nf3', 'Nf6'])
+      expect(session.evalFor(fenAfter('d4', 'd5', 'c4'))).toBeNull() // not cached, so never shown
+      expect(session.feedbackFor(3)).toEqual({ state: 'pending' }) // no label of the old 2.c4
+
+      const fresh = ana().last()
+      expect(fresh).toMatchObject({ kind: 'analyse', fen: fenAfter('d4', 'd5', 'Nf3'), settled: false })
+      answer(fresh, { cp: 20 }, ['Nf6'])
+      await flush()
+      expect(session.feedbackFor(3)).toMatchObject({
+        state: 'ready',
+        feedback: { kind: 'evaluated', label: 'good', playedSan: 'Nf3' },
+      })
+      expect(session.evalFor(fenAfter('d4', 'd5', 'Nf3'))).toEqual({ cp: 20 })
+    })
+  }
+
+  it('Undo after a branch takes back the new line only; while viewing an earlier position it acts on the live end and the view goes to the new end', async () => {
+    const { session } = await toViennaNc6('e5,Nc6')
+    session.jumpTo(2)
+    session.userMove('Nf3')
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nf3', 'Nc6'])
+    session.jumpTo(1) // viewing an earlier (bot-to-move) position
+    session.undo()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5']) // the old 2.Nc3 line does not come back
+    expect(session.game.ply).toBe(2)
+    expect(session.feedbackFor(3)).toBeNull()
+    session.undo()
+    expect(session.game.length).toBe(0)
+    expect(session.canUndo()).toBe(false)
+  })
+
+  it('two-player test mode (?testBot=off) keeps earlier positions read-only', async () => {
+    const { session } = setup({ kind: 'off' })
+    session.start()
+    session.userMove('e4')
+    session.userMove('e5')
+    session.jumpTo(1)
+    expect(session.canMoveAt(1)).toBe(false)
+    expect(session.userMove('c5')).toBeNull()
+    session.jumpTo(0)
+    expect(session.userMove('d4')).toBeNull()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5'])
+    expect(session.canMoveAt(2)).toBe(true)
+  })
+})

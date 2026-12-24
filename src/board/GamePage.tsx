@@ -156,7 +156,10 @@ export function GamePage() {
   const status = game.status()
   const result = describeResult(status)
   const atLatest = game.ply === game.length
-  const interactive = session.canUserMove() && pending === null
+  // One rule for the live end and earlier positions (T-217): a move at an
+  // earlier position branches (the later moves are discarded).
+  const canMoveHere = session.canMoveAt(game.ply)
+  const interactive = canMoveHere && pending === null
   const bottom: Color = flipped ? (playerColor === 'w' ? 'b' : 'w') : playerColor
 
   const placement = parsePlacement(game.fen())
@@ -330,6 +333,12 @@ export function GamePage() {
             <button type="button" data-testid="jump-latest" onClick={() => jumpTo(game.length)}>
               Back to latest
             </button>
+            {canMoveHere && (
+              <span className="branch-hint" data-testid="branch-hint">
+                {' '}
+                You can play a different move from here; the later moves are then discarded.
+              </span>
+            )}
           </p>
         )}
 

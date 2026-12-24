@@ -915,8 +915,14 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Multi-component async orchestration in GameSession (epochs, two engine lanes, feedback/advance caches); stale bot moves or feedback after a branch are subtle race bugs.",
-      "status": "todo",
-      "branch": "task/T-217-branch-from-earlier",
+      "status": "done",
+      "branch": "task/T-217-branch-from-earlier-v2",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/45",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "0ca24632d2e133becd80540b4bd6f36884f7c7d7",
+        "notes": "Opus reviewer. Attempt 1 CHANGES_REQUESTED at f68a84c (rewritten drag test used an illegal move, could not fail); fixed with legal Black moves, mutation-checked. Stale-result guards, canUserMove/canMoveAt consistency, Undo and engine budgets verified. Follow-ups: epoch check in analysis() catch; stale-feedback e2e (T-219); branching after game end untested."
+      },
       "acceptance": [
         "Game/session logic: when an earlier position is shown and the side to move there may move (user's colour with bot on; either side in manual mode after T-218), a legal move truncates every later move and continues the game from there; unit tests in src/coach/session.test.ts (and game tests if Game changes) cover: branch mid-game, branch at the very start (ply 0), branch while the bot is thinking, branch while analysis is in flight",
       "A bot reply, feedback or analysis/eval belonging to the discarded line that arrives after the branch is ignored: no stale move appended, no stale feedback label or eval shown for the new line (unit tests with delayed fake engines and e2e with ?testBot&testBotDelayMs)",
@@ -927,7 +933,8 @@
       "Label stability (D20) and latency budgets unchanged: npm run test:stability passes; existing latency e2e passes; screenshot docs/screenshots/m2b-branch.png shows the new line after a branch",
       "Existing tests pass with no assertion removed or weakened (lead checks the diff); scripts/verify.sh exits 0 and npm run test:e2e passes"
     ],
-      "attempts": 0
+      "attempts": 1,
+      "evidence": "scripts/verify.sh OK (645 tests, 37 files; was 635: 10 new session tests covering branch mid-game, at ply 0, while the scripted bot waits, while the engine bot thinks, while analysis is in flight (cancelled and late results), stale eval/feedback ignored, Undo after a branch and while viewing, two-player mode read-only). npm run test:e2e 83 passed, 4 skipped: e2e/branch.spec.ts (1.e4 e5 2.Nc3 Nc6 -> back to 1...e5, 2.Nf3: move list, feedback '2. Nf3' Good, book status, ideas, eval bar, Left/Right/Home/End on the new line, bot-to-move position rejects g8-f6; delayed old-line bot reply never appears; branch at start; Undo while viewing); latency e2e passes (builder run: worst feedback 622 ms, bot 1250 ms). npm run test:stability: 15 cases, labels SAME across 3 runs; no engine budget or src/engine change. Spec change (D42): the T-201 drag test at a USER-to-move earlier position contradicted criterion 1, so it now drags a legal Black move at a BOT-to-move position, plus a new drag-branch test; the T-201 click test adds a legal Black click. Mutation check: forcing canMoveAt true for earlier positions makes both tests fail (2 failed), reverted. Screenshot docs/screenshots/m2b-branch.png (1.e4 e5 2.Nf3 Nc6, 2.Nf3 Good). Attempt 1: reviewer CHANGES_REQUESTED at f68a84c (rewritten drag test used an illegal White move, so it could not fail); fixed at 0ca2463."
     },
     {
       "id": "T-218",
