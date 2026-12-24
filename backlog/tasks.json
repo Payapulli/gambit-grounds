@@ -27,7 +27,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Routine scaffolding and tooling; no tricky logic.",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "package.json and package-lock.json exist; `npm ci --ignore-scripts` succeeds on a clean checkout",
         "`npm run lint`, `npm run typecheck` and `npm run test` (Vitest, unit only) exist and pass; scripts/verify.sh exits 0 and actually runs them",
@@ -44,7 +44,8 @@
       ],
       "attempts": 1,
       "review": {
-        "verdict": "pending"
+        "verdict": "APPROVE",
+        "notes": "Branch review APPROVE and PR #9 review APPROVE by independent-reviewer (read-only review for PR; CI verify green). Non-blocking: tracked tsconfig.tsbuildinfo needs owner follow-up (git rm --cached)."
       }
     },
     {
