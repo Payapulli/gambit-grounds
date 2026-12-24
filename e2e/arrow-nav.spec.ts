@@ -26,10 +26,15 @@ test('Left/Right/Home/End navigate; edges are no-ops; review is read-only', asyn
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Nc3')
   await expect(piece(page, 'f6')).toHaveCount(0)
 
-  // read-only: a click move is rejected and the game is unchanged
+  // read-only (bot to move here): a click move is rejected and the game is unchanged.
+  // Both an illegal White move and a LEGAL Black move (only the read-only rule rejects it).
   await clickMove(page, 'd2', 'd4')
   await expect(piece(page, 'd2')).toBeVisible()
   await expect(piece(page, 'd4')).toHaveCount(0)
+  await clickMove(page, 'g8', 'f6')
+  await expect(piece(page, 'g8')).toBeVisible()
+  await expect(piece(page, 'f6')).toHaveCount(0)
+  await expect(page.getByTestId('move-4')).toHaveText('Nf6')
   await expect(page.getByTestId('move-5')).toHaveCount(0)
 
   await page.keyboard.press('Home')
@@ -85,9 +90,10 @@ test('drag moves are rejected at a bot-to-move earlier position; state unchanged
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft') // view after 1.e4 (Black = bot to move) while the bot is thinking
   await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
-  await drag(page, 'd2', 'd4')
-  await expect(piece(page, 'd2')).toBeVisible()
-  await expect(piece(page, 'd4')).toHaveCount(0)
+  // a LEGAL move for the side to move (Black), so only the read-only rule can reject it
+  await drag(page, 'g8', 'f6')
+  await expect(piece(page, 'g8')).toBeVisible()
+  await expect(piece(page, 'f6')).toHaveCount(0)
   await page.waitForTimeout(1500) // bot reply lands meanwhile
   await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
   await expect(page.getByTestId('move-3')).toHaveText('Nc3') // the rejected drag changed nothing
