@@ -41,3 +41,6 @@ Single-user web app, kept simple.
 - ELO slider range: 1320..3190, step 10 (`src/engine/strength.ts`). A unit test checks it against the recorded handshake. The UI labels it approximate.
 - Test mode (`src/coach/testMode.ts`, documented in README.md): `?testBot=<SAN list>[&testBotDelayMs=N]` scripts the bot's replies, and `?testBot=off` gives two-player board mode. It is off by default.
 - Tests: Vitest (unit), Playwright (end to end). Opening content lives in versioned data files, not code.
+
+## M2 note (supersedes the MVP wording on explanations)
+Board-fact explanations still use fixed sentence templates with provenance. Opening ideas and line notes are hand-authored, sourced data (see docs/milestones/M2-coach-brain.md and DECISIONS D17); there is still no runtime LLM text.
