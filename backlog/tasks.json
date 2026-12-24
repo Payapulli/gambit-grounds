@@ -1055,7 +1055,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine integration with lanes, epochs, determinism and latency budgets (D20/D21); getting this wrong changes move labels or slows the bot.",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "A fixed analysis budget for the top-3 search (depth and/or nodes, plus Clear Hash before each search as in D20) is defined in one exported constant and recorded as a docs/DECISIONS.md entry with the reason; MultiPV 3; the feedback analysis budget (go depth 18 movetime 1500) and the bot search are unchanged (lead checks the diff of src/engine/ and src/coach/session.ts)",
         "The session exposes per-FEN top-3 results: up to 3 lines best-first, each {uci, san first move, eval (cp from the side to move and from White, or mate N), pv as SAN for the first few moves (at least 4 plies when available)}; results are cached per FEN and a cached position triggers no new search (unit test with a fake engine)",
@@ -1066,7 +1066,17 @@
         "A test shows that running the top-3 search never changes feedback labels (same move sequence with top-3 on vs off gives identical labels, real engine), and the latency e2e with top-3 active still meets feedback < 2 s and bot reply < 3 s",
         "scripts/verify.sh exits 0, npm run test:e2e and npm run test:stability pass"
       ],
-      "attempts": 0
+      "attempts": 1,
+      "attempt_log": [
+        "attempt 1: independent-reviewer (Opus) CHANGES_REQUESTED at df26acd: lane.linesFen not tied to a search/epoch (invalidate() does not clear it; finally clears by FEN), so preemptLines can cancel the new epoch's advance/bot job after New game, or stop pre-empting after a same-FEN bot toggle/branch (feedback then waits for a full top-3 search, breaking AC5); stale-rule tests set rejectOnCancel=false and hid it",
+        "fix (a74dfce, Opus): per-search LinesSearch token, invalidate() drops it, pre-emption only for current-epoch search via Engine.cancelRequest; real-cancel tests per stale case. Re-review APPROVE."
+      ],
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a74dfce8587c8ccc9062f46456439ab808febd65",
+        "notes": "independent-reviewer (Opus) re-review after attempt 1: race fixed, no new race (cancelRequest vs cancel(), old-epoch finally, retry/linesFailed, notify ordering checked); all 8 criteria met (AC6-8 on lead evidence). Reviewer static-only (Bash refused); lead ran the numstat test-weakening check and confirmed the ARCHITECTURE entry. Non-blocking follow-ups for T-224: session header comment and D44 still say cancel() not cancelRequest; script-mode playBot sets scriptFinished without kick(); engine test for cancelling running job with another queued. PR #51 (comment posted)."
+      },
+      "evidence": "At a74dfce. AC1: TOP_LINES_BUDGET={depth:16,nodes:1_500_000} exported in src/coach/session.ts, MultiPV 3, Clear Hash before each analysis; D44 in docs/DECISIONS.md; diff shows ANALYSIS_BUDGET (depth 18 movetime 1500) and BOT_BUDGET unchanged, budgets pinned by session.topLines.test.ts. AC2/AC3/AC4/AC5: vitest src/coach/session.topLines.test.ts (25 tests: cache no-new-search, stale per view change/branch/undo/new game/bot toggle with real cancel semantics, scheduling/pre-emption, no search on bot's turn, both sides in manual), src/coach/topLines.test.ts (labels +0.4/-1.2/M5/-M3, dim >50 cp, SAN pv), src/engine/topLines.test.ts (incl. cancelRequest); ARCHITECTURE.md T-222 entry + session header. AC6: npm run test:stability top-3 determinism 12/12 positions SAME across 3 runs at d16 (e.g. start e4 +0.28, Nf3 +0.20, d4 +0.20; Vienna 3.f4 d5 -0.19, d6 +0.42, exf4 +0.52; Scholar threat Qxf7# M1). AC7: TOPLINES-LABELS engine level 14/14 analyses SAME and session labels off/on identical (14/14 moves played during a running top-3 search); e2e/out-of-book-latency.spec.ts 'top-3 search running' variant passes feedback < 2 s and bot reply < 3 s assertions (original assertions kept). AC8: scripts/verify.sh OK (709 tests); npm run test:e2e 98 passed / 7 skipped (opt-in suites + untracked probe); npm run test:stability 3 passed (15/15 labels SAME, 9 near threshold). Test weakening check: git diff --numstat origin/main...a74dfce shows existing test files only gain lines (latency spec refactored into playAndMeasure, assertions kept)."
     },
     {
       "id": "T-223",

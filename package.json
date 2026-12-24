@@ -12,7 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:stability": "STABILITY=1 playwright test e2e/stability.spec.ts --reporter=list",
+    "test:stability": "STABILITY=1 playwright test e2e/stability.spec.ts e2e/top-lines-stability.spec.ts --reporter=list",
     "record:uci": "RECORD_UCI=1 playwright test e2e/record-uci.spec.ts",
     "check:citations": "node scripts/check-citations.ts",
     "explorer:snapshot": "cd data/raw/explorer && python3 fetch_snapshot.py",

@@ -61,14 +61,52 @@ interface Times {
 
 test('real engine, out of book: bot reply < 3 s and feedback < 2 s when the user moves at once', async ({ page }) => {
   test.setTimeout(120_000)
+  await playAndMeasure(page, false)
+})
+
+/*
+ * T-222: the same with the top-3 search active (the app always runs it). Here
+ * each user move is played only once the top-3 search of the position is
+ * running (hidden test-only probe `top-lines-probe`, data-state
+ * "searching"), so the move has to pre-empt it: the worst case for the
+ * feedback. The start position's lines are awaited until ready first, which
+ * shows the search completes in the app.
+ */
+test('real engine, out of book, top-3 search running: bot reply < 3 s and feedback < 2 s', async ({ page }) => {
+  test.setTimeout(180_000)
   await page.goto('/')
+  const probe = page.getByTestId('top-lines-probe')
+  await expect(probe).toHaveAttribute('data-state', 'ready', { timeout: 20_000 })
+  const lines = (await probe.getAttribute('data-lines')) ?? ''
+  console.log(`LATENCY-TOP3 start position lines: ${lines}`)
+  expect(lines.split(' ').filter(Boolean)).toHaveLength(3)
+  await playAndMeasure(page, true)
+})
+
+async function playAndMeasure(page: Page, duringTop3: boolean): Promise<void> {
+  if (!duringTop3) await page.goto('/')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
   const chess = new Chess()
   const results: Array<{ move: string; feedbackMs: number; replyMs: number; label: string }> = []
+  let preempted = 0
+  const tag = duringTop3 ? 'LATENCY-TOP3' : 'LATENCY'
 
   for (let i = 0; i < USER_MOVES; i++) {
     const ply = i * 2 + 1 // the user's move; the bot replies on ply + 1
     const [from, to] = i === 0 ? ['d2', 'd4'] : pickMove(chess)
+    if (duringTop3 && i > 0) {
+      // Wait until the top-3 search of this position is running (or, if it was very quick, done).
+      const fen = chess.fen()
+      await page.waitForFunction(
+        (fen) => {
+          const el = document.querySelector('[data-testid="top-lines-probe"]')
+          return !!el && el.getAttribute('data-fen') === fen && el.getAttribute('data-state') !== 'none'
+        },
+        fen,
+        { timeout: 15_000, polling: 5 },
+      )
+      if ((await page.getByTestId('top-lines-probe').getAttribute('data-state')) === 'searching') preempted++
+    }
     const san = chess.move({ from, to }).san
     await sq(page, from).click()
     // Arm the in-page timers, then complete the move with the second click.
@@ -106,18 +144,20 @@ test('real engine, out of book: bot reply < 3 s and feedback < 2 s when the user
     const replyMs = t.reply - t.click
     results.push({ move: `${Math.ceil(ply / 2)}.${san}`, feedbackMs, replyMs, label: t.label })
     console.log(
-      `LATENCY ${Math.ceil(ply / 2)}.${san} (${t.label}): feedback ${feedbackMs.toFixed(0)} ms, bot reply ${replyMs.toFixed(0)} ms (${reply})`,
+      `${tag} ${Math.ceil(ply / 2)}.${san} (${t.label}): feedback ${feedbackMs.toFixed(0)} ms, bot reply ${replyMs.toFixed(0)} ms (${reply})`,
     )
     // Move again as soon as the board accepts input.
     await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
   }
 
   const worst = (k: 'feedbackMs' | 'replyMs') => Math.max(...results.map((r) => r[k]))
-  console.log(`LATENCY worst: feedback ${worst('feedbackMs').toFixed(0)} ms, bot reply ${worst('replyMs').toFixed(0)} ms`)
+  console.log(`${tag} worst: feedback ${worst('feedbackMs').toFixed(0)} ms, bot reply ${worst('replyMs').toFixed(0)} ms`)
+  if (duringTop3) console.log(`${tag} moves played while a top-3 search was running: ${preempted}/${USER_MOVES - 1}`)
   for (const r of results) {
     expect(r.label, `${r.move} is out of book`).not.toBe('book')
     expect(r.feedbackMs, `feedback for ${r.move}`).toBeLessThan(2000)
     expect(r.replyMs, `bot reply to ${r.move}`).toBeLessThan(3000)
   }
   expect(results.filter((r) => r.label !== 'book').length).toBeGreaterThanOrEqual(3)
-})
+  if (duringTop3) expect(preempted).toBeGreaterThanOrEqual(1)
+}

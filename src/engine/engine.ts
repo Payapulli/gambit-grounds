@@ -91,8 +91,12 @@ export function fromWebWorker(worker: WorkerLike): EngineWorker {
  *   depth-limited search. If the cap stops the search before depth D, the
  *   Analysis carries `targetDepth` (see below) and `depth` is the depth that
  *   was actually used.
+ * - `nodes` (T-222) adds a node limit: `go depth D nodes N [movetime T]`.
+ *   Without `maxTimeMs` such a search is deterministic (same position, same
+ *   result) because both limits count work, not time; used by the top-3
+ *   lines search (TOP_LINES_BUDGET in src/coach/session.ts).
  */
-export type Budget = { movetimeMs: number } | { depth: number; maxTimeMs?: number }
+export type Budget = { movetimeMs: number } | { depth: number; maxTimeMs?: number; nodes?: number }
 
 export interface EngineMove {
   uci: string
@@ -139,6 +143,33 @@ export interface Analysis {
    * The other fields always describe the best line (multipv 1).
    */
   topMoves?: string[] | null
+  /**
+   * Only for an analysis requested with `multiPv` > 1 (T-222): the engine's
+   * top lines, best first, all from one completed iteration (see
+   * `topLinesFrom`). null when no iteration was complete or the engine has
+   * no MultiPV option.
+   */
+  topLines?: TopLines | null
+}
+
+/** One line of a MultiPV search (T-222). */
+export interface EngineLine {
+  /** The line's first move. */
+  move: EngineMove
+  /** Score as the engine reports it: from the side to move's point of view. */
+  scoreStm: Score
+  /** The same score from White's point of view. */
+  score: Score
+  /** The line in SAN from the analysed position (stops at the first illegal move). */
+  pv: string[]
+}
+
+/** The top lines of one MultiPV iteration (T-222). */
+export interface TopLines {
+  /** Depth of the iteration every line comes from. */
+  depth: number
+  /** Best first (the engine's multipv order), distinct first moves. */
+  lines: EngineLine[]
 }
 
 /** Extra settings for one analysis. */
@@ -203,7 +234,8 @@ const DEFAULT_ENGINE_OPTIONS: Required<EngineOptions> = {
 /** The `go` command for a budget. */
 export function goCommand(b: Budget): string {
   if ('movetimeMs' in b) return `go movetime ${b.movetimeMs}`
-  return b.maxTimeMs === undefined ? `go depth ${b.depth}` : `go depth ${b.depth} movetime ${b.maxTimeMs}`
+  const nodes = b.nodes === undefined ? '' : ` nodes ${b.nodes}`
+  return b.maxTimeMs === undefined ? `go depth ${b.depth}${nodes}` : `go depth ${b.depth}${nodes} movetime ${b.maxTimeMs}`
 }
 
 /**
@@ -287,6 +319,8 @@ export class Engine {
   private awaitingReadyOk = false
   /** The MultiPV value last sent (the engine default is 1). */
   private multiPvSent = 1
+  /** Request promise -> its job, for `cancelRequest` (T-222). */
+  private readonly jobs = new WeakMap<Promise<unknown>, Job>()
 
   constructor(factory: WorkerFactory, options: EngineOptions = {}) {
     this.opts = { ...DEFAULT_ENGINE_OPTIONS, ...options }
@@ -379,6 +413,30 @@ export class Engine {
   }
 
   /**
+   * Cancel one request (T-222): the promise returned by `analyse` or
+   * `botMove`. A queued request is rejected; the running one is stopped
+   * (`stop`, its `bestmove` is ignored) and rejected with
+   * EngineCancelledError. Any other request is left alone. Returns false
+   * when that request is already finished or unknown.
+   */
+  cancelRequest(request: Promise<unknown>): boolean {
+    const job = this.jobs.get(request)
+    if (!job) return false
+    if (this.next === job) {
+      this.next = null
+      job.reject(new EngineCancelledError())
+      return true
+    }
+    if (this.active === job && !job.cancelled) {
+      job.cancelled = true
+      this.worker.send('stop')
+      job.reject(new EngineCancelledError())
+      return true
+    }
+    return false
+  }
+
+  /**
    * Start a new game: cancel any request and send `ucinewgame` (followed by
    * `isready`, as the UCI protocol asks) once the engine is idle. Requests
    * made afterwards are sent only after the engine's `readyok`.
@@ -460,10 +518,15 @@ export class Engine {
       if (err) return Promise.reject(err)
     }
     this.cancel()
-    return new Promise((resolve, reject) => {
-      this.next = { ...spec, multiPv: spec.multiPv ?? 1, cancelled: false, infos: [], lines: [], resolve, reject }
-      this.pump()
+    const made: { job?: Job } = {}
+    const promise = new Promise<Analysis | BotMove>((resolve, reject) => {
+      made.job = { ...spec, multiPv: spec.multiPv ?? 1, cancelled: false, infos: [], lines: [], resolve, reject }
     })
+    const job = made.job as Job // the executor runs synchronously
+    this.jobs.set(promise, job)
+    this.next = job
+    this.pump()
+    return promise
   }
 
   /** Start the queued job if the engine is idle and initialised. */
@@ -604,7 +667,11 @@ export class Engine {
     // so the shallower-search rule in src/coach/feedback.ts applies to it.
     const b = job.budget
     if (bestMove && 'depth' in b && result.depth < b.depth) result.targetDepth = b.depth
-    if (job.multiPv > 1) result.topMoves = this.optionNames.has('MultiPV') ? topMovesFrom(job.lines, job.fen, job.multiPv) : null
+    if (job.multiPv > 1) {
+      const hasMultiPv = this.optionNames.has('MultiPV')
+      result.topMoves = hasMultiPv ? topMovesFrom(job.lines, job.fen, job.multiPv) : null
+      result.topLines = hasMultiPv ? topLinesFrom(job.lines, job.fen, job.multiPv, stoppedEarly(job)) : null
+    }
     job.resolve(result)
   }
 }
@@ -630,6 +697,75 @@ export function topMovesFrom(lines: readonly InfoLine[], fen: string, multiPv: n
       sans.push(san)
     }
     if (sans.length === want) return sans
+  }
+  return null
+}
+
+/**
+ * Whether a depth-limited MultiPV search ended before its depth (T-222): the
+ * deepest reported depth is below the requested one, or the node limit was
+ * reached (Stockfish stops once its node count reaches the limit, so the
+ * last reported count is at least the limit).
+ */
+function stoppedEarly(job: Job): boolean {
+  const b = job.budget
+  if (!('depth' in b)) return true
+  let depth = 0
+  let nodes = 0
+  for (const l of job.lines) {
+    depth = Math.max(depth, l.depth ?? 0)
+    nodes = Math.max(nodes, l.nodes ?? 0)
+  }
+  return depth < b.depth || (b.nodes !== undefined && nodes >= b.nodes)
+}
+
+/**
+ * The top lines of a MultiPV search (T-222), all from one completed
+ * iteration: the deepest depth D at which every line 1..min(multiPv, legal
+ * moves) has an exact score and a legal first move, using only info lines
+ * that arrived before any line of a greater depth. (When a node limit stops
+ * Stockfish inside an iteration it prints all lines once more, the ones not
+ * yet searched with the previous depth and score; those late lines are
+ * skipped, so lines of different iterations are never mixed.) For each line
+ * the last exact report of that iteration is used. Lines whose first moves
+ * repeat make the iteration unusable. null when no iteration is complete.
+ *
+ * `interrupted`: the search was stopped by a limit other than its depth
+ * (e.g. the node limit). The deepest iteration is then dropped as a whole:
+ * Stockfish's final report for a stopped iteration can give lines that were
+ * only partly searched the current depth, so it is not a complete iteration.
+ */
+export function topLinesFrom(lines: readonly InfoLine[], fen: string, multiPv: number, interrupted = false): TopLines | null {
+  const want = Math.min(multiPv, new Chess(fen).moves().length)
+  if (want === 0) return null
+  const stm = sideToMove(fen)
+  // Per depth: the last exact line per multipv index, in-iteration lines only.
+  const byDepth = new Map<number, Map<number, InfoLine>>()
+  let maxDepth = 0
+  for (const l of lines) {
+    const d = l.depth ?? 0
+    if (d < maxDepth) continue // a late report of an earlier iteration
+    maxDepth = d
+    if (l.bound !== 'exact' || l.score === undefined || l.pv.length === 0) continue
+    let m = byDepth.get(d)
+    if (!m) byDepth.set(d, (m = new Map()))
+    m.set(l.multipv ?? 1, l)
+  }
+  if (interrupted) byDepth.delete(maxDepth)
+  const depths = [...byDepth.keys()].sort((a, b) => b - a)
+  for (const d of depths) {
+    const byIndex = byDepth.get(d)!
+    const out: EngineLine[] = []
+    const seen = new Set<string>()
+    for (let k = 1; k <= want; k++) {
+      const l = byIndex.get(k)
+      if (!l || l.score === undefined) break
+      const pv = uciLineToSan(fen, l.pv)
+      if (pv.length === 0 || seen.has(l.pv[0])) break
+      seen.add(l.pv[0])
+      out.push({ move: { uci: l.pv[0], san: pv[0] }, scoreStm: l.score, score: toWhitePov(l.score, stm), pv })
+    }
+    if (out.length === want) return { depth: d, lines: out }
   }
   return null
 }

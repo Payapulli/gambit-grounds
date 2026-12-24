@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
-import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState } from '../coach/session'
+import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackState, type TopLinesState } from '../coach/session'
+import type { TopLinesResult } from '../coach/topLines'
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
 import type { EcoNames } from '../openings/eco'
@@ -64,6 +65,9 @@ function createSession(): GameSession {
     bookReplyDelayMs: BOOK_REPLY_DELAY_MS,
     mode: parseBotMode(search),
     botReplies: typeof window === 'undefined' ? true : readBotRepliesPref(),
+    // Top-3 engine lines (T-222): searched on the analysis engine after
+    // feedback and advance analysis, stopped as soon as those need it.
+    topLines: true,
   })
 }
 
@@ -531,8 +535,19 @@ export function GamePage() {
           </div>
         )}
       </aside>
+      <TopLinesProbe fen={game.fen()} state={session.topLinesState(game.fen())} result={session.topLinesFor(game.fen())} />
     </div>
   )
+}
+
+/**
+ * Test-only, hidden (T-222): the top-3 search state of the shown position as
+ * data attributes, for the e2e tests. Nothing is visible; T-224 builds the
+ * lines box.
+ */
+function TopLinesProbe({ fen, state, result }: { fen: string; state: TopLinesState; result: TopLinesResult | null }) {
+  const lines = result ? result.lines.map((l) => `${l.uci}:${'cp' in l.score ? `cp${l.score.cp}` : `mate${l.score.mate}`}`).join(' ') : ''
+  return <div hidden aria-hidden="true" data-testid="top-lines-probe" data-fen={fen} data-state={state} data-lines={lines} />
 }
 
 function SourceList({ sources, testId }: { sources: readonly Source[]; testId: string }) {
