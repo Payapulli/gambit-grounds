@@ -443,8 +443,9 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Data import plumbing from a CC0 dataset with a deterministic generator.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-204-eco-names-v2",
+      "pr": 33,
       "acceptance": [
         "All volumes a.tsv..e.tsv of lichess-org/chess-openings are imported into versioned repo data with a source block: repo URL, commit sha (from the GitHub API), retrieval date, CC0-1.0 licence",
         "An npm script regenerates the data deterministically from the raw TSVs (re-running gives a byte-identical file); the imported row count equals the source row count (recorded as evidence)",
@@ -453,9 +454,21 @@
         "Bundle size impact recorded in evidence; if the data adds more than 300 KB gzipped to the initial bundle it is loaded lazily",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "Source: data/raw/lichess-chess-openings/a.tsv..e.tsv + SOURCE.txt (lichess-org/chess-openings commit 48a8c0e733facfdc9a3723fe882e51ec28014074, CC0, fetched 2026-12-24); generated source block in src/openings/eco-data.ts:103-111 (repo URL, commit, retrieved date, CC0-1.0, volumes), asserted by eco.test.ts:32-41. The sha was supplied by the lead with the TSVs (gh api from the TPM is refused, so not re-checked against the API in this pass).",
+        "Row count: TSV lines 824+782+1251+645+368 = 3870 minus 5 headers = 3865 rows; data/openings/eco-names.json has 3865 rows (eco.test.ts:44 asserts 3865 and compares row by row with the TSVs; generator calls assertRowsEqualSource).",
+        "Determinism: `npm run data:eco` (scripts/generate-eco.ts); eco.test.ts 'byte-identical regeneration' passes; every row key checked against an independent replay with the rules module.",
+        "Lookup: 10 cited real positions across volumes A-E plus transposition and move-counter tests in src/openings/eco.test.ts:79-126,154-198 (23 tests pass).",
+        "UI: e2e game-loop.spec.ts:69 '1.d4 Nf6 2.c4 g6' shows 'Opening (Lichess dataset): Indian Defense: West Indian Defense (E60)' (e.tsv line 248); Vienna positions show no dataset line (deterministic wait on data-eco=ready).",
+        "Bundle (npm run build at a3c78c1): initial index chunk 250.25 kB / 80.09 kB gzip; eco data in a lazy chunk eco-*.js 807.39 kB / 99.73 kB gzip, loaded by dynamic import only (GamePage.tsx:421).",
+        "scripts/verify.sh at a3c78c1: verify OK, 518 tests passed (29 files locally, incl. one untracked scratch probe not in the branch). npm run test:e2e at a3c78c1: 53 passed, 4 skipped."
+      ],
+      "attempts": 2,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a3c78c1d21b2c5b36ba0822b3266498b16dce6fd",
+        "notes": "independent-reviewer (Sonnet), second review. All six criteria met on code; relied on the lead's verify/e2e runs because its Bash was denied. waitForTimeout follow-up fixed. Non-blocking: data/raw/explorer/fetch.out (empty) and fetch_snapshot.py are out of scope (belong to T-205); agents cannot git rm, so the lead should remove them or T-205 adopts them. Previous review at 2a68a69: CHANGES_REQUESTED (permission wall, no code defects)."
+      }
     },
     {
       "id": "T-205",
@@ -553,7 +566,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI layout over the T-207 data model; glossary is data under existing source rules.",
-      "status": "todo",
+      "status": "blocked",
+      "blocked_reason": "Glossary criterion needs verbatim, permalinked sources fetched from the web (M2 source rules + check:citations); network access (curl/gh api) is refused for the TPM, and definitions cannot be invented. Layout part is unblocked once network works, or the owner may split the glossary into its own task.",
       "branch": null,
       "acceptance": [
         "The card shows (a) badge + move, (b) one plain-language reason sentence, (c) an 'Idea' line slot hidden when empty, (d) for Inaccuracy or worse at most one better alternative with a line of at most 3 moves, (e) a collapsed 'Engine details' section holding any long engine line (e2e for a Good move and an Inaccuracy)",
