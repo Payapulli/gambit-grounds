@@ -553,8 +553,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI layout over the T-207 data model; glossary is data under existing source rules.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-208-feedback-card-v2",
       "acceptance": [
         "The card shows (a) badge + move, (b) one plain-language reason sentence, (c) an 'Idea' line slot hidden when empty, (d) for Inaccuracy or worse at most one better alternative with a line of at most 3 moves, (e) a collapsed 'Engine details' section holding any long engine line (e2e for a Good move and an Inaccuracy)",
         "Engine details toggle is keyboard accessible with aria-expanded (e2e)",
@@ -562,9 +562,19 @@
         "Screenshot docs/screenshots/m2-feedback-card.png",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK at f8eed5c: 530 unit tests passed",
+        "npm run test:e2e: 55 passed, 4 skipped (pre-existing skips) at f8eed5c",
+        "npm run check:citations: 5/5 glossary quotes PASS against local Wikipedia snapshot (oldid 1391668782)",
+        "e2e/feedback-card.spec.ts: Good and Inaccuracy cards, one-sentence reason, aria-expanded keyboard toggle, glossary tooltip; screenshot docs/screenshots/m2-feedback-card.png",
+        "PR #34"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f8eed5cf9ee8df909ffa0e57e52d8860217422b6",
+        "notes": "Attempt 1 CHANGES_REQUESTED at e24cc13 (reason was several sentences); fixed via cardSlots/REASON_PRIORITY; re-review APPROVE. Minor: muted book line may precede the reason; open file term has no current template (unit-tested only)."
+      }
     },
     {
       "id": "T-209",
