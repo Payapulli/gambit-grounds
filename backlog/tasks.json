@@ -432,7 +432,11 @@
         "PR #30; reviewer APPROVE at 79c8603 (built bundle inspected: gate compiled in)"
       ],
       "attempts": 1,
-      "review": {"verdict": "APPROVE", "sha": "79c8603443627cb9ce9b90b89c362dd6be816fc2", "notes": "All 6 criteria met; non-blocking: clampElo steps from range min."}
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "79c8603443627cb9ce9b90b89c362dd6be816fc2",
+        "notes": "All 6 criteria met; non-blocking: clampElo steps from range min."
+      }
     },
     {
       "id": "T-204",
@@ -566,9 +570,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI layout over the T-207 data model; glossary is data under existing source rules.",
-      "status": "blocked",
-      "blocked_reason": "Glossary criterion needs verbatim, permalinked sources fetched from the web (M2 source rules + check:citations); network access (curl/gh api) is refused for the TPM, and definitions cannot be invented. Layout part is unblocked once network works, or the owner may split the glossary into its own task.",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-208-feedback-card-v2",
       "acceptance": [
         "The card shows (a) badge + move, (b) one plain-language reason sentence, (c) an 'Idea' line slot hidden when empty, (d) for Inaccuracy or worse at most one better alternative with a line of at most 3 moves, (e) a collapsed 'Engine details' section holding any long engine line (e2e for a Good move and an Inaccuracy)",
         "Engine details toggle is keyboard accessible with aria-expanded (e2e)",
@@ -576,9 +579,19 @@
         "Screenshot docs/screenshots/m2-feedback-card.png",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK at f8eed5c: 530 unit tests passed",
+        "npm run test:e2e: 55 passed, 4 skipped (pre-existing skips) at f8eed5c",
+        "npm run check:citations: 5/5 glossary quotes PASS against local Wikipedia snapshot (oldid 1391668782)",
+        "e2e/feedback-card.spec.ts: Good and Inaccuracy cards, one-sentence reason, aria-expanded keyboard toggle, glossary tooltip; screenshot docs/screenshots/m2-feedback-card.png",
+        "PR #34"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f8eed5cf9ee8df909ffa0e57e52d8860217422b6",
+        "notes": "Attempt 1 CHANGES_REQUESTED at e24cc13 (reason was several sentences); fixed via cardSlots/REASON_PRIORITY; re-review APPROVE. Minor: muted book line may precede the reason; open file term has no current template (unit-tested only)."
+      }
     },
     {
       "id": "T-209",
@@ -622,8 +635,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opening-theory content under strict anti-fabrication rules; tricky to source correctly.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-210-vienna-ideas-v2",
       "acceptance": [
         "data/ideas/vienna.json has at least 6 ideas covering both colours, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
         "`npm run check:citations` passes for every Vienna citation (output recorded as evidence); the reviewer fetches at least 2 citations itself and records the quote it saw",
@@ -633,9 +646,20 @@
         "An idea has an off-plan list only when a source marked supports offPlan backs it",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "check:citations: 25 quote(s), 25 PASS, 0 FAIL (20 Vienna, 5 glossary), against local snapshot data/raw/sources/Vienna_Game.txt oldid=1391574984",
+        "ideas:sanity (Stockfish depth 18, max 50 cp): 13 move(s), 13 PASS, 0 FAIL; negative control rejected (905 cp). Largest loss: vienna-gambit-nc6-f4 47 cp",
+        "scripts/verify.sh: verify OK, 536 tests passed at 1e1ca56",
+        "8 ideas (5 White, 3 Black), 7 line notes; only vienna-falkbeer-d5 has offPlan (exf4), backed by a supports:offPlan quote",
+        "Reviewer fetched live permalink and saw verbatim: 'White then often launches an attack on the kingside, most often playing 10.h4 (or a later h4).' and 'Black often attempts to counterattack on the queenside, frequently playing ...Qa5 at some point.'",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/35"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "1e1ca56203d7045bdcb43a99bd21eac5b99fc687",
+        "notes": "Opus re-review after one CHANGES_REQUESTED (detectors too broad, fixed in 1e1ca56). Non-blocking: Mieses card may show in Paulsen line (no piece-absent condition); gambit/delayed-f4 still fire after move 3 in some orders; Vienna Gambit idea 3 cp inside limit; T-212 must soften absolute exf4 wording."
+      }
     },
     {
       "id": "T-211",
@@ -648,8 +672,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opening-theory content under strict anti-fabrication rules; the owner's flagship example (kingside attack idea).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-211-kid-ideas",
       "acceptance": [
         "data/ideas/kings-indian.json has at least 6 ideas covering both colours and the common structures, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
         "If an allowed source supports it, an idea covers Black's kingside attacking plan in the structure where the source says it applies (wording and moves from the source, not from the brief)",
@@ -660,9 +684,19 @@
         "An idea has an off-plan list only when a source marked supports offPlan backs it",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/verify.sh: verify OK, 538 tests passed (2026-12-24, sha 1068e14)",
+        "npm run check:citations: 60 quote(s), 60 PASS, 0 FAIL",
+        "npm run ideas:sanity: 2 e2e passed (real engine + negative control); 25/25 targets PASS earlier in pass",
+        "PR https://github.com/Payapulli/gambit-grounds/pull/36",
+        "independent-reviewer (Opus) APPROVE at 1068e14; fetched 7 citations from Wikipedia oldid pages and confirmed quotes"
+      ],
       "attempts": 0,
-      "review": null
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "1068e146ca33df90a4c3100647e1287ea44fc6cf",
+        "notes": "All 8 criteria met. Low-severity follow-ups: kid-samisch-black-breaks lists only c5 on-plan (e5 would be Neutral in T-212); Mar del Plata Black detector also fires after 9.b4/9.Nd2 but sanity covers only 9.Ne1/10.Nd3."
+      }
     },
     {
       "id": "T-212",
@@ -677,8 +711,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Weakness/idea modelling: the riskiest output in M2 (off-plan claims) combining ideas, detectors and engine data.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-212-plan-tag",
       "acceptance": [
         "Each user move in a covered opening gets a plan tag On plan / Neutral / Against the plan from the matching ideas, independent of the engine label; the sentence uses the idea text with provenance (idea id + source)",
         "Safety rule: 'against the plan', 'slow' or similar wording only when the played move is outside the engine top 3 AND more than 30 cp below the best; otherwise soft wording ('another common idea here is ...'); unit tests at 29/30/31 cp and on top-3 membership",
@@ -688,9 +722,19 @@
         "The idea sentence appears in the feedback card's Idea slot (e2e)",
         "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK at 8ea95b4: 31 files, 571 tests passed (TPM run)",
+        "npm run test:e2e: 57 passed, 4 skipped incl. e2e/plan-tag.spec.ts (builder run)",
+        "npm run ideas:sanity 25/25 with real Stockfish depth 18 (builder run)",
+        "Unit: plan.test.ts safety rule at 29/30/31 cp and top-3 membership; Good+Against, Inaccuracy+On plan; golden KID/Vienna; negative no-tag",
+        "PR #37"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "8ea95b44f0210d1a5f8d4a33fe16a5683f2b9c73",
+        "notes": "Opus review: all criteria met; Vienna exf4 note within cited quote. Minor: 'Against the plan: Against 3.f4...' wording clumsy; against/soft notes lack real-engine e2e/screenshot (T-214)."
+      }
     },
     {
       "id": "T-213",

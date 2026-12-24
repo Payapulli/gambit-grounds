@@ -147,8 +147,31 @@ export function isFetchAllowed(url: string): boolean {
   return /^([a-z-]+\.)?(m\.)?wikipedia\.org$/.test(h) || h === 'lichess.org' || h === 'www.lichess.org' || h === 'chess.com' || h === 'www.chess.com'
 }
 
-/** Check every citation; each URL is fetched once. */
-export async function checkCitations(citations: Citation[], fetcher: Fetcher): Promise<CitationResult[]> {
+/**
+ * A saved plain-text copy of a Wikipedia revision (data/raw/sources, indexed
+ * by wikipedia-index.json). A citation whose url equals `permalink` is
+ * checked against `text` offline instead of being fetched: an `oldid` page is
+ * immutable, so the saved copy is the same text, and the check is
+ * deterministic.
+ */
+export interface LocalSnapshot {
+  permalink: string
+  text: string
+}
+
+/** True when the normalised quote occurs in the normalised snapshot text. */
+export function snapshotContainsQuote(text: string, quote: string): boolean {
+  const q = normalise(quote)
+  return q.length > 0 && normalise(text).includes(q)
+}
+
+/** Check every citation; each URL is fetched once (unless a local snapshot has its permalink). */
+export async function checkCitations(
+  citations: Citation[],
+  fetcher: Fetcher,
+  snapshots: readonly LocalSnapshot[] = [],
+): Promise<CitationResult[]> {
+  const local = new Map(snapshots.map((s) => [s.permalink, s.text]))
   const pages = new Map<string, Promise<FetchResult | Error>>()
   const get = (url: string) => {
     let p = pages.get(url)
@@ -160,6 +183,16 @@ export async function checkCitations(citations: Citation[], fetcher: Fetcher): P
   }
   const out: CitationResult[] = []
   for (const c of citations) {
+    const saved = local.get(c.url)
+    if (saved !== undefined) {
+      const ok = snapshotContainsQuote(saved, c.quote)
+      out.push({
+        citation: c,
+        pass: ok,
+        reason: ok ? 'quote found in local snapshot (offline)' : 'quote not found in local snapshot',
+      })
+      continue
+    }
     if (!isFetchAllowed(c.url)) {
       out.push({ citation: c, pass: false, reason: 'URL not on an allowed https host; not fetched' })
       continue

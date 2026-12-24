@@ -12,7 +12,10 @@
  * 1. Feedback for every user move that has none yet: book lookup; for a move
  *    that stays in book the feedback comes from the book data alone,
  *    otherwise the positions before and after the move are analysed and
- *    passed to moveFeedback (src/coach/feedback.ts).
+ *    passed to moveFeedback (src/coach/feedback.ts). Only for an off-plan
+ *    move more than 30 cp below the best move (feedback.ts `needsTopMoves`)
+ *    one more search runs: a MultiPV search of the position before the move,
+ *    for the plan tag's top-3 safety rule (T-212, src/coach/plan.ts).
  * 2. If the game is at its latest position, not over, and it is the bot's
  *    turn: the bot moves. In a book position it plays a book move; otherwise
  *    the engine at the chosen ELO. (Test mode: a scripted list, see
@@ -41,16 +44,18 @@
  * user's colour.
  */
 import { Game, type Color, type MoveInput, type MoveRecord, type PromotionPiece } from '../chess/game'
-import { isCancelled, isEngineFailure, type Analysis, type BotMove, type Budget } from '../engine/engine'
+import { isCancelled, isEngineFailure, type Analysis, type AnalyseOptions, type BotMove, type Budget } from '../engine/engine'
 import { clampElo, DEFAULT_BOT_ELO, FALLBACK_ELO_RANGE, resolveEloRange, type EloRange } from '../engine/strength'
 import { viennaBook, type OpeningBook } from '../openings/book'
 import { bookInfoFromReport, type BookInfo } from './classify'
-import { bookFeedback, moveFeedback, openingLabel, type MoveFeedback } from './feedback'
+import { bookFeedback, moveFeedback, needsTopMoves, openingLabel, type FeedbackInput, type MoveFeedback } from './feedback'
+import { OFF_PLAN_TOP_N } from './plan'
 import type { BotMode } from './testMode'
 
 /** The engine operations the session needs (src/engine/engine.ts `Engine`). */
 export interface CoachEngine {
-  analyse(fen: string, budget?: Budget): Promise<Analysis>
+  /** `options.multiPv` is only used for the plan tag's top-3 check (fakes may ignore it). */
+  analyse(fen: string, budget?: Budget, options?: AnalyseOptions): Promise<Analysis>
   botMove(fen: string, elo: number, budget?: Budget): Promise<BotMove>
   cancel(): void
   newGame(): void
@@ -190,6 +195,8 @@ export class GameSession {
   private feedback = new Map<string, MoveFeedback>()
   /** Analyses by FEN. Only results are cached; a failed (null) analysis is not. */
   private analyses = new Map<string, Analysis>()
+  /** Engine top moves by FEN (plan tag safety rule, T-212). Only complete results are cached. */
+  private topMovesCache = new Map<string, readonly string[]>()
   /** Positions whose advance analysis failed: not analysed in advance again (feedback still retries them). */
   private advanceFailed = new Set<string>()
   private epoch = 0
@@ -448,6 +455,7 @@ export class GameSession {
     this.color = color
     this.feedback.clear()
     this.analyses.clear()
+    this.topMovesCache.clear()
     this.advanceFailed.clear()
     this.scriptFinished = false
     const hadError = this.error !== null
@@ -677,6 +685,28 @@ export class GameSession {
     return a
   }
 
+  /**
+   * The engine's top OFF_PLAN_TOP_N moves in `fen` (a MultiPV search with the
+   * analysis budget), cached by FEN like `analysis`; null when the engine gave
+   * no complete set of lines (the plan tag then uses soft wording).
+   */
+  private async topMoves(epoch: number, lane: Lane, fen: string): Promise<readonly string[] | null> {
+    const cached = this.topMovesCache.get(fen)
+    if (cached) return cached
+    let a: Analysis
+    try {
+      a = await this.guarded(epoch, this.getEngine(lane).analyse(fen, this.analysisBudget, { multiPv: OFF_PLAN_TOP_N }))
+    } catch (e) {
+      if (e instanceof StaleError || isCancelled(e) || isEngineFailure(e)) throw e
+      this.engineOk(lane)
+      return null
+    }
+    this.engineOk(lane)
+    const top = a.topMoves ?? null
+    if (top) this.topMovesCache.set(fen, top)
+    return top
+  }
+
   private bookInfo(m: MoveRecord): BookInfo {
     const report = this.book.reportMove(m.before, { from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined })
     return bookInfoFromReport(report) ?? { status: 'no-book-data', name: null, bookMoves: [] }
@@ -690,7 +720,11 @@ export class GameSession {
     } else {
       const before = await this.analysis(epoch, lane, m.before)
       const after = await this.analysis(epoch, lane, m.after)
-      fb = moveFeedback({ fenBefore: m.before, playedSan: m.san, move: m.san, book: info, before, after, previous })
+      const input: FeedbackInput = { fenBefore: m.before, playedSan: m.san, move: m.san, book: info, before, after, previous }
+      // Plan tag safety rule (T-212): the engine's top moves are needed only
+      // for an off-plan move that is more than 30 cp below the best move.
+      if (needsTopMoves(input)) input.topMoves = await this.topMoves(epoch, lane, m.before)
+      fb = moveFeedback(input)
     }
     if (epoch !== this.epoch) throw new StaleError()
     this.feedback.set(moveKey(ply, m), fb)

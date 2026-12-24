@@ -114,6 +114,23 @@ describe('checkCitations with an injected fetcher (no network)', () => {
   })
 })
 
+describe('checkCitations with local snapshots (offline)', () => {
+  const snap = { permalink: URL_A, text: 'Intro.\nA pawn move that   attacks an enemy pawn.\nEnd.' }
+  it('checks a quote against the snapshot when the permalink matches, without fetching', async () => {
+    const f = fakeFetcher({})
+    const r = await checkCitations([cite(URL_A, 'A pawn move that attacks an enemy pawn.'), cite(URL_A, 'not in snapshot')], f, [snap])
+    expect(r.map((x) => x.pass)).toEqual([true, false])
+    expect(r[0].reason).toContain('local snapshot')
+    expect(f.calls).toEqual([])
+  })
+  it('falls back to the network fetch for permalinks without a snapshot', async () => {
+    const f = fakeFetcher({ [URL_B]: { status: 200, body: PAGE } })
+    const r = await checkCitations([cite(URL_B, 'an inline tag')], f, [snap])
+    expect(r[0].pass).toBe(true)
+    expect(f.calls).toEqual([URL_B])
+  })
+})
+
 describe('isFetchAllowed', () => {
   it('allows only https on the allowed hosts', () => {
     expect(isFetchAllowed(URL_A)).toBe(true)

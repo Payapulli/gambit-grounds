@@ -28,6 +28,8 @@ export type ProvenanceKind = 'board-fact' | 'detector' | 'idea' | 'engine' | 'ex
 export interface Provenance {
   kind: ProvenanceKind
   ref: string
+  /** For `idea` provenance: the URL of the cited source the sentence rests on. */
+  source?: string
 }
 
 /** A piece on a square, as used by several templates. */
@@ -113,7 +115,25 @@ const TEMPLATES = {
   'engine.no-tactic': () => 'Reason for the lower evaluation not determined.',
   'engine.details': (i: { line: readonly string[] }) => `Engine line: ${i.line.join(' ')}.`,
   'status.not-evaluated': () => 'Not evaluated: the engine returned no usable score for this move.',
+
+  // ---- plan tag (sourced ideas layer, src/coach/plan.ts) --------------------
+  // `plan` and `note` are the cited idea text from data/ideas, verbatim; the
+  // fixed words here only say how the played move relates to that text.
+  'plan.on': (i: { plan: string }) => `On plan: ${i.plan}`,
+  /** Soft wording: used for a neutral move and for an off-plan move that fails the safety rule. */
+  'plan.neutral': (i: { side: 'white' | 'black'; moves: readonly string[]; plan: string }) =>
+    i.moves.length > 0
+      ? `Another common idea here is ${orList(i.moves.map((m) => (i.side === 'black' ? `...${m}` : m)))}: ${i.plan}`
+      : `Another common idea here: ${i.plan}`,
+  /** Strong wording: only when the off-plan safety rule holds (plan.ts `offPlanSafetyRule`). */
+  'plan.against': (i: { plan: string; note: string | null }) => `Against the plan: ${i.plan}${i.note ? ` ${i.note}` : ''}`,
 } as const
+
+/** "a", "a or b", "a, b or c". */
+function orList(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`
+}
 
 export type TemplateId = keyof typeof TEMPLATES
 export type TemplateInputs<K extends TemplateId> = Parameters<(typeof TEMPLATES)[K]> extends [infer I] ? I : Record<string, never>

@@ -126,6 +126,33 @@ const halfOpenFile: Detector = {
   },
 }
 
+const sideToMove: Detector = {
+  id: 'side-to-move',
+  description: 'It is `color` to move.',
+  checkParams: (p) => [...checkKeys(p, ['color']), ...checkColor(p)],
+  test: (board, p) => board.turn() === colorOf(p.color),
+}
+
+const PIECE_TYPES = ['p', 'n', 'b', 'r', 'q', 'k'] as const
+
+const pieceOn: Detector = {
+  id: 'piece-on',
+  description: 'Every square in `squares` (non-empty) holds a piece of type `piece` (p, n, b, r, q, k) of `color`.',
+  checkParams: (p) => {
+    const errs = [...checkKeys(p, ['color', 'piece', 'squares']), ...checkColor(p), ...checkSquares(p, 'squares')]
+    if (typeof p.piece !== 'string' || !(PIECE_TYPES as readonly string[]).includes(p.piece)) errs.push('param "piece" must be one of p, n, b, r, q, k')
+    if (!Array.isArray(p.squares) || p.squares.length === 0) errs.push('param "squares" must list at least one square')
+    return errs
+  },
+  test: (board, p) => {
+    const c = colorOf(p.color)
+    return (p.squares as string[]).every((s) => {
+      const piece = board.get(s as Square)
+      return piece !== undefined && piece !== null && piece.type === p.piece && piece.color === c
+    })
+  },
+}
+
 const allOf: Detector = {
   id: 'all-of',
   description: 'Every detector in `detectors` (a non-empty list of { id, params }) fires.',
@@ -141,7 +168,7 @@ const allOf: Detector = {
 }
 
 export const DETECTORS: Readonly<Record<string, Detector>> = Object.freeze(
-  Object.fromEntries([castled, canCastle, pawnStructure, halfOpenFile, allOf].map((d) => [d.id, d])),
+  Object.fromEntries([castled, canCastle, pawnStructure, halfOpenFile, sideToMove, pieceOn, allOf].map((d) => [d.id, d])),
 )
 
 export function isKnownDetector(id: unknown): boolean {

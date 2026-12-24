@@ -1,0 +1,686 @@
+{
+  "schemaVersion": 1,
+  "opening": "King's Indian Defence",
+  "ideas": [
+    {
+      "id": "kid-black-bg7-d6",
+      "opening": "King's Indian Defence",
+      "variation": null,
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["f8"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["f6"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["g6", "d7", "e7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4"] } }
+          ]
+        }
+      },
+      "plan": "After 1.d4 Nf6 2.c4 g6, Black intends to follow up with ...Bg7 and ...d6.",
+      "onPlan": [{ "san": "Bg7" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Black intends to follow up with 3...Bg7 and 4...d6",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 (Wikipedia 'King's Indian Defence' oldid=1386910853: defining moves, then 3.Nc3, one of White's major third moves)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
+          { "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 (Wikipedia 'King's Indian Defence' oldid=1386910853, main variations; Bg7 already played, White to move)" },
+          { "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3", "origin": "after 1.d4 Nf6 2.c4 e6 3.Nc3 (not the King's Indian: Black played 2...e6, so there is no pawn on g6)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-mar-del-plata-white-queenside",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation, Mar del Plata (7.O-O Nc6 8.d5 Ne7)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "castled", "params": { "color": "white", "wing": "king" } },
+            { "id": "castled", "params": { "color": "black", "wing": "king" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["f3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["e7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d5", "e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d6", "e5"] } }
+          ]
+        }
+      },
+      "plan": "In the Mar del Plata Variation, White typically tries to attack on the queenside by preparing the pawn break c4–c5. White has a wide variety of 9th moves, including 9.b4, 9.Ne1 and 9.Nd2.",
+      "onPlan": [{ "san": "b4" }, { "san": "Ne1" }, { "san": "Nd2" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Typically, White will try to attack on the queenside by preparing the pawn break c4–c5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Now White has a wide variety of moves, including 9.b4, 9.Ne1, and 9.Nd2, among others.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata main line)" }
+        ],
+        "negative": [
+          { "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; Black to move, knight still on c6)" },
+          { "fen": "r1bq1rk1/ppp2pbp/2np1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; centre not yet closed with d5)" },
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; White's 9th move already played)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-mar-del-plata-black-kingside",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation, Mar del Plata (7.O-O Nc6 8.d5 Ne7)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "castled", "params": { "color": "white", "wing": "king" } },
+            { "id": "castled", "params": { "color": "black", "wing": "king" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["e7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d5", "e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d6", "e5", "f7", "g6"] } }
+          ]
+        }
+      },
+      "plan": "In the Mar del Plata Variation, Black will attack on the kingside by transferring the knight from f6 to d7 and starting a kingside pawn storm with f7–f5–f4 and g6–g5.",
+      "onPlan": [{ "san": "Nd7" }, { "san": "f5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Black will attack on the kingside by transferring their knight from f6 to d7",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "starting a kingside pawn storm with f7–f5–f4 and g6–g5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "If White resolves the central pawn tension with d5, then Black follows with either ...b5 and queenside play, or ...f5 and an eventual kingside attack.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Pawn_storm&oldid=1356539509",
+          "quote": "while Black will create a pawn storm on the kingside in order to begin a mating attack.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Pawn storm\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata with 9.Ne1; knight still on f6)" },
+          { "fen": "r1bq1rk1/pppnnpbp/3p2p1/3Pp3/2P1P3/2NN4/PP2BPPP/R1BQ1RK1 b - - 4 10", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1 Nd7 10.Nd3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; knight already on d7, f-pawn still on f7)" }
+        ],
+        "negative": [
+          { "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; knight still on c6, not e7)" },
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; White to move)" },
+          { "fen": "r1bq1rk1/pppnn1bp/3p2p1/3Ppp2/2P1P3/2NN4/PP2BPPP/R1BQ1RK1 w - - 0 11", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1 Nd7 10.Nd3 f5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata; ...f5 already played)" },
+          { "fen": "rnbq1rk1/1pp2pbp/3p1np1/p2Pp1B1/2P1P3/2N2N2/PP2BPPP/R2QK2R b KQ - 1 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 a5 8.Bg5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation; White not castled, no knight on e7)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-petrosian-bg5-pin",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation, Petrosian Variation (7.d5)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "k", "squares": ["e1"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["c1"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["f6"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d5", "e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["a5", "d6", "e5"] } }
+          ]
+        }
+      },
+      "plan": "In the Petrosian Variation (7.d5), after 7...a5 White plays 8.Bg5 to pin the knight, making it harder for Black to achieve the ...f7–f5 break.",
+      "onPlan": [{ "san": "Bg5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "7.d5 is the Petrosian Variation",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "After 7...a5 White plays 8.Bg5 to pin the knight, making it harder for Black to achieve the ...f7–f5 break.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbq1rk1/1pp2pbp/3p1np1/p2Pp3/2P1P3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 a5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation, before 8.Bg5)" }
+        ],
+        "negative": [
+          { "fen": "rnbq1rk1/ppp2pbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQK2R b KQ - 0 7", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation; Black to move, ...a5 not played)" },
+          { "fen": "rnbq1rk1/1pp2pbp/3p1np1/p2Pp1B1/2P1P3/2N2N2/PP2BPPP/R2QK2R b KQ - 1 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 a5 8.Bg5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation; Bg5 already played)" },
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata, not the Petrosian; White castled, no pawn on a5)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-petrosian-na6",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation, Petrosian Variation (7.d5)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["g5"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "f6"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d5", "e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["a5", "d6", "e5"] } }
+          ]
+        }
+      },
+      "plan": "Against 8.Bg5 in the Petrosian Variation, players switched to ideas involving ...Na6, ...Qe8 and ...Bd7, making White's c4–c5 break more difficult, only then playing for kingside activity.",
+      "onPlan": [{ "san": "Na6" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "After 7...a5 White plays 8.Bg5 to pin the knight, making it harder for Black to achieve the ...f7–f5 break.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "players subsequently switched to ideas involving ...Na6, ...Qe8, and ...Bd7, making White's c4–c5 break more difficult, only then playing for kingside activity.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbq1rk1/1pp2pbp/3p1np1/p2Pp1B1/2P1P3/2N2N2/PP2BPPP/R2QK2R b KQ - 1 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 a5 8.Bg5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation)" }
+        ],
+        "negative": [
+          { "fen": "rnbq1rk1/1pp2pbp/3p1np1/p2Pp3/2P1P3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 8", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.d5 a5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Petrosian Variation; White to move, no bishop on g5)" },
+          { "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1 (Wikipedia 'King's Indian Defence' oldid=1386910853, Mar del Plata, not the Petrosian; no bishop on g5)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-samisch-white-kingside",
+      "opening": "King's Indian Defence",
+      "variation": "Sämisch Variation (5.f3)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["c1"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["g1"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["g7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4", "e4", "f3"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d6", "g6"] } }
+          ]
+        }
+      },
+      "plan": "The Sämisch Variation (5.f3) defends the e4-pawn to create a secure centre and enables White to begin an attack on the kingside with Be3, Qd2, Bh6, g2–g4 and h2–h4.",
+      "onPlan": [{ "san": "Be3" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The Sämisch Variation is 3.Nc3 Bg7 4.e4 d6 5.f3.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "This line defends the e4-pawn to create a secure centre and enables White to begin an attack kingside with Be3, Qd2, Bh6, g2–g4, and h2–h4.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQ - 1 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 O-O (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch Variation, before 6.Be3)" }
+        ],
+        "negative": [
+          { "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR b KQkq - 0 5", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch Variation; Black to move)" },
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O (Wikipedia 'King's Indian Defence' oldid=1386910853, Classical Variation, not the Sämisch; no pawn on f3)" },
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ - 2 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 O-O 6.Be3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch Variation; Be3 already played)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-samisch-black-breaks",
+      "opening": "King's Indian Defence",
+      "variation": "Sämisch Variation (5.f3)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["e3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["g7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4", "e4", "f3"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c7", "d6", "e7", "g6"] } }
+          ]
+        }
+      },
+      "plan": "In the Sämisch Variation Black has a variety of pawn breaks, such as ...e5, ...c5 and ...b5 (prepared by ...c6 and/or ...a6). The Classical Defence is 5...O-O 6.Be3 e5.",
+      "onPlan": [{ "san": "c5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Black has a variety of pawn breaks, such as ...e5, ...c5, and ...b5 (prepared by ...c6 and/or ...a6).",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The Classical Defence to the Sämisch is 5...0-0 6.Be3 e5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ - 2 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 O-O 6.Be3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch Variation: Classical Defence 6...e5 and Sämisch Gambit 6...c5 start here)" }
+        ],
+        "negative": [
+          { "fen": "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 7", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 O-O 6.Be3 e5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch, Classical Defence; ...e5 already played)" },
+          { "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR b KQkq - 0 5", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Sämisch Variation; no bishop on e3 yet)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-fianchetto-black-e5",
+      "opening": "King's Indian Defence",
+      "variation": "Fianchetto Variation (3.Nf3 Bg7 4.g3)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "castled", "params": { "color": "black", "wing": "king" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["g2"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["d7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4", "g3"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d6", "e7", "g6"] } }
+          ]
+        }
+      },
+      "plan": "In the Fianchetto Variation Black's normal plan of attack can hardly succeed, as White's kingside is more solidly defended than in most King's Indian lines. After 6...Nbd7 Black intends to claim the centre with ...e7–e5.",
+      "onPlan": [{ "san": "e5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Here, Black's normal plan of attack can hardly succeed, as White's kingside is more solidly defended than in most KID variations.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Black intends to claim the centre with ...e7–e5.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "7.Nc3 e5 8.e4 exd4 9.Nxd4 Re8 10.h3 a6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "r1bq1rk1/pppnppbp/3p1np1/8/2PP4/2N2NP1/PP2PPBP/R1BQ1RK1 b - - 3 7", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nf3 Bg7 4.g3 O-O 5.Bg2 d6 6.O-O Nbd7 7.Nc3 (Wikipedia 'King's Indian Defence' oldid=1386910853, Fianchetto Variation, Gallagher line before 7...e5)" }
+        ],
+        "negative": [
+          { "fen": "r1bq1rk1/pppnppbp/3p1np1/8/2PP4/5NP1/PP2PPBP/RNBQ1RK1 w - - 2 7", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nf3 Bg7 4.g3 O-O 5.Bg2 d6 6.O-O Nbd7 (Wikipedia 'King's Indian Defence' oldid=1386910853, Fianchetto Variation; White to move)" },
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 3 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 (Wikipedia 'King's Indian Defence' oldid=1386910853, Classical Variation, not the Fianchetto; no bishop on g2)" }
+        ]
+      }
+    },
+    {
+      "id": "kid-averbakh-c5",
+      "opening": "King's Indian Defence",
+      "variation": "Averbakh Variation (5.Be2 O-O 6.Bg5)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["e2", "g5"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["g1"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["f6"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4", "e4"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c7", "d6", "e7"] } }
+          ]
+        }
+      },
+      "plan": "The Averbakh Variation (5.Be2 O-O 6.Bg5) prevents the immediate 6...e5. The old main line begins with 6...c5, which keeps the long diagonal open.",
+      "onPlan": [{ "san": "c5" }],
+      "offPlan": [{ "san": "e5", "note": "6...e5? 7.dxe5 dxe5 8.Qxd8 Rxd8 9.Nd5 Nxd5 10.Bxd8 Nb6 11.Bxc7 leaves White up an exchange and a pawn; the endgame should be winning for White." }],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The Averbakh Variation (named for Yuri Averbakh) is 3.Nc3 Bg7 4.e4 d6 5.Be2 0-0 6.Bg5, which prevents the immediate 6...e5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The old main line in this begins with 6...c5 (which keeps the long diagonal open).",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "6...e5? 7.dxe5 dxe5 8.Qxd8 Rxd8 9.Nd5 Nxd5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "offPlan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "10.Bxd8 Nb6 11.Bxc7 White is up an exchange and a pawn, the endgame should be winning for White",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "offPlan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR b KQ - 3 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Be2 O-O 6.Bg5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Averbakh Variation)" }
+        ],
+        "negative": [
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQ - 2 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Be2 O-O (Wikipedia 'King's Indian Defence' oldid=1386910853, Averbakh Variation; White to move, before 6.Bg5)" },
+          { "fen": "rnbq1rk1/ppp1ppbp/3p1np1/6B1/2PPP3/2N2N2/PP3PPP/R2QKB1R b KQ - 3 6", "origin": "after 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Bg5 (Wikipedia 'King's Indian Defence' oldid=1386910853, Zinnowitz Variation, distinct from the Averbakh; knight on f3, bishop on f1)" }
+        ]
+      }
+    }
+  ],
+  "lineNotes": [
+    {
+      "id": "kid-3rd-move-options",
+      "opening": "King's Indian Defence",
+      "variation": null,
+      "moves": ["d4", "Nf6", "c4", "g6"],
+      "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "nextMove": "Nc3",
+      "note": "White's major third move options are 3.Nc3, 3.Nf3 or 3.g3. Black intends to follow up with ...Bg7 and ...d6.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "White's major third move options are 3.Nc3, 3.Nf3, or 3.g3",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Black intends to follow up with 3...Bg7 and 4...d6",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-classical-6-e5",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2"],
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 3 6",
+      "nextMove": "e5",
+      "note": "6...e5 completes the Classical Variation: 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The Classical Variation is 3.Nc3 Bg7 4.e4 d6 5.Nf3 0-0 6.Be2 e5.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-classical-7-castles",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5"],
+      "fen": "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 7",
+      "nextMove": "O-O",
+      "note": "The main line or Mar del Plata Variation continues 7.O-O Nc6 8.d5 Ne7.",
+      "deviations": [{ "san": "Nbd7", "note": "7...Nbd7 is the old main line, and is playable, though less common nowadays than 7...Nc6." }],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The main line or Mar del Plata Variation continues 7.0-0 Nc6 8.d5 Ne7.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "7.0-0 Nbd7 is the old main line, and is playable, though less common nowadays than 7...Nc6.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-mar-del-plata-9th-move",
+      "opening": "King's Indian Defence",
+      "variation": "Classical Variation, Mar del Plata (7.O-O Nc6 8.d5 Ne7)",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5", "O-O", "Nc6", "d5", "Ne7"],
+      "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
+      "nextMove": null,
+      "note": "Now White has a wide variety of moves, including 9.b4, 9.Ne1 and 9.Nd2.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Now White has a wide variety of moves, including 9.b4, 9.Ne1, and 9.Nd2, among others.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-samisch-classical-defence",
+      "opening": "King's Indian Defence",
+      "variation": "Sämisch Variation (5.f3)",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "f3", "O-O", "Be3"],
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ - 2 6",
+      "nextMove": "e5",
+      "note": "6...e5 is the Classical Defence to the Sämisch (5...O-O 6.Be3 e5).",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "The Classical Defence to the Sämisch is 5...0-0 6.Be3 e5",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-samisch-classical-7th-move",
+      "opening": "King's Indian Defence",
+      "variation": "Sämisch Variation (5.f3)",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "f3", "O-O", "Be3", "e5"],
+      "fen": "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 7",
+      "nextMove": null,
+      "note": "White has a choice between closing the centre with 7.d5, or maintaining the tension with 7.Nge2.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "White has a choice between closing the centre with 7.d5, or maintaining the tension with 7.Nge2.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-four-pawns-6-c5",
+      "opening": "King's Indian Defence",
+      "variation": "Four Pawns Attack (5.f4)",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "f4", "O-O", "Nf3"],
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPPP2/2N2N2/PP4PP/R1BQKB1R b KQ - 2 6",
+      "nextMove": "c5",
+      "note": "With 5.f4 White erects a massive centre at the price of falling behind in development; if Black can open the position, White may well find themselves overextended. From here 6...c5 is the main line.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "With their fifth move, White erects a massive centre at the price of falling behind in development.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "If Black can open the position, White may well find themselves overextended.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "From this 6...c5 is the main line.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    },
+    {
+      "id": "kid-fianchetto-6-castles",
+      "opening": "King's Indian Defence",
+      "variation": "Fianchetto Variation (3.Nf3 Bg7 4.g3)",
+      "moves": ["d4", "Nf6", "c4", "g6", "Nf3", "Bg7", "g3", "O-O", "Bg2", "d6", "O-O"],
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PP4/5NP1/PP2PPBP/RNBQ1RK1 b - - 1 6",
+      "nextMove": null,
+      "note": "The Fianchetto Variation is one of the most popular lines at the grandmaster level. Here, Black's normal plan of attack can hardly succeed, as White's kingside is more solidly defended than in most King's Indian lines.",
+      "deviations": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "is one of the most popular lines at the grandmaster level",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=King%27s_Indian_Defence&oldid=1386910853",
+          "quote": "Here, Black's normal plan of attack can hardly succeed, as White's kingside is more solidly defended than in most KID variations.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"King's Indian Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "lineNote"
+        }
+      ]
+    }
+  ]
+}
