@@ -89,7 +89,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI work on top of a tested rules module; standard React.",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "Board renders all pieces for the start position with coordinates; board library and piece set licences recorded in docs/ARCHITECTURE.md",
         "Moves can be made by click-click and by drag-and-drop; illegal moves are rejected and the piece snaps back",
@@ -100,10 +100,21 @@
         "Playwright e2e tests cover: click move, drag move, legal-move dots visible, flip, new game as Black (board oriented with Black at bottom), resign shows result, undo restores the previous position",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
+      "evidence": [
+        "AC1: e2e 'start position shows all 32 pieces and coordinates' passes; docs/ARCHITECTURE.md records no board library and Unicode glyph pieces (no licence to track)",
+        "AC2: e2e 'click-click move...' and 'drag-and-drop move works and an illegal drop snaps back' pass",
+        "AC3: e2e 'selecting a piece shows legal-move dots, captures are marked distinctly' and 'checkmate is highlighted and reported' pass (data-last-move, data-check)",
+        "AC4: e2e 'promotion shows a picker with queen, rook, bishop and knight' passes (hxg8=N)",
+        "AC5: e2e 'undo restores the previous position' and 'clicking a move in the list rewinds the board' pass; bot half of undo deferred to T-107 (documented in ARCHITECTURE.md)",
+        "AC6: e2e 'flip', 'new game as Black', 'resign shows the result and reason' pass; src/board/view.test.ts 11 unit tests pass",
+        "AC7: Playwright e2e/board.spec.ts covers click, drag, dots, flip, new game as Black, resign, undo (plus rewind, mate, promotion): 12 passed locally (npm run test:e2e), 2026-12-24",
+        "AC8: scripts/verify.sh -> verify OK locally (66 unit tests passed) at df6ecaf"
+      ],
+      "attempts": 1,
       "review": {
-        "verdict": "pending"
+        "verdict": "APPROVE",
+        "sha": "565881e19289a439aff9d88f447142b226270d93",
+        "notes": "Branch review APPROVE at df6ecaf. PR #14 first review CHANGES_REQUESTED (procedural: evidence not yet recorded; no code bugs); evidence recorded, re-review APPROVE at 565881e (code unchanged since df6ecaf). Follow-ups for T-107: Undo must also take back the bot reply; Resign colour logic; promotion-by-drag and picker Escape lack tests."
       }
     },
     {
