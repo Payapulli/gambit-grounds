@@ -76,7 +76,7 @@ export function renderFact(f: Fact): string {
     case 'reason-not-determined':
       return f.engineMove
         ? `Engine prefers ${f.engineMove}${f.line.length ? ` (engine line: ${f.line.join(' ')})` : ''}; reason not determined.`
-        : 'Engine rates this move lower; reason not determined.'
+        : 'Evaluation dropped after this move; reason not determined.'
   }
 }
 
@@ -122,17 +122,37 @@ export function explainMove(input: MoveExplanationInput): MoveExplanation {
     reasons.push({ kind: 'allows-mate', moves: 1, mateMove: mates[0] })
   }
 
-  // Missed mate (Lichess "MateLost").
-  if ('mate' in prev && prev.mate > 0 && !('mate' in cur && cur.mate > 0) && !('mateGiven' in cur)) {
+  // Missed mate (Lichess "MateLost"). Its line starts with the engine's best
+  // move, so it is never claimed when that move was played (the lower
+  // evaluation after it then comes from the later search, not from a miss).
+  if (
+    !playedIsBest &&
+    'mate' in prev &&
+    prev.mate > 0 &&
+    !('mate' in cur && cur.mate > 0) &&
+    !('mateGiven' in cur)
+  ) {
     reasons.push({ kind: 'misses-mate', moves: prev.mate, line: before.pv })
   }
 
-  // Hanging piece: only when the engine's reply actually captures it.
+  // Hanging piece: only when the engine's reply actually captures it, and not
+  // when the move itself captured a piece of equal or greater value (a trade).
   const reply = after.bestMove
   if (reply) {
     const h = hangingPieces(fenAfter, mover).find((x) => reply.uci.slice(2, 4) === x.square)
-    if (h) {
-      reasons.push({ kind: 'hanging', piece: h.piece, square: h.square, captureSan: h.captureSan, undefended: h.undefended })
+    const isTrade = h !== undefined && played.captured !== undefined && PIECE_VALUE[played.captured] >= PIECE_VALUE[h.piece]
+    if (h && !isTrade) {
+      // Name the engine's own reply when it satisfies the template's claim
+      // (undefended, or the reply itself uses a lower-value piece).
+      const replyPiece = new Chess(fenAfter).get(reply.uci.slice(0, 2) as Square)?.type
+      const replyFits = replyPiece !== undefined && (h.undefended || PIECE_VALUE[replyPiece] < PIECE_VALUE[h.piece])
+      reasons.push({
+        kind: 'hanging',
+        piece: h.piece,
+        square: h.square,
+        captureSan: replyFits ? reply.san : h.captureSan,
+        undefended: h.undefended,
+      })
     }
   }
 

@@ -210,7 +210,7 @@ describe('Engine.analyse', () => {
     await expect(p).resolves.toMatchObject({ score: { cp: 45 }, pv: ['d4', 'd5'], depth: 11 })
   })
 
-  it('stopped partial iteration: score is null (unknown) when no line starts with bestmove', async () => {
+  it('stopped partial iteration: score is null (unknown) and depth 0 when no line starts with bestmove', async () => {
     const p = engine.analyse(START)
     w.emit('info depth 9 multipv 1 score cp 25 pv e2e4 e7e5', 'bestmove g1f3')
     await expect(p).resolves.toEqual({
@@ -218,8 +218,18 @@ describe('Engine.analyse', () => {
       score: null,
       bestMove: { uci: 'g1f3', san: 'Nf3' },
       pv: ['Nf3'],
-      depth: 9,
+      depth: 0,
     })
+  })
+
+  it('stopped partial iteration: depth reports the (shallower) fallback line, not the deepest iteration', async () => {
+    const p = engine.analyse(START)
+    w.emit(
+      'info depth 5 multipv 1 score cp 20 pv e2e4 e7e5',
+      'info depth 14 multipv 1 score cp 45 pv d2d4 d7d5',
+      'bestmove e2e4',
+    )
+    await expect(p).resolves.toMatchObject({ score: { cp: 20 }, pv: ['e4', 'e5'], depth: 5 })
   })
 
   it('rejects an illegal best move instead of guessing', async () => {

@@ -223,9 +223,11 @@
         "scripts/verify.sh exits 0"
       ],
       "evidence": [],
-      "attempts": 0,
+      "attempts": 1,
       "review": {
-        "verdict": "pending"
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "aee558fe2616fda5a975189ecc5fc868267e5401",
+        "notes": "Attempt 1: blocking false 'Misses mate' claim when played move == engine best and post-move search loses the mate; plus non-blocking wording, trade-as-hanging, reply naming, Black boundary tests, null-score depth. Sent back to builder (opus)."
       }
     },
     {

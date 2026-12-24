@@ -96,6 +96,16 @@ describe('engineJudgement: centipawn boundaries (integer cp either side of each 
     expect(engineJudgement({ cp: 0 }, { cp: 55 }, 'b')).toBe('inaccuracy')
     expect(engineJudgement({ cp: 0 }, { cp: 169 }, 'b')).toBe('blunder')
   })
+  it.each([
+    [54, 'good'],
+    [55, 'inaccuracy'],
+    [110, 'inaccuracy'],
+    [111, 'mistake'],
+    [168, 'mistake'],
+    [169, 'blunder'],
+  ])('Black moves, 0 -> +%i cp (White view) => %s', (after, expected) => {
+    expect(engineJudgement({ cp: 0 }, { cp: after }, 'b')).toBe(expected)
+  })
   it('an improvement is never penalised', () => {
     expect(engineJudgement({ cp: 0 }, { cp: 300 }, 'w')).toBe('good')
     expect(engineJudgement({ cp: 0 }, { cp: -300 }, 'b')).toBe('good')
@@ -125,6 +135,19 @@ describe('engineJudgement: mate rules (lila MateAdvice)', () => {
     expect(engineJudgement({ mate: 2 }, { mate: -4 }, 'w')).toBe('blunder')
     expect(engineJudgement({ mate: -2 }, { cp: -1000 }, 'b')).toBe('inaccuracy')
     expect(engineJudgement({ mate: -2 }, { cp: -700 }, 'b')).toBe('blunder')
+  })
+  it('Black mover, allowed forced mate: inner boundaries mirrored (White-view +cp before, White mates after)', () => {
+    expect(engineJudgement({ cp: 1000 }, { mate: 2 }, 'b')).toBe('inaccuracy') // Black view -1000 < -999
+    expect(engineJudgement({ cp: 999 }, { mate: 2 }, 'b')).toBe('mistake') // -999: not < -999, < -700
+    expect(engineJudgement({ cp: 701 }, { mate: 2 }, 'b')).toBe('mistake')
+    expect(engineJudgement({ cp: 700 }, { mate: 2 }, 'b')).toBe('blunder') // -700: not < -700
+  })
+  it('Black mover, missed forced mate: inner boundaries mirrored (Black mated before, White-view -cp after)', () => {
+    expect(engineJudgement({ mate: -2 }, { cp: -1000 }, 'b')).toBe('inaccuracy') // Black view 1000 > 999
+    expect(engineJudgement({ mate: -2 }, { cp: -999 }, 'b')).toBe('mistake') // 999: not > 999, > 700
+    expect(engineJudgement({ mate: -2 }, { cp: -701 }, 'b')).toBe('mistake')
+    expect(engineJudgement({ mate: -2 }, { cp: -700 }, 'b')).toBe('blunder') // 700: not > 700
+    expect(engineJudgement({ mate: -2 }, { mate: 3 }, 'b')).toBe('blunder')
   })
   it('no advice for mate kept, slower mate, delivered mate, already-lost or found mate', () => {
     expect(engineJudgement({ mate: 3 }, { mate: 5 }, 'w')).toBe('good')

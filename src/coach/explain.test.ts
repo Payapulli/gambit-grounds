@@ -49,7 +49,7 @@ const TEMPLATES: RegExp[] = [
   /^Better was \S+( \(engine line: [^)]+\))?\.$/,
   /^This is the engine's top move\.$/,
   /^No significant loss by engine evaluation\.$/,
-  /^(Engine prefers \S+( \(engine line: [^)]+\))?; reason not determined|Engine rates this move lower; reason not determined)\.$/,
+  /^(Engine prefers \S+( \(engine line: [^)]+\))?; reason not determined|Evaluation dropped after this move; reason not determined)\.$/,
 ]
 
 function expectTemplatesOnly(e: MoveExplanation): void {
@@ -210,6 +210,40 @@ describe('explainMove: grounded reasons', () => {
     expectTemplatesOnly(e)
   })
 
+  it('no hanging claim for a trade: Bxf6 leaves the bishop capturable but it took a knight (1.d4 Nf6 2.Bg5 d5 3.Bxf6)', () => {
+    const fen = fenAfter('d4', 'Nf6', 'Bg5', 'd5')
+    const after = afterOf(fen, 'Bxf6')
+    // Precondition: the bishop on f6 can be taken by a pawn and nothing of White's defends it.
+    expect(new Chess(after).moves()).toEqual(expect.arrayContaining(['exf6', 'gxf6']))
+    expect(new Chess(after).attackers('f6', 'w')).toEqual([])
+    const e = explainMove({
+      fenBefore: fen,
+      move: 'Bxf6',
+      before: view(fen, { cp: 20 }, ['e3']),
+      after: view(after, { cp: -60 }, ['gxf6']), // test data
+      book: OFF,
+    })
+    expect(e.label).toBe('inaccuracy')
+    expect(e.facts.some((f) => f.kind === 'hanging')).toBe(false)
+    expect(e.text).not.toMatch(/Leaves the/)
+    expectTemplatesOnly(e)
+  })
+
+  it("hanging piece names the engine's actual reply, not the cheapest capture (1.e4 e5 2.Ba6, reply Nxa6)", () => {
+    const fen = fenAfter('e4', 'e5')
+    const after = afterOf(fen, 'Ba6')
+    expect(new Chess(after).moves()).toEqual(expect.arrayContaining(['bxa6', 'Nxa6']))
+    const e = explainMove({
+      fenBefore: fen,
+      move: 'Ba6',
+      before: view(fen, { cp: 30 }, ['Nf3']),
+      after: view(after, { cp: -300 }, ['Nxa6']), // test data
+      book: OFF,
+    })
+    expect(e.text).toContain('Leaves the bishop on a6 undefended and it can be captured (Nxa6).')
+    expectTemplatesOnly(e)
+  })
+
   it('no false hanging claim when the attacked piece is adequately defended', () => {
     // 1.e4 e5 2.Nf3 Nc6: the e5 pawn is attacked by Nf3 but defended by Nc6.
     const fen = fenAfter('e4', 'e5', 'Nf3')
@@ -292,6 +326,40 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
     expect(e.text).not.toMatch(/Better was|Engine prefers/)
     expect(e.text).toContain("This is the engine's top move.")
     expect(e.text).toContain('reason not determined')
+    expectTemplatesOnly(e)
+  })
+
+  it('top move rated bad with no reason uses neutral wording, not "engine rates this move lower"', () => {
+    const e = explainMove({
+      fenBefore: START,
+      move: 'e4',
+      before: view(START, { cp: 30 }, ['e4', 'e5']),
+      after: view(afterOf(START, 'e4'), { cp: -40 }), // test data: inconsistent searches
+      book: OFF,
+    })
+    expect(e.text).toBe(
+      "No book data for this line; judged by engine evaluation only. This is the engine's top move. Evaluation dropped after this move; reason not determined.",
+    )
+    expect(e.text).not.toMatch(/Engine rates this move lower/)
+    expectTemplatesOnly(e)
+  })
+
+  it('never claims "misses mate" when the engine\'s mating move was played (review item 1)', () => {
+    // Reviewer's scenario on a legal position (1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6).
+    // TEST DATA: before = mate 3 with best move d3; d3 is played; the
+    // shallower search after the move reports cp 800.
+    const fen = fenAfter('e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6')
+    const e = explainMove({
+      fenBefore: fen,
+      move: 'd3',
+      before: view(fen, { mate: 3 }, ['d3', 'Nxh5']),
+      after: view(afterOf(fen, 'd3'), { cp: 800 }),
+      book: OFF,
+    })
+    expect(e.label).toBe('mistake') // Lichess MateLost with cp 800 (> 700, <= 999)
+    expect(e.facts.some((f) => f.kind === 'misses-mate')).toBe(false)
+    expect(e.text).not.toMatch(/Misses mate|Better was|Engine prefers/)
+    expect(e.text).toContain("This is the engine's top move.")
     expectTemplatesOnly(e)
   })
 

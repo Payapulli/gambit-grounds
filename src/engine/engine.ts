@@ -81,6 +81,12 @@ export interface Analysis {
    * and `score` is not null, `pv[0]` is `bestMove.san`.
    */
   pv: string[]
+  /**
+   * Search depth of the info line that `score` and `pv` come from (0 when
+   * `score` is null). Because of the fallback in `pickInfo`, this can be
+   * shallower than the deepest iteration the engine reached: callers (T-107)
+   * should check it before trusting a classification.
+   */
   depth: number
 }
 
@@ -316,13 +322,12 @@ export class Engine {
     if (!info?.score) {
       // No reported line starts with the final best move: do not attach a
       // score or PV that belongs to a different move.
-      const last = job.infos[job.infos.length - 1]
       job.resolve({
         fen: job.fen,
         score: null,
         bestMove,
         pv: bestMove ? [bestMove.san] : [],
-        depth: last.depth ?? 0,
+        depth: 0,
       })
       return
     }
@@ -344,6 +349,10 @@ export class Engine {
  * search stopped during a partial iteration (where `bestmove` can differ from
  * the PV head of the last info line) falls back to the last line that does
  * describe the best move. Returns undefined when no line qualifies.
+ *
+ * The fallback can pick a shallow exact line (e.g. depth 5 when the engine
+ * reached depth 14 with a different PV head): the returned line's depth is
+ * reported as `Analysis.depth`, and callers should check it.
  */
 export function pickInfo(infos: readonly InfoLine[], bestUci: string | null): InfoLine | undefined {
   const matches = bestUci === null ? infos : infos.filter((i) => i.pv[0] === bestUci)
