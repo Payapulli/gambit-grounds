@@ -6,13 +6,26 @@
  * `stockfish@19.0.2` npm package (single-threaded lite build: no
  * SharedArrayBuffer / COOP+COEP needed). It is not copied into src/: the
  * `stockfish-engine` plugin in vite.config.ts serves it (and the matching
- * .wasm, which the script loads from next to itself) under /engine/ in dev and
- * emits both into dist/engine/ on build.
+ * .wasm, which the script loads from next to itself) under `<base>engine/` in
+ * dev and emits both into dist/engine/ on build. The URL is built from Vite's
+ * base path (`import.meta.env.BASE_URL`), so the app also works when it is
+ * served from a sub-path.
  */
-import { Engine, fromWebWorker } from './engine'
+import { Engine, fromWebWorker, type EngineOptions } from './engine'
 
-export const STOCKFISH_WORKER_URL = '/engine/stockfish-19-lite-single.js'
+export const STOCKFISH_WORKER_FILE = 'stockfish-19-lite-single.js'
 
-export function createBrowserEngine(workerUrl: string | URL = STOCKFISH_WORKER_URL): Engine {
-  return new Engine(() => fromWebWorker(new Worker(workerUrl)))
+/** Worker URL under Vite's base path (`/` by default, e.g. `/gambit-grounds/`). */
+export function engineWorkerUrl(base: string): string {
+  const prefix = base.endsWith('/') ? base : `${base}/`
+  return `${prefix}engine/${STOCKFISH_WORKER_FILE}`
+}
+
+export const STOCKFISH_WORKER_URL = engineWorkerUrl(import.meta.env.BASE_URL)
+
+export function createBrowserEngine(
+  workerUrl: string | URL = STOCKFISH_WORKER_URL,
+  options?: EngineOptions,
+): Engine {
+  return new Engine(() => fromWebWorker(new Worker(workerUrl)), options)
 }

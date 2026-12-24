@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   parseBestMove,
@@ -23,8 +25,8 @@ const INFO_CP =
 // RECORDED (after-e4-black-to-move.txt)
 const INFO_NEG_CP =
   'info depth 12 seldepth 17 multipv 1 score cp -34 nodes 23297 nps 896038 hashfull 10 time 26 pv e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6 e4e5 d8e7 d1d4 f6d5'
-// RECORDED (mate-in-1-white.txt)
-const INFO_MATE = 'info depth 10 seldepth 2 multipv 1 score mate 1 nodes 201 nps 100500 hashfull 0 time 2 pv a1a8'
+// RECORDED (mate-in-1-white.txt, the depth 10 line, copied verbatim)
+const INFO_MATE = 'info depth 10 seldepth 2 multipv 1 score mate 1 nodes 201 nps 67000 hashfull 0 time 3 pv a1a8'
 // RECORDED (mated-in-1-black.txt)
 const INFO_NEG_MATE = 'info depth 10 seldepth 3 multipv 1 score mate -1 nodes 21 nps 10500 hashfull 0 time 2 pv h8g8 a1a8'
 // RECORDED (checkmated-white.txt)
@@ -46,6 +48,28 @@ const INFO_CURRMOVE = 'info depth 5 currmove e2e4 currmovenumber 1'
 const INFO_WDL = 'info depth 10 seldepth 12 multipv 2 score cp 20 wdl 100 850 50 nodes 10 nps 10 time 1 pv g1f3'
 const BEST_NO_PONDER = 'bestmove e7e8q'
 const OPT_NEG_BOUNDS = 'option name Some Long Name type spin default 5 min -10 max 10'
+
+describe('fixture provenance', () => {
+  // Every line labelled RECORDED above must appear verbatim in its fixture.
+  const fixture = (name: string) =>
+    readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), 'utf8').split(/\r?\n/)
+  const recorded: [string, string][] = [
+    ['startpos-cp.txt', INFO_CP],
+    ['after-e4-black-to-move.txt', INFO_NEG_CP],
+    ['mate-in-1-white.txt', INFO_MATE],
+    ['mated-in-1-black.txt', INFO_NEG_MATE],
+    ['checkmated-white.txt', INFO_MATE_ZERO],
+    ['startpos-cp.txt', INFO_STRING],
+    ['startpos-cp.txt', BEST],
+    ['checkmated-white.txt', BEST_NONE],
+    ['uci-handshake.txt', OPT_SPIN],
+    ['uci-handshake.txt', OPT_SPACED],
+    ['uci-handshake.txt', OPT_CHECK],
+  ]
+  it.each(recorded)('%s contains the RECORDED line verbatim: %s', (file, line) => {
+    expect(fixture(file)).toContain(line)
+  })
+})
 
 describe('parseInfo', () => {
   it('parses cp score, depth, multipv and pv', () => {

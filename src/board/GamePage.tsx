@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { Game } from '../chess/game'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Color, PieceSymbol, PromotionPiece, Square } from '../chess/game'
+import { GameSession, type FeedbackState } from '../coach/session'
+import { parseBotMode } from '../coach/testMode'
+import { createBrowserEngine } from '../engine/browser'
+import { ENGINE_ELO_MAX, ENGINE_ELO_MIN, ENGINE_ELO_STEP } from '../engine/strength'
 import { Board } from './Board'
+import { LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import {
   describeResult,
   kingSquare,
@@ -24,23 +28,48 @@ function colorName(c: Color): string {
   return c === 'w' ? 'White' : 'Black'
 }
 
-export function GamePage() {
-  // Game is a mutable class; `rev` forces a re-render after each mutation.
-  const [game, setGame] = useState(() => new Game())
-  const [, setRev] = useState(0)
-  const refresh = () => setRev((r) => r + 1)
+function createSession(): GameSession {
+  const search = typeof window === 'undefined' ? '' : window.location.search
+  return new GameSession({ createEngine: () => createBrowserEngine(), mode: parseBotMode(search) })
+}
 
-  // Until the bot arrives (T-107) one human plays both sides; `playerColor`
-  // decides the default orientation and who resigns.
-  const [playerColor, setPlayerColor] = useState<Color>('w')
+/** The session lives for the page; React re-renders on every session change. */
+function useGameSession(): GameSession {
+  const [store] = useState(() => {
+    const session = createSession()
+    return {
+      session,
+      subscribe: (cb: () => void) => session.subscribe(cb),
+      version: () => session.getVersion(),
+    }
+  })
+  const { session } = store
+  useSyncExternalStore(store.subscribe, store.version)
+  useEffect(() => {
+    session.start()
+    return () => session.stop()
+  }, [session])
+  return session
+}
+
+function feedbackMeta(f: FeedbackState): LabelMeta | null {
+  if (f.state !== 'ready') return null
+  return f.feedback.kind === 'evaluated' ? LABEL_META[f.feedback.label] : NOT_EVALUATED_META
+}
+
+export function GamePage() {
+  const session = useGameSession()
+  const game = session.game
+
   const [flipped, setFlipped] = useState(false)
   const [selected, setSelected] = useState<Square | null>(null)
   const [pending, setPending] = useState<{ from: Square; to: Square } | null>(null)
 
+  const playerColor = session.userColor
   const status = game.status()
   const result = describeResult(status)
   const atLatest = game.ply === game.length
-  const interactive = !status.over && atLatest && pending === null
+  const interactive = session.canUserMove() && pending === null
   const bottom: Color = flipped ? (playerColor === 'w' ? 'b' : 'w') : playerColor
 
   const placement = parsePlacement(game.fen())
@@ -49,9 +78,10 @@ export function GamePage() {
   const last = game.ply > 0 ? history[game.ply - 1] : null
   const checkSquare = game.inCheck() ? kingSquare(placement, game.turn()) : null
   const captured = game.captured()
-  const canUndo = game.ply > 0 || status.over
+  const botStatus = session.botStatus()
 
   const attemptMove = (from: Square, to: Square) => {
+    if (!interactive) return
     const options = game.legalMoves(from).filter((m) => m.to === to)
     if (options.length === 0) {
       setSelected(null) // illegal: piece snaps back
@@ -61,17 +91,15 @@ export function GamePage() {
       setPending({ from, to })
       return
     }
-    game.move({ from, to })
+    session.userMove({ from, to })
     setSelected(null)
-    refresh()
   }
 
   const completePromotion = (promotion: PromotionPiece) => {
     if (!pending) return
-    game.move({ from: pending.from, to: pending.to, promotion })
+    session.userMove({ from: pending.from, to: pending.to, promotion })
     setPending(null)
     setSelected(null)
-    refresh()
   }
 
   const cancelPromotion = () => {
@@ -93,31 +121,28 @@ export function GamePage() {
   }
 
   const newGame = (color: Color) => {
-    setGame(new Game())
-    setPlayerColor(color)
+    session.newGame(color)
     setFlipped(false)
     setSelected(null)
     setPending(null)
   }
 
   const jumpTo = (ply: number) => {
-    game.jumpTo(ply)
+    session.jumpTo(ply)
     setSelected(null)
     setPending(null)
-    refresh()
   }
 
   const undo = () => {
-    game.undo()
+    session.undo()
     setSelected(null)
     setPending(null)
-    refresh()
   }
 
   const resign = () => {
-    game.resign(playerColor)
+    session.resign()
     setSelected(null)
-    refresh()
+    setPending(null)
   }
 
   const topColor: Color = bottom === 'w' ? 'b' : 'w'
@@ -128,6 +153,7 @@ export function GamePage() {
       (a, b) => CAPTURE_ORDER.indexOf(a) - CAPTURE_ORDER.indexOf(b),
     )
     const lost: Color = color === 'w' ? 'b' : 'w'
+    const who = session.coaching ? (color === playerColor ? ' (you)' : ' (bot)') : ''
     return (
       <div
         className="player-strip"
@@ -135,7 +161,10 @@ export function GamePage() {
         role="group"
         aria-label={`${colorName(color)} player`}
       >
-        <span className="player-name">{colorName(color)}</span>
+        <span className="player-name">
+          {colorName(color)}
+          {who}
+        </span>
         <span
           className="captured"
           data-testid={`captured-by-${color}`}
@@ -191,6 +220,8 @@ export function GamePage() {
           {game.inCheck() && !status.over ? ' (check)' : ''}
         </p>
 
+        <BotStatusLine status={botStatus} />
+
         {result && (
           <div className="game-over" role="status" data-testid="game-over">
             <strong data-testid="game-over-headline">{result.headline}</strong>
@@ -210,6 +241,8 @@ export function GamePage() {
           </p>
         )}
 
+        {session.coaching && <FeedbackPanel session={session} />}
+
         <nav aria-label="Moves" className="moves">
           <button
             type="button"
@@ -224,41 +257,49 @@ export function GamePage() {
             {pairs.map((row) => (
               <li key={row.number} data-testid={`move-row-${row.number}`}>
                 <span className="move-number">{row.number}.</span>
-                {[row.white, row.black].map((m, i) =>
-                  m ? (
-                    <button
-                      key={m.ply}
-                      type="button"
-                      className="move"
-                      data-testid={`move-${m.ply}`}
-                      aria-current={game.ply === m.ply ? 'step' : undefined}
-                      aria-label={`Go to move ${row.number}${i === 0 ? '.' : '...'} ${m.san}`}
-                      onClick={() => jumpTo(m.ply)}
-                    >
-                      {m.san}
-                    </button>
-                  ) : (
-                    <span key={`empty-${i}`} className="move" />
-                  ),
-                )}
+                {[row.white, row.black].map((m, i) => {
+                  if (!m) return <span key={`empty-${i}`} className="move-cell" />
+                  const fb = session.feedbackFor(m.ply)
+                  const meta = fb ? feedbackMeta(fb) : null
+                  return (
+                    <span key={m.ply} className="move-cell">
+                      <button
+                        type="button"
+                        className="move"
+                        data-testid={`move-${m.ply}`}
+                        aria-current={game.ply === m.ply ? 'step' : undefined}
+                        aria-label={`Go to move ${row.number}${i === 0 ? '.' : '...'} ${m.san}${meta ? `, ${meta.name}` : ''}`}
+                        onClick={() => jumpTo(m.ply)}
+                      >
+                        {m.san}
+                      </button>
+                      {meta && fb?.state === 'ready' && (
+                        <span
+                          className={`label-badge small ${meta.className}`}
+                          data-testid={`move-label-${m.ply}`}
+                          data-label={fb.feedback.kind === 'evaluated' ? fb.feedback.label : 'not-evaluated'}
+                          title={meta.name}
+                          aria-hidden="true"
+                        >
+                          {meta.symbol}
+                        </span>
+                      )}
+                    </span>
+                  )
+                })}
               </li>
             ))}
           </ol>
         </nav>
 
         <div className="controls">
-          <button type="button" data-testid="undo" onClick={undo} disabled={!canUndo}>
+          <button type="button" data-testid="undo" onClick={undo} disabled={!session.canUndo()}>
             Undo
           </button>
           <button type="button" data-testid="flip" onClick={() => setFlipped((f) => !f)}>
             Flip board
           </button>
-          <button
-            type="button"
-            data-testid="resign"
-            onClick={resign}
-            disabled={status.over || !atLatest}
-          >
+          <button type="button" data-testid="resign" onClick={resign} disabled={!session.canResign()}>
             Resign
           </button>
         </div>
@@ -272,8 +313,121 @@ export function GamePage() {
             Play as Black
           </button>
         </fieldset>
+
+        {session.mode.kind === 'engine' && (
+          <div className="strength">
+            <label htmlFor="elo-slider">
+              Bot strength (approx. Elo): <output data-testid="elo-value" htmlFor="elo-slider">{session.elo}</output>
+            </label>
+            <input
+              id="elo-slider"
+              type="range"
+              data-testid="elo-slider"
+              min={ENGINE_ELO_MIN}
+              max={ENGINE_ELO_MAX}
+              step={ENGINE_ELO_STEP}
+              value={session.elo}
+              aria-valuetext={`about ${session.elo} (approximate)`}
+              aria-describedby="elo-note"
+              onChange={(e) => session.setElo(Number(e.target.value))}
+            />
+            <p id="elo-note" className="note" data-testid="elo-note">
+              Approximate: Stockfish&apos;s own strength scale ({ENGINE_ELO_MIN} to {ENGINE_ELO_MAX}, roughly CCRL
+              Blitz), not a Lichess or Chess.com rating. Applies from the bot&apos;s next move.
+            </p>
+          </div>
+        )}
       </aside>
     </div>
+  )
+}
+
+function BotStatusLine({ status }: { status: ReturnType<GameSession['botStatus']> }) {
+  switch (status.kind) {
+    case 'error':
+      return (
+        <p className="bot-status error" role="alert" data-testid="bot-status" data-status="error">
+          Engine error: {status.message}. Start a new game to try again.
+        </p>
+      )
+    case 'thinking':
+      return (
+        <p className="bot-status" role="status" data-testid="bot-status" data-status="thinking">
+          Bot is thinking&hellip;
+        </p>
+      )
+    case 'your-move':
+      return (
+        <p className="bot-status" role="status" data-testid="bot-status" data-status="your-move">
+          Your move.
+        </p>
+      )
+    case 'script-finished':
+      return (
+        <p className="bot-status" role="status" data-testid="bot-status" data-status="script-finished">
+          Test script finished: the bot has no more scripted moves.
+        </p>
+      )
+    default:
+      return null
+  }
+}
+
+function FeedbackPanel({ session }: { session: GameSession }) {
+  const ply = session.feedbackPly()
+  const book = session.bookStatus()
+  const bookLine =
+    book.kind === 'start'
+      ? 'Opening: starting position'
+      : book.kind === 'book'
+        ? `Opening: ${book.name}`
+        : 'No book data for this line'
+  const fb = ply === null ? null : session.feedbackFor(ply)
+  const san = ply === null ? '' : session.game.sanHistory()[ply - 1]
+  const name = ply === null ? '' : moveName(ply, san)
+  const meta = fb ? feedbackMeta(fb) : null
+  const state = fb === null ? 'none' : fb.state === 'ready' ? (fb.feedback.kind === 'evaluated' ? fb.feedback.label : 'not-evaluated') : fb.state
+
+  return (
+    <section
+      className="feedback"
+      aria-labelledby="feedback-heading"
+      aria-live="polite"
+      aria-busy={fb?.state === 'pending'}
+      data-testid="feedback"
+      data-state={state}
+    >
+      <h2 id="feedback-heading">Move feedback</h2>
+      <p className="book-status" data-testid="book-status">
+        {bookLine}
+      </p>
+      {fb === null && <p className="muted">Make a move to get feedback.</p>}
+      {fb?.state === 'pending' && (
+        <p className="muted" data-testid="feedback-pending">
+          Analysing {name}&hellip;
+        </p>
+      )}
+      {fb?.state === 'error' && (
+        <p className="muted" data-testid="feedback-error">
+          {name}: no feedback (engine error).
+        </p>
+      )}
+      {fb?.state === 'ready' && meta && (
+        <>
+          <p className="feedback-head">
+            <span className={`label-badge ${meta.className}`} aria-hidden="true">
+              {meta.symbol}
+            </span>
+            <strong data-testid="feedback-label">{meta.name}</strong>
+            <span data-testid="feedback-move">{name}</span>
+          </p>
+          {fb.feedback.kind === 'evaluated' && fb.feedback.opening && (
+            <p data-testid="feedback-opening">Opening: {fb.feedback.opening}</p>
+          )}
+          <p data-testid="feedback-text">{fb.feedback.text}</p>
+        </>
+      )}
+    </section>
   )
 }
 

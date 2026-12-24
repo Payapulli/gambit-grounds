@@ -9,6 +9,14 @@
  *   that `bestmove` arrives, so engine output is never attributed to the wrong
  *   position. `cancel()` does the same without starting a new search (use it
  *   on undo / new game).
+ * - Failure handling (T-107): if the worker fails to load, crashes
+ *   (`onError`), or does not answer in time (watchdog on the handshake, on
+ *   `isready` after `ucinewgame`, and on every search: movetime + grace), the
+ *   engine is marked failed and every pending and later request rejects with
+ *   EngineFailedError, so callers never wait forever.
+ * - An invalid bot request (ELO outside the advertised range) is rejected
+ *   without cancelling the running search.
+ * - `newGame()` sends `ucinewgame` + `isready` once the engine is idle.
  * - Scores are returned from White's point of view.
  * - Bot strength uses Stockfish's own UCI_LimitStrength + UCI_Elo options. The
  *   accepted ELO range is read from the engine's `uci` response at runtime
@@ -35,13 +43,21 @@ export interface EngineWorker {
   send(command: string): void
   /** Register the handler for engine output; called once per line. */
   onLine(handler: (line: string) => void): void
+  /**
+   * Register the handler for a fatal worker error (script failed to load,
+   * uncaught exception, crash). Optional for fakes that never fail.
+   */
+  onError?(handler: (message: string) => void): void
   terminate(): void
 }
 
 export type WorkerFactory = () => EngineWorker
 
+/** The subset of a browser Worker that `fromWebWorker` uses. */
+export type WorkerLike = Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror' | 'onmessageerror'>
+
 /** Adapt a browser Web Worker that posts UCI output as strings. */
-export function fromWebWorker(worker: Worker): EngineWorker {
+export function fromWebWorker(worker: WorkerLike): EngineWorker {
   return {
     send: (command) => worker.postMessage(command),
     onLine: (handler) => {
@@ -50,6 +66,13 @@ export function fromWebWorker(worker: Worker): EngineWorker {
         if (typeof data !== 'string') return
         for (const line of data.split(/\r?\n/)) if (line.trim()) handler(line)
       }
+    },
+    onError: (handler) => {
+      worker.onerror = (e: ErrorEvent | Event) => {
+        const msg = 'message' in e && typeof e.message === 'string' && e.message ? e.message : 'worker failed to load or crashed'
+        handler(msg)
+      }
+      worker.onmessageerror = () => handler('worker sent a message that could not be read')
     },
     terminate: () => worker.terminate(),
   }
@@ -105,6 +128,36 @@ export function isCancelled(err: unknown): err is EngineCancelledError {
   return err instanceof EngineCancelledError
 }
 
+/**
+ * The engine is unusable: the worker failed to load, crashed, or stopped
+ * answering (watchdog). Every pending and later request rejects with it.
+ */
+export class EngineFailedError extends Error {
+  constructor(reason: string) {
+    super(`engine failed: ${reason}`)
+    this.name = 'EngineFailedError'
+  }
+}
+
+export function isEngineFailure(err: unknown): err is EngineFailedError {
+  return err instanceof EngineFailedError
+}
+
+export interface EngineOptions {
+  /** Max time for the uci/isready handshake (and isready after ucinewgame). */
+  handshakeTimeoutMs?: number
+  /** Extra time allowed after a `go movetime N` search before giving up. */
+  watchdogGraceMs?: number
+  /** Max time for a `go depth N` search. */
+  depthSearchTimeoutMs?: number
+}
+
+const DEFAULT_ENGINE_OPTIONS: Required<EngineOptions> = {
+  handshakeTimeoutMs: 20_000,
+  watchdogGraceMs: 5_000,
+  depthSearchTimeoutMs: 60_000,
+}
+
 /** Split a UCI move (e2e4, e7e8q) into chess.js move input. */
 function uciParts(uci: string): { from: string; to: string; promotion?: string } {
   const out: { from: string; to: string; promotion?: string } = {
@@ -158,28 +211,66 @@ export class Engine {
   private disposed = false
   private onUciOk: (() => void) | null = null
   private onReadyOk: (() => void) | null = null
+  private rejectReady: ((err: Error) => void) | null = null
+  private readonly opts: Required<EngineOptions>
+  /** Set once the worker failed; every request then rejects with it. */
+  private failure: EngineFailedError | null = null
+  private watchdog: ReturnType<typeof setTimeout> | null = null
+  /** `ucinewgame` requested; sent when the engine is next idle. */
+  private newGamePending = false
+  /** Waiting for the `readyok` that follows `ucinewgame`. */
+  private awaitingReadyOk = false
 
-  constructor(factory: WorkerFactory) {
-    this.worker = factory()
-    this.worker.onLine((line) => this.handleLine(line))
-    this.ready = new Promise<void>((resolve) => {
+  constructor(factory: WorkerFactory, options: EngineOptions = {}) {
+    this.opts = { ...DEFAULT_ENGINE_OPTIONS, ...options }
+    this.ready = new Promise<void>((resolve, reject) => {
+      this.rejectReady = reject
       this.onUciOk = () => {
         this.onUciOk = null
         this.onReadyOk = () => {
           this.onReadyOk = null
+          this.rejectReady = null
           this.isReady = true
+          this.disarm()
           resolve()
           this.pump()
         }
         this.worker.send('isready')
       }
     })
+    // whenReady() callers still see the rejection; this only stops an
+    // "unhandled rejection" when nobody awaits readiness.
+    this.ready.catch(() => {})
+    let worker: EngineWorker
+    let startError: string | null = null
+    try {
+      worker = factory()
+    } catch (e) {
+      startError = e instanceof Error ? e.message : String(e)
+      worker = { send: () => {}, onLine: () => {}, terminate: () => {} }
+    }
+    this.worker = worker
+    this.worker.onLine((line) => this.handleLine(line))
+    this.worker.onError?.((message) => this.fail(message))
+    if (startError !== null) {
+      this.fail(startError)
+      return
+    }
+    this.arm(this.opts.handshakeTimeoutMs, 'no uciok/readyok from the engine')
     this.worker.send('uci')
   }
 
-  /** Resolves after the `uci`/`uciok` and `isready`/`readyok` handshake. */
+  /**
+   * Resolves after the `uci`/`uciok` and `isready`/`readyok` handshake;
+   * rejects with EngineFailedError if the worker fails first.
+   */
   whenReady(): Promise<void> {
     return this.ready
+  }
+
+  /** The failure that made the engine unusable, or null. */
+  failed(): EngineFailedError | null {
+    return this.failure
   }
 
   /** A spin option as advertised by the engine's `uci` response. */
@@ -219,20 +310,86 @@ export class Engine {
     }
   }
 
+  /**
+   * Start a new game: cancel any request and send `ucinewgame` (followed by
+   * `isready`, as the UCI protocol asks) once the engine is idle. Requests
+   * made afterwards are sent only after the engine's `readyok`.
+   */
+  newGame(): void {
+    if (this.disposed || this.failure) return
+    this.cancel()
+    this.newGamePending = true
+    this.pump()
+  }
+
   dispose(): void {
     this.cancel()
     this.disposed = true
+    this.disarm()
     this.worker.terminate()
+  }
+
+  /** Mark the engine as failed: reject everything pending and stop the worker. */
+  private fail(reason: string): void {
+    if (this.failure || this.disposed) return
+    const err = new EngineFailedError(reason)
+    this.failure = err
+    this.disarm()
+    this.rejectReady?.(err)
+    this.rejectReady = null
+    const jobs = [this.active, this.next]
+    this.active = null
+    this.next = null
+    for (const j of jobs) j?.reject(err)
+    try {
+      this.worker.terminate()
+    } catch {
+      // the worker is already gone
+    }
+  }
+
+  private arm(ms: number, reason: string): void {
+    this.disarm()
+    this.watchdog = setTimeout(() => {
+      this.watchdog = null
+      this.fail(`${reason} within ${ms} ms`)
+    }, ms)
+  }
+
+  private disarm(): void {
+    if (this.watchdog !== null) clearTimeout(this.watchdog)
+    this.watchdog = null
+  }
+
+  /** Why `elo` cannot be used for a bot move, or null if it can. */
+  private eloError(elo: number | undefined): Error | null {
+    const range = this.eloRange()
+    if (!this.optionNames.has('UCI_LimitStrength') || !range) {
+      return new Error('engine does not advertise UCI_LimitStrength/UCI_Elo')
+    }
+    const e = elo ?? NaN
+    if (!Number.isInteger(e) || e < range.min || e > range.max) {
+      return new RangeError(`elo ${e} outside engine range ${range.min}..${range.max}`)
+    }
+    return null
   }
 
   private submit(
     spec: Pick<Job, 'kind' | 'fen' | 'budget' | 'elo'>,
   ): Promise<Analysis | BotMove> {
     if (this.disposed) return Promise.reject(new Error('engine disposed'))
+    if (this.failure) return Promise.reject(this.failure)
     try {
       new Chess(spec.fen)
     } catch (e) {
       return Promise.reject(e instanceof Error ? e : new Error(String(e)))
+    }
+    // An invalid bot request is rejected before it can cancel the running
+    // search. (Before the handshake the range is unknown; such a request is
+    // validated when it starts, and nothing is running yet anyway.)
+    if (spec.kind === 'bot' && this.isReady) {
+      const err = this.eloError(spec.elo)
+      if (err) return Promise.reject(err)
     }
     this.cancel()
     return new Promise((resolve, reject) => {
@@ -243,23 +400,27 @@ export class Engine {
 
   /** Start the queued job if the engine is idle and initialised. */
   private pump(): void {
-    if (!this.isReady || this.active || !this.next || this.disposed) return
+    if (!this.isReady || this.active || this.disposed || this.failure || this.awaitingReadyOk) return
+    if (this.newGamePending) {
+      this.newGamePending = false
+      this.awaitingReadyOk = true
+      this.worker.send('ucinewgame')
+      this.worker.send('isready')
+      this.arm(this.opts.handshakeTimeoutMs, 'no readyok after ucinewgame')
+      return
+    }
+    if (!this.next) return
     const job = this.next
     this.next = null
     const limit = this.optionNames.has('UCI_LimitStrength')
     if (job.kind === 'bot') {
-      const range = this.eloRange()
-      if (!limit || !range) {
-        job.reject(new Error('engine does not advertise UCI_LimitStrength/UCI_Elo'))
-        return this.pump()
-      }
-      const elo = job.elo ?? NaN
-      if (!Number.isInteger(elo) || elo < range.min || elo > range.max) {
-        job.reject(new RangeError(`elo ${elo} outside engine range ${range.min}..${range.max}`))
+      const err = this.eloError(job.elo)
+      if (err) {
+        job.reject(err)
         return this.pump()
       }
       this.worker.send('setoption name UCI_LimitStrength value true')
-      this.worker.send(`setoption name UCI_Elo value ${elo}`)
+      this.worker.send(`setoption name UCI_Elo value ${job.elo}`)
     } else if (limit) {
       this.worker.send('setoption name UCI_LimitStrength value false')
     }
@@ -267,12 +428,25 @@ export class Engine {
     this.worker.send(`position fen ${job.fen}`)
     const b = job.budget
     this.worker.send('movetimeMs' in b ? `go movetime ${b.movetimeMs}` : `go depth ${b.depth}`)
+    // Watchdog: a search that never reports `bestmove` fails the engine
+    // instead of leaving the caller waiting forever.
+    if ('movetimeMs' in b) this.arm(b.movetimeMs + this.opts.watchdogGraceMs, 'no bestmove')
+    else this.arm(this.opts.depthSearchTimeoutMs, 'no bestmove')
   }
 
   private handleLine(line: string): void {
+    if (this.failure || this.disposed) return
     const trimmed = line.trim()
     if (trimmed === 'uciok') return this.onUciOk?.()
-    if (trimmed === 'readyok') return this.onReadyOk?.()
+    if (trimmed === 'readyok') {
+      if (this.onReadyOk) return this.onReadyOk()
+      if (this.awaitingReadyOk) {
+        this.awaitingReadyOk = false
+        this.disarm()
+        this.pump()
+      }
+      return
+    }
     const decl = parseOptionDecl(trimmed)
     if (decl) {
       this.optionNames.add(decl.name)
@@ -294,6 +468,7 @@ export class Engine {
       // Each `go` yields exactly one `bestmove`; it belongs to the active job.
       const job = this.active
       this.active = null
+      if (job) this.disarm()
       if (job && !job.cancelled) this.finish(job, bm.bestmove)
       this.pump()
     }
