@@ -485,8 +485,8 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Import plumbing and an offline snapshot script; no chess judgement beyond reporting frequencies.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-205-explorer-snapshot",
       "acceptance": [
         "Investigate the Lichess opening explorer API (masters and lichess databases) and record in docs/DECISIONS.md whether it needs a token. If it does: stop the fetching part, write under 'Needs owner' in docs/PROGRESS.md exactly what is needed (a free read-only Lichess token supplied via an environment variable, never committed), and set this task blocked with that cause",
         "A snapshot script (`npm run explorer:snapshot`) fetches move statistics for the Vienna (1.e4 e5 2.Nc3, both colours) and King's Indian (1.d4 Nf6 2.c4 g6) trees to at least 12 plies along moves with a recorded minimum game count/share, one request at a time with 429 backoff, writing versioned data with source URL, database and filters, fetch date and licence",
@@ -496,9 +496,20 @@
         "Snapshot size recorded; if over 2 MB per tree it is trimmed or lazily loaded",
         "scripts/verify.sh exits 0"
       ],
-      "evidence": [],
-      "attempts": 0,
-      "review": null
+      "evidence": [
+        "scripts/verify.sh OK at 5360cef (all vitest files pass incl. src/openings/explorer.test.ts and depth.test.ts)",
+        "D33 in docs/DECISIONS.md: masters endpoint needs no token; lichess-games needs one so only masters is used",
+        "Snapshots: masters-vienna.json 314 KB (to ply 18, min 100 games/8%), masters-kid.json 154 KB (to ply 16, min 300 games/12%); both under 2 MB; metadata in data/raw/explorer/SOURCE.json",
+        "Test asserts no src file references the explorer host; data is imported locally",
+        "npm run explorer:depth, 12 sample lines (data/fixtures/depth-lines.json): baseline -> new median overall 2 -> 12; Vienna 4 -> 10; KID 0 -> 12.5 (KID baseline 0 by construction, MVP book is Vienna-only)",
+        "PR #39"
+      ],
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "5360cefe29098975674c2ea0533ef0b5faaa1e33",
+        "notes": "Attempt 1 CHANGES_REQUESTED (no licence/database/filters recorded); fixed with SOURCE.json. Non-blocking: committed JSON headers lack database/licence."
+      }
     },
     {
       "id": "T-206",
