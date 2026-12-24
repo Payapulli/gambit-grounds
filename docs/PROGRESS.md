@@ -1,6 +1,7 @@
 # Progress
 State: MVP accepted by the owner (2026-12-24). Milestone M2 (coach brain) is active: see docs/milestones/M2-coach-brain.md, docs/NORTH_STAR.md (ChessReps as the model) and the 2026-12-24 entry in docs/FEEDBACK.md.
-Next: an Opus planning pass breaks M2 into tasks (arrow keys, explanation layer, ideas layer + data + citation checker, book import, hardening), then the loop builds them.
+Planned 2026-12-24 (Opus planning pass): M2 split into 14 tasks T-201..T-214 in backlog/tasks.json (arrow keys; engine determinism + error recovery; prod hardening; full ECO names; Lichess explorer snapshot + book depth; deviation-with-frequency; explanation engine v2 with provenance; feedback card + glossary; ideas schema/validator/check-citations; Vienna ideas; KID ideas; plan tag with off-plan safety rule; Ideas panel + line notes; M2 acceptance). Opus: T-202, T-207, T-209, T-210, T-211, T-212.
+Next: T-201 (arrow keys, sonnet). The plan is committed on branch `task/T-201-arrow-key-navigation` (created from origin/main 3cf267c; pushed; NOT stale): the next pass continues on that branch instead of creating a new one, so the plan lands with T-201's PR (a planning-only PR cannot be merged by the loop runner).
 Blocked: cloud execution while laptop is closed (policy on this login). Preview hosting needs owner approval.
 
 ## Needs lead

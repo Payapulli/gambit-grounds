@@ -329,6 +329,372 @@
         "sha": "b0526048f30fd4919d8dfa68c02e69e76d2fc875",
         "notes": "Attempt 1 (116530f) CHANGES_REQUESTED: e2e not run via npm start, engine evals not recorded; both fixed. Non-blocking follow-ups: timing margin thin, e2e/probe.spec.ts needs hand deletion, Inaccuracy band is wide (45 vs 30 cp floor)."
       }
+    },
+    {
+      "id": "T-201",
+      "title": "Arrow-key navigation through the game (Left/Right/Home/End) with read-only review mode",
+      "milestone": "M2",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI keyboard handling on top of the existing view state; async edge cases are specified and testable with ?testBot delays.",
+      "status": "todo",
+      "branch": "task/T-201-arrow-key-navigation",
+      "acceptance": [
+        "Left/Right step one half-move back/forward through the played game; Home jumps to the start position and End to the latest position; Left at the start and Right at the latest position do nothing and throw no error (e2e)",
+        "While an earlier position is viewed the board is read-only: click and drag moves are rejected and the game state is unchanged (e2e); a visible 'Back to latest' control returns to the live position; the move list highlights the move being viewed",
+        "The feedback panel shows the feedback of the move being viewed; at the start position it shows no move feedback (e2e)",
+        "A bot reply or an analysis result arriving while an earlier position is viewed does not change the viewed position; the move list gains the new move and 'Back to latest' then shows it (e2e using ?testBot with testBotDelayMs)",
+        "Arrow keys while the engine is thinking change only the view, never the game state; after End the bot's reply is present and the user can continue playing (e2e)",
+        "Arrow/Home/End keys do not navigate while a text input, select or the ELO slider has focus; the slider keeps its own native arrow-key behaviour (e2e)",
+        "Existing rewind/undo/new-game behaviour unchanged: e2e/board.spec.ts, e2e/game-loop.spec.ts and e2e/acceptance.spec.ts pass with no assertion removed or weakened (lead checks the diff)",
+        "Screenshot docs/screenshots/m2-arrow-navigation.png shows an earlier move being viewed with the 'Back to latest' control",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-202",
+      "title": "Deterministic engine analysis and engine error recovery (hardening)",
+      "milestone": "M2",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Engine integration: changes the analysis limits that drive every label and the worker failure paths; label regressions are subtle.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Analysis used for move classification is depth- or nodes-limited with a wall-clock cap (not movetime-only); the setting is one named constant documented in docs/ARCHITECTURE.md",
+        "Stability test: a fixed set of at least 10 position+move cases (including at least 3 whose cp loss is within 15 cp of an Inaccuracy/Mistake/Blunder threshold) analysed 3 times with the real Stockfish engine yields identical labels on every run; the run output is recorded as evidence",
+        "When the wall-clock cap stops a search before the target depth, the result carries the reached depth and the existing shallower-search rule applies (unit test)",
+        "Engine errors clear and retry: after a worker crash or watchdog timeout the next request restarts the worker and succeeds without New game, and the error message disappears once a retry succeeds (unit test with a fake worker plus an e2e with an injected failure)",
+        "A failed (null) analysis is not cached per position; a later request for that position analyses again (unit test)",
+        "When mate claims are dropped because the post-move search is shallower, the label is recomputed from the cp scores or withheld, never kept from the dropped mate claim (unit test)",
+        "The worker watchdog grace scales with the requested search limit instead of a fixed movetime + 5 s (unit test)",
+        "Mistake/blunder detection quality kept: src/coach/classify.test.ts, feedback.test.ts and e2e/acceptance.spec.ts pass with no assertion removed or weakened (lead checks the diff)",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-203",
+      "title": "Production hardening: gate ?testBot, GPL footer, engine-reported Elo range, npm audit",
+      "milestone": "M2",
+      "priority": 3,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Small, well-specified fixes to build config and UI.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "`?testBot` has no effect in a production build: with `npm run build` + `vite preview`, /?testBot=e5 is ignored and the real bot plays (test); dev server and e2e still support it",
+        "App footer shows a GPL-3.0 notice with a link to this repository's source and the Stockfish licence (e2e asserts the text and both links)",
+        "ELO slider min/max come from the engine's reported UCI_Elo option at runtime, with the recorded 1320..3190 only as the pre-handshake fallback (unit test with a fake handshake reporting a different range)",
+        "`npm audit` output recorded; non-breaking upgrades applied; any remaining advisories are listed in docs/DECISIONS.md with why each is dev-only or accepted",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-204",
+      "title": "Import the full Lichess chess-openings dataset (all ECO volumes) for opening names",
+      "milestone": "M2",
+      "priority": 4,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Data import plumbing from a CC0 dataset with a deterministic generator.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "All volumes a.tsv..e.tsv of lichess-org/chess-openings are imported into versioned repo data with a source block: repo URL, commit sha (from the GitHub API), retrieval date, CC0-1.0 licence",
+        "An npm script regenerates the data deterministically from the raw TSVs (re-running gives a byte-identical file); the imported row count equals the source row count (recorded as evidence)",
+        "Opening-name lookup by position (FEN without move counters) returns the most specific named opening, including transpositions; unit tests on at least 8 real positions across different volumes, with expected names copied from the TSV rows (cite row in the test)",
+        "The feedback panel shows the dataset's opening name for non-Vienna named positions (e2e: 1.d4 Nf6 2.c4 g6 shows whatever name the dataset gives that position)",
+        "Bundle size impact recorded in evidence; if the data adds more than 300 KB gzipped to the initial bundle it is loaded lazily",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-205",
+      "title": "Deeper theory data: Lichess opening explorer snapshot for the Vienna and King's Indian trees, with book-depth measurement",
+      "milestone": "M2",
+      "priority": 5,
+      "depends_on": [
+        "T-204"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Import plumbing and an offline snapshot script; no chess judgement beyond reporting frequencies.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Investigate the Lichess opening explorer API (masters and lichess databases) and record in docs/DECISIONS.md whether it needs a token. If it does: stop the fetching part, write under 'Needs owner' in docs/PROGRESS.md exactly what is needed (a free read-only Lichess token supplied via an environment variable, never committed), and set this task blocked with that cause",
+        "A snapshot script (`npm run explorer:snapshot`) fetches move statistics for the Vienna (1.e4 e5 2.Nc3, both colours) and King's Indian (1.d4 Nf6 2.c4 g6) trees to at least 12 plies along moves with a recorded minimum game count/share, one request at a time with 429 backoff, writing versioned data with source URL, database and filters, fetch date and licence",
+        "The app makes no network request for explorer data at runtime (test asserts the data is bundled/imported locally)",
+        "The book lookup returns, for a position, the theory moves with game counts and percentage share; unit tests on snapshot fixtures",
+        "Book depth measured: a script reports plies-in-book for at least 10 sample Vienna and King's Indian lines (each line taken from a cited source or the dataset, listed in a fixture); MVP-baseline and new numbers recorded as evidence; the median increases",
+        "Snapshot size recorded; if over 2 MB per tree it is trimmed or lazily loaded",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-206",
+      "title": "Book deviation message with theory frequency; bot book replies from the deeper data",
+      "milestone": "M2",
+      "priority": 6,
+      "depends_on": [
+        "T-205"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "sonnet",
+      "why": "Template wiring of explorer numbers into feedback; rules are simple and testable.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Leaving theory shows 'Theory continues <move> (played in N% of <database> games); you played <move>.' with N from the snapshot; the sentence carries provenance of kind explorer datum",
+        "A deviation is never called a mistake unless the engine label says so (unit test: a deviation the engine rates Good is shown as Good with the theory note)",
+        "Book moves show their share ('played in N% of <database> games') (unit test)",
+        "While in the snapshot tree the bot replies with a theory move chosen from the snapshot (deterministic under ?testBot / a seeded test); outside it the engine plays (unit test)",
+        "e2e covers a deviation with frequency; screenshot docs/screenshots/m2-book-deviation.png",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-207",
+      "title": "Explanation engine v2: board-fact detectors, template-only sentences with provenance, golden tests",
+      "milestone": "M2",
+      "priority": 7,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Core coaching logic with chess-rule edge cases and an anti-fabrication contract (provenance on every sentence).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "An explanation is a list of sentences {templateId, inputs, text, provenance: {kind: board-fact | detector | idea | engine | explorer, ref}}; all user-facing explanation text is rendered from templates in one module (a test fails if explanation strings are built elsewhere)",
+        "Board-fact detectors, each with at least one positive and one negative unit test on real positions: develops a piece, occupies or attacks the centre, castles, captures/recaptures, attacks a piece (noting if undefended), defends a piece, opens a file or diagonal, creates a threat (check or winning-capture threat), pawn break",
+        "Banned boilerplate never appears: 'judged by engine evaluation only' and 'This is the engine's top move' (golden test over all cases plus a source grep)",
+        "Golden test set of at least 20 fixed position+move cases from Vienna and King's Indian lines plus some non-book moves: each asserts the expected template IDs/facts are present, banned text absent, and provenance on every sentence",
+        "For Inaccuracy or worse: at most one better alternative with a line of at most 3 moves from the engine PV; any longer line is placed only in an 'engine details' field",
+        "When no detector fires, the reason is a short honest template sentence that makes no positional claim (unit test)",
+        "Mistake/blunder classification unchanged: src/coach/classify.test.ts and e2e/acceptance.spec.ts pass with no assertion removed or weakened (lead checks the diff)",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-208",
+      "title": "Feedback card layout (badge, reason, idea slot, one alternative, collapsed engine details) and sourced glossary",
+      "milestone": "M2",
+      "priority": 8,
+      "depends_on": [
+        "T-207",
+        "T-209"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI layout over the T-207 data model; glossary is data under existing source rules.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "The card shows (a) badge + move, (b) one plain-language reason sentence, (c) an 'Idea' line slot hidden when empty, (d) for Inaccuracy or worse at most one better alternative with a line of at most 3 moves, (e) a collapsed 'Engine details' section holding any long engine line (e2e for a Good move and an Inaccuracy)",
+        "Engine details toggle is keyboard accessible with aria-expanded (e2e)",
+        "Glossary: jargon terms used in explanations (at least fianchetto, outpost, pawn storm, pawn break, open file) show a definition tooltip; every glossary definition is data carrying a source under the M2 source rules and passes `npm run check:citations`",
+        "Screenshot docs/screenshots/m2-feedback-card.png",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-209",
+      "title": "Ideas data format, validator, detector registry, engine sanity harness and scripts/check-citations",
+      "milestone": "M2",
+      "priority": 9,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Architecture of the ideas layer and the anti-fabrication machinery every later ideas task relies on.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Versioned schema for data/ideas/<opening>.json documented in docs/ARCHITECTURE.md: id, opening/variation, side, detector id + params, plan statement, on-plan moves/patterns, off-plan patterns, sources [{url, quote (max 25 words), accessed, attribution, licence, supports: plan | offPlan | lineNote}], positive and negative example FENs, line notes",
+        "Validator unit tests reject (one fixture each): an idea without a source; a quote over 25 words; a Wikipedia URL without oldid=; a URL outside the allowed list (Wikipedia, lichess.org opening/study pages, chess.com /article/ and /openings/); an off-plan list with no source marked supports offPlan; a missing positive or negative example; an unknown detector id",
+        "`npm run check:citations` (scripts/check-citations) re-fetches every cited URL in data/, normalises whitespace and HTML entities, reports PASS/FAIL per quote and exits non-zero on any FAIL; unit tested against local fixture pages with no network",
+        "Detector registry: detectors are plain code keyed by id, each unit tested on real positions",
+        "Engine sanity harness (`npm run ideas:sanity`, real engine): for every idea's positive examples each on-plan move is no worse than 50 cp below the best move at a fixed setting recorded in the test; fails otherwise; runs on a sample idea fixture",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-210",
+      "title": "Vienna Game / Vienna Gambit ideas and line notes (both colours), sourced and checked",
+      "milestone": "M2",
+      "priority": 10,
+      "depends_on": [
+        "T-209"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Opening-theory content under strict anti-fabrication rules; tricky to source correctly.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "data/ideas/vienna.json has at least 6 ideas covering both colours, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
+        "`npm run check:citations` passes for every Vienna citation (output recorded as evidence); the reviewer fetches at least 2 citations itself and records the quote it saw",
+        "Each idea's detector passes its positive and negative example positions (positions from cited lines or the opening dataset; origin noted)",
+        "`npm run ideas:sanity` passes for every Vienna idea (output recorded)",
+        "At least 5 line notes for key positions of the covered main lines, each sourced, giving the idea of the next move and, only where the source says so, what to do if the opponent deviates",
+        "An idea has an off-plan list only when a source marked supports offPlan backs it",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-211",
+      "title": "King's Indian Defence ideas and line notes (both colours, typical structures), sourced and checked",
+      "milestone": "M2",
+      "priority": 11,
+      "depends_on": [
+        "T-209"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Opening-theory content under strict anti-fabrication rules; the owner's flagship example (kingside attack idea).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "data/ideas/kings-indian.json has at least 6 ideas covering both colours and the common structures, each valid under the T-209 schema and taken only from allowed sources; every idea's text goes no further than its verbatim quote",
+        "If an allowed source supports it, an idea covers Black's kingside attacking plan in the structure where the source says it applies (wording and moves from the source, not from the brief)",
+        "`npm run check:citations` passes for every King's Indian citation (output recorded); the reviewer fetches at least 2 citations itself and records the quote it saw",
+        "Each idea's detector passes its positive and negative example positions (origin noted)",
+        "`npm run ideas:sanity` passes for every King's Indian idea (output recorded)",
+        "At least 5 sourced line notes for key positions of the covered main lines",
+        "An idea has an off-plan list only when a source marked supports offPlan backs it",
+        "scripts/verify.sh exits 0"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-212",
+      "title": "Plan tag (On plan / Neutral / Against the plan) with the off-plan safety rule, wired into feedback",
+      "milestone": "M2",
+      "priority": 12,
+      "depends_on": [
+        "T-207",
+        "T-210",
+        "T-211"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Weakness/idea modelling: the riskiest output in M2 (off-plan claims) combining ideas, detectors and engine data.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Each user move in a covered opening gets a plan tag On plan / Neutral / Against the plan from the matching ideas, independent of the engine label; the sentence uses the idea text with provenance (idea id + source)",
+        "Safety rule: 'against the plan', 'slow' or similar wording only when the played move is outside the engine top 3 AND more than 30 cp below the best; otherwise soft wording ('another common idea here is ...'); unit tests at 29/30/31 cp and on top-3 membership",
+        "Tag and label are independent: unit tests for Good + Against the plan and Inaccuracy + On plan",
+        "Golden tests: a King's Indian structure position shows its sourced idea; an off-plan move there shows the against note only per the safety rule; a Vienna Gambit line shows its attacking idea; expected ideas come from data/ideas (cited), never from the brief",
+        "No idea or tag is shown when no detector matches (negative test)",
+        "The idea sentence appears in the feedback card's Idea slot (e2e)",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-213",
+      "title": "'Ideas in this position' panel and Line note strip",
+      "milestone": "M2",
+      "priority": 13,
+      "depends_on": [
+        "T-201",
+        "T-210",
+        "T-211"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI over already-validated ideas data.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Before the user moves, an 'Ideas in this position' panel shows 1 to 3 matching plans for both sides in plain English, each with its source attribution and link; empty state says nothing is known rather than inventing (e2e)",
+        "A 'Line note' strip appears when the position matches a line note and is hidden otherwise (e2e)",
+        "Panel and strip follow the position being viewed during arrow-key navigation (e2e)",
+        "Licence attribution (e.g. CC BY-SA for Wikipedia text) is shown with the source",
+        "Screenshots docs/screenshots/m2-ideas-panel.png and m2-line-note.png",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
+    },
+    {
+      "id": "T-214",
+      "title": "M2 acceptance e2e suite, screenshots and book-depth report",
+      "milestone": "M2",
+      "priority": 14,
+      "depends_on": [
+        "T-201",
+        "T-202",
+        "T-203",
+        "T-204",
+        "T-205",
+        "T-206",
+        "T-207",
+        "T-208",
+        "T-209",
+        "T-210",
+        "T-211",
+        "T-212",
+        "T-213"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Tests, screenshots and docs.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e/m2-acceptance.spec.ts covers every M2 acceptance bullet: arrow navigation edge cases, the King's Indian sourced kingside idea and the soft against note (not on top-3 / within-30-cp moves), the Vienna Gambit attacking idea, a book deviation with theory frequency, a line note, the Ideas panel",
+        "Screenshots in docs/screenshots: arrow navigation, plan-aligned move, against-the-plan move, Ideas panel, line note, book deviation with frequency; docs/screenshots/README.md updated",
+        "Book depth before/after table recorded in docs (re-run of the T-205 measurement)",
+        "Full `npm run check:citations` run passes; output recorded as evidence",
+        "No existing test removed or weakened across M2 (lead checks `git diff` of test files against the MVP tag/commit)",
+        "scripts/verify.sh exits 0 and `npm run test:e2e` passes via `npm start`"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "review": null
     }
   ]
 }
