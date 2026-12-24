@@ -134,7 +134,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Opponent/engine integration: async worker lifecycle, UCI parsing, strength limits and licence handling are error-prone.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "Stockfish runs in a Web Worker loaded as a separate file from its own npm package (not copied into src/); its GPL-3 licence, version and source URL are recorded in docs/ARCHITECTURE.md, and the repo licence is chosen to be compatible (LICENSE file added; decision recorded in docs/DECISIONS.md)",
         "A typed engine API provides: analyse(fen, budget) -> {score in centipawns or mate-in-N from White's view, best move (UCI and SAN), principal variation in SAN, depth}; and botMove(fen, elo) -> move",
@@ -149,8 +149,8 @@
       "review": {
         "verdict": "pending"
       },
-      "branch": "task/T-104-stockfish",
-      "resume_note": "Partly built and pushed on task/T-104-stockfish (stockfish@19.0.2 added, UCI parser, typed analyse/botMove API, cancellation guard, 38 engine tests). RESUME that branch (git switch task/T-104-stockfish; git merge --no-edit origin/main) instead of creating a new one. Open: AC1 worker file (use npm pack --dry-run stockfish@19.0.2 or unpkg to find it) and LICENSE with verbatim GPL-3.0 text (WebFetch gnu.org); AC3 replace hand-written UCI fixtures with recorded real output; AC4; AC6; then review."
+      "branch": "task/T-104-stockfish-v2",
+      "resume_note": "2026-12-24: the old branch task/T-104-stockfish carries a stale .claude/settings.json (git merge refused there), so work moved to task/T-104-stockfish-v2 from origin/main with src/engine, package.json and package-lock.json checked out from the old branch. Owner confirmed GPL-3 is fine (FEEDBACK 2026-12-24). Open: AC1 worker file (use npm pack --dry-run stockfish@19.0.2 or unpkg to find it) and LICENSE with verbatim GPL-3.0 text (WebFetch gnu.org); AC3 replace hand-written UCI fixtures with recorded real output; AC4; AC6; then review."
     },
     {
       "id": "T-105",
@@ -170,6 +170,7 @@
         "Covers the Vienna Game and Vienna Gambit for White, the common Black replies to 1.e4 e5 2.Nc3 present in the source (at least 2...Nf6, 2...Nc6, 2...Bc5), and a designated Black repertoire answer to the Vienna for when the user plays Black (choice and source recorded)",
         "Lookup by position (normalised FEN, so transpositions match) returns: in-book yes/no, opening name (e.g. 'Vienna Gambit'), and the book moves from that position",
         "When a move leaves the book, the lookup reports what the book move(s) were from the previous position",
+        "Owner feedback 2026-12-24: positions with no book data (any non-Vienna opening, or after leaving book) return a well-defined 'no book data' result, never an error; unit tested with a non-Vienna line (e.g. 1.d4) and from the start position after 1.e4 c5",
         "Unit tests: a scripted Vienna Gambit line is in book at every ply with the expected names from the source; a deviation reports the correct book alternatives; a validation test replays every book line with the rules module and fails on any illegal move",
         "scripts/verify.sh exits 0"
       ],
@@ -199,6 +200,7 @@
         "Explanations are generated only from verified facts computed from the position and engine output: e.g. 'leaves the knight on f3 undefended and it can be captured', 'misses winning the bishop on c4', 'allows mate in 2', 'better was Nf3 (engine line: ...)'; when no concrete reason is found the text says so plainly (e.g. 'engine prefers X; reason not determined')",
         "Hanging-piece / missed-capture / allowed-mate detection unit tested on concrete FENs, including at least one case where a piece looks attacked but is adequately defended (no false 'hanging' claim)",
         "No freeform LLM or hand-written opening claims in explanation text; templates only",
+        "Owner feedback 2026-12-24: playing a non-Vienna line or leaving book is not an error and is not penalised for being off-book; the move is classified by engine analysis only and the explanation states there is no book data for that line (unit tested)",
         "scripts/verify.sh exits 0"
       ],
       "evidence": [],
@@ -224,6 +226,7 @@
       "status": "todo",
       "acceptance": [
         "Playing as White or Black, the bot replies automatically after each user move; when in book the bot may play a book move, otherwise the engine at the chosen strength",
+        "Owner feedback 2026-12-24: every game starts from the standard start position and the user may play any legal line; the Vienna is never forced; out-of-book positions show 'No book data for this line' and engine-only feedback (covered by an e2e test playing 1.d4)",
         "ELO slider limited to the engine's supported range, labelled as approximate in the UI",
         "After each user move a feedback panel shows the label (Book / Good / Inaccuracy / Mistake / Blunder) with colour/icon and the explanation; book moves show the opening name; leaving book shows what the book move was",
         "Move list entries are annotated with the label; clicking an earlier move shows that move's feedback",
@@ -253,6 +256,7 @@
         "Playwright: playing a scripted Vienna Gambit line (1.e4 e5 2.Nc3 Nf6 3.f4) shows 'Book' labels and the opening name from the book data",
         "Playwright: a known blunder position/move (chosen and verified with the engine; FEN and engine eval recorded in the test) shows 'Blunder' and an explanation naming the concrete problem (e.g. the hanging piece or allowed mate)",
         "Playwright: undo restores the previous position and feedback; game as Black works end to end",
+        "Playwright (owner feedback 2026-12-24): a non-Vienna game (e.g. 1.d4) plays normally with 'No book data for this line' and engine-based labels, no error shown",
         "Playwright: play out to a checkmate (scripted) and see the game-over result",
         "Playwright: one test each reaches good, inaccuracy and mistake feedback; the FEN, move played and engine evaluation used for each are recorded in the test file",
         "Screenshots saved under docs/screenshots/: main screen, and one each for book, good, inaccuracy, mistake and blunder feedback; README.md (or a docs/screenshots/README.md) lists them with a one-line caption each, ready to link from docs/BRIEFING.md",
