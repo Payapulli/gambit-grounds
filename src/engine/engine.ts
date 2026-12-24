@@ -319,6 +319,8 @@ export class Engine {
   private awaitingReadyOk = false
   /** The MultiPV value last sent (the engine default is 1). */
   private multiPvSent = 1
+  /** Request promise -> its job, for `cancelRequest` (T-222). */
+  private readonly jobs = new WeakMap<Promise<unknown>, Job>()
 
   constructor(factory: WorkerFactory, options: EngineOptions = {}) {
     this.opts = { ...DEFAULT_ENGINE_OPTIONS, ...options }
@@ -411,6 +413,30 @@ export class Engine {
   }
 
   /**
+   * Cancel one request (T-222): the promise returned by `analyse` or
+   * `botMove`. A queued request is rejected; the running one is stopped
+   * (`stop`, its `bestmove` is ignored) and rejected with
+   * EngineCancelledError. Any other request is left alone. Returns false
+   * when that request is already finished or unknown.
+   */
+  cancelRequest(request: Promise<unknown>): boolean {
+    const job = this.jobs.get(request)
+    if (!job) return false
+    if (this.next === job) {
+      this.next = null
+      job.reject(new EngineCancelledError())
+      return true
+    }
+    if (this.active === job && !job.cancelled) {
+      job.cancelled = true
+      this.worker.send('stop')
+      job.reject(new EngineCancelledError())
+      return true
+    }
+    return false
+  }
+
+  /**
    * Start a new game: cancel any request and send `ucinewgame` (followed by
    * `isready`, as the UCI protocol asks) once the engine is idle. Requests
    * made afterwards are sent only after the engine's `readyok`.
@@ -492,10 +518,15 @@ export class Engine {
       if (err) return Promise.reject(err)
     }
     this.cancel()
-    return new Promise((resolve, reject) => {
-      this.next = { ...spec, multiPv: spec.multiPv ?? 1, cancelled: false, infos: [], lines: [], resolve, reject }
-      this.pump()
+    const made: { job?: Job } = {}
+    const promise = new Promise<Analysis | BotMove>((resolve, reject) => {
+      made.job = { ...spec, multiPv: spec.multiPv ?? 1, cancelled: false, infos: [], lines: [], resolve, reject }
     })
+    const job = made.job as Job // the executor runs synchronously
+    this.jobs.set(promise, job)
+    this.next = job
+    this.pump()
+    return promise
   }
 
   /** Start the queued job if the engine is idle and initialised. */

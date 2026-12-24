@@ -99,6 +99,8 @@ export interface CoachEngine {
   analyse(fen: string, budget?: Budget, options?: AnalyseOptions): Promise<Analysis>
   botMove(fen: string, elo: number, budget?: Budget): Promise<BotMove>
   cancel(): void
+  /** Cancel only this request, if it is still running or queued (optional: fakes may omit it; T-222). */
+  cancelRequest?(request: Promise<unknown>): boolean
   newGame(): void
   dispose(): void
   /** Resolves after the UCI handshake (optional: fakes may omit it). */
@@ -259,8 +261,22 @@ interface Lane {
   error: string | null
   /** Loops of this lane currently waiting for a retry delay. */
   retryWaits: number
-  /** FEN of the top-3 search this lane is running (T-222), else null. */
-  linesFen: string | null
+  /**
+   * The top-3 search this lane is running (T-222), else null. A token per
+   * search: only that search's own task clears it, invalidate() drops it, and
+   * pre-emption acts only on a token of the current epoch, so a search of an
+   * old epoch can never cancel or un-mark the new epoch's work.
+   */
+  lines: LinesSearch | null
+}
+
+/** One running top-3 search (T-222). */
+interface LinesSearch {
+  readonly fen: string
+  readonly epoch: number
+  readonly engine: CoachEngine
+  /** The engine request, used to cancel exactly this search. */
+  request: Promise<Analysis> | null
 }
 
 /** How a recoverable engine error is being dealt with (for the UI). */
@@ -328,7 +344,7 @@ export class GameSession {
       retries: 0,
       error: null,
       retryWaits: 0,
-      linesFen: null,
+      lines: null,
     })
     const bot = options.createBotEngine
     this.lanes = bot ? [lane('analysis', options.createEngine), lane('bot', bot)] : [lane('main', options.createEngine)]
@@ -509,7 +525,7 @@ export class GameSession {
   /** Whether the top-3 lines of `fen` are cached, being searched, or neither. */
   topLinesState(fen: string): TopLinesState {
     if (this.topLinesCache.has(fen)) return 'ready'
-    return this.lanes.some((l) => l.linesFen === fen) ? 'searching' : 'none'
+    return this.lanes.some((l) => l.lines !== null && l.lines.epoch === this.epoch && l.lines.fen === fen) ? 'searching' : 'none'
   }
 
   /** The latest user move at or before the shown position (the one the panel describes). */
@@ -700,6 +716,11 @@ export class GameSession {
 
   private invalidate(): void {
     this.epoch++
+    // A running top-3 search belongs to the old epoch: it is cancelled below
+    // with everything else and must not be pre-empted again (T-222).
+    for (const lane of this.lanes) lane.lines = null
+    // An incomplete top-3 result is retried after an epoch change.
+    this.linesFailed.clear()
     for (const lane of this.lanes) lane.engine?.cancel()
   }
 
@@ -753,12 +774,18 @@ export class GameSession {
    */
   private preemptLines(): void {
     const lane = this.analysisLane
-    const fen = lane.linesFen
-    if (fen === null || !lane.engine) return
+    const search = lane.lines
+    // Only a search of the current epoch: an older one was already cancelled
+    // by invalidate(), and cancelling now could hit the new epoch's request.
+    if (search === null || search.epoch !== this.epoch || search.request === null) return
     const other = this.feedbackTask(lane) ?? (lane.id === 'main' ? this.botTask(lane) : null) ?? this.advanceTask(lane)
-    if (other === null && this.linesTarget() === fen) return
-    lane.linesFen = null
-    lane.engine.cancel()
+    if (other === null && this.linesTarget() === search.fen) return
+    lane.lines = null
+    // Cancel exactly this request (a queued feedback, advance or bot request
+    // is never touched); an engine without that API is cancelled as a whole,
+    // which is safe here because the lane's only request is this search.
+    if (search.engine.cancelRequest) search.engine.cancelRequest(search.request)
+    else search.engine.cancel()
   }
 
   private async loop(lane: Lane, epoch: number): Promise<void> {
@@ -871,11 +898,13 @@ export class GameSession {
 
   private async computeTopLines(epoch: number, lane: Lane, fen: string): Promise<boolean> {
     const engine = this.getEngine(lane)
-    lane.linesFen = fen
-    this.notify()
+    const search: LinesSearch = { fen, epoch, engine, request: null }
+    lane.lines = search
     let a: Analysis
     try {
-      a = await engine.analyse(fen, this.topLinesBudget, { multiPv: TOP_LINES_COUNT })
+      search.request = engine.analyse(fen, this.topLinesBudget, { multiPv: TOP_LINES_COUNT })
+      this.notify()
+      a = await search.request
     } catch (e) {
       // Undo / branch / new game / bot toggle: stale, whatever the error.
       if (epoch !== this.epoch) throw new StaleError()
@@ -886,7 +915,7 @@ export class GameSession {
       this.linesFailed.add(fen)
       return true
     } finally {
-      if (lane.linesFen === fen) lane.linesFen = null
+      if (lane.lines === search) lane.lines = null
       this.notify()
     }
     if (epoch !== this.epoch) throw new StaleError()

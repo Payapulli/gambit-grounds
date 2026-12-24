@@ -27,8 +27,11 @@ class FakeEngine implements CoachEngine {
   cancels = 0
   /** Real-engine behaviour: cancel() rejects pending requests. Off = results arrive late anyway. */
   rejectOnCancel = true
+  /** Request promise -> its call (for engines with cancelRequest). */
+  protected requests = new Map<Promise<unknown>, Call>()
   private push(kind: Call['kind'], fen: string, budget: Budget | undefined, multiPv: number): Promise<Analysis | BotMove> {
-    return new Promise((resolve, reject) => {
+    let made: Call | undefined
+    const p = new Promise<Analysis | BotMove>((resolve, reject) => {
       const call: Call = {
         kind,
         fen,
@@ -45,7 +48,10 @@ class FakeEngine implements CoachEngine {
         },
       }
       this.calls.push(call)
+      made = call
     })
+    if (made) this.requests.set(p, made)
+    return p
   }
   analyse(fen: string, budget?: Budget, options?: AnalyseOptions): Promise<Analysis> {
     return this.push('analyse', fen, budget, options?.multiPv ?? 1) as Promise<Analysis>
@@ -457,5 +463,224 @@ describe('top-3 lines: stale results are ignored (AC4, delayed fake engine)', ()
     answerLines(call, E5_LINES)
     await flush()
     expect(session.topLinesFor(fen)?.lines.map((l) => l.san)).toEqual(['Nf3', 'Nc3', 'Bc4'])
+  })
+})
+
+/*
+ * Review of df26acd (T-222 attempt 2): with real cancel semantics
+ * (rejectOnCancel = true) an epoch change during a running top-3 search must
+ * not cancel the new epoch's first request, and the new epoch's top-3 search
+ * must stay pre-emptible. Each test checks that the new epoch's work
+ * completes and that a later user move still stops a running top-3 search.
+ */
+describe('top-3 lines: epoch changes during a running search (real cancel semantics)', () => {
+  const pendingPlain = (e: FakeEngine) => e.pending().filter((c) => c.kind === 'analyse' && c.multiPv === 1)
+  const pendingLines = (e: FakeEngine) => e.pending().filter((c) => c.multiPv === TOP_LINES_COUNT)
+
+  /** A user move stops the running top-3 search of the shown position and the move's work goes first. */
+  async function userMoveStopsLines(session: GameSession, engine: FakeEngine, san: string): Promise<void> {
+    const running = pendingLines(engine)
+    expect(running).toHaveLength(1)
+    expect(session.topLinesState(running[0].fen)).toBe('searching')
+    expect(session.userMove(san)).not.toBeNull()
+    expect(running[0].settled).toBe(true)
+    await flush()
+    expect(pendingLines(engine)).toHaveLength(0)
+  }
+
+  it('new game: the new advance analysis is not cancelled; its top-3 search follows and stays pre-emptible', async () => {
+    const { session, engine } = await startToLines()
+    expect(pendingLines(engine())).toHaveLength(1)
+    session.newGame('w')
+    await flush()
+    const adv = pendingPlain(engine())
+    expect(adv.map((c) => c.fen)).toEqual([START_FEN]) // the new epoch's advance analysis is alive
+    answer(adv[0], { cp: 30 }, ['e4'])
+    await flush()
+    expect(session.evalFor(START_FEN)).toEqual({ cp: 30 })
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([START_FEN])
+    await userMoveStopsLines(session, engine(), 'd4')
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('d4')]) // the move's feedback
+  })
+
+  it('undo: the new advance analysis is not cancelled; its top-3 search follows and stays pre-emptible', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    session.userMove('e4') // book moves: feedback without the engine
+    session.userMove('e5')
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4']) // advance of the start position
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['Nf3']) // advance of 1.e4 e5
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'e5')])
+    session.undo() // to 1.e4, never analysed
+    await flush()
+    const adv = pendingPlain(engine())
+    expect(adv.map((c) => c.fen)).toEqual([fenAfter('e4')])
+    answer(adv[0], { cp: 30 }, ['e5'])
+    await flush()
+    expect(session.evalFor(fenAfter('e4'))).toEqual({ cp: 30 })
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('e4')])
+    await userMoveStopsLines(session, engine(), 'c5')
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'c5')])
+  })
+
+  it('branch: the new line\'s analysis is not cancelled; its top-3 search follows and stays pre-emptible', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    session.userMove('e4')
+    session.userMove('e5')
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4'])
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['Nf3'])
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'e5')])
+    // Branch from the start with 1.d4 (out of book): its feedback needs the engine.
+    session.jumpTo(0)
+    expect(session.userMove('d4')).not.toBeNull()
+    await flush()
+    const fb = pendingPlain(engine())
+    expect(fb.map((c) => c.fen)).toEqual([fenAfter('d4')])
+    answer(fb[0], { cp: -25 }, ['d5'])
+    await flush()
+    expect(session.feedbackFor(1)).toMatchObject({ state: 'ready' })
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('d4')])
+    await userMoveStopsLines(session, engine(), 'Nf6')
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('d4', 'Nf6')])
+  })
+
+  it('branch with a book move to a position never analysed: its advance analysis is not cancelled', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    session.userMove('e4')
+    session.userMove('e5')
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4'])
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['Nf3'])
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'e5')])
+    session.jumpTo(0)
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([START_FEN]) // the shown position's search runs
+    expect(session.userMove('e4')).not.toBeNull() // branch: truncates 1...e5; 1.e4 was never analysed
+    expect(session.game.sanHistory()).toEqual(['e4'])
+    await flush()
+    const adv = pendingPlain(engine())
+    expect(adv.map((c) => c.fen)).toEqual([fenAfter('e4')])
+    answer(adv[0], { cp: 30 }, ['e5'])
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('e4')])
+    await userMoveStopsLines(session, engine(), 'c5')
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'c5')])
+  })
+
+  it('branch back to the same position while it is searched: the new search stays pre-emptible', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    session.userMove('e4')
+    session.userMove('e5')
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4'])
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['Nf3'])
+    await flush()
+    const x = fenAfter('e4', 'e5')
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([x])
+    session.jumpTo(1)
+    expect(session.userMove('e5')).not.toBeNull() // same FEN, new epoch
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([x])
+    expect(session.topLinesState(x)).toBe('searching')
+    await userMoveStopsLines(session, engine(), 'd4') // 2.d4: out of book, needs feedback
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('e4', 'e5', 'd4')])
+  })
+
+  it('bot toggle on the searched position: the new search stays pre-emptible', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4'])
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([START_FEN])
+    session.setBotReplies(true) // White (the user) to move: the same position is still wanted
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([START_FEN])
+    expect(session.topLinesState(START_FEN)).toBe('searching')
+    await userMoveStopsLines(session, engine(), 'd4')
+    expect(pendingPlain(engine()).map((c) => c.fen)).toEqual([fenAfter('d4')])
+  })
+
+  it('an incomplete result is retried after an epoch change (not marked failed for good)', async () => {
+    const { session, engine } = await startToLines()
+    pendingLines(engine())[0].resolve({ fen: START_FEN, score: { cp: 30 }, bestMove: { uci: 'e2e4', san: 'e4' }, pv: ['e4'], depth: 16, topLines: null })
+    await flush()
+    expect(pendingLines(engine())).toHaveLength(0)
+    session.setBotReplies(false) // epoch change, same position
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([START_FEN])
+    answerLines(pendingLines(engine())[0], START_LINES)
+    await flush()
+    expect(session.topLinesState(START_FEN)).toBe('ready')
+  })
+
+  it('with an engine that can cancel one request, pre-emption cancels only the top-3 request', async () => {
+    class TargetedFake extends FakeEngine {
+      targeted = 0
+      cancelRequest(request: Promise<unknown>): boolean {
+        this.targeted++
+        const c = this.requests.get(request)
+        if (!c || c.settled) return false
+        c.reject(new EngineCancelledError())
+        return true
+      }
+    }
+    const engines: TargetedFake[] = []
+    const session = new GameSession({
+      createEngine: () => {
+        const e = new TargetedFake()
+        engines.push(e)
+        return e
+      },
+      rng: () => 0,
+      topLines: true,
+    })
+    session.start()
+    await flush()
+    const e = engines[0]
+    answer(pendingPlain(e)[0], { cp: 30 }, ['e4'])
+    await flush()
+    const running = pendingLines(e)[0]
+    session.userMove('d4')
+    expect(running.settled).toBe(true)
+    expect(e.targeted).toBe(1)
+    expect(e.cancels).toBe(0) // no whole-engine cancel
+    await flush()
+    expect(pendingPlain(e).map((c) => c.fen)).toEqual([fenAfter('d4')])
+  })
+
+  it('bot toggle to the bot\'s turn (one lane): the bot move is not cancelled', async () => {
+    const { session, engine } = setup({ botReplies: false })
+    session.start()
+    await flush()
+    answer(pendingPlain(engine())[0], { cp: 30 }, ['e4'])
+    await flush()
+    await userMoveStopsLines(session, engine(), 'a3') // out of book everywhere
+    answer(pendingPlain(engine())[0], { cp: -10 }, ['e5']) // feedback (= advance) of 1.a3
+    await flush()
+    expect(pendingLines(engine()).map((c) => c.fen)).toEqual([fenAfter('a3')])
+    session.setBotReplies(true) // Black (the bot) to move at the live end
+    await flush()
+    const bot = engine().pending().filter((c) => c.kind === 'bot')
+    expect(bot.map((c) => c.fen)).toEqual([fenAfter('a3')])
+    const m = new Chess(fenAfter('a3')).move('e5')
+    bot[0].resolve({ fen: fenAfter('a3'), uci: m.lan, san: m.san })
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['a3', 'e5'])
+    answer(pendingPlain(engine())[0], { cp: 10 }, ['e4']) // advance of the new position
+    await flush()
+    await userMoveStopsLines(session, engine(), 'e4')
   })
 })

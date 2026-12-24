@@ -216,6 +216,32 @@ describe('Engine.analyse for top lines (T-222)', () => {
     expect(b.topMoves).toBeUndefined()
   })
 
+  it('cancelRequest stops only that request: a queued other request is untouched', async () => {
+    const { engine, w } = await ready()
+    const lines = engine.analyse(START, { depth: 16, nodes: 5000 }, { multiPv: 3 })
+    const linesErr = lines.catch((e: Error) => e.name)
+    await flush()
+    w.drain()
+    expect(engine.cancelRequest(lines)).toBe(true)
+    expect(w.drain()).toEqual(['stop'])
+    expect(await linesErr).toBe('EngineCancelledError')
+    // A later request queued behind the stopped search is not hit by cancelling the finished one.
+    const fb = engine.analyse(AFTER_E4, { depth: 18, maxTimeMs: 1500 })
+    expect(engine.cancelRequest(lines)).toBe(false)
+    w.emit('bestmove e2e4') // the stopped search's bestmove: ignored
+    await flush()
+    expect(w.drain()).toEqual(['setoption name Clear Hash', 'setoption name MultiPV value 1', `position fen ${AFTER_E4}`, 'go depth 18 movetime 1500'])
+    w.emit('info depth 18 score cp -30 pv e7e5', 'bestmove e7e5')
+    expect((await fb).bestMove?.san).toBe('e5')
+    // An unknown request: false, and the running search is left alone.
+    const run = engine.analyse(START, { depth: 18 })
+    await flush()
+    w.drain()
+    expect(engine.cancelRequest(Promise.resolve())).toBe(false)
+    w.emit('info depth 18 score cp 30 pv e2e4', 'bestmove e2e4')
+    expect((await run).bestMove?.san).toBe('e4')
+  })
+
   it('a search stopped by the node limit drops its unfinished deepest iteration', async () => {
     const { engine, w } = await ready()
     const p = engine.analyse(START, { depth: 12, nodes: 5000 }, { multiPv: 3 })
