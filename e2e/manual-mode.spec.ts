@@ -147,17 +147,17 @@ test('branching from an earlier position in manual mode, Black to move and White
 
   // After 1.e4 (Black to move): branch with 1...c5.
   await page.getByTestId('move-1').click()
-  await expect(page.getByTestId('branch-hint')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await mv(page, 'c7', 'c5')
   await expect(page.getByTestId('move-2')).toHaveText('c5')
   await expect(page.getByTestId('move-3')).toHaveCount(0)
-  await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+  await expect(page.getByTestId('nav-next')).toBeDisabled()
   await expect(page.getByTestId('feedback-move')).toHaveText('Black: 1... c5')
   await expect(page.getByTestId('feedback-label')).toHaveText(ANY_LABEL, { timeout: 15000 })
 
   // At the start (White to move): branch with 1.d4.
   await page.keyboard.press('Home')
-  await expect(page.getByTestId('branch-hint')).toBeVisible()
+  await expect(page.getByTestId('nav-next')).toBeEnabled()
   await mv(page, 'd2', 'd4')
   await expect(page.getByTestId('move-1')).toHaveText('d4')
   await expect(page.getByTestId('move-2')).toHaveCount(0)

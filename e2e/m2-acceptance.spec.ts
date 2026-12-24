@@ -44,11 +44,11 @@ test.describe('M2 acceptance: arrow navigation', () => {
     await expect(page.getByTestId('move-4')).toHaveText('Nf6')
 
     await page.keyboard.press('ArrowRight') // at latest: no-op
-    await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+    await expect(page.getByTestId('nav-next')).toBeDisabled()
     await expect(piece(page, 'f6')).toBeVisible()
 
     await page.keyboard.press('ArrowLeft')
-    await expect(page.getByTestId('viewing-earlier')).toBeVisible()
+    await expect(page.getByTestId('nav-next')).toBeEnabled()
     await expect(page.getByTestId('feedback-move')).toHaveText('2. Nc3')
     await expect(piece(page, 'f6')).toHaveCount(0)
 
@@ -64,7 +64,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
     await page.keyboard.press('ArrowRight')
     await expect(page.getByTestId('move-1')).toHaveAttribute('aria-current', 'step')
     await page.keyboard.press('End')
-    await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+    await expect(page.getByTestId('nav-next')).toBeDisabled()
     await expect(piece(page, 'f6')).toBeVisible()
   })
 
@@ -76,9 +76,9 @@ test.describe('M2 acceptance: arrow navigation', () => {
     await expect(page.getByTestId('move-2')).toHaveText('e5', { timeout: 5000 })
     await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
     await expect(piece(page, 'e2')).toBeVisible()
-    await expect(page.getByTestId('viewing-earlier')).toBeVisible()
+    await expect(page.getByTestId('nav-next')).toBeEnabled()
     await page.screenshot({ path: `${SHOTS}/m2-arrow-navigation.png`, fullPage: true })
-    await page.getByTestId('jump-latest').click()
+    await page.getByTestId('nav-last').click()
     await expect(piece(page, 'e5')).toBeVisible()
   })
 
@@ -91,7 +91,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
     await slider.focus()
     await page.keyboard.press('ArrowLeft')
     expect(await slider.inputValue()).not.toBe(before)
-    await expect(page.getByTestId('viewing-earlier')).toHaveCount(0)
+    await expect(page.getByTestId('nav-next')).toBeDisabled()
   })
 })
 

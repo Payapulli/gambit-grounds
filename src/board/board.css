@@ -257,24 +257,59 @@ h1 {
   border: 1px solid var(--accent);
 }
 
-.viewing {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.moves ol {
-  list-style: none;
+.move-scroll {
+  position: relative;
   margin: 8px 0;
-  padding: 0;
   max-height: 260px;
   overflow-y: auto;
   min-height: 3rem;
 }
 
-.moves li {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr 1fr;
+.move-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.move-table td,
+.move-table th {
+  padding: 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.move-table .move-number {
+  width: 2.5rem;
+}
+
+.move-table td.move-cell {
+  display: table-cell;
+  white-space: nowrap;
+}
+
+.move-nav {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.move-nav button {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
 }
 
 .move-number {
@@ -427,6 +462,7 @@ button {
 }
 
 .label-badge.small {
+  vertical-align: middle;
   min-width: 1.15rem;
   height: 1.15rem;
   font-size: 0.65rem;

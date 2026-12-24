@@ -13,13 +13,9 @@ import { Board } from './Board'
 import { evalAria, evalLabel, leader, whiteShare, type BarEval } from './evalBar'
 import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
-import {
-  describeResult,
-  kingSquare,
-  movePairs,
-  parsePlacement,
-  pieceGlyph,
-} from './view'
+import { buildMoveRows } from './moveList'
+import { MoveIcon, NavIcon } from './icons'
+import { describeResult, kingSquare, parsePlacement, pieceGlyph } from './view'
 import './board.css'
 
 const PROMOTION_CHOICES: { piece: PromotionPiece; label: string }[] = [
@@ -165,6 +161,7 @@ export function GamePage() {
   const playerColor = session.userColor
   const status = game.status()
   const result = describeResult(status)
+  const atStart = game.ply === 0
   const atLatest = game.ply === game.length
   // One rule for the live end and earlier positions (T-217): a move at an
   // earlier position branches (the later moves are discarded).
@@ -253,7 +250,26 @@ export function GamePage() {
   }
 
   const topColor: Color = bottom === 'w' ? 'b' : 'w'
-  const pairs = movePairs(game.sanHistory())
+  const rows = buildMoveRows(game.sanHistory(), (ply) => {
+    const fb = session.feedbackFor(ply)
+    return fb?.state === 'ready' && fb.feedback.kind === 'evaluated' ? fb.feedback.label : null
+  })
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Keep the current move visible inside the scrolling list (without scrolling the page).
+    const box = listRef.current
+    if (!box) return
+    if (game.ply === 0) {
+      box.scrollTop = 0
+      return
+    }
+    const cur = box.querySelector<HTMLElement>('[aria-current="step"]')
+    if (!cur) return
+    const b = box.getBoundingClientRect()
+    const c = cur.getBoundingClientRect()
+    if (c.top < b.top) box.scrollTop -= b.top - c.top
+    else if (c.bottom > b.bottom) box.scrollTop += c.bottom - b.bottom
+  }, [game.ply, game.length])
 
   const strip = (color: Color) => {
     const pieces = [...captured[color]].sort(
@@ -344,21 +360,6 @@ export function GamePage() {
           </div>
         )}
 
-        {!atLatest && (
-          <p className="viewing" data-testid="viewing-earlier">
-            Viewing an earlier position.{' '}
-            <button type="button" data-testid="jump-latest" onClick={() => jumpTo(game.length)}>
-              Back to latest
-            </button>
-            {canMoveHere && (
-              <span className="branch-hint" data-testid="branch-hint">
-                {' '}
-                You can play a different move from here; the later moves are then discarded.
-              </span>
-            )}
-          </p>
-        )}
-
         {session.coaching && <FeedbackPanel session={session} />}
         {session.coaching && <LineNoteStrip fen={game.fen()} />}
         {session.coaching && <IdeasPanel fen={game.fen()} />}
@@ -373,43 +374,81 @@ export function GamePage() {
           >
             Start position
           </button>
-          <ol data-testid="move-list">
-            {pairs.map((row) => (
-              <li key={row.number} data-testid={`move-row-${row.number}`}>
-                <span className="move-number">{row.number}.</span>
-                {[row.white, row.black].map((m, i) => {
-                  if (!m) return <span key={`empty-${i}`} className="move-cell" />
-                  const fb = session.feedbackFor(m.ply)
-                  const meta = fb ? feedbackMeta(fb) : null
-                  return (
-                    <span key={m.ply} className="move-cell">
-                      <button
-                        type="button"
-                        className="move"
-                        data-testid={`move-${m.ply}`}
-                        aria-current={game.ply === m.ply ? 'step' : undefined}
-                        aria-label={`Go to move ${row.number}${i === 0 ? '.' : '...'} ${m.san}${meta ? `, ${meta.name}` : ''}`}
-                        onClick={() => jumpTo(m.ply)}
-                      >
-                        {m.san}
-                      </button>
-                      {meta && fb?.state === 'ready' && (
-                        <span
-                          className={`label-badge small ${meta.className}`}
-                          data-testid={`move-label-${m.ply}`}
-                          data-label={fb.feedback.kind === 'evaluated' ? fb.feedback.label : 'not-evaluated'}
-                          title={meta.name}
-                          aria-hidden="true"
-                        >
-                          {meta.symbol}
-                        </span>
-                      )}
-                    </span>
-                  )
-                })}
-              </li>
+          <div className="move-scroll" ref={listRef}>
+            <table className="move-table" data-testid="move-list">
+              <caption className="visually-hidden">Moves</caption>
+              <thead className="visually-hidden">
+                <tr>
+                  <th scope="col">Move</th>
+                  <th scope="col">White</th>
+                  <th scope="col">Black</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.moveNumber} data-testid={`move-row-${row.moveNumber}`}>
+                    <th scope="row" className="move-number">
+                      {row.moveNumber}.
+                    </th>
+                    {[row.white, row.black].map((m, i) => {
+                      if (!m) return <td key={`empty-${i}`} className="move-cell" />
+                      const fb = session.feedbackFor(m.ply)
+                      const meta = fb ? feedbackMeta(fb) : null
+                      return (
+                        <td key={m.ply} className="move-cell">
+                          <button
+                            type="button"
+                            className="move"
+                            data-testid={`move-${m.ply}`}
+                            aria-current={game.ply === m.ply ? 'step' : undefined}
+                            aria-label={`Go to move ${row.moveNumber}${m.ply % 2 === 1 ? '.' : '...'} ${m.san}${meta ? `, ${meta.name}` : ''}`}
+                            onClick={() => jumpTo(m.ply)}
+                          >
+                            {m.san}
+                          </button>
+                          {meta && fb?.state === 'ready' && (
+                            <span
+                              className={`label-badge small ${meta.className}`}
+                              data-testid={`move-label-${m.ply}`}
+                              data-label={fb.feedback.kind === 'evaluated' ? fb.feedback.label : 'not-evaluated'}
+                              title={meta.name}
+                            >
+                              <MoveIcon
+                                label={fb.feedback.kind === 'evaluated' ? fb.feedback.label : null}
+                                name={meta.name}
+                              />
+                            </span>
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="move-nav" role="group" aria-label="Move navigation" data-testid="move-nav">
+            {(
+              [
+                ['first', 'First move', atStart, () => jumpTo(0)],
+                ['prev', 'Previous move', atStart, () => jumpTo(game.ply - 1)],
+                ['next', 'Next move', atLatest, () => jumpTo(game.ply + 1)],
+                ['last', 'Last move', atLatest, () => jumpTo(game.length)],
+              ] as const
+            ).map(([id, name, disabled, go]) => (
+              <button
+                key={id}
+                type="button"
+                data-testid={`nav-${id}`}
+                aria-label={name}
+                title={name}
+                disabled={disabled}
+                onClick={go}
+              >
+                <NavIcon kind={id} />
+              </button>
             ))}
-          </ol>
+          </div>
         </nav>
 
         <div className="controls">
