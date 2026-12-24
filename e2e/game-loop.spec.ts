@@ -90,7 +90,8 @@ test('Vienna positions keep the book name and show no dataset line', async ({ pa
   await expect(page.getByTestId('move-4')).toHaveText('Nf6')
   await expect(page.getByTestId('book-status')).toHaveText(/^Opening: /)
   await expect(page.getByTestId('book-status')).not.toHaveText('No book data for this line')
-  await page.waitForTimeout(500) // give the lazily loaded dataset time to load
+  // Wait until the lazily loaded dataset has loaded, so the absence below is meaningful.
+  await expect(page.getByTestId('feedback')).toHaveAttribute('data-eco', 'ready')
   await expect(page.getByTestId('dataset-opening')).toHaveCount(0)
 })
 

@@ -458,6 +458,7 @@ function FeedbackPanel({ session }: { session: GameSession }) {
       aria-busy={fb?.state === 'pending'}
       data-testid="feedback"
       data-state={state}
+      data-eco={ecoNames ? 'ready' : 'loading'}
     >
       <h2 id="feedback-heading">Move feedback</h2>
       <p className="book-status" data-testid="book-status">
