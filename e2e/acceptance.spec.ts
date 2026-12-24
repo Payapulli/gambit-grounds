@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { Chess } from 'chess.js'
 
 /*
  * MVP acceptance suite (T-108). Feedback always comes from the real Stockfish
@@ -21,6 +22,21 @@ import type { Page } from '@playwright/test'
  *   1.f3 e5 2.g4?? -> Blunder: "Allows mate in 1 (Qh4#)"; engine prefers Nc3.
  *       FEN before 2.g4: rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
  *   1.d4 d5 2.Nf3 -> Good; 2.h4 -> Inaccuracy (engine prefers c4), no book data.
+ *
+ * Engine evaluations (depth 14, mover POV, cp; measured by the last test in this file):
+ *   Good 2.Nf3       FEN before rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2
+ *                    before +22, after +27, loss -5
+ *   Inaccuracy 2.Qh5 same FEN; before +22, after -23, loss 45
+ *   Mistake 3.f3     FEN before rnbqkb1r/ppp1pppp/5n2/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 1 3
+ *                    before +54, after -68, loss 122
+ *   Blunder 3.Qxe5+  FEN before r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3
+ *                    before -34, after -788, loss 754
+ *   Blunder 2.g4     FEN before rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
+ *                    before -76, after mate for Black, loss ~10000 (mate mapped to 10000)
+ * The labels come from the app's own time-limited analysis (win-chance drop), so
+ * these depth-14 numbers show the ordering, not the app's exact scores.
+ *
+ * Run against `npm start` (playwright.config.ts webServer): http://localhost:5173
  */
 const sq = (page: Page, s: string) => page.getByTestId(`square-${s}`)
 const piece = (page: Page, s: string) => page.getByTestId(`piece-${s}`)
@@ -188,5 +204,68 @@ test('timing on the real engine bot: reply < 3 s and feedback < 2 s per move', a
     expect(feedbackMs).toBeLessThan(2000)
     expect(replyMs).toBeLessThan(3000)
     await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
+  }
+})
+
+/*
+ * Engine evaluation of each example (depth 14, real Stockfish worker, mover's
+ * point of view, centipawns). before = eval of the position the move was played
+ * from; after = eval after the move; loss = before - after. Measured values are
+ * printed as EVAL lines and recorded in the header table of this file.
+ */
+const EXAMPLES: Array<{ name: string; moves: string[]; expect: 'small' | 'large' | 'huge' }> = [
+  { name: 'Good 2.Nf3', moves: ['e4', 'e5', 'Nf3'], expect: 'small' },
+  { name: 'Inaccuracy 2.Qh5', moves: ['e4', 'e5', 'Qh5'], expect: 'large' },
+  { name: 'Mistake 3.f3', moves: ['d4', 'd5', 'c4', 'Nf6', 'f3'], expect: 'large' },
+  { name: 'Blunder 3.Qxe5+', moves: ['e4', 'e5', 'Qh5', 'Nc6', 'Qxe5+'], expect: 'huge' },
+  { name: 'Blunder 2.g4 (allows mate)', moves: ['f3', 'e5', 'g4'], expect: 'huge' },
+]
+
+test('engine evaluation of the example moves is consistent with their labels', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.goto('/')
+  const evalFen = (fen: string) =>
+    page.evaluate(
+      ({ url, fen }) =>
+        new Promise<{ cp?: number; mate?: number }>((resolve, reject) => {
+          const w = new Worker(url)
+          let last: { cp?: number; mate?: number } = {}
+          const timer = setTimeout(() => reject(new Error('timeout')), 60000)
+          w.onmessage = (e: MessageEvent) => {
+            if (typeof e.data !== 'string') return
+            for (const line of e.data.split(/\r?\n/)) {
+              if (line === 'uciok') w.postMessage('isready')
+              if (line === 'readyok') {
+                w.postMessage(`position fen ${fen}`)
+                w.postMessage('go depth 14')
+              }
+              const m = /score (cp|mate) (-?\d+)/.exec(line)
+              if (m && line.startsWith('info') && !/bound/.test(line)) last = m[1] === 'cp' ? { cp: +m[2] } : { mate: +m[2] }
+              if (line.startsWith('bestmove')) {
+                clearTimeout(timer)
+                w.terminate()
+                resolve(last)
+              }
+            }
+          }
+          w.postMessage('uci')
+        }),
+      { url: '/engine/stockfish-19-lite-single.js', fen },
+    )
+  // Engine scores are from the side to move; mate is mapped to +-10000 cp.
+  const num = (s: { cp?: number; mate?: number }) => (s.cp !== undefined ? s.cp : Math.sign(s.mate ?? 0) * 10000)
+  for (const ex of EXAMPLES) {
+    const g = new Chess()
+    for (const m of ex.moves.slice(0, -1)) g.move(m)
+    const fenBefore = g.fen()
+    g.move(ex.moves[ex.moves.length - 1])
+    const fenAfter = g.fen()
+    const before = num(await evalFen(fenBefore))
+    const after = -num(await evalFen(fenAfter))
+    const loss = before - after
+    console.log(`EVAL ${ex.name}: FEN before ${fenBefore} | before ${before} cp, after ${after} cp, loss ${loss} cp`)
+    if (ex.expect === 'small') expect(loss).toBeLessThan(30)
+    if (ex.expect === 'large') expect(loss).toBeGreaterThan(30)
+    if (ex.expect === 'huge') expect(loss).toBeGreaterThan(250)
   }
 })
