@@ -1,64 +1,86 @@
 #!/usr/bin/env bash
-# Supervisor: keeps the milestone loop going through the blockers we have actually seen, and tells a human only when it cannot self-heal.
+# Supervisor: keeps the milestone loop going through stalls we have actually seen, and tells a human only when it cannot self-heal.
 # Start: nohup scripts/supervise.sh > logs/supervise.out 2>&1 &     Stop: touch STOP (also stops the loop)
-# Safety: bounded (MAX_RESTARTS), never merges, never edits protected harness files, never widens permissions; no network except gh (read).
+# Safety: bounded (MAX_RESTARTS restarts AND MAX_TOTAL_SECONDS overall), one supervisor at a time, never touches the tree while a loop
+# is running, never merges, never edits protected files, never widens permissions, per-run loop limits stay at the loop's defaults.
+# It does NOT restart after "verify failed after pass" (that needs investigation, not a retry).
 ROOT="${GG_ROOT:-$HOME/gambit-grounds}"; cd "$ROOT" || exit 1; mkdir -p logs
 export GH_CONFIG_DIR="${GH_CONFIG_DIR:-$HOME/.config/gh-personal}"
-MAX_RESTARTS="${MAX_RESTARTS:-8}"; NEEDS=logs/needs-lead.txt; SEEN=logs/needs-lead.seen
+MAX_RESTARTS="${MAX_RESTARTS:-4}"; MAX_TOTAL_SECONDS="${MAX_TOTAL_SECONDS:-21600}"
+NEEDS=logs/needs-lead.txt; PIDF=logs/supervise.pid; LOOPLOCK=logs/loop.lock
+[ -n "${SUPERVISE_SOURCE_ONLY:-}" ] || {
+  if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null; then echo "supervisor already running"; exit 0; fi
+  echo $$ > "$PIDF"; trap 'rm -f "$PIDF"' EXIT; }
 notify() { # argv-passed and sanitised, same as notify.sh
   local sub msg; sub=$(printf '%s' "$1" | tr -cd '[:print:]' | cut -c1-80); msg=$(printf '%s' "$2" | tr -cd '[:print:]' | cut -c1-160)
   osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title "Gambit Grounds" subtitle (item 1 of argv) sound name "Basso"' -e 'end run' -- "$sub" "$msg" >/dev/null 2>&1; }
-log() { echo "supervisor $(date +%T): $*"; }
+log() { echo "supervisor $(date +%T): $*" | tee -a logs/runs.log; }
+loop_running() { [ -e "$LOOPLOCK" ] && kill -0 "$(cat "$LOOPLOCK" 2>/dev/null)" 2>/dev/null; }
 
-# 1. Self-heal what we have seen before (each item here caused a real stall).
+# 1. Self-heal what we have seen before. Only runs while NO loop is running (callers check). Nothing is deleted without a record.
 heal() {
-  git restore docs/screenshots 2>/dev/null                       # e2e regenerates screenshots; agents may not discard them
-  rm -f .tmp-pr*.md .tmp-review*.md 2>/dev/null                  # scratch files agents cannot delete
-  local br; br=$(git branch --show-current)
-  if [ "$br" != main ]; then                                     # agent left us on a task branch
-    if git switch -q main 2>/dev/null; then :; else git stash push -q -m "supervisor-$(date +%s)" 2>/dev/null; git switch -q main 2>/dev/null; fi
+  local shots; shots=$(git status --porcelain docs/screenshots 2>/dev/null | wc -l | tr -d ' ')
+  [ "$shots" != 0 ] && { log "discarding $shots regenerated screenshot change(s) (e2e rewrites them)"; git restore docs/screenshots 2>/dev/null; }
+  rm -f .tmp-pr*.md .tmp-review*.md 2>/dev/null                       # scratch files agents cannot delete
+  if [ "$(git branch --show-current)" != main ]; then
+    if ! git switch -q main 2>/dev/null; then                           # dirty tree blocks the switch: keep the work in a named stash, never drop it
+      git stash push -u -q -m "supervisor-$(date +%s)" 2>/dev/null && log "stashed uncommitted work: $(git stash list | head -1)" && echo "$(date +%F_%T) $(git stash list | head -1)" >> logs/supervisor-stashes.txt
+      git switch -q main 2>/dev/null
+    fi
   fi
   git pull -q --ff-only 2>/dev/null
-  for pr in $(gh pr list --json number,headRefName -q '.[]|select(.headRefName|startswith("task/"))|.number' 2>/dev/null); do
-    gh pr update-branch "$pr" >/dev/null 2>&1                    # stale PR branches ("not up to date"); conflicts are reported below
-  done
 }
 
-# 2. Preflight: a runnable task that declares files it needs ("requires": [paths]) must have them, otherwise we know BEFORE burning passes.
+# 2. Preflight: a todo/in_progress/blocked task that declares "requires": [paths] needs those files to exist.
 preflight() {
   local miss=""
-  while IFS=$'\t' read -r id p; do [ -e "$p" ] || miss="$miss $id:$p"; done < <(jq -r '.tasks[]|select(.status=="todo" or .status=="blocked")|.id as $i|(.requires//[])[]|[$i,.]|@tsv' backlog/tasks.json 2>/dev/null)
+  while IFS=$'\t' read -r id p; do [ -e "$p" ] || miss="$miss $id:$p"; done < <(jq -r '.tasks[]|select(.status!="done")|.id as $i|(.requires//[])[]|[$i,.]|@tsv' backlog/tasks.json 2>/dev/null)
   [ -n "$miss" ] && echo "tasks need files that do not exist:$miss"
 }
 
-# 3. Diagnose why the loop ended, from the last pass output.
+# 3. Why did the loop end? Category word first (stable, used for the repeat check), detail after.
 diagnose() {
-  local f t; f=$(ls -t logs/pass-*.log 2>/dev/null | head -1); t=$(grep -v '^ *✓\|^BOOK\|Permission deny rule' "$f" 2>/dev/null | head -60)
-  local c; c=$(git diff --name-only --diff-filter=U 2>/dev/null | head -3 | tr '\n' ' ')
-  [ -n "$c" ] && { echo "merge conflict in: $c"; return; }
-  if printf '%s' "$t" | grep -qiE 'denied|refused|not allowed|permission'; then echo "permission wall: $(printf '%s' "$t" | grep -iE 'denied|refused|not allowed|permission' | head -1 | cut -c1-200)"; return; fi
-  if printf '%s' "$t" | grep -qiE 'missing|not in the repo|does not exist|no such file|needs? (a |the )?(data|file|token)'; then echo "missing input: $(printf '%s' "$t" | grep -iE 'missing|not in the repo|does not exist|needs' | head -1 | cut -c1-200)"; return; fi
-  if printf '%s' "$t" | grep -qiE 'CI|verify.*fail|failed'; then echo "CI/test failure: $(printf '%s' "$t" | grep -iE 'CI|fail' | head -1 | cut -c1-200)"; return; fi
-  echo "unclassified: $(printf '%s' "$t" | head -1 | cut -c1-200)"
+  local stop f t c; stop=$(grep -E '^(STOP file|no active milestone|checkpoint reached|pass limit|time limit|two failed passes|verify failed)' logs/loop-run.out 2>/dev/null | tail -1)
+  f=$(ls -t logs/pass-*.log 2>/dev/null | head -1); t=$(grep -v '^ *✓\|^BOOK\|Permission deny rule' "$f" 2>/dev/null | tail -40)
+  case "$stop" in
+    "verify failed"*) echo "verify-failed|verify failed after a pass; needs investigation"; return;;
+    "no active milestone"*) echo "no-milestone|no active milestone"; return;;
+    "checkpoint"*) echo "checkpoint|$stop"; return;;
+  esac
+  c=$(git diff --name-only --diff-filter=U 2>/dev/null | head -3 | tr '\n' ' ')
+  [ -n "$c" ] && { echo "conflict|merge conflict in: $c"; return; }
+  local d; d=$(printf '%s' "$t" | grep -iE '\b(denied|refused|not allowed)\b' | head -1 | cut -c1-200); [ -n "$d" ] && { echo "permission|$d"; return; }
+  d=$(printf '%s' "$t" | grep -iE '(is|are) missing|not in the repo|does not exist|no such file|needs? (a |the )?(data|file|token)' | head -1 | cut -c1-200); [ -n "$d" ] && { echo "missing-input|$d"; return; }
+  d=$(printf '%s' "$t" | grep -E '\bCI\b|verify.*(fail|failed)|tests? fail' | head -1 | cut -c1-200); [ -n "$d" ] && { echo "ci|$d"; return; }
+  echo "unclassified|${stop:-$(printf '%s' "$t" | head -1 | cut -c1-200)}"
 }
 
-n=0; last_sig=""; same=0
+start=$(date +%s); n=0; last_sig=""
 while [ "$n" -lt "$MAX_RESTARTS" ]; do
   [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
+  [ $(( $(date +%s) - start )) -ge "$MAX_TOTAL_SECONDS" ] && { log "total time limit"; echo "supervisor total time limit reached" > "$NEEDS"; notify "Build paused" "total time limit; restart the supervisor to continue"; exit 0; }
+  if loop_running; then log "a loop is already running; waiting"; sleep 60; continue; fi
+  jq empty backlog/tasks.json 2>/dev/null || { echo "backlog/tasks.json is not valid JSON" > "$NEEDS"; log "invalid tasks.json"; notify "Needs lead" "tasks.json invalid"; exit 2; }
   heal
-  left=$(jq '[.tasks[]|select(.status!="done" and .id!="T-000")]|length' backlog/tasks.json)
-  [ "$left" -eq 0 ] && { log "all tasks done"; notify "All tasks done" "Open the briefing to try the build"; exit 0; }
+  am=$(jq -r '.active_milestone // empty' backlog/tasks.json)
+  [ -z "$am" ] && { log "no active milestone"; exit 0; }
   [ "$(jq -r .milestone_checkpoint backlog/tasks.json)" = true ] && { log "milestone checkpoint"; notify "Milestone ready" "Open docs/BRIEFING.md and try it"; exit 0; }
-  pf=$(preflight); [ -n "$pf" ] && { echo "$pf" > "$NEEDS"; log "preflight: $pf"; notify "Needs lead" "$pf"; }
-  n=$((n+1)); log "start $n ($left tasks left)"; rm -f "$NEEDS.tmp"
-  MAX_PASSES=12 MAX_SECONDS=14400 scripts/milestone-loop.sh >> logs/loop-run.out 2>&1
-  [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
-  why=$(diagnose); log "loop ended: $why"
-  sig=$(printf '%s|%s' "$why" "$(jq -c '[.tasks[]|.status]' backlog/tasks.json | cksum)" | cksum)
-  if [ "$sig" = "$last_sig" ]; then same=$((same+1)); else same=0; fi; last_sig=$sig
-  if [ "$same" -ge 1 ]; then # same failure twice with no task progress: a human/lead must act; stop spinning
-    echo "$why" > "$NEEDS"; log "same blocker twice, stopping"; notify "Build blocked" "$why"; exit 2
+  left=$(jq --arg m "$am" '[.tasks[]|select(.milestone==$m and (.status=="todo" or .status=="in_progress"))]|length' backlog/tasks.json)
+  blocked=$(jq --arg m "$am" '[.tasks[]|select(.milestone==$m and .status=="blocked")]|length' backlog/tasks.json)
+  if [ "$left" -eq 0 ]; then
+    if [ "$blocked" -gt 0 ]; then echo "$blocked task(s) blocked in $am and nothing runnable" > "$NEEDS"; notify "Build blocked" "$blocked tasks blocked, nothing runnable"; else log "all $am tasks done"; notify "All tasks done" "Open the briefing to try the build"; fi
+    exit 0
   fi
-  sleep 20
+  pf=$(preflight); if [ -n "$pf" ]; then echo "$pf" > "$NEEDS"; log "preflight: $pf"; notify "Needs lead" "$pf"; else rm -f "$NEEDS"; fi
+  n=$((n+1)); log "start $n ($left runnable tasks left in $am)"
+  scripts/milestone-loop.sh >> logs/loop-run.out 2>&1
+  [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
+  d=$(diagnose); cat="${d%%|*}"; log "loop ended: $d"
+  case "$cat" in
+    verify-failed|no-milestone|checkpoint) echo "$d" > "$NEEDS"; notify "Build stopped" "${d#*|}"; exit 2;;
+  esac
+  sig=$(printf '%s|%s' "$cat" "$(jq -c '[.tasks[]|.status]' backlog/tasks.json | cksum)" | cksum)
+  if [ "$sig" = "$last_sig" ]; then echo "$d" > "$NEEDS"; log "same blocker twice with no task progress, stopping"; notify "Build blocked" "${d#*|}"; exit 2; fi
+  last_sig=$sig; sleep 20
 done
-log "restart limit reached"; echo "restart limit reached; last: $why" > "$NEEDS"; notify "Build paused" "restart limit reached"
+log "restart limit reached"; echo "restart limit reached; last: $d" > "$NEEDS"; notify "Build paused" "restart limit reached"
