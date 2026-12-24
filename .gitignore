@@ -12,3 +12,4 @@ logs/*.out
 logs/*.lock
 STOP
 logs/runs.jsonl
+*.tsbuildinfo
