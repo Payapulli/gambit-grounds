@@ -8,9 +8,8 @@ ROOT="${GG_ROOT:-$HOME/gambit-grounds}"; cd "$ROOT" || exit 1; mkdir -p logs
 export GH_CONFIG_DIR="${GH_CONFIG_DIR:-$HOME/.config/gh-personal}"
 MAX_RESTARTS="${MAX_RESTARTS:-4}"; MAX_TOTAL_SECONDS="${MAX_TOTAL_SECONDS:-21600}"
 NEEDS=logs/needs-lead.txt; PIDF=logs/supervise.pid; LOOPLOCK=logs/loop.lock
-[ -n "${SUPERVISE_SOURCE_ONLY:-}" ] || {
-  if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null; then echo "supervisor already running"; exit 0; fi
-  echo $$ > "$PIDF"; trap 'rm -f "$PIDF"' EXIT; }
+if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null; then echo "supervisor already running"; exit 0; fi
+echo $$ > "$PIDF"; trap 'rm -f "$PIDF"' EXIT
 notify() { # argv-passed and sanitised, same as notify.sh
   local sub msg; sub=$(printf '%s' "$1" | tr -cd '[:print:]' | cut -c1-80); msg=$(printf '%s' "$2" | tr -cd '[:print:]' | cut -c1-160)
   osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title "Gambit Grounds" subtitle (item 1 of argv) sound name "Basso"' -e 'end run' -- "$sub" "$msg" >/dev/null 2>&1; }
@@ -58,7 +57,7 @@ diagnose() {
 start=$(date +%s); n=0; last_sig=""
 while [ "$n" -lt "$MAX_RESTARTS" ]; do
   [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
-  [ $(( $(date +%s) - start )) -ge "$MAX_TOTAL_SECONDS" ] && { log "total time limit"; echo "supervisor total time limit reached" > "$NEEDS"; notify "Build paused" "total time limit; restart the supervisor to continue"; exit 0; }
+  [ $(( $(date +%s) - start + 7500 )) -ge "$MAX_TOTAL_SECONDS" ] && { log "total time limit (a run needs up to 2h, so no new run starts within 2h05 of the cap)"; echo "supervisor total time limit reached" > "$NEEDS"; notify "Build paused" "total time limit; restart the supervisor to continue"; exit 0; }
   if loop_running; then log "a loop is already running; waiting"; sleep 60; continue; fi
   jq empty backlog/tasks.json 2>/dev/null || { echo "backlog/tasks.json is not valid JSON" > "$NEEDS"; log "invalid tasks.json"; notify "Needs lead" "tasks.json invalid"; exit 2; }
   heal
@@ -67,7 +66,8 @@ while [ "$n" -lt "$MAX_RESTARTS" ]; do
   [ "$(jq -r .milestone_checkpoint backlog/tasks.json)" = true ] && { log "milestone checkpoint"; notify "Milestone ready" "Open docs/BRIEFING.md and try it"; exit 0; }
   left=$(jq --arg m "$am" '[.tasks[]|select(.milestone==$m and (.status=="todo" or .status=="in_progress"))]|length' backlog/tasks.json)
   blocked=$(jq --arg m "$am" '[.tasks[]|select(.milestone==$m and .status=="blocked")]|length' backlog/tasks.json)
-  if [ "$left" -eq 0 ]; then
+  total=$(jq --arg m "$am" '[.tasks[]|select(.milestone==$m)]|length' backlog/tasks.json)
+  if [ "$left" -eq 0 ] && [ "$total" -gt 0 ]; then
     if [ "$blocked" -gt 0 ]; then echo "$blocked task(s) blocked in $am and nothing runnable" > "$NEEDS"; notify "Build blocked" "$blocked tasks blocked, nothing runnable"; else log "all $am tasks done"; notify "All tasks done" "Open the briefing to try the build"; fi
     exit 0
   fi
@@ -77,7 +77,8 @@ while [ "$n" -lt "$MAX_RESTARTS" ]; do
   [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
   d=$(diagnose); cat="${d%%|*}"; log "loop ended: $d"
   case "$cat" in
-    verify-failed|no-milestone|checkpoint) echo "$d" > "$NEEDS"; notify "Build stopped" "${d#*|}"; exit 2;;
+    checkpoint) log "milestone checkpoint reached"; notify "Milestone ready" "Open docs/BRIEFING.md and try it"; exit 0;;
+    verify-failed|no-milestone) echo "$d" > "$NEEDS"; notify "Build stopped" "${d#*|}"; exit 2;;
   esac
   sig=$(printf '%s|%s' "$cat" "$(jq -c '[.tasks[]|.status]' backlog/tasks.json | cksum)" | cksum)
   if [ "$sig" = "$last_sig" ]; then echo "$d" > "$NEEDS"; log "same blocker twice with no task progress, stopping"; notify "Build blocked" "${d#*|}"; exit 2; fi
