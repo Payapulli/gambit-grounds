@@ -34,5 +34,9 @@ if [ -f backlog/tasks.json ]; then
   [ "$(jq -r .milestone_checkpoint backlog/tasks.json)" = true ] && echo "${G}★ Milestone checkpoint reached: see docs/BRIEFING.md${N}"
 fi
 echo; echo "${B}Recent events${N}"; tail -4 logs/runs.log 2>/dev/null | sed 's/^/  /'
-prs=$(gh pr list --state open --json number,title -q '.[]|"  #\(.number) \(.title[0:60])"' 2>/dev/null); echo; echo "${B}Open PRs${N}"; echo "${prs:-  none}"
+cache=logs/.prs.cache
+if [ ! -f "$cache" ] || [ $(( now - $(stat -f %m "$cache") )) -gt 45 ]; then
+  perl -e 'alarm 10; exec @ARGV' gh pr list --state open --json number,title -q '.[]|"  #\(.number) \(.title[0:60])"' > "$cache.tmp" 2>/dev/null && mv "$cache.tmp" "$cache"
+fi
+prs=$(cat "$cache" 2>/dev/null); echo; echo "${B}Open PRs${N}"; echo "${prs:-  none}"
 echo "${D}stop it: touch ~/gambit-grounds/STOP   |   live view: scripts/watch.sh${N}"
