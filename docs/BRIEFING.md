@@ -1,32 +1,34 @@
-# Briefing: M2b (board usability) 2026-12-24
+# Briefing: M2c (chess.com-style analysis screen) 2026-12-25
 
 ## What is done
-- **Eval bar** beside the board (T-216): shows who is ahead, flips with the board, shows mate as M<n>, can be hidden.
-- **Take back and branch** (T-217): press Left to go to an earlier position and play a different move; the later moves are replaced. An Undo button takes back your last move and the bot reply. Late engine or bot results from the discarded line are ignored.
-- **Bot ON/OFF switch** (T-218): with the bot off you play both sides by hand and still get feedback on every move. The setting survives a reload.
-- **Acceptance suite** (T-219): `e2e/m2b-acceptance.spec.ts`, real engine, writes `docs/screenshots/m2b-eval-bar.png`, `m2b-branch.png`, `m2b-manual-mode.png`.
+- **Bot replies switch** (T-220): a real on/off switch; the eval bar is always shown (its hide control is gone).
+- **Move list** (T-221): compact two-column White/Black table with move-quality icons, a first/previous/next/last row under it, current move highlighted. "Back to latest" is gone.
+- **Top 3 engine lines** (T-222): deterministic search per position (depth 16 / 1.5M nodes), cached, never changes move labels or slows replies.
+- **Layout** (T-223): board + eval bar left, one right column, player strips ("You" / "Bot (Elo)"), flip button, gear menu for secondary controls. Works at 1280x720 and on mobile width; contrast check passes.
+- **Engine suggestions box and board arrows** (T-224): three rows with evals; click a row to play it (branches from earlier positions); worse moves dimmed; best arrow prominent, others subtle; Arrows switch in the gear menu.
+- **Acceptance suite** (T-225): `e2e/m2c-acceptance.spec.ts`; screenshots `docs/screenshots/m2c-layout-1280.png`, `m2c-layout-mobile.png`, `m2c-engine-lines.png`, `m2c-gear-menu.png`.
 
 ## How to try it
-`npm install` then `npm run dev`, open the printed local link (usually http://localhost:5173).
-Play 1.e4, watch the bar, press Left and play another move, then flip the "Bot replies" switch off and move both colours.
+`npm install`, then `npm run dev`, and open http://localhost:5173. Turn "Bot replies" off to see engine lines for both sides, click a line to play it, use the gear for arrows, flip the board, and use the buttons under the move list.
 
 ## Verified
-- `scripts/verify.sh`: OK, 655 unit tests.
-- `npm run test:e2e`: 93 passed, 4 skipped (the skips are existing specs).
-- `npx playwright test e2e/m2b-acceptance.spec.ts`: 5 passed.
-- `npm run test:stability`: labels identical across 3 real-engine runs (15 cases, 9 near a threshold).
-- Independent review of each of T-216, T-217, T-218: APPROVE (see tasks.json). T-219 review: see its task entry.
+- `scripts/verify.sh`: OK, 715 unit tests.
+- Full Playwright run: 112 passed, 6 skipped (existing skips).
+- `npm run test:stability`: 3 passed; labels identical with top-3 search on and off; top-3 results identical across runs.
+- Latency with top-3 active: worst feedback 740 ms (< 2 s), worst bot reply 753 ms (< 3 s).
+- Earlier e2e files edited during M2c, only for removed or moved UI: acceptance, arrow-nav, board, branch, eval-bar, game-loop, m2-acceptance, m2b-acceptance, manual-mode, out-of-book-latency, plan-tag, production.
+- Independent review of T-220..T-225: APPROVE (see tasks.json).
 
-## Known issues / reviewer follow-ups not fixed (non-blocking)
-- No unit test for the stale-result rejection in `topMoves()`; no epoch check in the `analysis()` catch path.
-- Branching after the game has ended is untested.
-- Toggling the bot restarts any in-flight analysis; no latency budget covers it.
-- After switching the bot back on, previously cached feedback can stay hidden.
-- Eval bar's start value is the engine's honest ~+0.2/+0.3, not exactly 0.0.
-- The "bar updates after a move" e2e passes if the label or share changes; it would fail only if the engine returned an identical value.
+## Known issues / follow-ups not fixed (non-blocking)
+- Session header / D44 wording should refer to `cancelRequest` (T-222).
+- Script-mode `kick()` after `scriptFinished` (T-222).
+- No engine test for cancelling with a queued request (T-222).
+- The bot-turn sampling e2e in `lines-box.spec.ts` can pass vacuously if the bot replies between samples (T-224). Arrows draw under a pending promotion dialog.
+- Reviewer polish notes (T-225): in bot-mode layout screenshots the lines box is empty because they were captured before the search finished; the On/Off text by the switch looks misaligned; move-list columns are wider than "compact"; the switch test does not check that the bot stops replying.
+- Housekeeping: delete `.tmp-pr223*.md`, `.tmp-pr224.md`; discard regenerated PNGs under docs/screenshots (other than m2c-*).
 
 ## Decisions needed
-- None blocking. Cleanup for the lead: delete `.tmp-pr216.md`, `.tmp-pr218.md`, `.tmp-t210/`.
+- None blocking. Approve polishing the items above as a small M2d, or move on.
 
 ## Recommended next milestone
-Fix the follow-ups above, then continue with deeper opening content (more openings) or the spaced-repetition drills, per the roadmap.
+M3 (Daily Lines / spaced repetition), after an optional small polish pass on the follow-ups above.
