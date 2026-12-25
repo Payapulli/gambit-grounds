@@ -17,6 +17,7 @@ import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import { buildMoveRows } from './moveList'
 import { MoveIcon, NavIcon } from './icons'
+import { Figurine, FigurineText } from './figurine'
 import { describeResult, kingSquare, parsePlacement, pieceGlyph } from './view'
 import './board.css'
 
@@ -464,8 +465,8 @@ export function GamePage() {
                     onClick={() => playLine(r)}
                   >
                     <span className="line-eval" data-testid={`line-eval-${i}`}>{r.eval}</span>
-                    <span className="line-move">{r.san}</span>
-                    <span className="line-text">{r.text}</span>
+                    <span className="line-move"><Figurine san={r.san} /></span>
+                    <span className="line-text"><FigurineText text={r.text} /></span>
                   </button>
                 </li>
               )
@@ -513,7 +514,7 @@ export function GamePage() {
                             aria-label={`Go to move ${row.moveNumber}${m.ply % 2 === 1 ? '.' : '...'} ${m.san}${meta ? `, ${meta.name}` : ''}`}
                             onClick={() => jumpTo(m.ply)}
                           >
-                            {m.san}
+                            <Figurine san={m.san} />
                           </button>
                           {meta && fb?.state === 'ready' && (
                             <span

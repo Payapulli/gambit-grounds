@@ -1158,6 +1158,292 @@
         "scripts/verify.sh exits 0 and CI green"
       ],
       "attempts": 0
+    },
+    {
+      "id": "T-301",
+      "title": "Piece figurines in move text (SAN with icons) in the move list and engine lines",
+      "milestone": "M3",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Pure presentation: a SAN-to-figurine renderer plus its use in two existing views.",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "94862f036884229d5bf86c5bda656f849f2fac4a",
+        "notes": "independent-reviewer (Sonnet), read-only review (Bash denied to it). Promotion/castling/file-b correct, glyphs aria-hidden with visually hidden letter, no tests weakened, no third-party assets. Non-blocking: FigurineText token regex could be stricter."
+      },
+      "evidence": [
+        "scripts/verify.sh at 94862f0: exit 0, 43 files / 728 tests pass, includes src/board/figurine.test.tsx (13 tests: each piece, captures, checks, mates, castling, promotions e8=Q / exd8=N+ / Nxe8=Q#, file b not a bishop, data-san, hidden letter)",
+        "npm run test:e2e at 94862f0: 112 passed, 6 skipped; one m2-acceptance Averbakh test flaked once in the full run and passed 9/9 alone; e2e/figurine.spec.ts: 2.Nf3 cell text 'Nf3', data-san, ::before content U+265E, hidden letter box <=1px, pawn move has no .fig",
+        "Existing e2e unchanged: icons come from CSS ::before so element text stays plain SAN (first attempt with glyph text broke toHaveText('Nf6') in ~25 tests and was reworked before commit)",
+        "Renderer used in move list cell and engine-lines rows (src/board/GamePage.tsx); icons are Unicode glyphs, no chess.com assets",
+        "PR #56 opened, reviewer verdict posted as PR comment"
+      ],
+      "acceptance": [
+        "A shared renderer (e.g. src/board/figurine.tsx) turns a SAN string into text with an original inline SVG or Unicode-glyph piece icon for K, Q, R, B, N (pawn moves keep plain squares); captures, checks, mates, castling and promotions (e.g. e8=Q) render correctly; unit tests cover each of these cases",
+        "Each icon has an accessible name (e.g. aria-label or visually hidden letter) so the move still reads as SAN for screen readers and for Playwright text queries; the underlying SAN is available as a data attribute",
+        "The move list and the engine-lines rows use the renderer (e2e: after 1.e4 e5 2.Nf3 the move list shows a knight icon in the 2.Nf3 cell and no bare 'N' letter is visible)",
+        "No chess.com assets; icons are original code",
+        "Earlier e2e that query move text are updated only for the new markup (listed in evidence) and still pass; scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-302",
+      "title": "Engine panel rebuild: tab row, header with Analysis switch + depth + engine name, three line rows with eval badge and chevron expand",
+      "milestone": "M3",
+      "priority": 2,
+      "depends_on": ["T-301"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI rebuild on top of the existing top-3 session API (T-222/T-224); the engine logic is unchanged.",
+      "status": "todo",
+      "acceptance": [
+        "The right-column panel has a tab row: Analysis (active, this panel) and Explore (filled in by T-303; placeholder allowed here); Games is either omitted or disabled with a tooltip. Tabs use role=tablist/tab with keyboard arrow navigation (e2e)",
+        "Header row: an 'Analysis' role=switch that turns the top-3 search on/off and is remembered across reload (localStorage); with it off no top-3 search is started (unit/session test) and no arrows or line rows are shown (e2e); feedback labels and latency are unaffected either way",
+        "Header shows the real search depth of the shown lines and the engine name taken from the engine's UCI `id name` response (not a hard-coded string), formatted like 'depth=18 | <engine name>' (unit test of the formatter; e2e checks the text matches /depth=\\d+/ and contains the engine-reported name)",
+        "Three line rows, each: a rounded eval badge on the left (+0.34 / -1.20 / M5, White's view), the numbered line in bold using figurines (T-301), truncated with an ellipsis on one line, and a chevron button on the right (aria-expanded) that expands the row to the full line (e2e: chevron toggles aria-expanded and the expanded row shows more moves than the collapsed one)",
+        "Clicking a move in a row plays it (branching as in M2b when viewing an earlier position); existing dimming (>50 cp worse) and nothing-on-bot's-turn behaviour are kept (existing e2e pass)",
+        "Below the rows, a strip with a book icon shows the opening name for the current position (ECO name from src/openings/eco.ts) or 'Starting Position' at the start",
+        "Dark neutral-grey panels (not pure black), axe contrast check passes; screenshot docs/screenshots/m3-engine-panel.png written by the e2e",
+        "scripts/verify.sh exits 0, npm run test:e2e passes, npm run test:stability passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-303",
+      "title": "Explore tab: book moves with frequencies from the explorer snapshot",
+      "milestone": "M3",
+      "priority": 3,
+      "depends_on": ["T-302"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Read-only list over existing explorer data (src/openings/explorer.ts); simple UI.",
+      "status": "todo",
+      "acceptance": [
+        "The Explore tab lists, for the position on the board, the moves found in the explorer snapshot (data/raw/explorer masters files via src/openings/explorer.ts) with figurine SAN, game count, share in percent (move games / node total, both colours) and a White/draw/Black result bar; rows sorted by game count",
+        "Positions not in the snapshot show a quiet 'No explorer data for this position' message; the data source (Lichess masters, snapshot date from data/raw/explorer/SOURCE.json) is shown in small text",
+        "Clicking a move plays it (branching rules as elsewhere) (e2e)",
+        "Unit test of the share/sort mapping on a real snapshot node (e.g. the node after 1.e4 e5 2.Nc3) using numbers read from the file, not typed by hand; e2e: after 1.e4 e5 2.Nc3 the Explore tab shows at least 2 rows with percentages; screenshot docs/screenshots/m3-explore-tab.png",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-304",
+      "title": "Chess.com-like board arrows and dense layout at 1280x720, 1440x900 and mobile",
+      "milestone": "M3",
+      "priority": 4,
+      "depends_on": ["T-302"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "CSS/SVG and layout work with screenshot evidence.",
+      "status": "todo",
+      "acceptance": [
+        "Arrows are original SVG: thin shaft, rounded caps/head, semi-transparent; the best move in one colour and the other two lighter/thinner; knight moves may stay straight; the existing Arrows toggle still works (e2e)",
+        "Screenshot comparison: docs/screenshots/m3-arrows-before.png (current main styling, captured before the change) and m3-arrows-after.png of the same position",
+        "At 1280x720 and 1440x900 the board is as large as fits the viewport height without page scroll, and the right column fills the remaining width; e2e asserts the board side >= 85% of (viewport height minus header/footer) and the empty horizontal gap between board column and right column and to the right edge is <= 48 px",
+        "Mobile width (e.g. 390x844) stacks the columns with no horizontal scroll (e2e asserts scrollWidth <= clientWidth)",
+        "Screenshots docs/screenshots/m3-layout-1280.png, m3-layout-1440.png, m3-layout-mobile.png; axe contrast check passes",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-305",
+      "title": "Coach-grade board detectors and the `sharp` detector",
+      "milestone": "M3",
+      "priority": 5,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Tricky chess-rules logic (pins, hanging pieces, only-defender, pawn breaks) that every coach claim is verified against.",
+      "status": "todo",
+      "acceptance": [
+        "New pure functions (chess.js based) in src/coach/ (e.g. coachDetectors.ts) for: attacks(piece,from,target), defends, only-defender of a square/piece, pins (absolute and relative, with pinned piece and pinner), hanging pieces (attacked and not defended, or attacked by a lower-value piece), controls-square, open and half-open files, pawn breaks available, can-capture, threatens-capture (a legal move that would attack an undefended or higher-value piece), castled/castling rights, piece development count, king safety summary (pawn shield squares, open files next to the king), pressure on f7/f2",
+        "Unit tests on real positions given by FEN, at least 3 per detector including one negative case; includes: after 1.e4 e5 2.Nc3 Nc6 3.Bc4 the Bc4 attacks f7 and f7 is defended only by the black king (only-defender)",
+        "`sharp` detector: inputs are the position and the packet's top engine lines; true when at least two captures or checks are available to the side to move AND the eval gap between the top two engine moves is at least 80 cp (or thresholds the implementer justifies with tests); the exact thresholds are recorded in D45 in docs/DECISIONS.md (lead note 2026-12-25)",
+        "Existing detectors.ts behaviour and the existing explain golden tests are unchanged (no golden test edited)",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-306",
+      "title": "Fact packet builder (src/coach/notes/packet.ts) and notes:packets generator with --check",
+      "milestone": "M3",
+      "priority": 6,
+      "depends_on": ["T-305"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Engine integration at a fixed budget plus determinism/hashing; the packet is the ground truth for every note.",
+      "status": "todo",
+      "acceptance": [
+        "packet.ts builds, for (position, move), a JSON packet: FEN before/after, SAN, side, opening name (ECO), engine eval before/after and top 3 lines at the fixed D20/topLines budget, engine name/version and analysis budget, all T-305 detector outputs plus the existing detectors, explorer counts/results/share for the move and its alternatives, attached idea ids (with quotes kept internal for the validator), and for every alternative move a sub-entry with its own fixed-budget eval and principal line (for ifDeviates/commonMistakes consequences)",
+        "The packet builder is split into a pure part (board + explorer + ideas, unit-tested in vitest) and an engine part fed by recorded engine output, so vitest needs no live engine",
+        "packetHash = sha256 of a canonical (sorted-key) JSON of the packet; unit test shows the same packet gives the same hash and any field change gives a different hash",
+        "`npm run notes:packets` writes packets for a list of (positionKey, move) pairs using the real engine (Playwright or node runner, documented), and `npm run notes:packets -- --check` regenerates and exits non-zero if any stored packet differs; run twice on 3 Vienna positions with identical results (evidence)",
+        "Test on a real position: the packet for 1.e4 e5 2.Nc3 Nc6 3.Bc4 reports pressure on f7 (attacks by the c4 bishop, only defender the king)",
+        "The new script is added to package.json; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-307",
+      "title": "Note schema + validator part 1: claim kinds with verifiers and text-to-claim binding",
+      "milestone": "M3",
+      "priority": 7,
+      "depends_on": ["T-306"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
+      "status": "todo",
+      "acceptance": [
+        "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
+        "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
+        "idea(ideaId) verifier: id exists, is attached to this position, and the sentence names no square, piece or move outside that idea's parameters",
+        "Hard binding rule: every square, piece name and SAN move in the text appears as an argument of a claim of that sentence; each relational word (attacks, guards, defends, pins, targets, wins, threatens, hits, eyes) binds to a claim of the matching kind whose subject (before the verb) and target (after the verb) are exactly those named",
+        "Consequences: every move in ifDeviates/commonMistakes has its own packet sub-entry; material/tactical claims about it are checked against that line",
+        "Unit tests with deliberately bad notes that must be rejected: prose contradicting a true claim (wrong piece, e.g. knight vs bishop pin; wrong target, f7 vs f6), hallucinated square, wrong attacker, relational word without claim, unsupported material claim in ifDeviates, unknown claim kind; plus good notes that pass",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-308",
+      "title": "Validator part 2: wording allowlists, tokenising, copy detection, length limits, hashes, notes:validate in verify",
+      "milestone": "M3",
+      "priority": 8,
+      "depends_on": ["T-307"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
+      "status": "todo",
+      "acceptance": [
+        "Evaluation words only from an allowlist mapped to centipawn bands (e.g. equal, slightly better, clearly better, big advantage) recorded in D45; unlisted evaluation words (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail; strategic/plan words ('wants to', 'plan', 'preparing') need an idea claim or detector output; explorer words ('most popular', 'rarely played') map to frequency bands defined from the snapshot and recorded in D45",
+        "Tokenising: SAN moves, squares and move numbers parsed first; any other digit, any proper noun not on the packet-built allowlist (opening names, piece names) or a year fails",
+        "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any cited data/raw/sources page fail",
+        "Limits: why <= 35 words, idea <= 35, watchFor <= 25; average sentence <= 20 words, none > 30",
+        "Freshness: fails if packetHash does not match the stored packet or contentHash does not match the text",
+        "Unit tests with bad notes rejected: unlisted evaluation word, absolute claim, digit/year/proper noun, copied 6-word run from a full source page, over-length section, stale packetHash, stale contentHash",
+        "`npm run notes:validate` validates every data/coach/*.json, and a vitest test runs the same validation over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); with no data/coach files yet the test passes on an empty set and a fixture note",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-309",
+      "title": "Coach voice guide docs/COACH_VOICE.md with validator-checked examples",
+      "milestone": "M3",
+      "priority": 9,
+      "depends_on": ["T-308"],
+      "owner_agent": "chess-domain",
+      "model": "sonnet",
+      "why": "Docs; examples are machine-checked so Sonnet is enough.",
+      "status": "todo",
+      "acceptance": [
+        "docs/COACH_VOICE.md covers: second person, present tense, concrete squares and pieces, one idea per sentence, no jargon without a gloss, no filler, and lists the claim kinds and allowed evaluation/frequency words with their bands",
+        "6 good and 3 bad examples, written by the lead/TPM on real Vienna positions; each good example is also stored as a fixture note (Sentence objects with claims) that passes the validator, and each bad example fails it for the stated reason (unit test)",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-310",
+      "title": "Vienna pilot scope and packets",
+      "milestone": "M3",
+      "priority": 10,
+      "depends_on": ["T-306"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Runs the engine pipeline at scale and must be deterministic; errors here poison every note.",
+      "status": "todo",
+      "acceptance": [
+        "A script computes the exact pilot scope from data/raw/explorer/masters-vienna.json: every node with total >= 2000; for each, every move with share >= 10% where share = (white+draws+black) of the move / node total; plus commonMistakes candidates for the 20 nodes with the highest total (candidates: the node's lesser-played moves plus the engine's worse moves, per the lead note 2026-12-25). The resulting counts of positions, notes and commonMistakes nodes are written to docs/COACH_SCOPE.md (planning estimate: about 55 positions and about 103 notes; the script's numbers are authoritative)",
+        "Packets for every in-scope (position, move) and every ifDeviates/commonMistakes candidate are generated with npm run notes:packets and committed (e.g. data/coach/packets/vienna.json)",
+        "npm run notes:packets -- --check passes on the committed packets (evidence: command output, run by the TPM with the real engine)",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-311",
+      "title": "Vienna pilot notes: generation, validation and seeded reviewer audit",
+      "milestone": "M3",
+      "priority": 11,
+      "depends_on": ["T-308", "T-309", "T-310"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Build-time note writing from packets plus the 10% audit; quality of the coach voice is the milestone's value.",
+      "status": "todo",
+      "acceptance": [
+        "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, with commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from packets following docs/COACH_VOICE.md",
+        "npm run notes:validate passes on every note; the number of drafts rejected and the rejection reasons per rule are recorded in docs/COACH_SCOPE.md",
+        "independent-reviewer (Opus) audits a SEEDED random sample (seed recorded) of at least 10% of notes, including at least 5 ifDeviates and at least 5 commonMistakes entries, with a per-claim-kind checklist (board facts re-checked, engine lines re-checked, idea text restated faithfully, no copied wording, advice sensible); findings per note recorded in docs/COACH_AUDIT.md; strategic advice the engine cannot judge is flagged for the owner",
+        "Notes with audit failures are regenerated (not silently edited) and re-validated",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-312",
+      "title": "App: Coach section in the feedback card, ifDeviates text, ideas panel and line notes in coach voice, sources as collapsed footnote",
+      "milestone": "M3",
+      "priority": 12,
+      "depends_on": ["T-311"],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI wiring of validated static data; no new chess logic.",
+      "status": "todo",
+      "acceptance": [
+        "When data/coach has a note for the position + move played, the feedback card shows a 'Coach' section with why / idea / watch for; on a deviation from a noted move the matching ifDeviates text shows (e2e on a Vienna main-line move and a deviation)",
+        "The Ideas in this position panel and the line note strip show coach-voice text from the notes; source quotes no longer appear in the main text, only in a small collapsed 'Sources' footnote (details/summary or aria-expanded) (e2e)",
+        "npm run check:citations still passes on the footnote data; idea and citation unit tests still pass",
+        "Labels, latency budgets (feedback < 2 s, bot < 3 s) and npm run test:stability unchanged",
+        "Screenshot docs/screenshots/m3-coach-card.png; scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-313",
+      "title": "Fallback fact templates upgraded to the coach tone using the new detectors (validator rules apply)",
+      "milestone": "M3",
+      "priority": 13,
+      "depends_on": ["T-305", "T-308"],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Template text generated at runtime from detectors must satisfy the same claim/wording rules; easy to get subtly wrong.",
+      "status": "todo",
+      "acceptance": [
+        "For positions without a note, explain.ts/templates.ts produce coach-tone sentences (second person, concrete pieces and squares) from T-305 detectors, each emitted as a Sentence with claims",
+        "A unit test runs every template output from the existing golden positions plus at least 20 new positions through the T-307/T-308 validator; all pass",
+        "Golden test expectations change only in wording where the new templates replace old text; the evidence lists each changed golden case and confirms the label/classification is unchanged",
+        "e2e: a position without a note shows the upgraded fallback text",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-314",
+      "title": "M3 acceptance suite, COACH_SAMPLES.md and checkpoint evidence",
+      "milestone": "M3",
+      "priority": 14,
+      "depends_on": ["T-302", "T-303", "T-304", "T-312", "T-313"],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Tests and docs over finished work.",
+      "status": "todo",
+      "acceptance": [
+        "e2e/m3-acceptance.spec.ts against the real engine: panel structure (badge, figurines, chevron expand, Analysis switch, depth text), Explore tab, arrows on/off, layout at 1280x720, 1440x900 and mobile, a Vienna main-line move shows a Coach section in plain language, a position without a note shows the upgraded fallback, sources only in a collapsed footnote",
+        "docs/COACH_SAMPLES.md: 10 real notes from data/coach/vienna.json (position described in words + FEN, move, the note) and the notes:validate output for the pilot",
+        "Full unit + e2e suites pass (counts in evidence); latency budgets hold; npm run test:stability passes with labels unchanged",
+        "Evidence lists every earlier test changed during M3 and why",
+        "Reviewer follow-ups from T-301..T-313 are fixed or listed for the owner in docs/BRIEFING.md",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
     }
   ]
 }
