@@ -8,7 +8,7 @@
  */
 
 /** Bump together with a new entry in migrate.ts MIGRATIONS. */
-export const CURRENT_SCHEMA_VERSION = 1
+export const CURRENT_SCHEMA_VERSION = 2
 
 /** correct = accepted move; playable = fine but not your line; mistake = engine-classified error. */
 export type AttemptResult = 'correct' | 'playable' | 'mistake'
@@ -60,17 +60,35 @@ export interface Ratings {
   openings: Record<string, RatingState>
 }
 
-/** The persisted daily session; created at the first open of the local day. */
+/** Target length range of a drill, in YOUR moves (M4 section 2). */
+export const MIN_TARGET_LENGTH = 5
+export const MAX_TARGET_LENGTH = 10
+
+/** The planned path of one opening of a daily session (src/repertoire/daily.ts planPath). */
+export interface SessionPlan {
+  /** Target length N in your moves, MIN_TARGET_LENGTH..MAX_TARGET_LENGTH. */
+  targetLength: number
+  /** SAN plies from the tree root along the planned path (opponent replies and your main moves). */
+  moves: string[]
+  /** Item keys of your decision positions on the path, in order (one per planned move of yours). */
+  itemKeys: string[]
+}
+
+/** The persisted daily session; created at the first open of the local day (schema v2). */
 export interface DailySession {
   /** Local date the session belongs to. */
   date: string
   /** Chosen opening ids, in order. */
   openings: string[]
-  /** Per opening id: the chosen path, as the item keys of your decision positions in order. */
-  paths: Record<string, string[]>
-  /** Number of drills started today (seeds the opponent PRNG, so "practise again" differs). */
-  attemptCounter: number
-  /** Opening ids whose drill is finished today. */
+  /** Per opening id: the planned path (the first try of the day follows it). */
+  plans: Record<string, SessionPlan>
+  /**
+   * Per opening id: number of drills of that opening started on this session
+   * (0 or absent = not started). The next drill's attempt index is this value;
+   * it seeds the opponent PRNG, so "practise again" differs from the first try.
+   */
+  attemptCounters: Record<string, number>
+  /** Opening ids whose drill is finished. */
   completedOpenings: string[]
   /** True once every opening of the session is finished. */
   completed: boolean
