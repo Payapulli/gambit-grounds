@@ -228,8 +228,11 @@ export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainM
     // is no cp score on the mate side to recompute it from, so the label is
     // withheld (shown as "Not evaluated"); the remaining verified facts stay.
     // No trusted engine data either: soft off-plan wording only.
+    // T-412: with no label there is no "lower evaluation" to explain, so the
+    // "reason not determined" fallback (and any eval swing) is not shown.
     const plan = planTag(input.fenBefore, input.move, null)
-    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...withPlan(composeExplanation(facts), plan) }
+    const shown = facts.filter((f) => f.kind !== 'no-tactic')
+    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...withPlan(composeExplanation(shown), plan) }
   }
   // The tag is computed from the ideas data, independent of e.label.
   const plan = planTag(input.fenBefore, input.move, planEngineData(input))

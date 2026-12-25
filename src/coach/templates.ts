@@ -121,9 +121,15 @@ const TEMPLATES = {
   'reason.none': () => 'No simple board pattern found for this move.',
 
   // ---- why a move lost value (board-confirmed, src/coach/mistakeReasons.ts) --
-  'tactic.allows-mate': (i: { moves: number; mateMove: string | null; firstMove?: string | null }) =>
+  // `engineReply === false` (T-412): the chess.js mate in one is NOT the engine's best reply (or the
+  // engine gave none), so the sentence says the mate is available ("has a mate in one with"), never
+  // that the opponent answers with it. ("can answer with" is not used: "can" is a modal and is left
+  // out of the coach vocabulary on purpose, D46.)
+  'tactic.allows-mate': (i: { moves: number; mateMove: string | null; firstMove?: string | null; engineReply?: boolean | null }) =>
     i.mateMove
-      ? `Your opponent answers with ${i.mateMove}, which is mate.`
+      ? i.engineReply === false
+        ? `Your opponent has ${mateIn(i.moves)} with ${i.mateMove}.`
+        : `Your opponent answers with ${i.mateMove}, which is mate.`
       : i.firstMove
         ? `Your opponent has ${mateIn(i.moves)} with ${i.firstMove}.`
         : `Your opponent has ${mateIn(i.moves)}.`,
@@ -148,13 +154,17 @@ const TEMPLATES = {
   'engine.top': () => "Matches the engine's top move.",
   'engine.prefers': (i: { san: string; line: readonly string[] }) =>
     `Engine prefers ${i.san}${i.line.length > 0 ? ` (engine line: ${i.line.join(' ')})` : ''}.`,
-  /** No board-confirmed reason: the engine's evaluation swing (mover's view) and nothing else. */
-  'engine.no-tactic': (i: { swing?: { before: SwingEval; after: SwingEval } | null }) =>
-    i.swing
-      ? `Engine evaluation for you went from ${swingText(i.swing.before)} to ${swingText(i.swing.after)}; the reason for the drop is not determined.`
-      : 'Reason for the lower evaluation not determined.',
+  /**
+   * No board-confirmed reason: the engine's evaluation swing (mover's view) and nothing else.
+   * Coach voice (T-412): it passes the coach-note lint and word rules like the tactic.* sentences
+   * (src/coach/coachTone.ts); its two evaluations are slots checked against the engine data.
+   */
+  'engine.no-tactic': (i: { swing: { before: SwingEval; after: SwingEval } }) =>
+    `The engine rates your position at ${swingText(i.swing.before)} before your move and at ${swingText(i.swing.after)} after it.`,
   'engine.details': (i: { line: readonly string[] }) => `Engine line: ${i.line.join(' ')}.`,
   'status.not-evaluated': () => 'Not evaluated: the engine returned no usable score for this move.',
+  /** Status line (not coach voice, no chess claim): an evaluated Inaccuracy or worse has no board-confirmed reason. */
+  'status.reason-unknown': () => 'Reason for the lower evaluation not determined.',
 
   // ---- plan tag (sourced ideas layer, src/coach/plan.ts) --------------------
   // `plan` and `note` are the cited idea text from data/ideas, verbatim; the

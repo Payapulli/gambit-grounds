@@ -25,11 +25,16 @@
  * - only-defender: the reply goes to (or captures on) a square S that, before
  *   the move, exactly one mover's piece controlled (coachDetectors
  *   `controllers`): the moved piece, from its old square; after the move no
- *   mover's piece controls S.
+ *   mover's piece controls S; and the reply is not quiet (`replyIsToThePoint`,
+ *   D45 addendum T-412).
  * - pinned-defender: the reply goes to (or captures on) a square S that
  *   exactly one mover's piece D controls after the move; coachDetectors
- *   `pins` reports D pinned to its own king by an opponent piece; and after
- *   the reply D cannot legally move to S.
+ *   `pins` reports D pinned to its own king by an opponent piece; after
+ *   the reply D cannot legally move to S; and the reply is not quiet
+ *   (`replyIsToThePoint`, D45 addendum T-412).
+ * - allows-mate wording (T-412): a chess.js mate in one that is not the
+ *   engine's best reply is marked `engineReply: false` and worded as
+ *   available, not as the reply.
  * - capture-threat: the reply newly threatens to capture mover's pieces
  *   (coachDetectors `captureThreats`) and the engine line after the move goes
  *   on to capture one of those threatened pieces with the same piece two plies
@@ -50,8 +55,13 @@ import { captureThreats, controllers, hangingPieces, pins } from './coachDetecto
 import { mateInOneMoves, PIECE_VALUE } from './facts'
 
 export type ReasonFact =
-  /** `mateMove`: the chess.js-verified mating reply (mate in 1); `firstMove`: the first move of a board-verified longer mate. */
-  | { kind: 'allows-mate'; moves: number; mateMove: string | null; firstMove?: string | null }
+  /**
+   * `mateMove`: the chess.js-verified mating reply (mate in 1); `firstMove`: the first move of a
+   * board-verified longer mate (always the engine's reply). `engineReply` (T-412): whether `mateMove`
+   * is the engine's best reply to the move; false = the mate is available but the engine's reply is
+   * another move or missing, so the text must not present it as the reply.
+   */
+  | { kind: 'allows-mate'; moves: number; mateMove: string | null; firstMove?: string | null; engineReply?: boolean }
   /** `firstMove`: the engine's best move, the start of the board-verified mating line. */
   | { kind: 'misses-mate'; moves: number; firstMove?: string | null }
   /** `by`: the piece type of the engine reply that captures it. */
@@ -108,6 +118,33 @@ export function lineEndsInMate(fen: string, line: readonly string[], plies: numb
   return c.isCheckmate()
 }
 
+/**
+ * D45 addendum T-412: is the engine's reply to the guarded square S (= `reply.to`) to the point, so
+ * that an only-defender / pinned-defender reason about S is worth showing? The defended piece is the
+ * mover's piece on S. The reply is NOT quiet when:
+ * - it captures on S (takes the defended piece); or, when S was empty, the piece that lands on S
+ * - gives check, or
+ * - newly threatens to capture a mover's piece (coachDetectors `captureThreats`: undefended or worth
+ *   more than the moved piece), or
+ * - threatens checkmate in one from S (were the mover to pass, that piece on S has a mating move).
+ * Otherwise the reply is quiet and the reason is beside the point. Capturing the defender itself is
+ * not a separate case: the reply goes to S, never to the defender's square.
+ */
+export function replyIsToThePoint(reply: Move): boolean {
+  if (reply.captured) return true
+  const after = new Chess(reply.after)
+  if (after.inCheck()) return true
+  if (captureThreats(reply.before, reply.san).length > 0) return true
+  const parts = reply.after.split(' ')
+  parts[1] = reply.color // the mover passes: the replying side moves again
+  parts[3] = '-'
+  try {
+    return new Chess(parts.join(' ')).moves({ square: reply.to, verbose: true }).some((m) => m.san.endsWith('#'))
+  } catch {
+    return false
+  }
+}
+
 /** Every board-confirmed reason fact for the move, in REASON_ORDER. */
 export function reasonFacts(input: ReasonInput): ReasonFact[] {
   const { fenBefore, played, before, after } = input
@@ -124,8 +161,8 @@ export function reasonFacts(input: ReasonInput): ReasonFact[] {
   const mates = mateInOneMoves(fenAfter)
   const replySan = after.bestMove?.san ?? null
   if (mates.length > 0) {
-    const mateMove = replySan !== null && mates.includes(replySan) ? replySan : mates[0]
-    out.push({ kind: 'allows-mate', moves: 1, mateMove })
+    const engineReply = replySan !== null && mates.includes(replySan)
+    out.push({ kind: 'allows-mate', moves: 1, mateMove: engineReply ? replySan : mates[0], engineReply })
   } else if ('mate' in cur && cur.mate < 0) {
     const n = -cur.mate
     if (replySan !== null && lineEndsInMate(fenAfter, after.pv, 2 * n - 1)) {
@@ -163,11 +200,11 @@ export function reasonFacts(input: ReasonInput): ReasonFact[] {
     return p && p.color === mover ? p.type : null
   }
 
-  // only-defender: the moved piece was the one guard of the reply's square.
+  // only-defender: the moved piece was the one guard of the reply's square (and the reply is to the point, T-412).
   if (reply && reply.to !== played.to) {
     const s = reply.to
     const was = controllers(fenBefore, s, mover)
-    if (was.length === 1 && was[0] === played.from && controllers(fenAfter, s, mover).length === 0) {
+    if (was.length === 1 && was[0] === played.from && controllers(fenAfter, s, mover).length === 0 && replyIsToThePoint(reply)) {
       out.push({ kind: 'only-defender', piece: played.piece, from: played.from, square: s, target: mine(s), captureSan: reply.san })
     }
   }
@@ -182,7 +219,7 @@ export function reasonFacts(input: ReasonInput): ReasonFact[] {
       const dPiece = boardAfter.get(d)
       const afterReply = new Chess(reply.after)
       const canTakeBack = afterReply.moves({ square: d, verbose: true }).some((m) => m.to === s)
-      if (pin && dPiece && !canTakeBack) {
+      if (pin && dPiece && !canTakeBack && replyIsToThePoint(reply)) {
         out.push({ kind: 'pinned-defender', piece: dPiece.type, from: d, square: s, target: mine(s), captureSan: reply.san })
       }
     }

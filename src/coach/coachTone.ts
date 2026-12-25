@@ -19,15 +19,25 @@
  *   are linted as an `ifDeviates` entry for that move (subject: the better
  *   move with the engine's evaluation before the played move and its line),
  *   exactly as a note names an alternative move.
+ * - T-412: the eval-swing sentence (engine.no-tactic) is linted as `why` too;
+ *   its two evaluation tokens are checked against the engine views first and
+ *   then removed, so every other word meets the same lint and word rules.
+ *   The packet's after-move lines start with a chess.js mate in one when the
+ *   engine's first move is not one (see `afterLines`).
  */
 import { Chess } from 'chess.js'
-import type { EngineView, Eval } from './classify'
+import { toPov, type EngineView, type Eval } from './classify'
+import { swingEval } from './explain'
+import { mateInOneMoves } from './facts'
 import { lintNote, type LintError } from './notes/lint'
 import type { Alternative, Packet, RecordedLine, Terminal } from './notes/packet'
 import type { NoteRecord } from './notes/schema'
 import { wordRuleErrors } from './notes/words'
 import type { Score } from '../engine/uci'
-import type { Sentence, TemplateId } from './templates'
+import { swingText, type Sentence, type SwingEval, type TemplateId } from './templates'
+
+/** The eval-swing sentence (T-412): coach voice, linted by coachToneErrors with its two evaluations checked as slots. */
+export const SWING_TEMPLATE: TemplateId = 'engine.no-tactic'
 
 /** Template families written in the coach voice and checked by the lint. */
 export function isCoachToneTemplate(id: TemplateId): boolean {
@@ -67,6 +77,22 @@ function recordedLine(fen: string, view: EngineView): RecordedLine[] {
   return [{ uci: view.bestMove.uci, san: view.bestMove.san, score, scoreStm, pv: [...view.pv] }]
 }
 
+/**
+ * The after-move lines of the packet: the engine's line, preceded (T-412) by a
+ * chess.js-verified mate in one when the engine's first move is not one. A
+ * mate in one is a proven best reply with the exact score "mate in 1 for the
+ * side to move", so the lint can bind a "has a mate in one with X" sentence to
+ * it; a move that does not mate is never added.
+ */
+function afterLines(fenAfter: string, view: EngineView): RecordedLine[] {
+  const lines = recordedLine(fenAfter, view)
+  const mates = mateInOneMoves(fenAfter)
+  if (mates.length === 0 || (lines[0] && mates.includes(lines[0].san))) return lines
+  const m = new Chess(fenAfter).move(mates[0])
+  const white = new Chess(fenAfter).turn() === 'w'
+  return [{ uci: m.lan, san: m.san, scoreStm: { mate: 1 }, score: { mate: white ? 1 : -1 }, pv: [m.san] }, ...lines]
+}
+
 /** A minimal fact packet with the fields the lint and word rules read. */
 export function tonePacket(ctx: ToneContext): Packet {
   const c = new Chess(ctx.fenBefore)
@@ -100,7 +126,7 @@ export function tonePacket(ctx: ToneContext): Packet {
     },
     eval: {
       before: { depth: null, terminal: null, lines: recordedLine(ctx.fenBefore, ctx.before) },
-      after: { depth: null, terminal: terminalOf(played.after), lines: recordedLine(played.after, ctx.after) },
+      after: { depth: null, terminal: terminalOf(played.after), lines: afterLines(played.after, ctx.after) },
     },
     explorer: { database: 'none', inTree: false, total: 0, moves: [] },
     alternatives,
@@ -112,19 +138,55 @@ export function tonePacket(ctx: ToneContext): Packet {
 
 const FILLER = 'The engine line follows.'
 
+const sameEval = (a: SwingEval | undefined, b: SwingEval): boolean =>
+  a !== undefined && ('cp' in a ? 'cp' in b && a.cp === b.cp : 'mate' in b && a.mate === b.mate)
+
+/**
+ * The eval-swing sentence (engine.no-tactic, T-412): its two evaluations are
+ * slots, checked here against the engine views (mover's view, eval-bar
+ * format); only those exact tokens are then removed from the text, so the rest
+ * of the sentence goes through the unchanged lint and word rules. Any other
+ * number stays in the text and is rejected by the lint's digit rule.
+ */
+function swingSlots(s: Sentence, ctx: ToneContext): { errors: LintError[]; text: string } {
+  const mover = new Chess(ctx.fenBefore).turn()
+  const before = swingEval(toPov(ctx.before.eval, mover))
+  const after = swingEval(toPov(ctx.after.eval, mover))
+  if (!before || !after) return { errors: [{ section: 'why', message: 'eval swing: the engine views have no swing (checkmate on the board)' }], text: s.text }
+  const given = (s.inputs as { swing?: { before: SwingEval; after: SwingEval } }).swing
+  const errors: LintError[] = []
+  if (!given || !sameEval(given.before, before) || !sameEval(given.after, after)) {
+    errors.push({ section: 'why', message: `eval swing inputs do not match the engine (${swingText(before)} to ${swingText(after)})` })
+  }
+  let text = s.text
+  for (const tok of [swingText(before), swingText(after)]) {
+    const esc = tok.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')
+    text = text.replace(new RegExp(`(^|\\s)${esc}(?=[\\s.,;:]|$)`, 'g'), '$1')
+  }
+  return { errors, text }
+}
+
 /** Every lint and word-rule error of one coach-tone sentence in the context of the played move. */
 export function coachToneErrors(s: Sentence, ctx: ToneContext): LintError[] {
+  if (s.templateId === SWING_TEMPLATE) {
+    const { errors, text } = swingSlots(s, ctx)
+    return [...errors, ...lintText(text, false, s.templateId, ctx)]
+  }
+  return lintText(s.text, ALT_SUBJECT.has(s.templateId), s.templateId, ctx)
+}
+
+/** Lint one sentence text as the note's `why` (alt = false) or as an ifDeviates entry for the engine's better move. */
+function lintText(text: string, alt: boolean, templateId: TemplateId, ctx: ToneContext): LintError[] {
   const packet = tonePacket(ctx)
-  const alt = ALT_SUBJECT.has(s.templateId)
-  if (alt && packet.alternatives.length === 0) return [{ section: 'note', message: `${s.templateId} needs the engine's better move` }]
+  if (alt && packet.alternatives.length === 0) return [{ section: 'note', message: `${templateId} needs the engine's better move` }]
   const note: NoteRecord = {
     schemaVersion: 1,
     positionKey: packet.positionKey,
     move: packet.move.san,
     lineIdea: FILLER,
-    why: alt ? FILLER : s.text,
+    why: alt ? FILLER : text,
     watchFor: FILLER,
-    ifDeviates: alt ? [{ move: packet.alternatives[0].san, text: s.text }] : [],
+    ifDeviates: alt ? [{ move: packet.alternatives[0].san, text }] : [],
     commonMistakes: [],
     sourceIds: [],
     generator: { model: 'template', date: '2026-12-25' },

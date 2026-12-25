@@ -120,9 +120,8 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   it('shallower search after the move: no "Misses mate" claim; plain reason-not-determined instead', () => {
     const fb = missedMate(12)
     expect(fb.text).not.toContain('You had a mate')
-    expect(fb.text).toBe(
-      'No book data for this line. You defend your pawn on e4. Engine prefers Qxf7# (engine line: Qxf7#). Reason for the lower evaluation not determined.',
-    )
+    // T-412: the label is withheld here (T-202), so "Reason ... not determined" is not shown either.
+    expect(fb.text).toBe('No book data for this line. You defend your pawn on e4. Engine prefers Qxf7# (engine line: Qxf7#).')
   })
 
   it('shallower search: other verified reasons (hanging queen) stay, with "Better was"', () => {
@@ -168,7 +167,8 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   it('shallower search after the move: engine-only "Allows mate" is not shown', () => {
     const fb = allowedMate(9)
     expect(fb.text).not.toContain('has a mate')
-    expect(fb.text).toContain('Reason for the lower evaluation not determined.')
+    // T-412: the label is withheld here (T-202), so "Reason ... not determined" is not shown either.
+    expect(fb.text).not.toContain('Reason for the lower evaluation not determined.')
   })
 
   it('shallower search: a chess.js-verified "Allows mate in 1 (Qxf7#)" is kept', () => {
@@ -211,7 +211,7 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
     expect(fb.kind).toBe('not-evaluated')
     expect('label' in fb).toBe(false)
     expect(fb.text).not.toContain('You had a mate')
-    expect(fb.text).toContain('Reason for the lower evaluation not determined.')
+    expect(fb.text).not.toContain('Reason for the lower evaluation not determined.') // T-412
   })
 
   it('engine-only "Allows mate", shallower search: claim dropped, label withheld (not blunder)', () => {
@@ -233,6 +233,21 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
     )
     expect(fb).toMatchObject({ kind: 'evaluated', label: 'blunder' })
     expect(fb.text).toContain('Your opponent answers with Qxf7#, which is mate.')
+  })
+
+  it('T-412: a withheld label ("Not evaluated") never comes with "Reason ... not determined" (missed mate and engine-only allowed mate)', () => {
+    const withheld = [
+      missed(12, { cp: 500 }),
+      moveFeedback(
+        input(SCHOLAR, 'g6', analysis(SCHOLAR, { cp: 0 }, ['Qe7'], 18), analysis(afterOf(SCHOLAR, 'g6'), { mate: 2 }, ['Qf3', 'a6', 'Qxf7#'], 9)),
+      ),
+    ]
+    for (const fb of withheld) {
+      expect(fb.kind).toBe('not-evaluated')
+      expect(fb.text).not.toMatch(/not determined/)
+      expect(fb.sentences.map((s) => s.templateId)).not.toContain('engine.no-tactic')
+      expect(fb.sentences.map((s) => s.templateId)).not.toContain('status.reason-unknown')
+    }
   })
 
   it('both scores in cp, shallower search: the label is computed from the cp scores as usual', () => {
