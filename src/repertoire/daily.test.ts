@@ -36,6 +36,7 @@ const loadTree = (id: string): LineTree =>
   JSON.parse(readFileSync(new URL(`../../data/repertoire/${id}.tree.json`, import.meta.url), 'utf8')) as LineTree
 const VIENNA = loadTree('vienna')
 const KID = loadTree('kings-indian')
+const CARO = loadTree('caro-kann')
 
 /** A copy of a tree under another opening id (to have a 3rd and 4th opening for selection tests). */
 function renamed(tree: LineTree, id: string): LineTree {
@@ -261,6 +262,21 @@ describe('daily session selection', () => {
     expect(Object.keys(four.plans).sort()).toEqual([...four.openings].sort())
     expect(() => planSession([], {}, TODAY)).toThrow()
     expect(() => planSession([VIENNA, VIENNA], {}, TODAY)).toThrow()
+  })
+
+  it('with the three real trees (Vienna, KID, Caro-Kann; T-410) every session picks all 3 openings, each with a planned path', () => {
+    for (let i = 0; i < 20; i++) {
+      const date = addDays(TODAY, 11 * i)
+      const s = planSession([VIENNA, KID, CARO], {}, date)
+      expect(s.openings).toHaveLength(3)
+      expect(new Set(s.openings)).toEqual(new Set(['vienna', 'kings-indian', 'caro-kann']))
+      expect(Object.keys(s.plans).sort()).toEqual(['caro-kann', 'kings-indian', 'vienna'])
+      const plan = s.plans[CARO.opening.id]
+      expect(plan.targetLength).toBe(targetLength(date, CARO.opening.id))
+      expect(plan.itemKeys.length).toBeLessThanOrEqual(plan.targetLength)
+      expect(plan.itemKeys.length).toBeGreaterThanOrEqual(Math.min(3, maxYourMoves(CARO, CARO.rootKey)))
+      checkPlanLegal(CARO, plan.moves, plan.itemKeys)
+    }
   })
 
   it('a new session is not started and its plans replay legally on the real trees', () => {

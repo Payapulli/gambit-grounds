@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "opening": "Caro–Kann Defence",
+  "ideas": [
+    {
+      "id": "ck-black-d5",
+      "opening": "Caro–Kann Defence",
+      "variation": null,
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "g8"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["c8", "f8"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "d7", "e7"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["e4"] } }
+          ]
+        }
+      },
+      "plan": "After 1.e4 c6, Black prepares to contest the centre with 2...d5.",
+      "onPlan": [{ "san": "d5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "Black prepares to contest the centre with 2...d5.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "origin": "after 1.e4 c6 2.d4 (Wikipedia 'Caro–Kann Defence' oldid=1392580961: the defining move 1...c6, then the main line 2.d4)" },
+          { "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2", "origin": "after 1.e4 c6 2.Nc3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, alternatives to 2.d4 d5: 2.Nc3 d5, Two Knights and Goldman Variations)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
+          { "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "origin": "after 1.e4 c6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961; White to move)" },
+          { "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3", "origin": "after 1.e4 c6 2.d4 d5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, main line; ...d5 already played)" },
+          { "fen": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "origin": "after 1.e4 e6 2.d4 (Wikipedia 'French Defence' oldid=1392242281; not the Caro–Kann: no pawn on c6)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-classical-bf5-or-nd7",
+      "opening": "Caro–Kann Defence",
+      "variation": "3.Nc3 (or 3.Nd2) dxe4 4.Nxe4: Classical (4...Bf5) and Steinitz (4...Nd7) Variations",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["e4"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "g8"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["c8", "f8"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "q", "squares": ["d8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["d4"], "absent": ["e4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "e7"], "absent": ["d7", "d6", "d5", "e6"] } }
+          ]
+        }
+      },
+      "plan": "The Classical Variation, 2.d4 d5 3.Nc3 (or 3.Nd2) dxe4 4.Nxe4 Bf5, is the most common way of handling the Caro–Kann. The Steinitz Variation, 4...Nd7, aims to ease development by the early exchange of a pair of knights without compromising the structural integrity of Black's position.",
+      "onPlan": [{ "san": "Bf5" }, { "san": "Nd7" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The most common way of handling the Caro–Kann, the Classical Variation",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "is defined by the moves: 2.d4 d5 3.Nc3 (or 3.Nd2) dxe4 4.Nxe4 Bf5.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "the Steinitz Variation begins 2.d4 d5 3.Nc3 (or 3.Nd2) dxe4 4.Nxe4 Nd7.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The short-term goal of 4...Nd7 is to ease development by the early exchange of a pair of knights",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "without compromising the structural integrity of Black's position.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 (Wikipedia 'Caro–Kann Defence' oldid=1392580961: Classical 4...Bf5 and Steinitz 4...Nd7 start here; 3.Nd2 dxe4 4.Nxe4 reaches the same position)" }
+        ],
+        "negative": [
+          { "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Classical Variation; White to move)" },
+          { "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Steinitz Variation; White to move)" },
+          { "fen": "rnbqkbnr/ppp2ppp/4p3/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4", "origin": "after 1.e4 e6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 (Wikipedia 'French Defence' oldid=1392242281, Rubinstein Variation; not the Caro–Kann: pawns on c7 and e6)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-classical-5-ng3-bg6",
+      "opening": "Caro–Kann Defence",
+      "variation": "Classical Variation (4...Bf5)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["g3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["f5"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["d4"], "absent": ["e4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "e7"], "absent": ["d7", "d6", "d5", "e6"] } }
+          ]
+        }
+      },
+      "plan": "In the Classical Variation White usually continues 5.Ng3 Bg6 6.h4 h6 7.Nf3 Nd7 8.h5 Bh7 9.Bd3 Bxd3 10.Qxd3. Although White's pawn on h5 looks ready to attack, it can prove to be a weakness in an endgame. Black makes very few compromises in pawn structure and plays a timely c6–c5 to contest the d4-square.",
+      "onPlan": [{ "san": "Bg6" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "White usually continues: 5.Ng3 Bg6 6.h4 h6 7.Nf3 Nd7 8.h5 Bh7 9.Bd3 Bxd3 10.Qxd3.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "Although White's pawn on h5 looks ready to attack, it can prove to be a weakness in an endgame.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "Black makes very few compromises in pawn structure and plays a timely c6–c5 to contest the d4-square.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3P4/6N1/PPP2PPP/R1BQKBNR b KQkq - 2 5", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 5.Ng3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Classical Variation, White's usual 5.Ng3)" }
+        ],
+        "negative": [
+          { "fen": "rn1qkbnr/pp2pppp/2p3b1/8/3P4/6N1/PPP2PPP/R1BQKBNR w KQkq - 3 6", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 5.Ng3 Bg6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Classical Variation; ...Bg6 already played)" },
+          { "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5", "origin": "after 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Classical Variation; knight still on e4)" },
+          { "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4", "origin": "after 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nf3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation, not the Classical; pawns on d5 and e5)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-advance-bf5-or-c5",
+      "opening": "Caro–Kann Defence",
+      "variation": "Advance Variation (3.e5)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["c8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["d4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "d5", "e7"] } }
+          ]
+        }
+      },
+      "plan": "The Advance Variation 2.d4 d5 3.e5 Bf5, where White immediately secures a space advantage, became the most popular line in the 21st century. 3...c5 is an important alternative to 3...Bf5: a sharp line which avoids the theory associated with 3...Bf5.",
+      "onPlan": [{ "san": "Bf5" }, { "san": "c5" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The variation that follows 2.d4 d5 3.e5 Bf5, where White immediately secures a space advantage, became the most popular line in the 21st century",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "3...c5, which has been called the Arkell–Khenkin Variation and the Botvinnik–Carls Defence,",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "is an important alternative to 3...Bf5. It is a sharp line which avoids the theory associated with 3...Bf5.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3", "origin": "after 1.e4 c6 2.d4 d5 3.e5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation: main line 3...Bf5, Arkell–Khenkin 3...c5)" }
+        ],
+        "negative": [
+          { "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4", "origin": "after 1.e4 c6 2.d4 d5 3.e5 Bf5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation; ...Bf5 already played)" },
+          { "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3", "origin": "after 1.e4 c6 2.d4 d5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, main line; White has not played 3.e5)" },
+          { "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3", "origin": "after 1.e4 e6 2.d4 d5 3.e5 (Wikipedia 'French Defence' oldid=1392242281, Advance Variation; not the Caro–Kann: pawns on c7 and e6)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-advance-white-4th-move",
+      "opening": "Caro–Kann Defence",
+      "variation": "Advance Variation (3.e5 Bf5)",
+      "side": "white",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "white" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["b1", "g1"] } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["f1"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["f5"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["d4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "d5", "e7"] } }
+          ]
+        }
+      },
+      "plan": "The Advance Variation has been revitalised by aggressive lines such as the Bayonet Attack (4.g4) or the Van der Wiel Attack (4.Nc3 e6 5.g4); the less ambitious variation 4.Nf3 e6 5.Be2 c5 6.Be3 was popularised by Nigel Short.",
+      "onPlan": [{ "san": "g4" }, { "san": "Nc3" }, { "san": "Nf3" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The Advance Variation has since been revitalised by aggressive lines such as the Bayonet Attack (4.g4) or the Van der Wiel Attack (4.Nc3 e6 5.g4)",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "the less ambitious variation 4.Nf3 e6 5.Be2 c5 6.Be3, popularised by English GM Nigel Short",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4", "origin": "after 1.e4 c6 2.d4 d5 3.e5 Bf5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation main line, before White's 4th move)" }
+        ],
+        "negative": [
+          { "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4", "origin": "after 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nf3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation; White's 4th move already played)" },
+          { "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3", "origin": "after 1.e4 c6 2.d4 d5 3.e5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Advance Variation; Black to move, bishop still on c8)" },
+          { "fen": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4", "origin": "after 1.e4 e6 2.d4 d5 3.e5 c5 (Wikipedia 'French Defence' oldid=1392242281, Advance Variation; not the Caro–Kann)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-exchange-bd3-nc6",
+      "opening": "Caro–Kann Defence",
+      "variation": "Exchange Variation (3.exd5 cxd5 4.Bd3)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "b", "squares": ["d3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "g8"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["c8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c2", "d4"], "absent": ["e2", "e3", "e4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d5", "e7"], "absent": ["c7", "c6", "c5"] } }
+          ]
+        }
+      },
+      "plan": "The main line of the Exchange Variation begins with 3.exd5 cxd5 4.Bd3; Bd3 prevents ...Bf5 while still developing. The most common continuation is 4...Nc6 5.c3 Nf6 6.Bf4 Bg4 7.Qb3, a line considered to offer White a slightly better game.",
+      "onPlan": [{ "san": "Nc6" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The main line of the Exchange Variation begins with 3.exd5 cxd5 4.Bd3. Bd3 prevents ...Bf5 while still developing.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The most common continuation is 4...Nc6 5.c3 Nf6 6.Bf4 Bg4 7.Qb3.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "This line is considered to offer White a slightly better game",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Exchange Variation main line)" }
+        ],
+        "negative": [
+          { "fen": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/3B4/PPP2PPP/RNBQK1NR w KQkq - 2 5", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nc6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Exchange Variation; ...Nc6 already played)" },
+          { "fen": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack, not 4.Bd3)" },
+          { "fen": "rnbqkbnr/ppp2ppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4", "origin": "after 1.e4 e6 2.d4 d5 3.exd5 exd5 4.Bd3 (French Defence, Exchange Variation 3.exd5 exd5 per Wikipedia 'French Defence' oldid=1392242281, then 4.Bd3; not the Caro–Kann: pawn on c7)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-panov-4-nf6",
+      "opening": "Caro–Kann Defence",
+      "variation": "Panov–Botvinnik Attack (3.exd5 cxd5 4.c4)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["g8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4"], "absent": ["e2", "e3", "e4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d5", "e7"], "absent": ["c7", "c6", "c5"] } }
+          ]
+        }
+      },
+      "plan": "The Panov–Botvinnik Attack often leads to typical isolated queen's pawn (IQP) positions, with White obtaining rapid development, a grip on e5, and kingside attacking chances. The major variation in this line is 4...Nf6 5.Nc3 e6 6.Nf3.",
+      "onPlan": [{ "san": "Nf6" }],
+      "offPlan": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The Panov–Botvinnik Attack begins with the move 4.c4.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "This system often leads to typical isolated queen's pawn (IQP) positions, with White obtaining rapid development, a grip on e5, and kingside attacking chances",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The major variation in this line is 4...Nf6 5.Nc3 e6 6.Nf3",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack)" }
+        ],
+        "negative": [
+          { "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/8/PP3PPP/RNBQKBNR w KQkq - 1 5", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 Nf6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack; ...Nf6 already played)" },
+          { "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Exchange Variation main line, not the Panov)" },
+          { "fen": "rnbqkbnr/ppp2ppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4", "origin": "after 1.e4 e6 2.d4 d5 3.exd5 exd5 4.c4 (French Defence, Exchange Variation 3.exd5 exd5 per Wikipedia 'French Defence' oldid=1392242281, then 4.c4; not the Caro–Kann: pawn on c7)" }
+        ]
+      }
+    },
+    {
+      "id": "ck-panov-6-bb4-or-be7",
+      "opening": "Caro–Kann Defence",
+      "variation": "Panov–Botvinnik Attack (4.c4 Nf6 5.Nc3 e6 6.Nf3)",
+      "side": "black",
+      "detector": {
+        "id": "all-of",
+        "params": {
+          "detectors": [
+            { "id": "side-to-move", "params": { "color": "black" } },
+            { "id": "piece-on", "params": { "color": "white", "piece": "n", "squares": ["c3", "f3"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "f6"] } },
+            { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["f8"] } },
+            { "id": "pawn-structure", "params": { "color": "white", "present": ["c4", "d4"], "absent": ["e2", "e3", "e4", "e5"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["d5", "e6"], "absent": ["c7", "c6", "c5"] } }
+          ]
+        }
+      },
+      "plan": "In the Panov–Botvinnik Attack after 4...Nf6 5.Nc3 e6 6.Nf3, Black's main alternatives are 6...Bb4 (a position often transposing into lines of the Nimzo-Indian Defence) and 6...Be7, once the most common line.",
+      "onPlan": [{ "san": "Bb4" }, { "san": "Be7" }],
+      "offPlan": [{ "san": "Nc6", "note": "6...Nc6?! is inferior as it is favourably met by 7.c5!" }],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "The major variation in this line is 4...Nf6 5.Nc3 e6 6.Nf3",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "when Black's main alternatives are 6...Bb4 (a position often transposing into lines of the Nimzo-Indian Defence) and 6...Be7, once the most common line.",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "plan"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
+          "quote": "6...Nc6?! is inferior as it is favourably met by 7.c5!",
+          "accessed": "2026-12-24",
+          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
+          "licence": "CC BY-SA 4.0",
+          "supports": "offPlan"
+        }
+      ],
+      "examples": {
+        "positive": [
+          { "fen": "rnbqkb1r/pp3ppp/4pn2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq - 1 6", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 Nf6 5.Nc3 e6 6.Nf3 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack, major variation)" }
+        ],
+        "negative": [
+          { "fen": "rnbqk2r/pp2bppp/4pn2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 Nf6 5.Nc3 e6 6.Nf3 Be7 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack; ...Be7 already played)" },
+          { "fen": "rnbqkb1r/pp3ppp/4pn2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR w KQkq - 0 6", "origin": "after 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 Nf6 5.Nc3 e6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, Panov–Botvinnik Attack; White to move, before 6.Nf3)" },
+          { "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 3 4", "origin": "after 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 (test position from 1.d4, not the Panov: White's e-pawn and Black's c-pawn are still on the board)" }
+        ]
+      }
+    }
+  ],
+  "lineNotes": []
+}

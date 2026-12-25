@@ -25,7 +25,7 @@ const book: NameSource = {
   },
 }
 
-describe.each(['vienna', 'kings-indian'])('committed repertoire data: %s', (id) => {
+describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire data: %s', (id) => {
   const config = REPERTOIRE_OPENINGS.find((o) => o.id === id)
   if (!config) throw new Error(`no opening ${id}`)
   const snapshot = read(config.snapshot) as ExplorerSnapshot

@@ -7,6 +7,7 @@
  * Adding an opening: add `data/ideas/<opening>.json` and list it in FILES.
  * (src/coach/plan.test.ts checks that FILES covers every file in data/ideas.)
  */
+import caroKann from '../../data/ideas/caro-kann.json'
 import kingsIndian from '../../data/ideas/kings-indian.json'
 import vienna from '../../data/ideas/vienna.json'
 import type { Idea, IdeasFile, LineNote } from './schema'
@@ -31,6 +32,7 @@ export function loadLineNotes(): readonly LineNote[] {
 export const IDEAS_FILES: Readonly<Record<string, unknown>> = Object.freeze({
   'vienna.json': vienna,
   'kings-indian.json': kingsIndian,
+  'caro-kann.json': caroKann,
 })
 
 let cache: readonly Idea[] | null = null

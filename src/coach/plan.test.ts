@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
+import caroKannData from '../../data/ideas/caro-kann.json'
 import kidData from '../../data/ideas/kings-indian.json'
 import viennaData from '../../data/ideas/vienna.json'
 import type { Analysis, Score } from '../engine/engine'
@@ -32,7 +33,11 @@ import { cardSlots } from '../board/feedbackView'
  * lists are TEST DATA for the safety rule, not Stockfish output.
  */
 
-const IDEAS = [...(viennaData.ideas as unknown as Idea[]), ...(kidData.ideas as unknown as Idea[])]
+const IDEAS = [
+  ...(viennaData.ideas as unknown as Idea[]),
+  ...(kidData.ideas as unknown as Idea[]),
+  ...(caroKannData.ideas as unknown as Idea[]),
+]
 const idea = (id: string): Idea => {
   const i = IDEAS.find((x) => x.id === id)
   if (!i) throw new Error(`no idea ${id} in data/ideas`)
