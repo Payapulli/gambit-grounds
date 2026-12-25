@@ -2009,8 +2009,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "New chess content under the M2 Source rules (verbatim quotes, citation check, ideas sanity) plus a new tree; invented claims must not ship.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-410-caro-kann",
       "requires": [
         "data/raw/explorer/masters-caro-kann.json"
       ],
@@ -2021,7 +2021,18 @@
         "No coach notes for Caro-Kann (out of scope); scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "5e17db750eb9dee351cedec040806a3f249c4a8f",
+        "notes": "independent-reviewer (Opus), no blocking items. Re-ran check:citations 133/133, ideas:sanity 39/39, repertoire:build --check pass, vitest 249 passed (src/repertoire, src/ideas, plan.test.ts); grepped all 23 quotes against the snapshot and checked several against the live permalink; no idea overclaims; detectors exclude French (c6+e7) and Scandinavian; no existing test weakened; 3-of-3 daily test uses real trees. Non-blocking: ck-black-d5 also fires in Modern move orders with ...c6; tree accepts Panov 6...Nc6 while the idea marks it inferior (softened wording shown, no contradiction); Panov idea quotes only White's pluses (could add the isolated-pawn clause). PR #89."
+      },
+      "evidence": [
+        "Criterion 1: `npm run check:citations` at 5e17db7: 133 quotes, 133 PASS, 0 FAIL (23 from data/ideas/caro-kann.json, oldid=1392580961, accessed 2026-12-24); `npm run ideas:sanity`: 2 passed (39 on-plan moves incl. 14 Caro-Kann, negative control rejected); src/ideas/caroKann.test.ts: no Caro-Kann idea fires along 20 non-Caro lines (8 French, 4 Scandinavian, 2 Vienna, Ruy Lopez, Alapin, 2 KID, Slav, QGD) or in Vienna/KID example positions, and the reverse; 8 ideas, no line notes.",
+        "Criterion 2: `npm run repertoire:build -- --opening caro-kann --check` at 5e17db7: 'caro-kann, check passed (exit 0)'; tree 495 nodes / 111 items / 1 engineDisagrees / max move 8; build.test.ts and openings.test.ts (describe.each over REPERTOIRE_OPENINGS) run rebuild, legality replay and snapshot totals on caro-kann.",
+        "Criterion 3: data/repertoire/openings.json has caro-kann (black, 1.e4 c6); daily.test.ts new test: all 3 openings picked on 20 dates with real trees; dailySession.test.ts new test: session holds 3 and completes after the third. Existing tests only extended (openings.test.ts 'no Caro-Kann' guard replaced by exact 3-row list; plan.test.ts, build.test.ts, e2e/review.spec.ts lists extended; e2e/home.spec.ts regex extended + 3-entry check).",
+        "Criterion 4: no coach notes added; scripts/verify.sh exit 0 ('verify OK', 1408 tests incl. 1 untracked scratch test) at 5e17db7; full e2e via a temporary config with its own dev server on 5273: 156 passed / 8 skipped.",
+        "Review: independent-reviewer (Opus) APPROVE at 5e17db7, posted on PR #89."
+      ]
     },
     {
       "id": "T-411",
