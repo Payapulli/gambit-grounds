@@ -3,7 +3,7 @@
 # Start: nohup scripts/supervise.sh > logs/supervise.out 2>&1 &     Stop: touch STOP (also stops the loop)
 # Safety: bounded (MAX_RESTARTS restarts AND MAX_TOTAL_SECONDS overall), one supervisor at a time, never touches the tree while a loop
 # is running, never merges, never edits protected files, never widens permissions, per-run loop limits stay at the loop's defaults.
-# It does NOT restart after "verify failed after pass" (that needs investigation, not a retry).
+# After "verify failed after pass" it commits WIP on the task branch and retries up to twice (the next pass fixes the half-done task); a third failure in a row stops and tells the lead.
 ROOT="${GG_ROOT:-$HOME/gambit-grounds}"; cd "$ROOT" || exit 1; mkdir -p logs
 export GH_CONFIG_DIR="${GH_CONFIG_DIR:-$HOME/.config/gh-personal}"
 MAX_RESTARTS="${MAX_RESTARTS:-4}"; MAX_TOTAL_SECONDS="${MAX_TOTAL_SECONDS:-21600}"
@@ -54,7 +54,7 @@ diagnose() {
   echo "unclassified|${stop:-$(printf '%s' "$t" | head -1 | cut -c1-200)}"
 }
 
-start=$(date +%s); n=0; last_sig=""
+start=$(date +%s); n=0; vf=0; last_sig=""
 while [ "$n" -lt "$MAX_RESTARTS" ]; do
   [ -f STOP ] && { log "STOP file, exiting"; exit 0; }
   [ $(( $(date +%s) - start + 7500 )) -ge "$MAX_TOTAL_SECONDS" ] && { log "total time limit (a run needs up to 2h, so no new run starts within 2h05 of the cap)"; echo "supervisor total time limit reached" > "$NEEDS"; notify "Build paused" "total time limit; restart the supervisor to continue"; exit 0; }
@@ -79,8 +79,19 @@ while [ "$n" -lt "$MAX_RESTARTS" ]; do
   d=$(diagnose); cat="${d%%|*}"; log "loop ended: $d"
   case "$cat" in
     checkpoint) log "milestone checkpoint reached"; notify "Milestone ready" "Open docs/BRIEFING.md and try it"; exit 0;;
-    verify-failed|no-milestone) echo "$d" > "$NEEDS"; notify "Build stopped" "${d#*|}"; exit 2;;
+    no-milestone) echo "$d" > "$NEEDS"; notify "Build stopped" "${d#*|}"; exit 2;;
+    verify-failed)
+      # A pass that ends mid-task leaves half-written code that fails verify. Keep the work in a WIP commit on its
+      # branch (never stash it away) and let the next pass finish it. Two failures in a row => needs the lead.
+      vf=$((vf+1))
+      if [ "$vf" -ge 3 ]; then echo "$d (3 passes in a row)" > "$NEEDS"; log "verify failed 3 runs in a row, stopping"; notify "Build stopped" "verify keeps failing"; exit 2; fi
+      br=$(git branch --show-current)
+      case "$br" in task/*) if [ -n "$(git status --porcelain -- . ':!docs/screenshots')" ]; then git add -A -- . ':!docs/screenshots' ':!logs' && git commit -qm "WIP: supervisor checkpoint, verify failing ($br)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" && log "committed WIP on $br"; fi;; esac
+      log "verify failed after a pass; retrying ($vf/2)"; sleep 20; continue;;
   esac
+  vf=0
   sig=$(printf '%s|%s' "$cat" "$(jq -c '[.tasks[]|.status]' backlog/tasks.json | cksum)" | cksum)
   if [ "$sig" = "$last_sig" ]; then echo "$d" > "$NEEDS"; log "same blocker twice with no task progress, stopping"; notify "Build blocked" "${d#*|}"; exit 2; fi
   last_sig=$sig; sleep 20
