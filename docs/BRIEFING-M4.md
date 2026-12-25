@@ -1,0 +1,1 @@
+See docs/BRIEFING.md at the time M4 finished (copy kept as BRIEFING-M4). Summary: Daily Lines, Review, Repertoire screen, progress storage and Caro-Kann shipped; 1408 unit tests, 161 e2e passed; stale 5173 server caveat; recommended next: M4b then M5.
