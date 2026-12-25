@@ -14,3 +14,4 @@
 - Later: hosted preview (personal Vercel, needs approval), more openings, accounts/sync (needs a backend decision; M4 stores progress locally first).
 
 Note (D46): M3 notes are curated per key line; the dynamic teacher that composes engine deltas, board facts, theory and the exact position is the long-term end state (needs an API key decision).
+- M4b Polish and coach notes for KID and Caro-Kann (D48): runs automatically after M4.

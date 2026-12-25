@@ -1,6 +1,7 @@
 {
   "active_milestone": "M4",
   "milestone_checkpoint": false,
+  "auto_continue_to": "M4b",
   "tasks": [
     {
       "id": "T-000",
