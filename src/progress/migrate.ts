@@ -1,0 +1,68 @@
+import { CURRENT_SCHEMA_VERSION } from './types'
+
+/** One step of the ordered migration list: document of version `from` -> `to`. */
+export interface Migration {
+  from: number
+  to: number
+  migrate: (doc: Record<string, unknown>) => Record<string, unknown>
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/**
+ * v0 (pre-release shape): attempts used {opening, item, move, expected, result, ts},
+ * the streak was a bare number, and there were no ratings or sessions.
+ * v1: the documented ProgressDocument.
+ */
+function v0ToV1(doc: Record<string, unknown>): Record<string, unknown> {
+  const oldAttempts = Array.isArray(doc.attempts) ? doc.attempts : []
+  const attempts = oldAttempts.map((a) => {
+    const o = isObject(a) ? a : {}
+    return {
+      openingId: o.opening,
+      itemKey: o.item,
+      movePlayed: o.move,
+      expected: o.expected,
+      result: o.result,
+      timestamp: o.ts,
+    }
+  })
+  const n = typeof doc.streak === 'number' ? doc.streak : 0
+  return {
+    schemaVersion: 1,
+    attempts,
+    items: isObject(doc.items) ? doc.items : {},
+    ratings: { overall: { rating: 1000, attempted: 0 }, openings: {} },
+    session: null,
+    streak: { current: n, longest: n, lastCompletedDate: null },
+  }
+}
+
+/** Ordered by `from`; each step must lead to the next one's `from`. */
+export const MIGRATIONS: readonly Migration[] = [{ from: 0, to: 1, migrate: v0ToV1 }]
+
+export type MigrationResult = { ok: true; doc: Record<string, unknown> } | { ok: false; error: string }
+
+/** Runs every migration needed to bring a stored document to `target`. */
+export function migrateDocument(
+  raw: unknown,
+  migrations: readonly Migration[] = MIGRATIONS,
+  target: number = CURRENT_SCHEMA_VERSION,
+): MigrationResult {
+  if (!isObject(raw)) return { ok: false, error: 'stored progress is not an object' }
+  let doc = raw
+  const declared = doc.schemaVersion
+  if (typeof declared !== 'number' || !Number.isInteger(declared)) {
+    return { ok: false, error: 'stored progress has no valid schemaVersion' }
+  }
+  let version: number = declared
+  if (version > target) return { ok: false, error: `stored progress is from a newer version (${version})` }
+  while (version < target) {
+    const step = migrations.find((m) => m.from === version)
+    if (!step) return { ok: false, error: `no migration from version ${version}` }
+    doc = { ...step.migrate(doc), schemaVersion: step.to }
+    version = step.to
+  }
+  return { ok: true, doc }
+}
