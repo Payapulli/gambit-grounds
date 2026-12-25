@@ -1278,7 +1278,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Tricky chess-rules logic (pins, hanging pieces, only-defender, pawn breaks) that every coach claim is verified against.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "New pure functions (chess.js based) in src/coach/ (e.g. coachDetectors.ts) for: attacks(piece,from,target), defends, only-defender of a square/piece, pins (absolute and relative, with pinned piece and pinner), hanging pieces (attacked and not defended, or attacked by a lower-value piece), controls-square, open and half-open files, pawn breaks available, can-capture, threatens-capture (a legal move that would attack an undefended or higher-value piece), castled/castling rights, piece development count, king safety summary (pawn shield squares, open files next to the king), pressure on f7/f2",
         "Unit tests on real positions given by FEN, at least 3 per detector including one negative case; includes: after 1.e4 e5 2.Nc3 Nc6 3.Bc4 the Bc4 attacks f7 and f7 is defended only by the black king (only-defender)",
