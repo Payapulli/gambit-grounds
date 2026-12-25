@@ -1665,6 +1665,271 @@
         "Criterion 5: `git diff --name-only 9cac422 8fcca2f -- src` lists only src/coach/notes/* files (no src/board, src/engine, session or classification change); verify.sh OK"
       ],
       "pr": "https://github.com/Payapulli/gambit-grounds/pull/68"
+    },
+    {
+      "id": "T-401",
+      "title": "Repertoire line tree: pure builder from explorer snapshot + book + recorded engine data, reach weights, line items",
+      "milestone": "M4",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Core chess logic every M4 feature stands on: accepted-move rule, mate handling, transposition merge, reach probabilities; subtle rule edge cases.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/repertoire/ has a pure builder buildLineTree(openingConfig, snapshot, book, engineRecord) with NO engine or network calls; types for the tree, nodes, moves, line items and the recorded engine format (per FEN: depth 16, 1.5M nodes, MultiPV 3, Clear Hash budget fields, top-3 lines with cp or mate) are exported; nodes are keyed by the FEN's first four fields like src/openings/book.ts",
+        "Opening config is data (id, name, colour, start moves, snapshot file); data/repertoire/openings.json lists Vienna (white, from 1.e4 e5 2.Nc3) and KID (black, start as in masters-kid.json); Caro-Kann is NOT listed (T-410 adds it)",
+        "Your positions: candidates = explorer moves with share >= 5% of the node; accepted = in the engine top 3 AND within 50 cp of the best from the side-to-move view; a mate for the side to move beats any cp, a move allowing mate is never accepted; main = most played accepted move, or the most played move flagged engineDisagrees when none is accepted. Unit tests cover each branch of this rule, including a mate case and an engineDisagrees case, on small fixtures",
+        "Opponent positions: replies = explorer moves with share >= 2% and >= 20 games, weight proportional to games; a move leading to a position missing from the snapshot ends the line; positions reached by transposition are one node (test with a fixture transposition)",
+        "Line items = your decision positions; reach weight w computed as described in docs/milestones/M4-daily-lines.md section 1 (opponent follows reply weights, you play main); a test checks w on a hand-computed fixture and that w of the root item is 1",
+        "Unit tests with fixture engine data: every root-to-leaf path replays legally with chess.js; per node the sum of explorer games of the moves in the tree never exceeds the snapshot node total",
+        "No app runtime change; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-402",
+      "title": "Recorded engine data + generated line trees for Vienna and KID (`npm run repertoire:build [-- --check]`)",
+      "milestone": "M4",
+      "priority": 4,
+      "depends_on": [
+        "T-401"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "sonnet",
+      "why": "Generator plumbing that follows the existing notes:packets pattern (Playwright page runs the real Stockfish worker); the chess rules live in T-401.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "`npm run repertoire:build -- --opening <id>` runs the real engine (same Playwright-gated pattern as scripts/notes-packets.ts + e2e/notes-packets.spec.ts, gated by an env var so the normal e2e run skips it) and writes data/repertoire/<id>.engine.json (recorded top-3 lines per needed FEN with the D44 budget) and data/repertoire/<id>.tree.json (the T-401 builder output)",
+        "`npm run repertoire:build -- --opening <id> --check` rebuilds and exits non-zero on any difference; the TPM runs it for vienna and kid and both report SAME",
+        "A vitest test rebuilds both trees from the committed snapshot + book + engine record (no engine) and deep-equals the committed tree files, so a stale tree fails verify.sh",
+        "The T-401 legality-replay and snapshot-totals tests run over the committed Vienna and KID trees; evidence records per opening: number of nodes, line items, engineDisagrees count, max depth in your moves, and file sizes (each tree file under 1 MB)",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-403",
+      "title": "ProgressStore interface: localStorage (versioned, migration hook), in-memory, export/import with validation, explicit clear",
+      "milestone": "M4",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Routine persistence and validation code with a clear interface.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/progress/ defines a ProgressStore interface covering: attempts (opening id, line item key, move played, expected moves, result correct|playable|mistake, timestamp), per-item scheduling state, per-opening and overall ratings with attempted-item counts, the persisted daily session (date, openings, paths, attempt counter, completion), and streak data",
+        "LocalStorageProgressStore stores one versioned document (schemaVersion field) under one key; a migration hook (ordered list of version-to-version functions) runs on load; a unit test migrates a v0 fixture document to the current version",
+        "InMemoryProgressStore implements the same interface; one shared contract test suite runs against both implementations (proves swappability)",
+        "exportProgress() returns JSON; importProgress(json) validates schema version, types and value ranges and rejects bad input with a readable error without changing stored data; tests cover round-trip equality and at least 5 invalid inputs (bad JSON, wrong version, missing field, wrong type, out-of-range box)",
+        "clearProgress() requires an explicit confirm argument (no default); a test shows it does nothing without it",
+        "No network code in src/progress (a test greps the folder for fetch/XMLHttpRequest/WebSocket); scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-404",
+      "title": "Strength model: move judging, Leitner spaced repetition, item/opening strength, Elo-style ratings (pure functions)",
+      "milestone": "M4",
+      "priority": 3,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Spaced-repetition and rating logic with date arithmetic; the routing rule puts this on Opus.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/repertoire/strength.ts (pure, no Date.now inside; dates passed in as local YYYY-MM-DD) implements docs/milestones/M4-daily-lines.md section 4 exactly; every constant is a named export and matches D47",
+        "judgeMove(item, playedUci, engineClass): correct = accepted move of the item; playable = not accepted but the existing classify gives good/best/book-level 'good'; mistake = inaccuracy/mistake/blunder; scores 1 / 0.5 / 0; unit tests for all three including an accepted-but-not-main move",
+        "Leitner: new items in no box; correct box+1 (max 5), playable box-1 (min 1), mistake box 1; a new item (no box) goes to box 1 on any result (box 0 + 1 for correct, min 1 otherwise; recorded in D47); next due = date + [1,3,7,14,30][box-1] days; tests across month and year ends and a DST change date",
+        "Item strength: new 0; [20,40,60,80,100][box-1] minus 5 per day overdue, floor at half the box value; tests at 0, 1 and many days overdue",
+        "Opening strength = sum(w*strength)/sum(w) over all items, unseen count 0; test with a 3-item fixture computed by hand",
+        "Ratings: start 1000; D = 800 + 50*min(moveNumber,10) + round(300*(1 - w/wMax)); E, S, R += K*(S-E) with K 32 while < 30 attempted items in that opening then 16; overall uses all drills of the day's session; shown rounded, never below 100; tests for the K switch at exactly 30, the floor, and a hand-computed update",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-405",
+      "title": "Daily session selection: date seed, opening weighting, target length, weighted path walk, reply PRNG, persisted day session",
+      "milestone": "M4",
+      "priority": 5,
+      "depends_on": [
+        "T-402",
+        "T-403",
+        "T-404"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Seeded randomness, scheduling and tree walk interact (due-ness, branch weights, midnight rollover); easy to get subtly wrong.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/repertoire/daily.ts: FNV-1a 32-bit hash and mulberry32 PRNG with known-answer tests; seed from the LOCAL date string YYYY-MM-DD (local Date fields) plus opening id",
+        "Session = first min(3, number of openings) of a seeded weighted shuffle with weight = 1 + (100 - strength)/50 + min(days since last seen, 14)/7; works with 2 openings (Vienna, KID) and 3; tests: same date + same progress -> same session; different date -> different session for at least 9 of 10 sampled date pairs",
+        "Target length N = seeded integer 5..10 of your moves; path by weighted walk as in docs/milestones/M4-daily-lines.md section 2; paths shorter than 3 of your moves are not chosen while a longer one exists; branch weight = 1 + sum of due-ness of its first items, with the exact definitions of due-ness and 'first items' recorded in D47 (builder proposes, TPM records); tests show a due item's branch is picked more often over 1000 seeded draws",
+        "Opponent replies drawn with a PRNG seeded by (date seed, opening id, attempt counter); the PRNG is injectable; when you play an accepted non-main move the walk follows that branch if the tree has it; tests: practise-again (counter+1) changes at least one reply over 20 sampled dates; reply frequencies over 5000 draws are within 3 percentage points of the game-count weights",
+        "The day's session is persisted through ProgressStore at first open; reloading on the same date returns the stored session even if progress changed; a new local date creates a new session; a session started before midnight keeps its stored date until finished (test with injected clock)",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-406",
+      "title": "Drill mode UI: play a daily line on the existing board, bot plays drawn replies, judge each move, save attempts",
+      "milestone": "M4",
+      "priority": 6,
+      "depends_on": [
+        "T-405"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "opus",
+      "why": "Multi-component orchestration of board, bot, session state, judging and storage on the existing GameSession; races with the engine have bitten before (T-222).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "A drill starts from the opening's start position with the board oriented to your colour; opponent moves (including the opening's start moves and every reply) are played automatically from the day session's PRNG, not by the Stockfish bot",
+        "After each of your moves the feedback card shows correct (green), 'playable, not your line' (amber) or mistake (red) from judgeMove, plus the expected move(s) in SAN when not correct, and the explanation text the app already produces for the played move; feedback appears within the existing 2 s budget",
+        "On a mistake or playable move the drill shows the expected move and continues along the expected line (documented behaviour); the drill ends after N of your moves or at the end of the tree",
+        "During a drill no engine arrows, top lines, eval bar numbers or Explore tab are shown before the move is judged (e2e asserts their absence); they may appear after judging",
+        "Every attempt is saved through ProgressStore with the fields of T-403, and scheduling + ratings update via T-404 at drill end; an e2e with the real engine plays one Vienna drill and checks the stored attempts",
+        "Explorer mode is unchanged: existing e2e suites pass without edits to their assertions; npm run test:stability passes; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-407",
+      "title": "Review screen at session end with per-move right/wrong, expected moves, rating change, practise again",
+      "milestone": "M4",
+      "priority": 7,
+      "depends_on": [
+        "T-406"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI over data the drill already stores.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "After the last drill of the day's session a Review screen lists each opening, the line played as a move list with each of your moves marked right/playable/wrong",
+        "For each non-correct move: the expected move(s) in SAN and the explanation text the app already has for the expected move (no new chess text)",
+        "Shows each opening's rating change (signed, e.g. +12) and the overall rating change",
+        "'Practise again' replays the missed lines with the attempt counter + 1 (replies may differ); its attempts are saved and scheduled like any other",
+        "e2e: a session with one deliberate mistake shows that mistake and the correct move on the Review screen; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-408",
+      "title": "Repertoire screen with per-opening strength + rating and drill-down to lines (name, strength, last seen, next due, weak first)",
+      "milestone": "M4",
+      "priority": 8,
+      "depends_on": [
+        "T-402",
+        "T-403",
+        "T-404"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Read-only UI over the tree and the strength model.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Repertoire screen lists every opening in data/repertoire/openings.json with colour, strength (0-100) and rating (rounded)",
+        "Clicking an opening lists its line items named by the ECO/book name of the position where one exists (src/openings/eco.ts), else by the move sequence in SAN; each row shows strength, last seen (or 'new') and next due; sorted weakest first, ties by higher reach weight",
+        "Values match the T-404 functions for a seeded InMemoryProgressStore fixture (unit test on the view model)",
+        "Works at 1280x720 and 390x844 without horizontal scroll (e2e); keyboard reachable rows; axe finds no contrast violations on the screen",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-409",
+      "title": "Home: Daily Lines as the default screen, Start, done-today, streak, navigation to Explorer/Repertoire, export/import/clear UI",
+      "milestone": "M4",
+      "priority": 9,
+      "depends_on": [
+        "T-406",
+        "T-407",
+        "T-408"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "App shell, navigation and settings UI.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Opening the app shows the Daily Lines home with today's openings (names + colour), a Start button, and after completion a 'done today' state with a 'practise again' option",
+        "Streak = consecutive local dates with a completed session, counting today if done, else up to yesterday; definition recorded in D47; unit tests for gap, same-day repeat and midnight",
+        "Navigation between Daily Lines, Repertoire and Explorer works by click and keyboard at desktop and mobile widths; the URL hash (or equivalent) keeps the current screen on reload; Explorer mode keeps all existing behaviour",
+        "Settings has Export (downloads a JSON file), Import (file picker, validation error shown, confirmation before replacing) and Clear data (confirmation); e2e covers export then import restoring progress",
+        "Existing e2e suites that open the app at '/' and expect the Explorer board are updated only by navigating to Explorer first (no assertion weakened; evidence lists every changed spec); scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-410",
+      "title": "Caro-Kann in the repertoire: cited ideas file, recorded engine data, line tree, added to openings.json",
+      "milestone": "M4",
+      "priority": 10,
+      "depends_on": [
+        "T-402"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "New chess content under the M2 Source rules (verbatim quotes, citation check, ideas sanity) plus a new tree; invented claims must not ship.",
+      "status": "todo",
+      "branch": null,
+      "requires": [
+        "data/raw/explorer/masters-caro-kann.json"
+      ],
+      "acceptance": [
+        "data/ideas/caro-kann.json follows the existing ideas schema; every quote is verbatim (max 25 words) from data/raw/sources/Caro_Kann_Defence.txt with permalink and access date; `npm run check:citations` passes; `npm run ideas:sanity` passes for the new ideas; detectors do not fire in Vienna or KID sample positions (negative examples in tests)",
+        "data/repertoire/caro-kann.engine.json and caro-kann.tree.json built by `npm run repertoire:build -- --opening caro-kann`; `--check` reports SAME; the vitest rebuild, legality and snapshot-totals tests cover it",
+        "Caro-Kann (black, from 1.e4 c6) is added to data/repertoire/openings.json; daily selection then picks 3 of 3; existing Vienna/KID tests unchanged",
+        "No coach notes for Caro-Kann (out of scope); scripts/verify.sh exits 0"
+      ],
+      "attempts": 0,
+      "evidence": []
+    },
+    {
+      "id": "T-411",
+      "title": "M4 acceptance suite, m4 screenshots and briefing evidence",
+      "milestone": "M4",
+      "priority": 11,
+      "depends_on": [
+        "T-407",
+        "T-408",
+        "T-409",
+        "T-410"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Tests and docs over finished work.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e/m4-acceptance.spec.ts with the real engine: for each of Vienna, KID and Caro-Kann a full drill that plays accepted moves and one deliberate mistake; the Review screen shows the mistake and the correct move; the Repertoire screen shows changed strength and rating; reload keeps progress; export then import restores it; Explorer mode still works and the Explorer feedback labels are unchanged (npm run test:stability passes)",
+        "Screenshots docs/screenshots/m4-home.png, m4-drill.png, m4-review.png, m4-repertoire.png, m4-drilldown.png at 1280x720 plus the same five at mobile width (-mobile suffix)",
+        "Full unit + e2e suites pass (counts in evidence); latency budgets hold; evidence lists every earlier test changed during M4 and why",
+        "docs/BRIEFING.md says exactly how to try Daily Lines (command and URL), what was verified, known gaps and reviewer follow-ups, decisions needed, and the recommended next milestone",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0,
+      "evidence": []
     }
   ]
 }
