@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": 1,
+  "set": "caro-kann",
+  "notes": [
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "d5",
+      "lineIdea": "Your pawn on d5 hits e4 and challenges the centre. Your pawn on c6 supports d5. Your bishop on c8 gets an open diagonal.",
+      "why": "d5 hits the pawn on e4. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 3.e5 c5 4.Nf3 cxd4 5.Nxd4, you trade your c-pawn for White's d-pawn.",
+      "ifDeviates": [
+        {"move": "g6", "text": "After 2...g6 3.Nc3 Nf6 4.f4 d5 5.e5, White has pawns on d4, e5 and f4. White is clearly better."},
+        {"move": "d6", "text": "After 2...d6 your pawn on d6 covers e5. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "Na6", "text": "After 2...Na6 3.Nd2 Nc7, your knight goes to c7, and White keeps pawns on d4 and e4. White is clearly better."},
+        {"move": "Nf6", "text": "After 2...Nf6 3.e5 Nd5 4.c4, White's pawn on c4 hits your knight on d5. White is clearly better."}
+      ],
+      "sourceIds": ["ck-black-d5"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "7ee1118afb4b2187b810b41fab3ca57b42519aa8ecc9811cbbfd910d3d5516c4",
+      "contentHash": "9d0792d331633fb7bdde9849cf55181c41c9e5384dce5858a0f2d0d25ff752c1",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "Bf5",
+      "lineIdea": "White's pawn on e5 takes space. Bf5 develops your bishop before e6 closes its diagonal. c5 hits d4, the pawn that supports e5.",
+      "why": "Bf5 develops your bishop and eyes the pawn on c2. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 4.g4, the pawn hits your bishop on f5, and you retreat with Bg6.",
+      "ifDeviates": [
+        {"move": "c5", "text": "c5 is the engine's best move here. After 3...c5 your pawn hits d4. White is slightly better."},
+        {"move": "Qc7", "text": "After 3...Qc7 your queen on c7 eyes e5. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "g6", "text": "After 3...g6 4.Bd3 Bg7 5.f4, White's pawn on e5 blocks the diagonal of your bishop on g7. White is clearly better."},
+        {"move": "Na6", "text": "After 3...Na6 4.Nd2 Bf5 5.Bxa6 bxa6, you have doubled pawns on a7 and a6. White is clearly better."}
+      ],
+      "sourceIds": ["ck-advance-bf5-or-c5"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "8af5ad4ffa54c1f258ce8e80199ffcf692dc6f0ec316a817c9e7fcbb7ccbcc5e",
+      "contentHash": "52ee5be37c3ec18d8f2314a976e0baec859b18b99bd58a5de65a89b27f3cec8a",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "c5",
+      "lineIdea": "White's pawn on e5 takes space. Bf5 develops your bishop before e6 closes its diagonal. c5 hits d4, the pawn that supports e5.",
+      "why": "c5 hits d4, the pawn that supports e5. It is the engine's best move here. It is also a common move. White is slightly better after it.",
+      "watchFor": "After 4.dxc5 e6 5.c3 Nd7 6.Nf3 Bxc5, your bishop takes back the pawn on c5.",
+      "ifDeviates": [
+        {"move": "Bf5", "text": "After 3...Bf5 your bishop develops before e6. It is the most popular move here. White is slightly better."},
+        {"move": "Qc7", "text": "After 3...Qc7 your queen on c7 eyes e5. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "g6", "text": "After 3...g6 4.Bd3 Bg7 5.f4, White's pawn on e5 blocks the diagonal of your bishop on g7. White is clearly better."},
+        {"move": "Na6", "text": "After 3...Na6 4.Nd2 Bf5 5.Bxa6 bxa6, you have doubled pawns on a7 and a6. White is clearly better."}
+      ],
+      "sourceIds": ["ck-advance-bf5-or-c5"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "fbc1988fae73f63cdf7c501848ca9168bada132eea14548d9e0f530d1177c1ca",
+      "contentHash": "67d84c258ac6c3779bc3f2a63d22b54d0c4d807a14f311d9204c1d7e03a9d4f0",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -",
+      "move": "e6",
+      "lineIdea": "Your pawns stand on c6, d5 and e6 in a chain. Your bishop on f5 developed before e6 closed its diagonal. e6 opens the diagonal for your bishop on f8.",
+      "why": "e6 opens the diagonal for your bishop on f8 and supports d5. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 5.Be2, you play c5 and hit d4.",
+      "ifDeviates": [],
+      "commonMistakes": [
+        {"move": "Bg4", "text": "After 4...Bg4 your bishop on g4 hits the knight on f3. White is slightly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "4b3e47aff2693affac0feb4438b41f5a3d0fb8a8240225f2e0201a920b4b0de5",
+      "contentHash": "97de6e36c15e20ebc92fd038d7a9fd9d26ba1923b4c5822aa2ca2d4021f18d57",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -",
+      "move": "Nd7",
+      "lineIdea": "c5 and f6 are your pawn breaks here. A break is a pawn push against White's pawns. c5 hits d4, and f6 hits e5. Nd7 and Ne7 develop your knights.",
+      "why": "Nd7 develops your knight and hits the pawn on e5. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 6.a4 a5 7.c3 Be7 8.Nbd2, you play f6 and hit e5.",
+      "ifDeviates": [
+        {"move": "c5", "text": "c5 is the engine's best move here. After 5...c5 your pawn hits d4. White is slightly better."},
+        {"move": "Ne7", "text": "After 5...Ne7 6.c3 Bg4 7.O-O Ng6, your knight goes to g6. White is slightly better."},
+        {"move": "Bg6", "text": "After 5...Bg6 your bishop retreats from f5 to g6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "baaaeeb6f376b24c18fe925db72b04a12fa3e41b33d6738576ad278c568ae6f8",
+      "contentHash": "9bb170db92e090c7faec9dec20e874ce2a2b4f5fbff74bb702e3adc4c9973bc6",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -",
+      "move": "c5",
+      "lineIdea": "c5 and f6 are your pawn breaks here. A break is a pawn push against White's pawns. c5 hits d4, and f6 hits e5. Nd7 and Ne7 develop your knights.",
+      "why": "c5 hits d4, the pawn that supports e5. It is the engine's best move here. It is also a common move. White is slightly better after it.",
+      "watchFor": "After 6.Be3 Qb6 7.c4 Qxb2, your queen takes the pawn on b2.",
+      "ifDeviates": [
+        {"move": "Nd7", "text": "After 5...Nd7 your knight hits e5. It is the most popular move here. White is slightly better."},
+        {"move": "Ne7", "text": "After 5...Ne7 6.c3 Bg4 7.O-O Ng6, your knight goes to g6. White is slightly better."},
+        {"move": "Bg6", "text": "After 5...Bg6 your bishop retreats from f5 to g6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "70a313ba8e0a8888d5cfa5eaa430c00680af95bcbc87230cc324e03ce279f869",
+      "contentHash": "efa49f41c7e9a9dce86fd91cb18856d4c4b251f59691c8d0acc1e3bb3bf873b1",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -",
+      "move": "Ne7",
+      "lineIdea": "c5 and f6 are your pawn breaks here. A break is a pawn push against White's pawns. c5 hits d4, and f6 hits e5. Nd7 and Ne7 develop your knights.",
+      "why": "Ne7 develops your knight, which heads for g6 in the engine's line. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 6.c3 Bg4 7.O-O Ng6, your knight goes to g6 and hits e5.",
+      "ifDeviates": [
+        {"move": "Nd7", "text": "After 5...Nd7 your knight hits e5. It is the most popular move here. White is slightly better."},
+        {"move": "c5", "text": "c5 is the engine's best move here. After 5...c5 your pawn hits d4. White is slightly better."},
+        {"move": "Bg6", "text": "After 5...Bg6 your bishop retreats from f5 to g6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "9b4a74dcd1c2d632cf01ad6d14667602a8882db6a6546358c6c466425e3c8da9",
+      "contentHash": "be4e4e424cee066161dea8dcad70f711bae6eb657968a82ada2aca7632373d9e",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r2qkbnr/pp1n1ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "Ne7",
+      "lineIdea": "Your knight on d7 hits e5. Ne7 develops your other knight. h6 gives your bishop on f5 a retreat on h7. Bg6 retreats the bishop now.",
+      "why": "Ne7 develops your other knight. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 h6 8.a4 a5 9.Na3 Bg6 10.Nh4, White's knight hits your bishop, and you play Bh7.",
+      "ifDeviates": [
+        {"move": "h6", "text": "After 6...h6 your bishop on f5 gets a retreat on h7. White is slightly better."},
+        {"move": "Bg6", "text": "After 6...Bg6 7.c3 Be7, your bishops stand on g6 and e7. White is slightly better."},
+        {"move": "a5", "text": "a5 is the engine's best move here. After 6...a5 7.a4 f6, your pawn on f6 hits e5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "9c16fe70f192a070768c9e330a159d7858805971b92fa6bbc8ebc7774ee378a0",
+      "contentHash": "89922430fd119f2bd39f636aea3cf70d2de6178c6a8ff511a9b6aec686aba299",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r2qkbnr/pp1n1ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "h6",
+      "lineIdea": "Your knight on d7 hits e5. Ne7 develops your other knight. h6 gives your bishop on f5 a retreat on h7. Bg6 retreats the bishop now.",
+      "why": "h6 gives your bishop on f5 a retreat on h7. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 Ne7 8.a4 a5 9.Ne1 Bg6 10.h4, you play f6 and hit e5.",
+      "ifDeviates": [
+        {"move": "Ne7", "text": "After 6...Ne7 your other knight develops. It is the most popular move here. White is slightly better."},
+        {"move": "Bg6", "text": "After 6...Bg6 7.c3 Be7, your bishops stand on g6 and e7. White is slightly better."},
+        {"move": "a5", "text": "a5 is the engine's best move here. After 6...a5 7.a4 f6, your pawn on f6 hits e5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d3fc0391aae749f6aad29f086cb27ffd0132d3abcc9653cb4077bb5364731ae8",
+      "contentHash": "5e35968bbdd8c79f15f84b555646abf81e2fbc80b4c17a9362a2b0d553759874",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r2qkbnr/pp1n1ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "Bg6",
+      "lineIdea": "Your knight on d7 hits e5. Ne7 develops your other knight. h6 gives your bishop on f5 a retreat on h7. Bg6 retreats the bishop now.",
+      "why": "Bg6 retreats your bishop from f5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 Be7 8.a4 a5 9.g3, you play f6 and hit e5.",
+      "ifDeviates": [
+        {"move": "Ne7", "text": "After 6...Ne7 your other knight develops. It is the most popular move here. White is slightly better."},
+        {"move": "h6", "text": "After 6...h6 your bishop on f5 gets a retreat on h7. White is slightly better."},
+        {"move": "a5", "text": "a5 is the engine's best move here. After 6...a5 7.a4 f6, your pawn on f6 hits e5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "a47fdfa516cd0744898f5df0305ec6d29e89b04c59b3b309b88bec90e71c54d6",
+      "contentHash": "c03bb90f50e9844b2f766a162221348e9f86f90b4d3e463a72b93cc7d60e35cd",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R b KQkq -",
+      "move": "cxd4",
+      "lineIdea": "White's bishop on e3 guards d4. cxd4 takes on d4 and half-opens the c-file for you. Qb6 hits the pawn on b2 and guards your pawn on c5.",
+      "why": "cxd4 takes the pawn on d4. Your pawn on d4 then hits the bishop on e3. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 7.Nxd4 Ne7 8.c4, White's c-pawn hits your pawn on d5.",
+      "ifDeviates": [
+        {"move": "Qb6", "text": "Qb6 is the engine's best move here. After 6...Qb6 your queen hits the pawn on b2. White is slightly better."},
+        {"move": "Nd7", "text": "After 6...Nd7 your knight on d7 hits e5. White is slightly better."},
+        {"move": "Nc6", "text": "After 6...Nc6 7.dxc5, White takes your pawn on c5. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "21746722b37cac1e679aa171b5db9062e8ac85276f940974cb0cda5e62ec5d6d",
+      "contentHash": "43907ead039c222983c776ee1dcde4fdd1e8c8f9b16dfc13f1a834b4e7f99473",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R b KQkq -",
+      "move": "Qb6",
+      "lineIdea": "White's bishop on e3 guards d4. cxd4 takes on d4 and half-opens the c-file for you. Qb6 hits the pawn on b2 and guards your pawn on c5.",
+      "why": "Qb6 hits the pawn on b2 and guards your pawn on c5. It is the engine's best move here. It is also a common move. White is slightly better after it.",
+      "watchFor": "After 7.O-O Qxb2 8.c4, your queen takes the pawn on b2, and White's c-pawn hits d5.",
+      "ifDeviates": [
+        {"move": "cxd4", "text": "6...cxd4 is the most popular move here. After 6...cxd4 7.Nxd4, White's knight takes back on d4. White is slightly better."},
+        {"move": "Nd7", "text": "After 6...Nd7 your knight on d7 hits e5. White is slightly better."},
+        {"move": "Nc6", "text": "After 6...Nc6 7.dxc5, White takes your pawn on c5. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "890e6d73b78b38244acfe4e93520ac82438fcfb10af11bd9a9c24d64e703c735",
+      "contentHash": "2155c436cb105dd7b135b4d8c3a142a215cc75aea848978d2cbe2a4810ce30f0",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkb1r/pp2nppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "c5",
+      "lineIdea": "c5 hits d4, the pawn that supports e5. h6 gives your bishop on f5 a retreat on h7, and Bg6 retreats it now. Nd7 develops your other knight and hits e5.",
+      "why": "c5 hits d4. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 7.dxc5 Nec6 8.Bg5 Be7 9.Bxe7 Qxe7, you trade bishops and take back with your queen.",
+      "ifDeviates": [
+        {"move": "h6", "text": "After 6...h6 your bishop on f5 gets a retreat on h7. White is slightly better."},
+        {"move": "Nd7", "text": "After 6...Nd7 your knight hits e5. White is slightly better."},
+        {"move": "Bg6", "text": "After 6...Bg6 7.c3 Nf5, your knight goes to f5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "eb0d96e0ba6d94df7e63c6634b51e5a5975c1035880608e821d3dbed802e4a70",
+      "contentHash": "62ea15105e1383138af547e28c27a52da383c3e95b341386b7badd41a6f8c96d",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkb1r/pp2nppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "h6",
+      "lineIdea": "c5 hits d4, the pawn that supports e5. h6 gives your bishop on f5 a retreat on h7, and Bg6 retreats it now. Nd7 develops your other knight and hits e5.",
+      "why": "h6 gives your bishop on f5 a retreat on h7. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 Nd7 8.a4 a5 9.Na3 Qb6, your queen hits the pawn on b2.",
+      "ifDeviates": [
+        {"move": "c5", "text": "c5 is the engine's best move here. After 6...c5 your pawn hits d4. White is slightly better."},
+        {"move": "Nd7", "text": "After 6...Nd7 your knight hits e5. White is slightly better."},
+        {"move": "Bg6", "text": "After 6...Bg6 7.c3 Nf5, your knight goes to f5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "4166576c2dcf17f912211bfb476848277cc40cdd040320489c91bfe144e2688b",
+      "contentHash": "20e36d60cb04f7466e6594e6c80ea81bdf612d9d5c21515e7faec8efae78c5c3",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkb1r/pp2nppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "Nd7",
+      "lineIdea": "c5 hits d4, the pawn that supports e5. h6 gives your bishop on f5 a retreat on h7, and Bg6 retreats it now. Nd7 develops your other knight and hits e5.",
+      "why": "Nd7 develops your other knight and hits the pawn on e5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 h6 8.a4 a5 9.Na3 Bg6 10.Nh4, White's knight hits your bishop, and you play Bh7.",
+      "ifDeviates": [
+        {"move": "c5", "text": "c5 is the engine's best move here. After 6...c5 your pawn hits d4. White is slightly better."},
+        {"move": "h6", "text": "After 6...h6 your bishop on f5 gets a retreat on h7. White is slightly better."},
+        {"move": "Bg6", "text": "After 6...Bg6 7.c3 Nf5, your knight goes to f5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "29e7e33a431274de471aa9cb1b59f6b558b38c98121314422f8524e4d799e633",
+      "contentHash": "eb47e857b607f7f7a75716df3d4b3896cd9f707b70082d3615a637b5c41023d0",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkb1r/pp2nppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -",
+      "move": "Bg6",
+      "lineIdea": "c5 hits d4, the pawn that supports e5. h6 gives your bishop on f5 a retreat on h7, and Bg6 retreats it now. Nd7 develops your other knight and hits e5.",
+      "why": "Bg6 retreats your bishop from f5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 Nf5 8.Qb3, White's queen hits the pawn on b7, and you answer with Qb6.",
+      "ifDeviates": [
+        {"move": "c5", "text": "c5 is the engine's best move here. After 6...c5 your pawn hits d4. White is slightly better."},
+        {"move": "h6", "text": "After 6...h6 your bishop on f5 gets a retreat on h7. White is slightly better."},
+        {"move": "Nd7", "text": "After 6...Nd7 your knight hits e5. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "72655607bd4b6c820c9cf547a03a7701d5b04d97d9be6c7db1832eb93172e831",
+      "contentHash": "ff9e29c2e86c0fe2bab6e77319bfe32145ea9c69da94a2767882b9b5a293fbec",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq -",
+      "move": "h5",
+      "lineIdea": "White pushes the h-pawn to h4. h5 blocks that pawn. h6 gives your bishop on f5 a retreat on h7.",
+      "why": "h5 blocks the pawn on h4. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 5.Bd3 Bxd3 6.Qxd3, you trade your bishop on f5 for White's bishop.",
+      "ifDeviates": [
+        {"move": "h6", "text": "After 4...h6 your bishop on f5 gets a retreat on h7. It is a common move here. White is slightly better."},
+        {"move": "a6", "text": "After 4...a6 5.g4 Bd7, your bishop retreats to d7. White is slightly better."},
+        {"move": "Qa5+", "text": "4...Qa5+ checks the king on e1, and White blocks with 5.c3. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "Qb6", "text": "After 4...Qb6 5.g4 Bd7, White's pawn on g4 chases your bishop back to d7. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "db660fe6c9dfbea1fb8d407d87ac91d457322591af37bfc2d3904c0b71843af2",
+      "contentHash": "8b6020812d7adb4ae7c04cba185084dad22cbf257db143915a51c0515f1ec197",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq -",
+      "move": "h6",
+      "lineIdea": "White pushes the h-pawn to h4. h5 blocks that pawn. h6 gives your bishop on f5 a retreat on h7.",
+      "why": "h6 gives your bishop on f5 a retreat on h7. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 5.g4, the pawn hits your bishop on f5, and you retreat with Bd7.",
+      "ifDeviates": [
+        {"move": "h5", "text": "h5 is the engine's best move here. After 4...h5 your pawn blocks the pawn on h4. It is also the most popular move. White is slightly better."},
+        {"move": "a6", "text": "After 4...a6 5.g4 Bd7, your bishop retreats to d7. White is slightly better."},
+        {"move": "Qa5+", "text": "4...Qa5+ checks the king on e1, and White blocks with 5.c3. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "Qb6", "text": "After 4...Qb6 5.g4 Bd7, White's pawn on g4 chases your bishop back to d7. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "24fa90c10d8cb8c8e192eab3c498fe8c69c51072c882220d859b54cac16ffd96",
+      "contentHash": "7515171e646e840b2ce3f2a453711bf9da4239bc045e84cf825905c317621ff8",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2ppp1/2p5/3pPb1p/3P3P/3B4/PPP2PP1/RNBQK1NR b KQkq -",
+      "move": "Bxd3",
+      "lineIdea": "Bxd3 trades bishops. White takes back with Qxd3 or cxd3 in the engine's lines.",
+      "why": "Bxd3 takes White's bishop on d3. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 6.Qxd3 e6 7.Nf3 Qa5+, your queen checks the king.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "8aef89ddd195cf6ccca46ca37ea2ebeaef9ed994690ea0c9dfed46ea1eceeb15",
+      "contentHash": "71715c28fa639888d40d13e02e861e98b8e5240216fed98010df1a3318651ab7",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2ppp1/2p5/3pP2p/3P3P/3Q4/PPP2PP1/RNB1K1NR b KQkq -",
+      "move": "Qa5+",
+      "lineIdea": "Qa5+ checks the king on e1 and develops your queen. e6 opens the diagonal for your bishop on f8 and supports d5.",
+      "why": "Qa5+ checks the king on e1. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 7.c3 Qa6 8.Qxa6 Nxa6, the queens are traded.",
+      "ifDeviates": [
+        {"move": "e6", "text": "e6 is the engine's best move here. After 6...e6 your pawn supports d5. White is slightly better."},
+        {"move": "Qd7", "text": "After 6...Qd7 your queen develops to d7. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "4cfe0a7b44af01aab30d06ccc98d40f80ff5e01c4bbb9919a930235e7919aa22",
+      "contentHash": "4c0974f8615f90446d063adc95633fc06d8ed38fd0300ec033f56df3051cea38",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2ppp1/2p5/3pP2p/3P3P/3Q4/PPP2PP1/RNB1K1NR b KQkq -",
+      "move": "e6",
+      "lineIdea": "Qa5+ checks the king on e1 and develops your queen. e6 opens the diagonal for your bishop on f8 and supports d5.",
+      "why": "e6 opens the diagonal for your bishop on f8 and supports d5. It is the engine's best move here. It is also a common move. White is slightly better after it.",
+      "watchFor": "After 7.Nf3 c5, you hit d4 with your c-pawn.",
+      "ifDeviates": [
+        {"move": "Qa5+", "text": "After 6...Qa5+ your queen checks the king on e1. It is the most popular move here. White is slightly better."},
+        {"move": "Qd7", "text": "After 6...Qd7 your queen develops to d7. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "b0b6d5728cb44f937d73beeaf578a134d228880c66310ff5ef842fb7a82d2540",
+      "contentHash": "3fed0d691b6b90c3dfa7a2d2e1400a25dbfbac076e9dd66eb55b8467eb99c828",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/2PpP3/8/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "e6",
+      "lineIdea": "After dxc5, you aim to take back a pawn. e6 opens the diagonal from your bishop on f8 to c5. Nc6 hits the pawn on e5.",
+      "why": "After e6, your bishop on f8 eyes c5. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 5.Nf3 Bxc5, your bishop takes back the pawn on c5.",
+      "ifDeviates": [
+        {"move": "Nc6", "text": "After 4...Nc6 your knight hits the pawn on e5. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "h6", "text": "After 4...h6 5.c4 e6 6.cxd5 exd5, White keeps the pawn on c5. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "253d27296e8328d5d67be220e587d43f886a7421173e5f29faffa003dc1754e4",
+      "contentHash": "e251719e32bf051eb13b5f2f3871bb82d5e0a4b564753759d9a1360fc9a6eb2d",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/2PpP3/8/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "Nc6",
+      "lineIdea": "After dxc5, you aim to take back a pawn. e6 opens the diagonal from your bishop on f8 to c5. Nc6 hits the pawn on e5.",
+      "why": "Nc6 develops your knight and hits the pawn on e5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 5.Nf3, White's knight guards e5, and you play Bg4.",
+      "ifDeviates": [
+        {"move": "e6", "text": "e6 is the engine's best move here. After 4...e6 your bishop on f8 eyes c5. The engine rates the position as equal."}
+      ],
+      "commonMistakes": [
+        {"move": "h6", "text": "After 4...h6 5.c4 e6 6.cxd5 exd5, White keeps the pawn on c5. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "581b3fe83d2c60f863ad69d231b71133a77c848743680b719ed991ae43f912e3",
+      "contentHash": "f85e80dcc130bbf815a2e4947d44602881c54d51d9db6f6b09a522cc43f8c7f5",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/2ppP3/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -",
+      "move": "cxd4",
+      "lineIdea": "White's knight on f3 guards d4 and e5. cxd4 takes on d4. Nc6 hits d4 and e5. Bg4 pins the knight on f3 to the queen on d1.",
+      "why": "cxd4 takes the pawn on d4. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 5.Qxd4 Bf5 6.Bb5+, you block the check with Nc6.",
+      "ifDeviates": [
+        {"move": "Nc6", "text": "After 4...Nc6 your knight hits d4 and e5. It is a common move here. White is slightly better."},
+        {"move": "Bg4", "text": "After 4...Bg4 your bishop pins the knight on f3 to the queen on d1. White is slightly better."},
+        {"move": "e6", "text": "After 4...e6 5.c3 Nc6, White's pawn on c3 supports d4. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "cdafc5bafc99f2cdc35f5a6c53ea1ca3a10f0e50662d396424dba06add0b068d",
+      "contentHash": "f7f5c370ce0698b04585ef08b248733103158c393bf2fd70ce34178a1f2ae76f",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/2ppP3/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -",
+      "move": "Nc6",
+      "lineIdea": "White's knight on f3 guards d4 and e5. cxd4 takes on d4. Nc6 hits d4 and e5. Bg4 pins the knight on f3 to the queen on d1.",
+      "why": "Nc6 develops your knight and hits d4 and e5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 5.dxc5 e6 6.c3 Bxc5 7.b4, the pawn hits your bishop, and you retreat with Be7.",
+      "ifDeviates": [
+        {"move": "cxd4", "text": "cxd4 is the engine's best move here. After 4...cxd4 your pawn takes on d4. It is also the most popular move. White is slightly better."},
+        {"move": "Bg4", "text": "After 4...Bg4 your bishop pins the knight on f3 to the queen on d1. White is slightly better."},
+        {"move": "e6", "text": "After 4...e6 5.c3 Nc6, White's pawn on c3 supports d4. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "f02565893e9a20e15477fb6d730907f7d62034c5989ebb3a7ef2de26f26a7c7f",
+      "contentHash": "f76aaa2787e5da9967da312a153796993fc2b8dbdbfa5e25c4bf695dc6b8a461",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/2ppP3/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -",
+      "move": "Bg4",
+      "lineIdea": "White's knight on f3 guards d4 and e5. cxd4 takes on d4. Nc6 hits d4 and e5. Bg4 pins the knight on f3 to the queen on d1.",
+      "why": "Bg4 develops your bishop and pins the knight on f3 to the queen on d1. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 5.dxc5 Nc6 6.c3 e6, your bishop on f8 eyes the pawn on c5.",
+      "ifDeviates": [
+        {"move": "cxd4", "text": "cxd4 is the engine's best move here. After 4...cxd4 your pawn takes on d4. It is also the most popular move. White is slightly better."},
+        {"move": "Nc6", "text": "After 4...Nc6 your knight hits d4 and e5. It is a common move here. White is slightly better."},
+        {"move": "e6", "text": "After 4...e6 5.c3 Nc6, White's pawn on c3 supports d4. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "ff2fbba96f19c5894f8ff45d10bac76e2392f841668809f481c4ae3e050cbaa7",
+      "contentHash": "d04d144ddf2752f976ae2f8b1dd9400fe6127c4a0a04c699dfaf61020d7d8dcc",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "dxe4",
+      "lineIdea": "dxe4 takes the pawn on e4 and half-opens the d-file for your queen on d8. White takes back with Nxe4.",
+      "why": "dxe4 takes the pawn on e4. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 4.Nxe4 Nf6 5.Nxf6+, you take back with exf6.",
+      "ifDeviates": [
+        {"move": "a6", "text": "After 3...a6 4.Bd3 dxe4 5.Nxe4 Bf5, your bishop develops to f5. White is slightly better."},
+        {"move": "h6", "text": "After 3...h6 4.e5 Bf5, White's pawn on e5 takes space. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "g6", "text": "After 3...g6 4.e5, White's pawn on e5 takes space. White is clearly better."},
+        {"move": "b5", "text": "After 3...b5 4.e5 e6, your pawn on e6 blocks the diagonal of your bishop on c8. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "593799fb260ba4d527340c2ccd435a1b3796f972d96285c5c5a108b3db4043cd",
+      "contentHash": "641dce5ba18de877f96741bb8904fa1ae91e6239f68fd30532438d3f9373be37",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "Bf5",
+      "lineIdea": "White's knight on e4 stands in the centre. Bf5 and Nf6 both hit it. Nd7 develops your knight and covers e5 and f6.",
+      "why": "Bf5 develops your bishop and hits the knight on e4. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 5.Ng3 Bg6 6.h4 h6 7.h5 Bh7, White's pawn push chases your bishop to h7.",
+      "ifDeviates": [
+        {"move": "Nf6", "text": "Nf6 is the engine's best move here. After 4...Nf6 your knight hits e4. The engine rates the position as equal."},
+        {"move": "Nd7", "text": "After 4...Nd7 your knight covers e5 and f6. It is a common move here. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-classical-bf5-or-nd7"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "8d9cc1a693397a6ca4c483ca42574e6bb1b5978bf369557dcedd3b4b06206878",
+      "contentHash": "7e2ad398c2539615edd86a0fa0b23a15d4c7121af7d1255f02e06cdae1942596",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "Nd7",
+      "lineIdea": "White's knight on e4 stands in the centre. Bf5 and Nf6 both hit it. Nd7 develops your knight and covers e5 and f6.",
+      "why": "Nd7 develops your knight and covers e5 and f6. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 5.Nf3 Ndf6, your knight on d7 goes to f6 and hits e4.",
+      "ifDeviates": [
+        {"move": "Bf5", "text": "After 4...Bf5 your bishop hits the knight on e4. It is the most popular move here. White is slightly better."},
+        {"move": "Nf6", "text": "Nf6 is the engine's best move here. After 4...Nf6 your knight hits e4. The engine rates the position as equal."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-classical-bf5-or-nd7"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "2767f0b80561abe7d6470cc69d83c4412e644b592cc2ed215753d309fbcc6e12",
+      "contentHash": "91692ae6a9bfbb688404d23dd39a8ad18762c7efb313715547d5eb18073987c6",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "Nf6",
+      "lineIdea": "White's knight on e4 stands in the centre. Bf5 and Nf6 both hit it. Nd7 develops your knight and covers e5 and f6.",
+      "why": "Nf6 develops your knight and hits the knight on e4. It is the engine's best move here. It is also a common move. The engine rates the position after it as equal.",
+      "watchFor": "After 5.Nxf6+ exf6 6.c3 Bd6, your bishop goes to d6.",
+      "ifDeviates": [
+        {"move": "Bf5", "text": "After 4...Bf5 your bishop hits the knight on e4. It is the most popular move here. White is slightly better."},
+        {"move": "Nd7", "text": "After 4...Nd7 your knight covers e5 and f6. It is a common move here. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-classical-bf5-or-nd7"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "32c346a6ec43cc2055a567c3f06e8b7272e36e288ceb21b8e1add74fd0371b01",
+      "contentHash": "ba8a5ab26203070d42293483523933aa0c9f4484aa5a30641960e5dadb6030fb",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p5/5b2/3P4/6N1/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "Bg6",
+      "lineIdea": "White's knight on g3 hits your bishop on f5. Bg6 retreats your bishop and keeps it on the diagonal from h7 to b1.",
+      "why": "Bg6 retreats your bishop from the knight on g3. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 6.h4 h6 7.Nf3 e6 8.Ne5, White's knight hits your bishop, and you play Bh7.",
+      "ifDeviates": [],
+      "commonMistakes": [
+        {"move": "Be6", "text": "After 5...Be6 6.Be2 g6 7.h4 Nd7 8.h5, White's pawn hits g6. White is clearly better."}
+      ],
+      "sourceIds": ["ck-classical-5-ng3-bg6"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "9f958ad07729c6bed8b7002e5b52c750fdbbdcf89954c9508e05c26659d42b38",
+      "contentHash": "cfa6bee003f027ea3eca44cd60e28d7ed808832af4a19abe17d653133344d799",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p3b1/8/3P3P/6N1/PPP2PP1/R1BQKBNR b KQkq -",
+      "move": "h6",
+      "lineIdea": "White's pawn on h4 heads for h5 to chase your bishop on g6. h6 gives the bishop a retreat on h7.",
+      "why": "h6 gives your bishop on g6 a retreat on h7. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 7.h5, the pawn hits your bishop on g6, and you retreat with Bh7.",
+      "ifDeviates": [],
+      "commonMistakes": [
+        {"move": "h5", "text": "After 6...h5 7.Nf3 Nd7 8.Bd3, White's bishop hits your bishop on g6. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "06c7e26845e59ba7bd72918c2a305fa98b903496be2b3424acafa3ec1a86e493",
+      "contentHash": "e9ecad2ddce0e246182def98b8f5926c551ee657abb74cffbc9231dccef9efad",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2ppp1/2p3bp/8/3P3P/5NN1/PPP2PP1/R1BQKB1R b KQkq -",
+      "move": "Nd7",
+      "lineIdea": "Nd7 covers e5, a square White's knight on f3 eyes. e6 opens the diagonal for your bishop on f8. Your bishop on g6 goes to h7 in the engine's lines.",
+      "why": "Nd7 develops your knight and covers e5. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 8.h5 Bh7 9.Bd3 Bxd3 10.Qxd3, you trade bishops and play Ngf6.",
+      "ifDeviates": [
+        {"move": "e6", "text": "After 7...e6 your bishop on f8 gets an open diagonal. It is a common move here. White is slightly better."},
+        {"move": "Nf6", "text": "After 7...Nf6 8.Ne5 Bh7, White's knight goes to e5. White is slightly better."},
+        {"move": "Bh7", "text": "After 7...Bh7 8.Bd3 Bxd3 9.Qxd3, you trade bishops. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "727f1ba648d5c8e49be75cb4b2c2f69636f86cd42d48eb8725ae9c20b76ca353",
+      "contentHash": "f735137cfaa714fc3470dde712ae8fbe7d0103bb85b8d7f1ea2b7836e4a187c2",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2ppp1/2p3bp/8/3P3P/5NN1/PPP2PP1/R1BQKB1R b KQkq -",
+      "move": "e6",
+      "lineIdea": "Nd7 covers e5, a square White's knight on f3 eyes. e6 opens the diagonal for your bishop on f8. Your bishop on g6 goes to h7 in the engine's lines.",
+      "why": "e6 opens the diagonal for your bishop on f8. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 8.Ne5, White's knight hits your bishop on g6, and you play Bh7.",
+      "ifDeviates": [
+        {"move": "Nd7", "text": "Nd7 is the engine's best move here. After 7...Nd7 your knight covers e5. It is also the most popular move. White is slightly better."},
+        {"move": "Nf6", "text": "After 7...Nf6 8.Ne5 Bh7, White's knight goes to e5. White is slightly better."},
+        {"move": "Bh7", "text": "After 7...Bh7 8.Bd3 Bxd3 9.Qxd3, you trade bishops. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "bbc6755a061cafd72c8c41fd0e6784a705a63cec03b445b9054eef75f293f17f",
+      "contentHash": "11882fb0fc502e2c9efc813f18356c7a591d072213cb97114a6bb7696970c0da",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r2qkbnr/pp1nppp1/2p3bp/7P/3P4/5NN1/PPP2PP1/R1BQKB1R b KQkq -",
+      "move": "Bh7",
+      "lineIdea": "White's pawn on h5 hits your bishop on g6. Bh7 retreats the bishop and keeps it on the diagonal from h7 to b1.",
+      "why": "Bh7 retreats your bishop from the pawn on h5. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 9.Bd3 Bxd3 10.Qxd3 e6 11.Bf4 Ngf6 12.O-O-O, White castles on the queenside.",
+      "ifDeviates": [],
+      "commonMistakes": [
+        {"move": "Bf5", "text": "After 8...Bf5 9.Nxf5, White's knight on g3 takes your bishop. White has a big advantage."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "c744a919aa2512257f0ed5549f6b8195cc539162760e69a76dcba52b7caf2acb",
+      "contentHash": "1a5767649618bc3d2375cb6bc4c1935741c68ba340c30b372dfb46ee68e06493",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rn1qkbnr/pp2pppp/2p3b1/8/3P4/5NN1/PPP2PPP/R1BQKB1R b KQkq -",
+      "move": "Nd7",
+      "lineIdea": "Nd7 develops your knight and covers e5, a square White's knight on f3 eyes.",
+      "why": "Nd7 develops your knight and covers e5. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 7.h4 h6 8.h5, the pawn hits your bishop on g6, and you retreat with Bh7.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "0c723005400c00c4f96617bdda6d29b383dbec29d84760d0188bf69f9f29f1ab",
+      "contentHash": "50fe903c9946551cf6b50435cbc8c27f2758af562c12db1c2ef6ca6142f69f5d",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pp1npppp/2p5/6N1/3P4/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "Ngf6",
+      "lineIdea": "White's knight on g5 eyes f7 and h7. Ngf6 develops your knight and guards h7.",
+      "why": "Ngf6 develops your knight and guards h7. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 6.Bd3 e6 7.N1f3 Bd6 8.Qe2, you play h6 and hit the knight on g5.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "df2e52755a9146c96c38239c31d4b5f1e5e11d1443a2cbf4151c80483ad0c062",
+      "contentHash": "65a3181636b16d142cfce3d9db4d421672e18b15cb6135dcebb7b05f07a90a35",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp1npppp/2p2n2/6N1/3P4/3B4/PPP2PPP/R1BQK1NR b KQkq -",
+      "move": "e6",
+      "lineIdea": "White's bishop on d3 and knight on g5 both eye h7. Your knight on f6 guards h7. e6 opens the diagonal for your bishop on f8.",
+      "why": "e6 covers d5 and opens the diagonal for your bishop on f8. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 7.N1f3 Be7 8.Qe2 O-O 9.Bf4 h6, your pawn hits the knight on g5.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "fdd01d55f4b3e93d757873eb21d5434f68365d989ca650fd9de6a4ccd20286c4",
+      "contentHash": "980c1817a04903642e369c643da5310511d7220420c49c3d3f81f8121be7be6d",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pp1npppp/2p5/8/3PN3/5N2/PPP2PPP/R1BQKB1R b KQkq -",
+      "move": "Ngf6",
+      "lineIdea": "Ngf6 develops your knight and hits White's knight on e4. After 6.Nxf6+, your knight on d7 takes back on f6.",
+      "why": "Ngf6 develops your knight and hits the knight on e4. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 6.Ng3 e6 7.Bc4, you play b5 and hit the bishop.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "e9479e181c650963687246990ec50c3d218e9d01a78bb9de16d0bb4fd7b47e3c",
+      "contentHash": "f276c0d05b1586e02978f3ba66869561cff44cb74815b430468879bce95c2fb4",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp2pppp/2p2N2/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "exf6",
+      "lineIdea": "You take back on f6 with a pawn. exf6 opens the e-file and the diagonal for your bishop on f8. gxf6 half-opens the g-file.",
+      "why": "exf6 opens the e-file and the diagonal for your bishop on f8. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 6.c3 Bd6 7.Bd3 O-O 8.Be3, you play Re8 on the open e-file.",
+      "ifDeviates": [
+        {"move": "gxf6", "text": "After 5...gxf6 your pawns stand on f7 and f6, and the g-file is half-open. White is clearly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "0338c7af5ed50417fdcaad3f391ecb6446c2368e7a7e30e092677e5ba8595451",
+      "contentHash": "35543d4aac1d35a20b4b628bc8de0b09100cf3cdec16648c88d1e0f3d4627f62",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp2pppp/2p2N2/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq -",
+      "move": "gxf6",
+      "lineIdea": "You take back on f6 with a pawn. exf6 opens the e-file and the diagonal for your bishop on f8. gxf6 half-opens the g-file.",
+      "why": "gxf6 half-opens the g-file and opens g7 and h6 for your bishop on f8. It is a common move here. White is clearly better after it.",
+      "watchFor": "After 6.Nf3 Bg4, your bishop hits White's knight.",
+      "ifDeviates": [
+        {"move": "exf6", "text": "exf6 is the engine's best move here. After 5...exf6 your bishop on f8 gets an open diagonal. It is also the most popular move. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "2c8738e37e4041e42b703f7278cdc6aaf2703c06f1c3765754028856b906c817",
+      "contentHash": "8afecfd12834a455b393bab29e18a8c7c6bfd5ebcc6a34c8c10efb8935892b58",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp3ppp/2p2p2/8/3P4/2P5/PP3PPP/R1BQKBNR b KQkq -",
+      "move": "Bd6",
+      "lineIdea": "Bd6 develops your bishop and eyes h2. In the engine's line, you castle and play Re8 on the open e-file.",
+      "why": "Bd6 develops your bishop and eyes the pawn on h2. It is the most popular move here. White is slightly better after it.",
+      "watchFor": "After 7.Bd3 O-O 8.Be3 Re8 9.Qc2, you play g6 and block the diagonal from d3 to h7.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "1d49fbfead8ec293fe9b2bf7eb88eb4a5ef6ada0f6ae89820ac301f43d33c007",
+      "contentHash": "a13a0470cd36942cd6ada8053aeefbcef86279024c26729baa06bf8fea24817a",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqk2r/pp3ppp/2pb1p2/8/3P4/2PB4/PP3PPP/R1BQK1NR b KQkq -",
+      "move": "O-O",
+      "lineIdea": "Castling puts your king on g8. Your rook goes to e8 on the open e-file in the engine's lines. c5 is your pawn break against d4.",
+      "why": "Castling puts your king on g8. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 8.Qc2 h6 9.Ne2 Re8, your rook goes to the open e-file.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "f0c515e2d86b7aff3528f3bcab1083f060b4ef030c4ddc368e5174d8a773cd69",
+      "contentHash": "41a9ff63b0c73666ff16928f1ec123f1928fd561782f3f93a97a91123dab8195",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq -",
+      "move": "cxd5",
+      "lineIdea": "cxd5 takes back on d5 with your c-pawn. The c-file is now half-open for you, and e5 is your pawn break against d4.",
+      "why": "cxd5 takes back the pawn and keeps a pawn on d5. It is the engine's best move here. It is also the most popular move. White is slightly better after it.",
+      "watchFor": "After 4.Bd3 Nc6 5.c3 e6 6.Bf4 Bd6 7.Bxd6 Qxd6, you trade bishops and take back with your queen.",
+      "ifDeviates": [
+        {"move": "Qa5+", "text": "After 3...Qa5+ 4.Bd2 Qxd5, your queen takes back on d5. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "Qxd5", "text": "After 3...Qxd5 4.c4 Qd8, White's pawn on c4 chases your queen back to d8. White is clearly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d67ae7ca9992964382f11e9cb8d30b074f390cdee5317014a67262be845ebc15",
+      "contentHash": "6f7f4bc5683866672042911c8b9e8a967251ad9b63b3da83c3357909b6d6fe1c",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq -",
+      "move": "Nf6",
+      "lineIdea": "White's pawn on c4 hits d5. Nf6 develops your knight and guards d5.",
+      "why": "Nf6 develops your knight and guards d5. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 5.Nc3 Nc6 6.Nf3 Bg4, your bishop hits White's knight.",
+      "ifDeviates": [
+        {"move": "e6", "text": "After 4...e6 your pawn supports d5. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 4...g6 your bishop heads for g7. The engine rates the position as equal."},
+        {"move": "Nc6", "text": "After 4...Nc6 5.cxd5 Qxd5, your queen takes back on d5. White is slightly better."},
+        {"move": "dxc4", "text": "After 4...dxc4 5.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-panov-4-nf6"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "4457be4be74c3477258187ea5ec75c9a5399fb69a9c0dc91d74fa108eddc2467",
+      "contentHash": "83fad8da081052ada25e3d671d83d9e96e0a53ec95f1145721e3536b1ae7eeb2",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq -",
+      "move": "e6",
+      "lineIdea": "e6 guards d5 and opens the diagonal for your bishop on f8. Nc6 hits d4. g6 prepares a fianchetto: your bishop on f8 goes to g7, on the long diagonal from the corner.",
+      "why": "e6 guards d5 and opens the diagonal for your bishop on f8. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 6.Nf3 Bb4, your bishop pins the knight on c3.",
+      "ifDeviates": [
+        {"move": "Nc6", "text": "After 5...Nc6 your knight hits d4. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 5...g6 your bishop heads for g7. The engine rates the position as equal."},
+        {"move": "Be6", "text": "After 5...Be6 6.Nge2 dxc4, you take the pawn on c4. White is slightly better."},
+        {"move": "dxc4", "text": "After 5...dxc4 6.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d52352e5f2fcce9c649977e023481bf319c0e8b4744b451a59fb912028af3b93",
+      "contentHash": "f5202c34a7dae66f5ce83889a8ee85e696dfe24df9aa6bd201333357825849fc",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq -",
+      "move": "Nc6",
+      "lineIdea": "e6 guards d5 and opens the diagonal for your bishop on f8. Nc6 hits d4. g6 prepares a fianchetto: your bishop on f8 goes to g7, on the long diagonal from the corner.",
+      "why": "Nc6 develops your knight and hits the pawn on d4. It is a common move here. The engine rates the position after it as equal.",
+      "watchFor": "After 6.Nf3 Bg4 7.cxd5 Nxd5 8.Qb3, White's queen hits the pawn on b7, and you play Bxf3.",
+      "ifDeviates": [
+        {"move": "e6", "text": "e6 is the engine's best move here. After 5...e6 your pawn guards d5. It is also the most popular move. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 5...g6 your bishop heads for g7. The engine rates the position as equal."},
+        {"move": "Be6", "text": "After 5...Be6 6.Nge2 dxc4, you take the pawn on c4. White is slightly better."},
+        {"move": "dxc4", "text": "After 5...dxc4 6.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "a2e1fb69c946e408d91b94004767e23994fdd94f979b257a83cf5d3e664f3b6b",
+      "contentHash": "0dfe6e372f38e78198612b4abaa48d0541e557644fc0854fac2d09fcdf715276",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq -",
+      "move": "g6",
+      "lineIdea": "e6 guards d5 and opens the diagonal for your bishop on f8. Nc6 hits d4. g6 prepares a fianchetto: your bishop on f8 goes to g7, on the long diagonal from the corner.",
+      "why": "g6 prepares a fianchetto of your bishop on f8. It is a common move here. The engine rates the position after it as equal.",
+      "watchFor": "After 6.Qb3 Bg7 7.cxd5 O-O, you castle, and White keeps the pawn on d5.",
+      "ifDeviates": [
+        {"move": "e6", "text": "e6 is the engine's best move here. After 5...e6 your pawn guards d5. It is also the most popular move. The engine rates the position as equal."},
+        {"move": "Nc6", "text": "After 5...Nc6 your knight hits d4. The engine rates the position as equal."},
+        {"move": "Be6", "text": "After 5...Be6 6.Nge2 dxc4, you take the pawn on c4. White is slightly better."},
+        {"move": "dxc4", "text": "After 5...dxc4 6.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "062ab430123accae272efbdfe581379361ee354ee90e8bdb495aee8c01fc58e7",
+      "contentHash": "b5ddbbe09dba9f561c76ee79f3542581c295cb211a8d819f5642e138953e33cf",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp3ppp/4pn2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "Bb4",
+      "lineIdea": "With Bb4, your bishop pins White's knight on c3 to the king on e1. Be7 develops your bishop and prepares castling.",
+      "why": "Bb4 develops your bishop and pins the knight on c3. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 7.cxd5 exd5 8.Bd3 O-O 9.O-O Nc6 10.Bg5, White's bishop pins your knight on f6.",
+      "ifDeviates": [
+        {"move": "Be7", "text": "After 6...Be7 your bishop prepares castling. It is a common move here. White is slightly better."},
+        {"move": "Nc6", "text": "After 6...Nc6 7.c5, White's pawn on c5 takes space on the queenside. White is slightly better."},
+        {"move": "dxc4", "text": "After 6...dxc4 7.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-panov-6-bb4-or-be7"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "9a98cb2962362d28b82e302ae0cbf939a608d37319247a84d308ca8be99d5fb3",
+      "contentHash": "5ebfb732dfb362a93e2a8d4b63a3039d587be0b0af98650bc7831cffc912783e",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pp3ppp/4pn2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "Be7",
+      "lineIdea": "With Bb4, your bishop pins White's knight on c3 to the king on e1. Be7 develops your bishop and prepares castling.",
+      "why": "Be7 develops your bishop and prepares castling. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.cxd5 Nxd5 8.Bd3, White's bishop eyes h7.",
+      "ifDeviates": [
+        {"move": "Bb4", "text": "Bb4 is the engine's best move here. After 6...Bb4 your bishop pins the knight on c3. It is also the most popular move. The engine rates the position as equal."},
+        {"move": "Nc6", "text": "After 6...Nc6 7.c5, White's pawn on c5 takes space on the queenside. White is slightly better."},
+        {"move": "dxc4", "text": "After 6...dxc4 7.Bxc4, White's bishop takes back on c4. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-panov-6-bb4-or-be7"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "f547550d7057be924a175682a3394a9bedd5f276b3db61a6b1119e0843d7f442",
+      "contentHash": "eae5c59b2b8c20fe8bc34fa4abc761b06e21bfe866b6f6417c7c1758023ed828",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqk2r/pp3ppp/4pn2/3P4/1b1P4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "Nxd5",
+      "lineIdea": "Your bishop on b4 pins the knight on c3. Nxd5 takes back with the knight and hits c3 again. exd5 takes back with a pawn and opens the diagonal for your bishop on c8.",
+      "why": "Nxd5 takes back and hits the knight on c3 again. It is the most popular move here. The engine rates the position after it as equal.",
+      "watchFor": "After 8.Bd2, White's bishop breaks the pin on c3. You play Nc6 and castle.",
+      "ifDeviates": [
+        {"move": "exd5", "text": "exd5 is the engine's best move here. After 7...exd5 your bishop on c8 gets an open diagonal. It is also a common move. The engine rates the position as equal."},
+        {"move": "Qxd5", "text": "After 7...Qxd5 8.Bd3 Qd8, your queen goes back to d8. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "a1935fe87a7eb96a35e2a75697f0cc0f13718f5b96084aa1bfc9f8eea71cfd9a",
+      "contentHash": "e01f4dcfd85435dad29c368029e6378517ca985540feb05038433e46742a0165",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqk2r/pp3ppp/4pn2/3P4/1b1P4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "exd5",
+      "lineIdea": "Your bishop on b4 pins the knight on c3. Nxd5 takes back with the knight and hits c3 again. exd5 takes back with a pawn and opens the diagonal for your bishop on c8.",
+      "why": "exd5 opens the diagonal for your bishop on c8. It is the engine's best move here. It is also a common move. The engine rates the position after it as equal.",
+      "watchFor": "After 8.Bd3 O-O 9.O-O, you play h6 and cover g5.",
+      "ifDeviates": [
+        {"move": "Nxd5", "text": "After 7...Nxd5 your knight hits c3 again. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "Qxd5", "text": "After 7...Qxd5 8.Bd3 Qd8, your queen goes back to d8. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "c583dba51e7a178d73f9a3ae60c4233ad26bb225f3c9e62abc886a6d2d2797cb",
+      "contentHash": "e20fa9bf3e1d91b83a84ed2a26582a8154de8fa02d52b6017b81ee0d41c6ab29",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "Bg4",
+      "lineIdea": "Bg4 pins the knight on f3 to the queen on d1. e6 and Be6 both guard d5, and e6 opens the diagonal for your bishop on f8.",
+      "why": "Bg4 develops your bishop and pins the knight on f3 to the queen on d1. It is the most popular move here. The engine rates the position after it as equal.",
+      "watchFor": "After 7.cxd5 Nxd5 8.Qb3, White's queen hits the pawn on b7, and you play Bxf3.",
+      "ifDeviates": [
+        {"move": "a6", "text": "After 6...a6 7.c5 Bg4, your bishop pins the knight on f3. White is slightly better."},
+        {"move": "e6", "text": "After 6...e6 your pawn guards d5. It is a common move here. White is slightly better."},
+        {"move": "Be6", "text": "After 6...Be6 your bishop guards d5. It is a common move here. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "529243e2516504d692e04acc703c6cb4a0ec8fe6543819e4ce5bc5882f7d1db8",
+      "contentHash": "36b2b0571029874d1fc4764967a89851595b95f30f735f1ca3b51ec3a985955b",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "e6",
+      "lineIdea": "Bg4 pins the knight on f3 to the queen on d1. e6 and Be6 both guard d5, and e6 opens the diagonal for your bishop on f8.",
+      "why": "e6 guards d5 and opens the diagonal for your bishop on f8. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c5 Be7 8.Bb5 O-O 9.Bf4, your knight jumps to e4 with Ne4.",
+      "ifDeviates": [
+        {"move": "Bg4", "text": "After 6...Bg4 your bishop pins the knight on f3 to the queen on d1. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "a6", "text": "After 6...a6 7.c5 Bg4, your bishop pins the knight on f3. White is slightly better."},
+        {"move": "Be6", "text": "After 6...Be6 your bishop guards d5. It is a common move here. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "11eeb35d145f187aae7cc97e5966058bbaabc9da50e0e59291d53650ea65bce5",
+      "contentHash": "ee4911fe854531efaf5604758c200fceb761fb78f4ddb7c881f54d4776789691",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p4/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+      "move": "Be6",
+      "lineIdea": "Bg4 pins the knight on f3 to the queen on d1. e6 and Be6 both guard d5, and e6 opens the diagonal for your bishop on f8.",
+      "why": "Be6 develops your bishop and guards d5. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.c5 g6 8.Bb5 Bg7, your bishop goes to g7, a fianchetto on the long diagonal from the corner.",
+      "ifDeviates": [
+        {"move": "Bg4", "text": "After 6...Bg4 your bishop pins the knight on f3 to the queen on d1. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "a6", "text": "After 6...a6 7.c5 Bg4, your bishop pins the knight on f3. White is slightly better."},
+        {"move": "e6", "text": "After 6...e6 your pawn guards d5. It is a common move here. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "33b9cae3ac5fad0b187b1f89501853d3c0237eaa98a85caa8010c6674f7f1e52",
+      "contentHash": "cbb612cfcfdb2725428be2685b5293711b541a9303635e1831886def9a7bef8b",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p2B1/2PP4/2N5/PP3PPP/R2QKBNR b KQkq -",
+      "move": "Be6",
+      "lineIdea": "White's bishop on g5 eyes your knight on f6, a defender of d5. Be6 and e6 guard d5. dxc4 takes the pawn on c4. Qa5 pins the knight on c3.",
+      "why": "Be6 develops your bishop and guards d5. It is the most popular move here. The engine rates the position after it as equal.",
+      "watchFor": "After 7.a3 g6 8.Bxf6 exf6 9.cxd5 Bxd5, your bishop takes back on d5.",
+      "ifDeviates": [
+        {"move": "dxc4", "text": "dxc4 is the engine's best move here. After 6...dxc4 your pawn takes on c4. The engine rates the position as equal."},
+        {"move": "e6", "text": "After 6...e6 your pawn guards d5. It is a common move here. The engine rates the position as equal."},
+        {"move": "Qa5", "text": "After 6...Qa5 your queen pins the knight on c3. It is a common move here. White is slightly better."},
+        {"move": "Ne4", "text": "After 6...Ne4 7.Nxe4 dxe4 8.d5, White's pawn hits your knight on c6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "0459db349d5868a97c1ff8626398ef47e8e85f151ac39bc42e900020669029aa",
+      "contentHash": "f650443d64a0a3925602f8b389513fc775edf252b6168364f7cc9d7bea4f2ad7",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p2B1/2PP4/2N5/PP3PPP/R2QKBNR b KQkq -",
+      "move": "dxc4",
+      "lineIdea": "White's bishop on g5 eyes your knight on f6, a defender of d5. Be6 and e6 guard d5. dxc4 takes the pawn on c4. Qa5 pins the knight on c3.",
+      "why": "dxc4 takes the pawn on c4. It is the engine's best move here. It is also a common move. The engine rates the position after it as equal.",
+      "watchFor": "After 7.d5, White's pawn hits your knight on c6, and you play Na5.",
+      "ifDeviates": [
+        {"move": "Be6", "text": "After 6...Be6 your bishop guards d5. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "e6", "text": "After 6...e6 your pawn guards d5. It is a common move here. The engine rates the position as equal."},
+        {"move": "Qa5", "text": "After 6...Qa5 your queen pins the knight on c3. It is a common move here. White is slightly better."},
+        {"move": "Ne4", "text": "After 6...Ne4 7.Nxe4 dxe4 8.d5, White's pawn hits your knight on c6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d38777e79dffb75f117d8092a78e892c8d3821ce5291470a9572281edc05c518",
+      "contentHash": "0fbe794ea9bf6bbaf8a2eecaded14c5d0e62ff62b5e9f93de017a6811679eba4",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p2B1/2PP4/2N5/PP3PPP/R2QKBNR b KQkq -",
+      "move": "e6",
+      "lineIdea": "White's bishop on g5 eyes your knight on f6, a defender of d5. Be6 and e6 guard d5. dxc4 takes the pawn on c4. Qa5 pins the knight on c3.",
+      "why": "e6 guards d5 and opens the diagonal for your bishop on f8. It is a common move here. The engine rates the position after it as equal.",
+      "watchFor": "After 7.Nf3 h6 8.Bxf6 Qxf6, your queen takes back on f6.",
+      "ifDeviates": [
+        {"move": "Be6", "text": "After 6...Be6 your bishop guards d5. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "dxc4", "text": "dxc4 is the engine's best move here. After 6...dxc4 your pawn takes on c4. The engine rates the position as equal."},
+        {"move": "Qa5", "text": "After 6...Qa5 your queen pins the knight on c3. It is a common move here. White is slightly better."},
+        {"move": "Ne4", "text": "After 6...Ne4 7.Nxe4 dxe4 8.d5, White's pawn hits your knight on c6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d01d7eadd92b9cbfbb71b783f43d7f357956066ef46cb7ac1651924979348075",
+      "contentHash": "920015890c54fcdf3e199a689109940c09deafcce2cd2b93e4010d90c6047af9",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p2B1/2PP4/2N5/PP3PPP/R2QKBNR b KQkq -",
+      "move": "Qa5",
+      "lineIdea": "White's bishop on g5 eyes your knight on f6, a defender of d5. Be6 and e6 guard d5. dxc4 takes the pawn on c4. Qa5 pins the knight on c3.",
+      "why": "Qa5 pins the knight on c3 to the king on e1. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.Bd2 dxc4 8.Bxc4 Qb4, your queen hits White's bishop.",
+      "ifDeviates": [
+        {"move": "Be6", "text": "After 6...Be6 your bishop guards d5. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "dxc4", "text": "dxc4 is the engine's best move here. After 6...dxc4 your pawn takes on c4. The engine rates the position as equal."},
+        {"move": "e6", "text": "After 6...e6 your pawn guards d5. It is a common move here. The engine rates the position as equal."},
+        {"move": "Ne4", "text": "After 6...Ne4 7.Nxe4 dxe4 8.d5, White's pawn hits your knight on c6. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "70c4b8524e1252587ecd22e558bd83534a9c3c53f73a80faf3eb5ea67ad7680d",
+      "contentHash": "54c44929d9fae0065527d8381094ea7f390790708391a8370666b88196a852b4",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq -",
+      "move": "Nc6",
+      "lineIdea": "Nc6 develops your knight and hits the pawn on d4. Nf6 develops a knight and guards h7, a square White's bishop on d3 eyes. e5 is your pawn break against d4.",
+      "why": "Nc6 develops your knight and hits the pawn on d4. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 5.c3 Nf6 6.Bf4 g6 7.Nf3, you play Nh5 and hit the bishop.",
+      "ifDeviates": [
+        {"move": "Nf6", "text": "After 4...Nf6 your knight guards h7. It is a common move here. The engine rates the position as equal."},
+        {"move": "e6", "text": "After 4...e6 your pawn opens the diagonal for your bishop on f8. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 4...g6 your bishop heads for g7. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-exchange-bd3-nc6"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "d975c17152b7283d685e56f6dc2dbc84cc2bb8ab33ab084682783eb29ed18929",
+      "contentHash": "fac805462fe308e1aff51adf7c3bc29a4364e3d8631d8469b8c3734d5ac5529a",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq -",
+      "move": "Nf6",
+      "lineIdea": "Nc6 develops your knight and hits the pawn on d4. Nf6 develops a knight and guards h7, a square White's bishop on d3 eyes. e5 is your pawn break against d4.",
+      "why": "Nf6 develops your knight and guards h7. It is a common move here. The engine rates the position after it as equal.",
+      "watchFor": "After 5.c3 Nc6 6.Bf4 Bg4 7.Qb3, White's queen hits the pawn on b7.",
+      "ifDeviates": [
+        {"move": "Nc6", "text": "Nc6 is the engine's best move here. After 4...Nc6 your knight hits d4. It is also the most popular move. The engine rates the position as equal."},
+        {"move": "e6", "text": "After 4...e6 your pawn opens the diagonal for your bishop on f8. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 4...g6 your bishop heads for g7. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": ["ck-exchange-bd3-nc6"],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "1f844775ec0405b84a0f27c496c93891fc8ac08e4a25fe7a9bc2b4c8520493b8",
+      "contentHash": "b5cc5ec0923b575572720fc5ef688fc304cc7dfd7f42f0a23313777b82629e12",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/2PB4/PP3PPP/RNBQK1NR b KQkq -",
+      "move": "Nf6",
+      "lineIdea": "Nf6 guards h7 from White's bishop on d3. Qc7 eyes h2 and supports e5. g6 prepares a fianchetto: your bishop goes to g7. e5 is your pawn break against d4.",
+      "why": "Nf6 develops your knight and guards h7. It is the most popular move here. The engine rates the position after it as equal.",
+      "watchFor": "After 6.Nf3 Bg4 7.h3, the pawn hits your bishop, and you retreat with Bh5.",
+      "ifDeviates": [
+        {"move": "Qc7", "text": "Qc7 is the engine's best move here. After 5...Qc7 your queen eyes h2. It is also a common move. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 5...g6 your bishop heads for g7. It is a common move here. White is slightly better."},
+        {"move": "e5", "text": "After 5...e5 6.dxe5 Nxe5, you trade your e-pawn for White's d-pawn. The engine rates the position as equal."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "819e4ca8936b503ce90812f1406576257d3ce8dd148c44be74a3ce6902797251",
+      "contentHash": "84630a6d2194b873a1540d5110bdc2f74c7e8463feac93997858872d1a2285e4",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/2PB4/PP3PPP/RNBQK1NR b KQkq -",
+      "move": "Qc7",
+      "lineIdea": "Nf6 guards h7 from White's bishop on d3. Qc7 eyes h2 and supports e5. g6 prepares a fianchetto: your bishop goes to g7. e5 is your pawn break against d4.",
+      "why": "Qc7 eyes h2 and supports e5. It is the engine's best move here. It is also a common move. The engine rates the position after it as equal.",
+      "watchFor": "After 6.Ne2, you play e5 and hit d4.",
+      "ifDeviates": [
+        {"move": "Nf6", "text": "After 5...Nf6 your knight guards h7. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "g6", "text": "After 5...g6 your bishop heads for g7. It is a common move here. White is slightly better."},
+        {"move": "e5", "text": "After 5...e5 6.dxe5 Nxe5, you trade your e-pawn for White's d-pawn. The engine rates the position as equal."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "30eadd69a6c65b1f73f12f049cd5f69c01483da98aed9a292760e3dbbf9df900",
+      "contentHash": "681910795c5048f3b76023ff78229c014071e9b6e60e95a2efb25542f38a2c01",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/2PB4/PP3PPP/RNBQK1NR b KQkq -",
+      "move": "g6",
+      "lineIdea": "Nf6 guards h7 from White's bishop on d3. Qc7 eyes h2 and supports e5. g6 prepares a fianchetto: your bishop goes to g7. e5 is your pawn break against d4.",
+      "why": "g6 prepares a fianchetto: your bishop on f8 goes to g7, on the long diagonal from the corner. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 6.Nf3 Nf6 7.O-O Bg7 8.h3 Bf5 9.Bxf5 gxf5, you trade bishops and take back with your g-pawn.",
+      "ifDeviates": [
+        {"move": "Nf6", "text": "After 5...Nf6 your knight guards h7. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "Qc7", "text": "Qc7 is the engine's best move here. After 5...Qc7 your queen eyes h2. It is also a common move. The engine rates the position as equal."},
+        {"move": "e5", "text": "After 5...e5 6.dxe5 Nxe5, you trade your e-pawn for White's d-pawn. The engine rates the position as equal."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "dd076eb571e591126560060ab4e4d0f62503d7f32b68a615d19191fedf8a6f60",
+      "contentHash": "a00ff3b9e2befe1c06ec29a8463eff69ccbf39a4da6c2a4197c871b8b030e586",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p4/3P1B2/2PB4/PP3PPP/RN1QK1NR b KQkq -",
+      "move": "Bg4",
+      "lineIdea": "Bg4 develops your bishop and hits the queen on d1. g6 prepares a fianchetto: your bishop on f8 goes to g7.",
+      "why": "Bg4 develops your bishop and hits the queen on d1. It is the most popular move here. The engine rates the position after it as equal.",
+      "watchFor": "After 7.Qb3, White's queen hits the pawn on b7, and you guard it with Qd7.",
+      "ifDeviates": [
+        {"move": "g6", "text": "After 6...g6 your bishop heads for g7. It is a common move here. White is slightly better."},
+        {"move": "Qb6", "text": "After 6...Qb6 your queen hits the pawn on b2. White is slightly better."},
+        {"move": "e6", "text": "After 6...e6 your bishop on f8 gets an open diagonal. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "ffb48112e27a580c1107dbcff9f7461daeab876cd0b2e228da693e13fac432e2",
+      "contentHash": "b390c33559733ec39c40bda8cc0390d33972ab12d0e7aa345abaa87078810f0a",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkb1r/pp2pppp/2n2n2/3p4/3P1B2/2PB4/PP3PPP/RN1QK1NR b KQkq -",
+      "move": "g6",
+      "lineIdea": "Bg4 develops your bishop and hits the queen on d1. g6 prepares a fianchetto: your bishop on f8 goes to g7.",
+      "why": "g6 prepares a fianchetto: your bishop on f8 goes to g7. It is a common move here. White is slightly better after it.",
+      "watchFor": "After 7.Nf3 Qb6 8.Qb3 Bg7 9.O-O Bf5 10.Qxb6 axb6, the queens are traded.",
+      "ifDeviates": [
+        {"move": "Bg4", "text": "After 6...Bg4 your bishop hits the queen on d1. It is the most popular move here. The engine rates the position as equal."},
+        {"move": "Qb6", "text": "After 6...Qb6 your queen hits the pawn on b2. White is slightly better."},
+        {"move": "e6", "text": "After 6...e6 your bishop on f8 gets an open diagonal. White is slightly better."}
+      ],
+      "commonMistakes": [],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "188e37177202e30177a9d8b5ba5685034024183dca9d1874f24d6061c2929fa4",
+      "contentHash": "6186970b9f39283f6c3a9730809bf2e6cdabf60ba744dc65d6980df4a7f4973c",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPPN1PPP/R1BQKBNR b KQkq -",
+      "move": "dxe4",
+      "lineIdea": "dxe4 takes the pawn on e4 and half-opens the d-file for your queen on d8. Your queen now eyes the pawn on d4. The engine's reply is Nxe4.",
+      "why": "dxe4 takes the pawn on e4. It is the engine's best move here. It is also the most popular move. The engine rates the position after it as equal.",
+      "watchFor": "After 4.Nxe4 Nf6 5.Nxf6+, you take back with exf6.",
+      "ifDeviates": [
+        {"move": "h6", "text": "After 3...h6 4.Ngf3 dxe4 5.Nxe4 Bf5, your bishop develops to f5. White is slightly better."},
+        {"move": "a5", "text": "After 3...a5 4.e5 c5, your pawn hits d4. White is slightly better."}
+      ],
+      "commonMistakes": [
+        {"move": "g6", "text": "After 3...g6 4.e5 Bf5, White's pawn on e5 takes space. White is slightly better."},
+        {"move": "Qb6", "text": "After 3...Qb6 4.Ngf3 Bg4, your queen and bishop develop before your knights. White is slightly better."}
+      ],
+      "sourceIds": [],
+      "generator": {"model": "claude-opus-5-5", "date": "2026-12-26"},
+      "packetHash": "fc490cea47fccadc5d87e73a00bae4e6d5715600fa6cc43bf5b577dd7fdfd3b7",
+      "contentHash": "0c65a905bac0158b1b9fc3fdd5217d59d738ed19e473759ba53a2c1183a84bd0",
+      "status": "draft"
+    }
+  ]
+}

@@ -112,3 +112,21 @@ Rules used while drafting:
 A wording fix outside the failures: the P17 6.Nxc6 commonMistakes entry for 6.f3 said "After 6...d5 7.Nxc6 bxc6, Black hits e4 again". The second attack on e4 comes with 6...d5 (reviewer, non-blocking). It was rewritten as "After 6...d5, Black's pawn on d5 and knight on f6 hit e4." All 5 changed notes have new contentHashes and pass `npm run notes:validate`, and they were sent back for re-review.
 
 Overall drafting and review rejects: 7 at drafting, 4 at review round 1, 4 at the redraft, for 55 notes.
+
+## Caro-Kann (T-425): note drafting log
+
+67 notes over 36 positions (every in-scope position and move of docs/COACH_SCOPE_CARO_KANN.md; all Black moves), written by claude-opus-5-5 on 2026-12-26 from the fact packets in data/coach/packets/caro-kann.json, in data/coach/notes/caro-kann.json, checked with `npm run notes:validate`. Positions P1-P36 are numbered as in docs/COACH_SCOPE_CARO_KANN.md. A "rejection" is one note that failed a validator rule on a draft and had to be rewritten; errors from the placeholder contentHash are not counted (`npm run notes:rehash -- caro-kann` set the hashes). The packets were read with `npm run notes:dump -- caro-kann [from] [to]` (scripts/notes-dump.ts, read-only, added in T-425).
+
+| Batch | Positions | Notes drafted | Rejected | Reasons (grouped) |
+|---|---|---|---|---|
+| 1 | P1-P7 | 16 | 2 | Closed vocabulary: "reaches" in the P1 d5 commonMistakes entry for Na6; "form" in the P3 lineIdea ("form a chain"). Rewritten as "goes to c7" and "stand on c6, d5 and e6 in a chain". |
+| 2 | P8-P24 | 26 | 2 | Closed vocabulary: "out" in the shared P10 lineIdea ("brings your queen out"), so both P10 notes failed. Rewritten as "develops your queen". |
+| 3 | P25-P36 | 25 | 3 | Piece-on-square lint: "bishops on d6" in the P26 cxd5 watchFor (no bishop on d6 before or after the move). Copy check: "Bb4 pins the knight on c3" is a 6-word run in French_Defence.txt, in the shared P29 lineIdea (both P29 notes). Rewritten in new words. |
+| Total | 36 positions | 67 | 7 | Every rejection fixed by rewriting the note; no validator, lint, word rule or vocabulary change. |
+
+Rules used while drafting (lessons from the T-423 KID review):
+
+- commonMistakes (only the 20 positions with the highest total): an alternative is listed only when its own packet search leaves Black at least 45 cp worse off than the note move (in practice 46 to 175 cp) and it is not the engine's rank 1 move; the band word of the entry is the band of that search. 11 of the 20 positions have entries: P1, P2, P3, P8, P11, P13, P15, P16, P18, P26, P36. The other 9 have `[]` because no non-note alternative is that much worse: P4 (h6 is 27 cp worse than c5, the rest less), P14 (h6 and g6 within 27 cp of Bf5; h6 is better than Nd7), P17 (Nf6 and Bh7 within 17 cp), P23 (the only alternative, gxf6, is itself a note move), P27 (dxc4 35 cp worse; e6 rates better than Nf6), P28 (Be6 and dxc4 within 37 cp), P29 (Nc6 and dxc4 within 22 cp), P33 (g6 33 cp), P34 (e6 and e5 within 13 cp). Borderline gaps kept: P2 c5 note, g6 49 cp; P8 h6 note, Qb6 46 cp.
+- ifDeviates: every packet with alternatives lists up to 3 alternatives that are not in its commonMistakes (the other note moves first, and the engine's rank 1 move when it is not the note move). Because of the cap of 3, some packet alternatives are not listed (found in review round 1): P4 h6, P5 Be7, P6 Ne7, P7 Ng6 (the last would be the most useful to add later). Four packets have alternatives that are all in commonMistakes, so their ifDeviates is `[]`: P3 e6 (Bg4), P15 Bg6 (Be6), P16 h6 (h5), P18 Bh7 (Bf5). Positions without sub-entries (P9, P19-P22, P24, P25) have no alternatives, so both lists are `[]`.
+- "best" only for the engine's rank 1 move at the position; frequency words only for the move the sentence is about, by its explorer share; band words from the eval after that move, from White's side (every eval in this set favours White or is equal). P35 Qb6 is the engine's rank 1 move by the MultiPV score but its own search (+38) rates worse than Bg4 (+20), so its entry does not say "best".
+- No piece is named on a square from deeper in a line (the lint checks only the boards before and after the move); relations ("hits", "pins", "eyes", "guards", "blocks") were checked on the board and against `moveFacts` / `board.after.pins`.
