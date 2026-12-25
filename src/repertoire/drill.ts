@@ -284,11 +284,62 @@ export class DrillController<D> {
       failed = true
     }
     if (this.disposed) return null
-    const engineClass = failed || !answer ? null : answer.engineClass
+    let res: DrillMoveResult<D>
+    try {
+      res = this.record(item, fenBefore, uci, failed || !answer ? null : answer)
+    } catch (e) {
+      // Nothing was recorded and the walker did not move: back to your turn so the move can be retried (T-416).
+      this.pendingMove = null
+      this.phaseValue = 'your-turn'
+      this.notify()
+      throw e
+    }
+    this.pendingMove = null
+    this.push(res.continuedWith, res.result === 'correct' ? 'you' : 'expected')
+    this.runOpponent()
+    return res
+  }
+
+  /**
+   * True when the drill is over but its end bookkeeping (scheduling, ratings,
+   * session) failed and was rolled back (the store transaction writes
+   * nothing on a throw); retryFinish() runs it again (T-416).
+   */
+  get finishPending(): boolean {
+    return !this.disposed && this.phaseValue === 'done' && this.summaryValue === null
+  }
+
+  /** Runs the failed drill-end bookkeeping again (see finishPending); a no-op otherwise. */
+  retryFinish(): void {
+    if (!this.finishPending) return
+    this.finish()
+    this.notify()
+  }
+
+  /** Leave the drill: later judge answers are ignored. */
+  dispose(): void {
+    this.disposed = true
+    this.listeners.clear()
+  }
+
+  // ---- internals ----------------------------------------------------------------
+
+  /**
+   * Judges and saves your move and moves the walker on; returns the result
+   * after pushing it to `judged`. A throw happens before the walker moves or
+   * the attempt is saved (the store's writes never throw, T-415).
+   */
+  private record(item: LineItem, fenBefore: string, uci: string, answer: JudgeAnswer<D> | null): DrillMoveResult<D> {
+    const engineClass = answer ? answer.engineClass : null
     // Not evaluated: never a mistake without an engine verdict (see header).
     const j = judgeMove(item, uci, engineClass ?? 'good')
     const expected = expectedMoves(item)
     const timestamp = this.clock().getTime()
+    // Continue: your move when correct (its branch), else the item's main move.
+    // playYourMove returns null without moving the walker, so a throw here leaves it unchanged.
+    let edge: TreeMove | null = j.result === 'correct' ? this.walker.playYourMove(uci) : null
+    if (edge === null) edge = this.walker.playYourMove(item.main)
+    if (edge === null) throw new Error(`main move ${item.main} is not an edge of ${item.key}`)
     this.store.addAttempt({
       openingId: this.openingId,
       itemKey: item.key,
@@ -297,10 +348,6 @@ export class DrillController<D> {
       result: j.result,
       timestamp,
     })
-    // Continue: your move when correct (its branch), else the item's main move.
-    let edge: TreeMove | null = j.result === 'correct' ? this.walker.playYourMove(uci) : null
-    if (edge === null) edge = this.walker.playYourMove(item.main)
-    if (edge === null) throw new Error(`main move ${item.main} is not an edge of ${item.key}`)
     const res: DrillMoveResult<D> = {
       index: this.judged.length + 1,
       item,
@@ -317,19 +364,8 @@ export class DrillController<D> {
       timestamp,
     }
     this.judged.push(res)
-    this.pendingMove = null
-    this.push(edge.san, j.result === 'correct' ? 'you' : 'expected')
-    this.runOpponent()
     return res
   }
-
-  /** Leave the drill: later judge answers are ignored. */
-  dispose(): void {
-    this.disposed = true
-    this.listeners.clear()
-  }
-
-  // ---- internals ----------------------------------------------------------------
 
   private notify(): void {
     this.version++

@@ -217,6 +217,65 @@ describe('DrillController (T-406)', () => {
     expect(d.pending).toBeNull()
   })
 
+  it('a move whose recording throws rejects, returns to your turn with nothing saved, and can be played again (T-416)', async () => {
+    const store = new InMemoryProgressStore()
+    let failIn = 0
+    const flaky = () => {
+      if (failIn > 0 && --failIn === 0) throw new Error('clock failed')
+      return NOW
+    }
+    getOrCreateDailySession(store, TREES, flaky)
+    const d = DrillController.begin('vienna', { store, tree: VIENNA, judge: new FakeJudge(), clock: flaky })
+    const fen = d.fen
+    const uci = uciOfSan(fen, itemAt(VIENNA, fen).main)
+    const plies = d.line.length
+    failIn = 1 // the timestamp of this move
+    await expect(d.play(uci)).rejects.toThrow('clock failed')
+    expect(d.phase).toBe('your-turn')
+    expect(d.pending).toBeNull()
+    expect(d.fen).toBe(fen)
+    expect(d.line).toHaveLength(plies)
+    expect(d.yourMoves).toBe(0)
+    expect(store.getAttempts()).toEqual([])
+    // the retry plays the same move again, once
+    expect((await d.play(uci))?.result).toBe('correct')
+    expect(store.getAttempts()).toHaveLength(1)
+  })
+
+  it('a failed drill end (rolled back) can be retried with retryFinish (T-416)', async () => {
+    const store = new InMemoryProgressStore()
+    let failIn = 0
+    const flaky = () => {
+      if (failIn > 0 && --failIn === 0) throw new Error('clock failed')
+      return NOW
+    }
+    getOrCreateDailySession(store, TREES, flaky)
+    const d = DrillController.begin('vienna', { store, tree: VIENNA, judge: new FakeJudge(), clock: flaky })
+    expect(d.finishPending).toBe(false)
+    d.retryFinish() // a no-op while the drill runs
+    expect(d.phase).toBe('your-turn')
+    let last: Promise<unknown> | null = null
+    while (d.phase === 'your-turn') {
+      const uci = uciOfSan(d.fen, itemAt(VIENNA, d.fen).main)
+      // fail the drill end only: the move's own timestamp (call 1) works, the end (call 2) throws
+      const ending = d.yourMoves + 1 === store.getSession()!.plans.vienna.itemKeys.length
+      if (ending) failIn = 2
+      last = d.play(uci)
+      if (ending) await expect(last).rejects.toThrow('clock failed')
+      else await last
+    }
+    expect(d.phase).toBe('done')
+    expect(d.summary).toBeNull()
+    expect(d.finishPending).toBe(true)
+    expect(store.getSession()!.completedOpenings).toEqual([])
+    const attempts = store.getAttempts().length
+    d.retryFinish()
+    expect(d.finishPending).toBe(false)
+    expect(d.summary?.record.openingId).toBe('vienna')
+    expect(store.getSession()!.completedOpenings).toEqual(['vienna'])
+    expect(store.getAttempts()).toHaveLength(attempts)
+  })
+
   it('a verdict arriving after the drill was left is ignored: nothing saved', async () => {
     const { store, judge, begin } = setup()
     const d = begin(VIENNA)

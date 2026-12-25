@@ -25,6 +25,7 @@ import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
 import { loadRepertoireTrees } from '../repertoire/trees'
 import type { LineTree } from '../repertoire/types'
+import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
 import { LABEL_META, moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
@@ -60,6 +61,12 @@ export function DailyPage() {
   const [error, setError] = useState<string | null>(null)
   const [active, setActive] = useState<{ drill: Drill; judge: DrillFeedback; tree: LineTree } | null>(null)
   const [reviewing, setReviewing] = useState(false)
+  /** A failed start or drill move, shown with a Retry button (T-416). */
+  const [guard] = useState(() => new ActionGuard())
+  useSyncExternalStore(
+    (cb) => guard.subscribe(cb),
+    () => guard.getVersion(),
+  )
   /** Openings still to drill in a "practise again" run; the review follows the last one. */
   const queue = useRef<LineTree[]>([])
 
@@ -86,13 +93,28 @@ export function DailyPage() {
     [active],
   )
 
-  const start = (tree: LineTree) => {
+  const begin = (tree: LineTree) => {
     const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
-    const drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock })
+    let drill: Drill
+    try {
+      drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock })
+    } catch (e) {
+      judge.dispose()
+      throw e
+    }
     setActive({ drill, judge, tree })
+  }
+  /** Starts a drill; a failure is shown with Retry instead of escaping the click handler. */
+  const start = (tree: LineTree) => {
+    void guard.run(`${tree.opening.name} could not start`, () => begin(tree))
+  }
+  /** Plays your drill move; a failure is shown with Retry (the controller rolls the move back). */
+  const playMove = (drill: Drill, uci: string) => {
+    void guard.run('Your move could not be checked', drillMoveOp(drill, uci))
   }
 
   const leave = () => {
+    guard.dismiss()
     queue.current = []
     setActive(null) // the effect cleanup disposes the drill and its engine
     setSession(store.getSession())
@@ -123,13 +145,26 @@ export function DailyPage() {
     start(first)
   }
 
+  const failure = guard.failure
   const notices = (
-    <StorageNotices
-      store={store}
-      onReset={() => {
-        if (trees && trees.length > 0) setSession(getOrCreateDailySession(store, trees, clock))
-      }}
-    />
+    <>
+      <StorageNotices
+        store={store}
+        onReset={() => {
+          if (trees && trees.length > 0) setSession(getOrCreateDailySession(store, trees, clock))
+        }}
+      />
+      {failure && (
+        <div className="storage-notice" role="alert" data-testid="daily-action-error">
+          <p>
+            {failure.label}: {failure.message}
+          </p>
+          <button type="button" data-testid="daily-retry" onClick={() => void guard.retry()}>
+            Retry
+          </button>
+        </div>
+      )}
+    </>
   )
   if (error) return <p role="alert" data-testid="daily-error">Daily Lines could not load: {error}</p>
   if (trees && trees.length === 0) {
@@ -145,7 +180,14 @@ export function DailyPage() {
     return (
       <>
         {notices}
-        <DrillView key={`${active.tree.opening.id}-${active.drill.attempt}`} drill={active.drill} tree={active.tree} onLeave={leave} onEnded={drillEnded} />
+        <DrillView
+          key={`${active.tree.opening.id}-${active.drill.attempt}`}
+          drill={active.drill}
+          tree={active.tree}
+          onPlay={(uci) => playMove(active.drill, uci)}
+          onLeave={leave}
+          onEnded={drillEnded}
+        />
       </>
     )
   }
@@ -210,7 +252,19 @@ export function DailyPage() {
   )
 }
 
-function DrillView({ drill, tree, onLeave, onEnded }: { drill: Drill; tree: LineTree; onLeave: () => void; onEnded: (sessionCompleted: boolean) => void }) {
+function DrillView({
+  drill,
+  tree,
+  onPlay,
+  onLeave,
+  onEnded,
+}: {
+  drill: Drill
+  tree: LineTree
+  onPlay: (uci: string) => void
+  onLeave: () => void
+  onEnded: (sessionCompleted: boolean) => void
+}) {
   useSyncExternalStore(
     (cb) => drill.subscribe(cb),
     () => drill.getVersion(),
@@ -237,7 +291,7 @@ function DrillView({ drill, tree, onLeave, onEnded }: { drill: Drill; tree: Line
     const options = game.legalMoves(from).filter((m) => m.to === to)
     setSelected(null)
     if (options.length === 0) return
-    void drill.play(`${from}${to}${options.some((m) => m.promotion) ? 'q' : ''}`)
+    onPlay(`${from}${to}${options.some((m) => m.promotion) ? 'q' : ''}`)
   }
   const activate = (sq: Square) => {
     if (!interactive) return
