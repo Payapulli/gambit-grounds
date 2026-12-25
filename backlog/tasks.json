@@ -1771,8 +1771,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Spaced-repetition and rating logic with date arithmetic; the routing rule puts this on Opus.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-404-strength-model",
       "acceptance": [
         "src/repertoire/strength.ts (pure, no Date.now inside; dates passed in as local YYYY-MM-DD) implements docs/milestones/M4-daily-lines.md section 4 exactly; every constant is a named export and matches D47",
         "judgeMove(item, playedUci, engineClass): correct = accepted move of the item; playable = not accepted but the existing classify gives good/best/book-level 'good'; mistake = inaccuracy/mistake/blunder; scores 1 / 0.5 / 0; unit tests for all three including an accepted-but-not-main move",
@@ -1783,7 +1783,21 @@
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2fb1882a0d68c158385354fe388fbf03ba2e3841",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, all criteria met, hand values recomputed. Non-blocking follow-ups: add test that E uses mean difficulty (difficulties 1000 and 1400 -> E 0.2403, not 0.2955); D47 should say attempted = every attempt incl. repeats; pin TZ in a DST test; engineDisagrees items stay in box 1 so T-405/T-408 must not let them crowd drills; updateRating/itemDifficulty do not validate NaN/out-of-range inputs."
+      },
+      "evidence": [
+        "Criterion 1: src/repertoire/strength.ts pure (no Date.now), all constants named exports pinned by a constants test; D47 addendum in docs/DECISIONS.md.",
+        "Criterion 2: judgeMove tests for correct, playable, mistake, accepted-but-not-main (f4), engineDisagrees.",
+        "Criterion 3: Leitner tests incl. new item to box 1, month/year end, leap day, EU/US DST dates.",
+        "Criterion 4: item strength tests at 0, 1 and many days overdue with floor.",
+        "Criterion 5: opening strength 3-item hand fixture = 33.",
+        "Criterion 6: ratings tests: 1008 and 992.31 hand updates, K switch at 29/30, floor 100.",
+        "Criterion 7: scripts/verify.sh OK (65 files, 1288 tests) at 2fb1882 (TPM run); npx vitest run src/repertoire/strength.test.ts 32 passed. Independent review recorded in review field."
+      ]
     },
     {
       "id": "T-405",
