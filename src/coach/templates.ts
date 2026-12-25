@@ -57,9 +57,29 @@ function list(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 }
 
-const target = (t: Target): string => `the ${t.undefended ? 'undefended ' : ''}${PIECE_NAME[t.piece]} on ${t.square}`
-const pieceOn = (p: PieceOn): string => `the ${PIECE_NAME[p.piece]} on ${p.square}`
+/** "knight on c3" (no article, no owner). */
+const on = (p: PieceOn): string => `${PIECE_NAME[p.piece]} on ${p.square}`
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many)
+
+/** Mate counts as words (coach notes allow no digits outside squares and moves); beyond six: null. */
+const COUNT_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'] as const
+const countWord = (n: number): string | null => (Number.isInteger(n) && n >= 1 && n <= COUNT_WORDS.length ? COUNT_WORDS[n - 1] : null)
+/** "a mate in two", or "a mating line" when the count has no word. */
+const mateIn = (n: number): string => {
+  const w = countWord(n)
+  return w ? `a mate in ${w}` : 'a mating line'
+}
+
+/** An engine evaluation from the mover's view, for the swing sentence. */
+export type SwingEval = { cp: number } | { mate: number }
+
+/** Same format as the eval bar label (src/board/evalBar.ts): +0.3, -1.2, 0.0, M3, -M2. */
+export function swingText(e: SwingEval): string {
+  if ('mate' in e) return e.mate < 0 ? `-M${-e.mate}` : `M${e.mate}`
+  const pawns = Math.round(e.cp / 10) / 10
+  if (pawns === 0) return '0.0'
+  return `${pawns > 0 ? '+' : '-'}${Math.abs(pawns).toFixed(1)}`
+}
 
 /** Template ID -> renderer. Each renderer must return exactly one sentence. */
 const TEMPLATES = {
@@ -71,51 +91,68 @@ const TEMPLATES = {
     `Theory continues ${i.theoryMove} (played in ${i.percent}% of ${i.database} games); you played ${i.played}.`,
   'book.none': () => 'No book data for this line.',
 
-  // ---- what the move does (detectors) --------------------------------------
-  'detect.checkmate': () => 'Gives checkmate.',
-  'detect.check': () => 'Gives check.',
-  'detect.castles': (i: { side: 'kingside' | 'queenside' }) => `Castles ${i.side}.`,
-  'detect.recaptures': (i: PieceOn) => `Recaptures ${pieceOn(i)}.`,
+  // ---- what the move does (detectors), coach tone (T-313) ------------------
+  // Second person: "you" is the side that played the move, "your opponent" the
+  // other side. Every sentence of the detect.* and tactic.* families must pass
+  // the coach-note lint and word rules (src/coach/coachTone.ts; tested over the
+  // golden positions and the T-313 positions). Moves are named only when they
+  // are the played move's engine reply or the engine's better move.
+  'detect.checkmate': () => 'You give checkmate.',
+  'detect.check': () => 'You give check.',
+  'detect.castles': (i: { side: 'kingside' | 'queenside' }) => `You castle ${i.side}.`,
+  'detect.recaptures': (i: PieceOn) => `You recapture your opponent's ${on(i)}.`,
   'detect.captures': (i: PieceOn & { enPassant: boolean }) =>
-    i.enPassant ? 'Captures a pawn en passant.' : `Captures ${pieceOn(i)}.`,
-  'detect.threat': (i: Target & { captureSan: string }) =>
-    i.undefended
-      ? `Threatens ${i.captureSan}, taking ${target(i)}.`
-      : `Threatens ${i.captureSan}, taking ${pieceOn(i)} with a lower-value piece.`,
+    i.enPassant ? 'You capture a pawn en passant.' : `You capture your opponent's ${on(i)}.`,
+  'detect.threat': (i: Target & { captureSan: string }) => `You threaten to take your opponent's ${on(i)}.`,
   'detect.pawn-break': (i: { targets: readonly string[] }) =>
-    `Attacks the ${plural(i.targets.length, 'pawn', 'pawns')} on ${list(i.targets)} with a pawn (a pawn break).`,
-  'detect.develops': (i: PieceOn) => `Develops the ${PIECE_NAME[i.piece]} to ${i.square}.`,
-  'detect.attacks': (i: { targets: readonly Target[] }) => `Attacks ${list(i.targets.map(target))}.`,
-  'detect.defends': (i: { targets: readonly PieceOn[] }) => `Defends ${list(i.targets.map(pieceOn))}.`,
+    `Your pawn break hits your opponent's ${plural(i.targets.length, 'pawn', 'pawns')} on ${list(i.targets)}.`,
+  'detect.develops': (i: PieceOn) => `You develop your ${PIECE_NAME[i.piece]} to ${i.square}.`,
+  'detect.attacks': (i: { targets: readonly Target[] }) => `You attack your opponent's ${list(i.targets.map(on))}.`,
+  'detect.defends': (i: { targets: readonly PieceOn[] }) => `You defend your ${list(i.targets.map(on))}.`,
   'detect.centre': (i: { occupies: string | null; attacks: readonly string[] }) =>
     i.occupies && i.attacks.length > 0
-      ? `Occupies the centre square ${i.occupies} and attacks ${list(i.attacks)}.`
+      ? `You occupy the centre square ${i.occupies} and attack ${list(i.attacks)}.`
       : i.occupies
-        ? `Occupies the centre square ${i.occupies}.`
-        : `Attacks the centre ${plural(i.attacks.length, 'square', 'squares')} ${list(i.attacks)}.`,
+        ? `You occupy the centre square ${i.occupies}.`
+        : `You attack the centre ${plural(i.attacks.length, 'square', 'squares')} ${list(i.attacks)}.`,
   'detect.opens-line': (i: { lines: readonly OpenedLine[] }) =>
-    `Opens ${list(i.lines.map((l) => `the ${l.line} for ${pieceOn(l)}`))}.`,
+    `You open ${list(i.lines.map((l) => `the ${l.line} for your ${on(l)}`))}.`,
   /** No detector fired: an honest statement that makes no positional claim. */
   'reason.none': () => 'No simple board pattern found for this move.',
 
-  // ---- why a move lost value (board facts / engine) ------------------------
-  'tactic.allows-mate': (i: { moves: number; mateMove: string | null }) =>
-    `Allows mate in ${i.moves}${i.mateMove ? ` (${i.mateMove})` : ''}.`,
-  'tactic.misses-mate': (i: { moves: number }) => `Misses mate in ${i.moves}.`,
-  'tactic.hanging': (i: Target & { captureSan: string }) =>
+  // ---- why a move lost value (board-confirmed, src/coach/mistakeReasons.ts) --
+  'tactic.allows-mate': (i: { moves: number; mateMove: string | null; firstMove?: string | null }) =>
+    i.mateMove
+      ? `Your opponent answers with ${i.mateMove}, which is mate.`
+      : i.firstMove
+        ? `Your opponent has ${mateIn(i.moves)} with ${i.firstMove}.`
+        : `Your opponent has ${mateIn(i.moves)}.`,
+  'tactic.misses-mate': (i: { moves: number; firstMove?: string | null }) =>
+    i.firstMove ? `You had ${mateIn(i.moves)} with ${i.firstMove}.` : `You had ${mateIn(i.moves)}.`,
+  'tactic.hanging': (i: Target & { captureSan: string; by?: PieceSymbol | null }) =>
     i.undefended
-      ? `Leaves ${pieceOn(i)} undefended and it can be captured (${i.captureSan}).`
-      : `Leaves ${pieceOn(i)} attacked by a lower-value piece (${i.captureSan}).`,
+      ? `Your ${on(i)} is open to capture, and your opponent takes it with ${i.captureSan}.`
+      : i.by
+        ? `Your ${on(i)} is attacked by a ${PIECE_NAME[i.by]}, and your opponent takes it with ${i.captureSan}.`
+        : `Your ${on(i)} is attacked, and your opponent takes it with ${i.captureSan}.`,
+  'tactic.only-defender': (i: { piece: PieceSymbol; from: string; square: string; target: PieceSymbol | null; captureSan: string }) =>
+    `Your ${PIECE_NAME[i.piece]} on ${i.from} was the one guard of ${i.target ? `your ${PIECE_NAME[i.target]} on ${i.square}` : i.square}, and your opponent plays ${i.captureSan}.`,
+  'tactic.pinned-defender': (i: { piece: PieceSymbol; from: string; square: string; target: PieceSymbol | null; captureSan: string }) =>
+    `Your ${PIECE_NAME[i.piece]} on ${i.from}, the one guard of ${i.target ? `your ${PIECE_NAME[i.target]} on ${i.square}` : i.square}, is pinned to your king, and your opponent plays ${i.captureSan}.`,
+  'tactic.capture-threat': (i: { reply: string; targets: readonly PieceOn[] }) =>
+    `Your opponent answers with ${i.reply}, which threatens your ${list(i.targets.map(on))}.`,
   'tactic.missed-capture': (i: Target & { captureSan: string }) =>
-    i.undefended
-      ? `Misses winning ${pieceOn(i)} (${i.captureSan}).`
-      : `Misses ${i.captureSan}, capturing ${pieceOn(i)} with a lower-value piece.`,
+    `You had ${i.captureSan}, which takes your opponent's ${on(i)}.`,
 
   // ---- engine data ---------------------------------------------------------
   'engine.top': () => "Matches the engine's top move.",
   'engine.prefers': (i: { san: string; line: readonly string[] }) =>
     `Engine prefers ${i.san}${i.line.length > 0 ? ` (engine line: ${i.line.join(' ')})` : ''}.`,
-  'engine.no-tactic': () => 'Reason for the lower evaluation not determined.',
+  /** No board-confirmed reason: the engine's evaluation swing (mover's view) and nothing else. */
+  'engine.no-tactic': (i: { swing?: { before: SwingEval; after: SwingEval } | null }) =>
+    i.swing
+      ? `Engine evaluation for you went from ${swingText(i.swing.before)} to ${swingText(i.swing.after)}; the reason for the drop is not determined.`
+      : 'Reason for the lower evaluation not determined.',
   'engine.details': (i: { line: readonly string[] }) => `Engine line: ${i.line.join(' ')}.`,
   'status.not-evaluated': () => 'Not evaluated: the engine returned no usable score for this move.',
 

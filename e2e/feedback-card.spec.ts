@@ -24,8 +24,11 @@ async function afterE4E5(page: Page) {
   await expect(page.getByTestId('move-2')).toHaveText('e5')
 }
 
-/** feedback-reason holds exactly one sentence: one terminal full stop, none before it. */
-const ONE_SENTENCE = /^[^.!?]+[.!?]$/
+/**
+ * feedback-reason holds exactly one sentence: one terminal full stop, none before it.
+ * A dot between digits is a decimal point (the T-313 eval swing, e.g. "+0.2"), not a full stop.
+ */
+const ONE_SENTENCE = /^(?:[^.!?]|(?<=\d)\.(?=\d))+[.!?]$/
 
 async function expectOneReasonSentence(page: Page) {
   const reason = page.getByTestId('feedback-reason')

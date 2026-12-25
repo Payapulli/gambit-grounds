@@ -45,30 +45,31 @@ describe('cardSlots (T-208): exactly one reason sentence', () => {
     expect(s.idea).toBeNull()
   })
 
-  it('Inaccuracy with tactics: the first tactic is the reason; other tactics and the verdict go to "More"; one alternative', () => {
+  it('Inaccuracy with tactics: the highest-priority tactic is the ONLY reason sentence (T-313); the detector goes to "More"; one alternative', () => {
     const facts: Fact[] = [
       { kind: 'no-book-data' },
       { kind: 'develops', piece: 'q', square: 'h5' },
-      { kind: 'allows-mate', moves: 1, mateMove: 'Qh4#' },
       { kind: 'hanging', piece: 'q', square: 'e5', undefended: true, captureSan: 'Nxe5' },
+      { kind: 'allows-mate', moves: 1, mateMove: 'Qh4#' },
       { kind: 'alternative', san: 'Nf3', line: ['Nf3', 'Nc6', 'Bb5', 'a6'] },
     ]
     const s = expectPartition(composeExplanation(facts).sentences)
     expect(s.reason?.templateId).toBe('tactic.allows-mate')
-    expect(ids(s.more)).toEqual(['detect.develops', 'tactic.hanging'])
+    expect(ids(s.more)).toEqual(['detect.develops'])
     expect(s.alternative?.templateId).toBe('engine.prefers')
   })
 
-  it('Inaccuracy without a tactic: the detector fact is the reason; "reason not determined" goes to "More"', () => {
+  it('Inaccuracy without a tactic: the eval swing is the reason (T-313); the detector fact goes to "More"', () => {
     const facts: Fact[] = [
       { kind: 'no-book-data' },
       { kind: 'develops', piece: 'q', square: 'h5' },
       { kind: 'alternative', san: 'Nf3', line: ['Nf3'] },
-      { kind: 'no-tactic' },
+      { kind: 'no-tactic', swing: { before: { cp: 22 }, after: { cp: -23 } } },
     ]
     const s = expectPartition(composeExplanation(facts).sentences)
-    expect(s.reason?.templateId).toBe('detect.develops')
-    expect(ids(s.more)).toEqual(['engine.no-tactic'])
+    expect(s.reason?.templateId).toBe('engine.no-tactic')
+    expect(s.reason?.text).toBe('Engine evaluation for you went from +0.2 to -0.2; the reason for the drop is not determined.')
+    expect(ids(s.more)).toEqual(['detect.develops'])
   })
 
   it('no detector: the engine verdict beats "no simple pattern"', () => {
