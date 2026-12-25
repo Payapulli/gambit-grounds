@@ -100,3 +100,36 @@ Final result: all 55 notes PASS. 4 failed review in round 1 (7.3%) and were rege
 - Three listed mistakes are engine top-3 moves at the parent search (P1 Bc5, P6 d6, P28 Bb4). Each is listed only because its own searched eval meets the rule (at least 30 cp absolute and 20 cp below the note move).
 - Code changes (scope.ts, notes-scope.ts, validate.ts, tests): the generated-part check is still byte-exact up to the marker line, the hand-written tail survives regeneration, the lineIdea consistency check runs inside notes:validate, and no test was weakened.
 - Some listed mistakes have a low margin, or almost no master games (P15 Nb5: 0 games; P17 f3: 2 games). The text only says "slightly better" or "clearly better", which is accurate. The UI label "Common mistakes" may overstate this; consider it in T-312.
+
+# Coach note audit: KID (T-423)
+
+All 90 notes in `data/coach/notes/kid.json` (Black side) were reviewed by `independent-reviewer` (Opus) against `data/coach/packets/kid.json` and the board, with the same checklist as the Vienna audit (eval bands: equal under 30 cp, slightly 30-79, clearly 80-199; "common" at 10% or more; line legality; no invented claims). The reviews ran in three batches (notes 1-30, 31-60, 61-90) because a single pass over 90 notes exceeded the reviewer's turn budget. Note numbers are the 1-based order in the file. All notes are `draft` (reviewed, not flipped to approved).
+
+## Round 1 (reviewed at 07f7781): CHANGES_REQUESTED
+
+Notes 1-30: 20 PASS, 2 unconfirmed, 8 FAIL; notes 31-60: 26 PASS, 4 FAIL; notes 61-90: no factual failures (61-70 board-checked only; 71-90 fully checked), three wording nits.
+
+| Notes | Problem | Fix applied (2a6c981) |
+|---|---|---|
+| 2 (3.Nc3 d5) | d6 listed as a mistake though only 4 cp worse than Bg7 and it transposes to the repertoire line | d6 removed from commonMistakes |
+| 13 (6.h3 e5) | Nbd7 (+62) called a mistake while worse moves Na6 (+68) and c5 (+75) were shown as fine | commonMistakes emptied |
+| 17 and the other 7.d5 Nh5 note | "opens the long diagonal": Black's own e5 pawn blocks it | claim removed ("Nh5 frees your f-pawn for f5.") |
+| 23-26 (6.Bg5 position) | shared lineIdea said c5 "keeps the long diagonal open" but Nf6 blocks it | sentence removed |
+| 40-43 (Samisch 6.Be3 position) | "Your pawn breaks here are c5, e5 and b5" read as the full list (packet also lists d5) | reworded "c5, e5 and b5 are pawn breaks here." |
+| 74-76 (Qd2 position) | "cxd4 opens the c-file" is loose (half-open until White recaptures) | "After cxd4 and cxd4, the c-file is open." |
+| 12 (Re8) | possible "equal" vs +31 | confirmed: eval after Re8 is 22 cp (equal), no change |
+
+Not applied (optional nits): note 77 has no ifDeviates entry for the engine's best c6; note 37 "your knight" and note 45 "it goes to b6" could be more specific; note 87 watchFor follows the engine's second reply (still the engine's line).
+
+## Round 2 (reviewed at 2a6c981): APPROVE
+
+All fixes above confirmed true on the board and per packet (notes 2, 13, 17, 50, 23-26, 40-43, 74-76). Notes 61-70 re-checked for rank, eval band and explorer share: all PASS. Note 12 PASS (22 cp after the move).
+
+## For the owner (strategic points the engine cannot judge)
+
+1. "Common mistakes" lists moves that are only 5-25 cp worse (for example note 6's 7...Nbd7 is an established line; note 69's Bg4 is played in about 0% of games). Consider a larger minimum gap or a share floor, or rename the heading ("Moves to avoid").
+2. The per-position lineIdea is copied across every move of that position, so one wrong sentence spread to four notes. A board check for "opens a diagonal" claims would catch this class of error.
+3. Notes 54-55 call 7...e6 the engine's best (+48) next to 7...h6 at +29: both match the packet, but the order looks odd to a learner. Note 48 shows "clearly better" (+81) from a depth-16 search, at the band edge.
+4. Note 60 (3...d5 cxd5 Nxd5) is a Grunfeld position inside the KID set; decide whether it belongs.
+5. Reviewers need jq (or an `npm run` review-dump script); several reviewer passes had Bash denied and used raw file reads.
+6. Cited Wikipedia sources were not re-fetched by the reviewers beyond the quotes stored in the packets; `check:citations` covers them offline.

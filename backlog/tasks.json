@@ -2349,8 +2349,22 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Coach-voice chess content from fact packets; every note must survive the validator and a full review.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-423-kid-notes",
+      "pr": 94,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2a6c981fffea2c7a78467e2816c838fb59ee77fc",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "Attempt 2. Round 1 (07f7781, three batches covering all 90 notes): CHANGES_REQUESTED for notes 2, 13, 17 (+ other Nh5 note), 23-26, 40-43, 74-76; fixed in 2a6c981. Round 2 APPROVE: all fixes confirmed, notes 61-70 re-checked for rank/band/share, note 12 is 22 cp (equal). Only docs/COACH_AUDIT.md changed after the reviewed sha. Non-blocking: low-margin 'common mistakes', Grunfeld note 60 in KID set, per-position lineIdea copying; optional nits in 37, 45, 77, 87 not applied. Reviewer Bash was denied in some passes (file reads used)."
+      },
+      "evidence": [
+        "data/coach/notes/kid.json: 90 notes, all with lineIdea/why/watchFor, generator {model, date}, status draft (reviewed).",
+        "npm run notes:validate: passed (vienna + kid) after rehash (npm run notes:rehash -- kid updated 15 of 90 contentHash values).",
+        "scripts/verify.sh: verify OK, 1434 tests passed (at 2a6c981 and after the audit commit).",
+        "Every note reviewed one by one by Opus independent-reviewer; per-fix verdicts and owner advice in docs/COACH_AUDIT.md (KID section). PR #94 comment records the verdict. No note failed review twice, none dropped.",
+        "No drafts were rejected by the validator in the final pass, so no reasons were added to the KID section of docs/COACH_SCOPE.md."
+      ],
       "acceptance": [
         "data/coach/notes/kid.json holds a note for every in-scope (position, move) of the kid scope, each with lineIdea (identical per position), why, watchFor; commonMistakes for the top 20 positions where the packet has a worse alternative; ifDeviates where the packet has alternatives; generator {model, date}; written from the packets following docs/COACH_VOICE.md; sources only from the pinned snapshots under the M2 Source rules",
         "`npm run notes:validate` passes for vienna and kid; drafts rejected and reasons recorded in the KID section of docs/COACH_SCOPE.md",
@@ -2358,7 +2372,7 @@
         "A note that fails review is regenerated and re-validated; a note that fails review twice is dropped (the app falls back to fact templates) and listed in COACH_AUDIT.md; no unreviewed note ships",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-424",
