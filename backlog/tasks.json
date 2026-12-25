@@ -1715,8 +1715,8 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Generator plumbing that follows the existing notes:packets pattern (Playwright page runs the real Stockfish worker); the chess rules live in T-401.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-402-engine-data",
       "acceptance": [
         "`npm run repertoire:build -- --opening <id>` runs the real engine (same Playwright-gated pattern as scripts/notes-packets.ts + e2e/notes-packets.spec.ts, gated by an env var so the normal e2e run skips it) and writes data/repertoire/<id>.engine.json (recorded top-3 lines per needed FEN with the D44 budget) and data/repertoire/<id>.tree.json (the T-401 builder output)",
         "`npm run repertoire:build -- --opening <id> --check` rebuilds and exits non-zero on any difference; the TPM runs it for vienna and kid and both report SAME",
