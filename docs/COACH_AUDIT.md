@@ -133,3 +133,31 @@ All fixes above confirmed true on the board and per packet (notes 2, 13, 17, 50,
 4. Note 60 (3...d5 cxd5 Nxd5) is a Grunfeld position inside the KID set; decide whether it belongs.
 5. Reviewers need jq (or an `npm run` review-dump script); several reviewer passes had Bash denied and used raw file reads.
 6. Cited Wikipedia sources were not re-fetched by the reviewers beyond the quotes stored in the packets; `check:citations` covers them offline.
+
+# Coach note audit: Caro-Kann (T-425)
+
+All 67 notes in `data/coach/notes/caro-kann.json` (Black side, 36 positions) were reviewed one by one by `independent-reviewer` (Opus) against `data/coach/packets/caro-kann.json` and the board, with the same checklist as the Vienna and KID audits (eval bands from the eval after the move: equal under 30 cp, slightly 30-79, clearly 80-199; "common" at 10% or more; "best" only for the engine's rank 1; line legality; files/diagonals checked on the board; complete pawn-break lists; commonMistakes clearly worse by their own search; no invented claims). Reviews ran in three batches (notes 1-23, 24-45, 46-67). Note numbers are the 1-based order in the file; `npm run notes:dump -- caro-kann <from> <to>` uses the same numbering. Reviewers confirmed the cited quotes verbatim in `data/raw/sources/Caro_Kann_Defence.txt` and on the live permalink (oldid=1392580961). All notes are `draft` (reviewed, not flipped to approved).
+
+## Round 1 (reviewed at 3374524): CHANGES_REQUESTED
+
+Notes 1-23: 20 PASS, 3 FAIL. Notes 24-45: 22 PASS (APPROVE). Notes 46-67: 22 PASS (APPROVE).
+
+Per-note verdicts, round 1: PASS for notes 1-11, 13-16, 19-67; FAIL for notes 12, 17, 18.
+
+| Notes | Problem | Fix applied |
+|---|---|---|
+| 12 (P6 Qb6) | ifDeviates cxd4: "After 6...cxd4 7.Nxd4, White's knight takes back on d4. It is the most popular move here." "It" binds to 7.Nxd4 (D46 known limit 1) | "6...cxd4 is the most popular move here. After 6...cxd4 7.Nxd4, White's knight takes back on d4. White is slightly better." |
+| 17, 18 (P8 h5, h6) | ifDeviates Qa5+: "After 4...Qa5+ 5.c3, your queen checks the king on e1" is false after 5.c3 blocks | "4...Qa5+ checks the king on e1, and White blocks with 5.c3. White is slightly better." |
+
+Optional nits also applied: note 27 (P13 g6 mistake) "takes space on the kingside" -> "takes space"; note 41 (P23 gxf6) "opens the diagonal for your bishop on f8" -> "opens g7 and h6 for your bishop on f8" (e7 still blocks the long diagonal); notes 49-50 (P29 Nc6 entry) "White's pawns take space" -> "White's pawn on c5 takes space"; note 67 (P36) lineIdea "White takes back with Nxe4" -> "The engine's reply is Nxe4". Not applied: note 35 (P18) Bf5 mistake line could add that Black wins the piece back with 9...Qa5+ and 10...Qxf5 (the entry is accurate as written; its band word is the eval). Non-blocking: ifDeviates lists are capped at 3, so P4 h6, P5 Be7, P6 Ne7 and P7 Ng6 are not listed (log in COACH_SCOPE.md corrected).
+
+Reviewer rulings on builder flags: the 49 cp (P2 g6) and 46 cp (P8 Qb6) commonMistakes are accepted (both cross from "slightly" into "clearly better" for White and are not engine rank 1). P12 cxd4 (-25 before, -46 after, same depth): the note uses the eval after the move, so the wording is correct. P35 Qb6 (MultiPV top but own search worse than Bg4): its entry makes no "best" claim, correct.
+
+## For the owner (strategic points the engine cannot judge)
+
+1. "Common mistakes" again lists moves masters rarely or never play (P11 h6, P15 Be6, P18 Bf5 with 0 master games; P3 Bg4 13 games; P36 Qb6 38 games). The text is accurate, but the heading suggests these moves are often played. Same point as the Vienna and KID audits: rename ("Moves to avoid") or add a share floor.
+2. "Best" (MultiPV rank before the move) can disagree with each move's own search: P2 c5 vs Bf5, P7 c5 tied with h6, P12 cxd4, P14 h6 over Nd7, P27 e6 over Nf6, P31/P35 a6/Qb6 vs Bg4. These are depth-16 noise within about 0.1 pawn; the D50 margin labels may show small negative margins. A deeper search or a tie rule for "best" would help.
+3. Repertoire choices: at P20 (5.Ng5) the engine prefers 5...h6 and at P21 6...e5, but the repertoire plays the master-popular Ngf6 and e6; the packets have no alternatives there, so the notes cannot mention them. At P36 (3.Nd2) the watchFor shows 4...Nf6 5.Nxf6+ exf6 while the most popular move is 4...Bf5. Whether to keep the 3...c5 branch next to 3...Bf5 in the Advance is also your choice.
+4. Exchange line (P33-P35): the source says it offers White "a slightly better game", while the engine calls 4...Nc6 equal. The notes follow the engine.
+5. Coaching depth: many lineIdeas list what each candidate move does rather than a long-term plan (minority attack in the Exchange, IQP themes in the Panov, why White plays h4/g4 against the f5 bishop in the Advance). The wording rules keep such plans out unless a cited source idea covers them.
+6. Two evals sit at the equal/slightly-better line (P18 Bh7 -29, P25 O-O -28 read "equal").

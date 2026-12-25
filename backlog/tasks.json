@@ -2519,8 +2519,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Coach-voice chess content from fact packets; every note must survive the validator and a full review.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-425-caro-kann-notes",
       "acceptance": [
         "data/coach/notes/caro-kann.json holds a note for every in-scope (position, move), each with lineIdea (identical per position), why, watchFor; commonMistakes for the top 20 positions where the packet has a worse alternative; ifDeviates where the packet has alternatives; generator {model, date}; sources only from the pinned snapshots",
         "`npm run notes:validate` passes for all three sets; drafts rejected and reasons recorded in the Caro-Kann section of docs/COACH_SCOPE.md",
@@ -2528,7 +2528,7 @@
         "A note failing review twice is dropped and listed; no unreviewed note ships",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-426",
