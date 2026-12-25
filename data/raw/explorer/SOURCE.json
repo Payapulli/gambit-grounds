@@ -5,7 +5,27 @@
   "fetched": "2026-12-24",
   "licence": "Aggregate move counts only (no game text). Lichess publishes its open data under CC0 (https://database.lichess.org); the endpoint itself states no separate terms for the masters database, so this is recorded as: public endpoint, no token, statistics only, attribution to Lichess.",
   "trees": {
-    "masters-vienna.json": { "start": "1.e4 e5 2.Nc3", "min_games": 100, "min_share": 0.08, "max_ply": 18, "other_filters": "none (no date or rating filter)" },
-    "masters-kid.json": { "start": "1.d4 Nf6 2.c4 g6", "min_games": 300, "min_share": 0.12, "max_ply": 16, "other_filters": "none (no date or rating filter)" }
+    "masters-vienna.json": {
+      "start": "1.e4 e5 2.Nc3",
+      "min_games": 100,
+      "min_share": 0.08,
+      "max_ply": 18,
+      "other_filters": "none (no date or rating filter)"
+    },
+    "masters-kid.json": {
+      "start": "1.d4 Nf6 2.c4 g6",
+      "min_games": 300,
+      "min_share": 0.12,
+      "max_ply": 16,
+      "other_filters": "none (no date or rating filter)"
+    },
+    "masters-caro-kann.json": {
+      "start": "1.e4 c6",
+      "min_games": 300,
+      "min_share": 0.12,
+      "max_ply": 16,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-25"
+    }
   }
 }

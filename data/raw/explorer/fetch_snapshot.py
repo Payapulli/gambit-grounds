@@ -1,5 +1,5 @@
 """One-off snapshot of the Lichess Opening Explorer (masters database) for the Vienna and King's Indian trees.
-Public endpoint, no token. Throttled to ~1 request/second. Output: masters-vienna.json, masters-kid.json."""
+Public endpoint, no token. Throttled to ~1 request/second. Output: masters-vienna.json, masters-kid.json, masters-caro-kann.json (the Caro-Kann tree, from 1.e4 c6, ply 16, min 300 games, 12% share, was fetched 2026-12-25 with the same code and the parameter list changed to that single entry)."""
 import json, time, urllib.request, sys, datetime
 BASE = "https://explorer.lichess.ovh/masters?play="
 def get(play):
