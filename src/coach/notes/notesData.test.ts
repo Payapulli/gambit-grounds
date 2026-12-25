@@ -60,6 +60,41 @@ describe('notes:validate', () => {
     expect(formatErrors(r.errors)).toEqual([])
   }, TIMEOUT_MS)
 
+  // T-309: the voice guide docs/COACH_VOICE.md. Its 6 good examples are real notes on stored Vienna packets and must pass;
+  // its 3 bad examples must fail for the stated reason (two) or are a pure style failure the lint cannot see (one, asserted to pass).
+  const VOICE = fileURLToPath(new URL('./fixtures/voice/', import.meta.url))
+  const mm = (e: { file: string; note: string | null; section: string; message: string }) => `${e.section}: ${e.message}`
+
+  it('voice guide: the 6 good examples (docs/COACH_VOICE.md) pass', () => {
+    const r = validateNotesDir(join(VOICE, 'good'), join(ROOT, PACKETS_DIR), corpus)
+    console.log(`notes:validate: voice/good: ${r.notes} note(s), ${r.errors.length} error(s)`)
+    expect(r.files).toEqual(['vienna.json'])
+    expect(r.notes).toBe(6)
+    expect(formatErrors(r.errors)).toEqual([])
+    const notes = (JSON.parse(readFileSync(join(VOICE, 'good', 'vienna.json'), 'utf8')) as { notes: Array<{ move: string; positionKey: string }> }).notes
+    expect(new Set(notes.map((n) => `${n.positionKey} | ${n.move}`)).size).toBe(6)
+  }, TIMEOUT_MS)
+
+  it('voice guide: the 3 bad examples fail (two, with the stated reason) or are style-only (one, passes the lint)', () => {
+    const r = validateNotesDir(join(VOICE, 'bad'), join(ROOT, PACKETS_DIR), corpus)
+    expect(r.files).toEqual(['vienna.json'])
+    expect(r.notes).toBe(3)
+    const by = (move: string, startsWith: string) => r.errors.filter((e) => e.note?.endsWith(` | ${move}`) && e.note.includes(startsWith))
+    // Bad 1: "If White plays 3.f4, Black is in trouble." (3.f4 after 2...Nf6): words outside the closed vocabulary, nothing else wrong.
+    const b1 = by('f4', 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w')
+    expect(b1.map((e) => e.section)).toEqual(['lineIdea', 'lineIdea'])
+    expect(b1.map(mm).some((m) => m.includes('unknown word "if"'))).toBe(true)
+    expect(b1.map(mm).some((m) => m.includes('unknown word "trouble"'))).toBe(true)
+    // Bad 2: "After Bc4 White is clearly better." (3.Bc4, engine +2 cp): a band word the engine score does not support.
+    const b2 = by('Bc4', 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w')
+    expect(b2.map((e) => e.section)).toEqual(['why'])
+    expect(b2[0].message).toContain('"clearly better" for White')
+    expect(b2[0].message).toContain('+2 cp')
+    // Bad 3: third person, passive, no idea first: pure style. The lint cannot see it, so it passes (the doc flags it).
+    expect(by('g3', 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w')).toEqual([])
+    expect(r.errors.length).toBe(b1.length + b2.length)
+  }, TIMEOUT_MS)
+
   it('an empty notes set passes; so does a missing notes directory', () => {
     const packets = JSON.parse(readFileSync(join(ROOT, PACKETS_DIR, 'vienna.json'), 'utf8')) as PacketsFile
     expect(validateNotesFile({ schemaVersion: 1, set: 'vienna', notes: [] }, 'vienna.json', packets, corpus)).toEqual([])

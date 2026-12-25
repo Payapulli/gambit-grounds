@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "set": "vienna",
+  "notes": [
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "f4",
+      "lineIdea": "If White plays 3.f4, Black is in trouble.",
+      "why": "f4 attacks the pawn on e5. The engine rates the position after it as equal.",
+      "watchFor": "After 3...d5 4.fxe5, Black plays Nxe4, and the knight hits your knight on c3.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-delayed-f4"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "6a208848ec3324d4f5b417616ba0bcc30ae554096a1ee22bfe02fa1a3edc8ce0",
+      "contentHash": "04fe959f0ef61d9d7146a1bf0cc73223e2fe3edd36cb4ab8ca3fa7a1c1e2aec5",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "Bc4",
+      "lineIdea": "Your bishop on c4 puts pressure on f7. Your knight on c3 supports e4. You aim for quick development.",
+      "why": "Bc4 develops your bishop and eyes f7. After Bc4 White is clearly better.",
+      "watchFor": "After 3...Nc6 4.d3, Black plays Na5, and the knight hits your bishop on c4.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "412fd82c35071f254d0a841273a852f1dc955dbbbc235e009300a4fed90c7179",
+      "contentHash": "78cf82c9616bf14be0d48c49f97888a7f961c2d90cf131fb1c62917d2431acd8",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "g3",
+      "lineIdea": "g3 is played. The bishop on f1 is opened. A fianchetto follows.",
+      "why": "g3 opens the diagonal for the bishop on f1. The engine rates the position after it as equal.",
+      "watchFor": "After 3...Bc5 4.Bg2 Nf6, Black eyes the pawn on f2.",
+      "ifDeviates": [],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "c76a4e14fb82b587f4e1272642dca1490f93ee1396fdfd0ec7f0a9ffb9b9b896",
+      "contentHash": "a252521aa4e24c982024b27725a938799e8b3b9bf0a9089a977697cb519cca40",
+      "status": "draft"
+    }
+  ]
+}

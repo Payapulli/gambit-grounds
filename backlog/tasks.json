@@ -1441,12 +1441,20 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Docs; examples are machine-checked so Sonnet is enough.",
-      "status": "todo",
+      "branch": "task/T-309-coach-voice",
+      "status": "done",
       "acceptance": [
         "docs/COACH_VOICE.md: second person, present tense, concrete squares and pieces, one idea per sentence, the long-term idea of a line stated first (what the line is FOR: pressure on f7, a quick f4 break, a fianchetto and long-diagonal play), no jargon without a gloss, no filler, plus the allowed evaluation/frequency words with their bands",
         "6 good and 3 bad examples on real Vienna positions, written by the TPM/lead; each good example is stored as a fixture note that passes `npm run notes:validate`, and each bad example fails it (or is flagged as a style failure with the reason in the doc)",
         "scripts/verify.sh exits 0"
       ],
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "ad6e6fcb08416b213001fda5f53586f0f1754517",
+        "notes": "Sonnet reviewer, read-only. Bands match words.ts; 6 good fixtures chess-checked by geometry; bad 1 and 2 fail with asserted reasons, bad 3 flagged style-only. Nits: fixture 6 idea id loose, fixture 5 'Black eyes your pawn on f2' ambiguous (T-311)."
+      },
+      "evidence": "PR #72. scripts/verify.sh OK (1110 tests). npm run notes:validate pass (7 tests incl. 2 new voice tests). git diff origin/main on notesData.test.ts has 0 removed lines. docs/COACH_VOICE.md + src/coach/notes/fixtures/voice/{good,bad}/vienna.json.",
+      "pr": 72,
       "attempts": 0
     },
     {

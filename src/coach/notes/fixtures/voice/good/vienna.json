@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "set": "vienna",
+  "notes": [
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "Bc4",
+      "lineIdea": "Your bishop on c4 puts pressure on f7. Your knight on c3 supports e4. You aim for quick development.",
+      "why": "Bc4 develops your bishop and eyes f7, a square the king guards. The engine rates the position after it as equal.",
+      "watchFor": "After 3...Nc6 4.d3, Black plays Na5, and the knight hits your bishop on c4.",
+      "ifDeviates": [
+        {
+          "move": "g3",
+          "text": "After 3.g3 you open the diagonal for your bishop on f1. The engine rates the position as equal."
+        },
+        {
+          "move": "f4",
+          "text": "After 3.f4 your pawn on f4 attacks e5. The engine rates the position as equal."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "412fd82c35071f254d0a841273a852f1dc955dbbbc235e009300a4fed90c7179",
+      "contentHash": "ddc94411abd75a22df20552fa512102ba1a623bb45b7ee9a301cc73e8a9b4d20",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "f4",
+      "lineIdea": "Your pawn on f4 attacks e5. The idea is a quick break with f4 against Black's pawn on e5.",
+      "why": "f4 attacks the pawn on e5. The engine rates the position after it as equal.",
+      "watchFor": "After 3...d5 4.fxe5, Black plays Nxe4, and the knight hits your knight on c3.",
+      "ifDeviates": [
+        {
+          "move": "g3",
+          "text": "After 3.g3 you open the diagonal for your bishop on f1. The engine rates the position as equal."
+        },
+        {
+          "move": "Bc4",
+          "text": "After 3.Bc4 you leave the f4 break for later, and your bishop eyes f7."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-delayed-f4"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "6a208848ec3324d4f5b417616ba0bcc30ae554096a1ee22bfe02fa1a3edc8ce0",
+      "contentHash": "a6eba0efe151ca88dc451e7d9ab9134ee355375b555db4015cc1629946ad3535",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "g3",
+      "lineIdea": "Your bishop heads for g2. A fianchetto places a bishop on the long diagonal from the corner.",
+      "why": "g3 opens the diagonal for your bishop on f1. The engine rates the position after it as equal.",
+      "watchFor": "After 3...d5, Black hits your pawn on e4. After 4.exd5 c6 5.dxc6, Black recaptures with Nxc6.",
+      "ifDeviates": [
+        {
+          "move": "Bc4",
+          "text": "After 3.Bc4 your bishop eyes f7. The engine rates the position as equal."
+        },
+        {
+          "move": "Nf3",
+          "text": "Nf3 is the engine's best move here. After 3.Nf3 the engine rates the position as equal."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "62483777e0c5ae2f70c2b15de3f49eba2b29db4a90e2bcde537de6995d2e11e8",
+      "contentHash": "451d865e7bc20853bebca1cd795add1ff629ebbe70d66a8984d27e283f0ad3f0",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "f4",
+      "lineIdea": "f4 attacks the pawn on e5 and starts a pawn sacrifice for the centre, an idea from the King's Gambit.",
+      "why": "Your pawn on f4 attacks e5. The engine rates the position after it as equal.",
+      "watchFor": "After 3...exf4 4.d4, Black plays Qh4+, and your king goes to e2.",
+      "ifDeviates": [
+        {
+          "move": "Nf3",
+          "text": "Nf3 is the engine's best move here. It develops your knight and attacks e5."
+        },
+        {
+          "move": "Bc4",
+          "text": "After 3.Bc4 your bishop eyes f7. The engine rates the position as equal."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-gambit-nc6-f4"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "a887a74458c76c042257805a023efeb184d58f7b427217d20a28b5d3031361a5",
+      "contentHash": "364a4f898a9ab922ca1f08f414113377c40d78a63011a7b6d0e36cd3de944ba2",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "g3",
+      "lineIdea": "You play g3 and then Bg2, a fianchetto of your king's bishop. Bg2 supports your pawn on e4 along the long diagonal.",
+      "why": "g3 opens the diagonal for your bishop on f1. The engine rates the position after it as equal.",
+      "watchFor": "After 3...Bc5 4.Bg2 Nf6, Black eyes your pawn on f2.",
+      "ifDeviates": [
+        {
+          "move": "Nf3",
+          "text": "Nf3 is the engine's best move here. After 3.Nf3 the engine rates the position as equal."
+        },
+        {
+          "move": "Bc4",
+          "text": "After 3.Bc4 your bishop aims at f7. The engine rates the position as equal."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "c76a4e14fb82b587f4e1272642dca1490f93ee1396fdfd0ec7f0a9ffb9b9b896",
+      "contentHash": "34584cdde397b709666af7517fa60c3d24ed6cd40d5f50e4a0f73cf72a86ad6a",
+      "status": "draft"
+    },
+    {
+      "schemaVersion": 1,
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "move": "Nf3",
+      "lineIdea": "Your knight on f3 attacks e5. You develop quickly and aim for a d4 break in the centre.",
+      "why": "Nf3 develops your knight and attacks the pawn on e5. It is the engine's best move here. The engine rates the position after it as equal.",
+      "watchFor": "After 3...Nf6 4.Bb5, Black plays Bb4, and the bishop hits your knight on c3.",
+      "ifDeviates": [
+        {
+          "move": "g3",
+          "text": "After 3.g3 you prepare a fianchetto with Bg2. The engine rates the position as equal."
+        },
+        {
+          "move": "f4",
+          "text": "After 3.f4 you sacrifice a pawn for the centre. The engine rates the position as equal."
+        }
+      ],
+      "commonMistakes": [],
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "generator": {
+        "model": "claude-sonnet-5-5",
+        "date": "2026-12-25"
+      },
+      "packetHash": "bfeaeecf2a58bd515a4f63244e6d3182c062e3261a7ed33dcc2a39386383eb94",
+      "contentHash": "b085db51700005f4bb239e8683f1b1bb3b068cefb74b1a8b84b86256395eb8ee",
+      "status": "draft"
+    }
+  ]
+}
