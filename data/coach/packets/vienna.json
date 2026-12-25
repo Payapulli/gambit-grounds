@@ -1,0 +1,5128 @@
+{
+  "packets": [
+    {
+      "move": "Bc4",
+      "packet": {
+        "alternatives": [
+          {
+            "depth": 16,
+            "engineRank": 2,
+            "eval": {
+              "cp": -1
+            },
+            "explorer": {
+              "black": 162,
+              "draws": 250,
+              "games": 633,
+              "percent": 30.8,
+              "san": "g3",
+              "uci": "g2g3",
+              "white": 221
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "g3",
+              "Bc5",
+              "Bg2",
+              "Nf6",
+              "Nf3",
+              "d6",
+              "d3",
+              "a5",
+              "Bg5",
+              "h6",
+              "Bxf6",
+              "Qxf6",
+              "Nd5",
+              "Qd8",
+              "c3",
+              "a4"
+            ],
+            "san": "g3",
+            "terminal": null,
+            "uci": "g2g3"
+          },
+          {
+            "depth": 16,
+            "engineRank": 1,
+            "eval": {
+              "cp": 18
+            },
+            "explorer": {
+              "black": 81,
+              "draws": 149,
+              "games": 334,
+              "percent": 16.3,
+              "san": "Nf3",
+              "uci": "g1f3",
+              "white": 104
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 3 3",
+            "line": [
+              "Nf3",
+              "Nf6",
+              "Bb5",
+              "Bb4",
+              "O-O",
+              "O-O",
+              "d4",
+              "Bxc3",
+              "bxc3",
+              "Nxe4",
+              "dxe5"
+            ],
+            "san": "Nf3",
+            "terminal": null,
+            "uci": "g1f3"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -27
+            },
+            "explorer": {
+              "black": 110,
+              "draws": 96,
+              "games": 298,
+              "percent": 14.5,
+              "san": "f4",
+              "uci": "f2f4",
+              "white": 92
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "f4",
+              "exf4",
+              "d4",
+              "Qh4+",
+              "Ke2",
+              "d5",
+              "exd5",
+              "Bg4+",
+              "Nf3",
+              "Bxf3+",
+              "gxf3",
+              "Nce7",
+              "Qe1",
+              "Qf6",
+              "Nb5",
+              "Nxd5",
+              "Kd1+",
+              "Kd8",
+              "c4",
+              "Bb4"
+            ],
+            "san": "f4",
+            "terminal": null,
+            "uci": "f2f4"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -11
+            },
+            "explorer": {
+              "black": 1,
+              "draws": 2,
+              "games": 9,
+              "percent": 0.4,
+              "san": "Bb5",
+              "uci": "f1b5",
+              "white": 6
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+            "line": [
+              "Bb5",
+              "Nd4",
+              "Bd3",
+              "Bc5",
+              "Nge2",
+              "Ne6",
+              "O-O",
+              "Nf6",
+              "Bc4",
+              "O-O",
+              "d3",
+              "d6"
+            ],
+            "san": "Bb5",
+            "terminal": null,
+            "uci": "f1b5"
+          },
+          {
+            "depth": 16,
+            "engineRank": 3,
+            "eval": {
+              "cp": 14
+            },
+            "explorer": {
+              "black": 4,
+              "draws": 4,
+              "games": 9,
+              "percent": 0.4,
+              "san": "Nge2",
+              "uci": "g1e2",
+              "white": 1
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPPNPPP/R1BQKB1R b KQkq - 3 3",
+            "line": [
+              "Nge2",
+              "Nf6",
+              "d4",
+              "exd4",
+              "Nxd4",
+              "Bb4",
+              "Nxc6",
+              "bxc6",
+              "Bd3",
+              "O-O",
+              "O-O",
+              "d5",
+              "exd5",
+              "cxd5",
+              "Bg5",
+              "c6"
+            ],
+            "san": "Nge2",
+            "terminal": null,
+            "uci": "g1e2"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -14
+            },
+            "explorer": {
+              "black": 1,
+              "draws": 5,
+              "games": 8,
+              "percent": 0.4,
+              "san": "d3",
+              "uci": "d2d3",
+              "white": 2
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2NP4/PPP2PPP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "d3",
+              "Bb4",
+              "Ne2",
+              "Nge7",
+              "a3",
+              "Bxc3+",
+              "Nxc3",
+              "d5",
+              "Be2",
+              "d4",
+              "Nb1",
+              "Ng6",
+              "Nd2",
+              "h5",
+              "Nf3",
+              "h4",
+              "b4",
+              "Nf4",
+              "Bxf4",
+              "exf4"
+            ],
+            "san": "d3",
+            "terminal": null,
+            "uci": "d2d3"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -6
+            },
+            "explorer": {
+              "black": 1,
+              "draws": 2,
+              "games": 3,
+              "percent": 0.1,
+              "san": "a3",
+              "uci": "a2a3",
+              "white": 0
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/P1N5/1PPP1PPP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "a3",
+              "Nf6",
+              "Nf3",
+              "d5",
+              "exd5",
+              "Nxd5",
+              "Bb5",
+              "Nxc3",
+              "bxc3",
+              "Bd6",
+              "d4",
+              "exd4",
+              "cxd4",
+              "O-O",
+              "O-O",
+              "Bg4",
+              "c3",
+              "Qf6",
+              "Bd3",
+              "Na5",
+              "Rb1",
+              "Rfe8",
+              "Rb5",
+              "b6"
+            ],
+            "san": "a3",
+            "terminal": null,
+            "uci": "a2a3"
+          }
+        ],
+        "board": {
+          "after": {
+            "captureThreatMoves": [
+              {
+                "san": "b5",
+                "targets": [
+                  {
+                    "higherValue": true,
+                    "piece": "b",
+                    "square": "c4",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "d5",
+                "targets": [
+                  {
+                    "higherValue": true,
+                    "piece": "b",
+                    "square": "c4",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Na5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "b",
+                    "square": "c4",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Qg5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "g2",
+                    "undefended": true
+                  }
+                ]
+              }
+            ],
+            "captures": [],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 1,
+              "white": 2
+            },
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [],
+              "white": []
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2",
+                  "f2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                },
+                {
+                  "from": "f7",
+                  "san": "f5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "f5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                },
+                {
+                  "from": "f2",
+                  "san": "f4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "f4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3",
+                  "c4"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8",
+                  "c6"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "b",
+                "square": "c4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b7",
+                  "d7"
+                ],
+                "piece": "n",
+                "square": "c6"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8",
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8",
+                  "d8",
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c6",
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c6"
+                ],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "f2"
+              },
+              {
+                "attackers": [
+                  "c4"
+                ],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "n",
+                "square": "g8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [
+                  "c4"
+                ],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "black"
+          },
+          "before": {
+            "captureThreatMoves": [],
+            "captures": [],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 1,
+              "white": 1
+            },
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [],
+              "white": []
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2",
+                  "f2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                },
+                {
+                  "from": "f7",
+                  "san": "f5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "f5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                },
+                {
+                  "from": "f2",
+                  "san": "f4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "f4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8",
+                  "c6"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b7",
+                  "d7"
+                ],
+                "piece": "n",
+                "square": "c6"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8",
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8",
+                  "d8",
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c6",
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c6"
+                ],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "b",
+                "square": "f1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "f2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "f1"
+                ],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "n",
+                "square": "g8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "white"
+          }
+        },
+        "engine": {
+          "budget": {
+            "clearHash": true,
+            "depth": 16,
+            "go": "go depth 16 nodes 1500000",
+            "multiPv": 3,
+            "nodes": 1500000
+          },
+          "name": "Stockfish 19 Lite WASM",
+          "package": "stockfish@19.0.2"
+        },
+        "eval": {
+          "after": {
+            "depth": 16,
+            "eval": {
+              "cp": 1
+            },
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+            "lines": [
+              {
+                "pv": [
+                  "Nf6",
+                  "Nf3",
+                  "Nxe4",
+                  "Nxe4",
+                  "d5",
+                  "Bd3",
+                  "dxe4",
+                  "Bxe4",
+                  "Bd6",
+                  "d4",
+                  "exd4",
+                  "Bxc6+",
+                  "bxc6",
+                  "Qxd4",
+                  "O-O",
+                  "Be3",
+                  "a5",
+                  "O-O-O",
+                  "c5"
+                ],
+                "san": "Nf6",
+                "score": {
+                  "cp": 1
+                },
+                "scoreStm": {
+                  "cp": -1
+                },
+                "uci": "g8f6"
+              },
+              {
+                "pv": [
+                  "Bc5",
+                  "Qh5",
+                  "Qf6",
+                  "Nf3",
+                  "g6",
+                  "Qg5",
+                  "Nd4",
+                  "Qxf6",
+                  "Nxf6",
+                  "Nxd4",
+                  "exd4",
+                  "Nb5",
+                  "Bb6",
+                  "e5"
+                ],
+                "san": "Bc5",
+                "score": {
+                  "cp": 19
+                },
+                "scoreStm": {
+                  "cp": -19
+                },
+                "uci": "f8c5"
+              },
+              {
+                "pv": [
+                  "Be7",
+                  "Nf3",
+                  "Nf6",
+                  "d4",
+                  "Nxe4",
+                  "Nxe4",
+                  "d5",
+                  "Bb5",
+                  "dxe4",
+                  "Nxe5",
+                  "Qd6",
+                  "Qe2",
+                  "O-O",
+                  "Bxc6",
+                  "bxc6",
+                  "Qxe4",
+                  "Ba6",
+                  "Bd2",
+                  "c5",
+                  "O-O-O",
+                  "Qxd4",
+                  "Qxd4",
+                  "cxd4",
+                  "Bf4"
+                ],
+                "san": "Be7",
+                "score": {
+                  "cp": 20
+                },
+                "scoreStm": {
+                  "cp": -20
+                },
+                "uci": "f8e7"
+              }
+            ],
+            "terminal": null
+          },
+          "before": {
+            "depth": 16,
+            "eval": {
+              "cp": 10
+            },
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "lines": [
+              {
+                "pv": [
+                  "Nf3",
+                  "Nf6",
+                  "Bb5",
+                  "Nd4",
+                  "Nxd4",
+                  "exd4",
+                  "e5",
+                  "dxc3",
+                  "exf6",
+                  "Qxf6",
+                  "Qe2+",
+                  "Qe7",
+                  "dxc3",
+                  "c6",
+                  "Bd3",
+                  "Qxe2+",
+                  "Bxe2"
+                ],
+                "san": "Nf3",
+                "score": {
+                  "cp": 10
+                },
+                "scoreStm": {
+                  "cp": 10
+                },
+                "uci": "g1f3"
+              },
+              {
+                "pv": [
+                  "g3",
+                  "Nf6",
+                  "Bg2",
+                  "Bc5",
+                  "d3",
+                  "a5",
+                  "Nge2",
+                  "d6",
+                  "O-O",
+                  "a4",
+                  "a3",
+                  "O-O",
+                  "h3",
+                  "Nd4",
+                  "Bg5"
+                ],
+                "san": "g3",
+                "score": {
+                  "cp": 2
+                },
+                "scoreStm": {
+                  "cp": 2
+                },
+                "uci": "g2g3"
+              },
+              {
+                "pv": [
+                  "Nge2",
+                  "Nf6",
+                  "d4",
+                  "exd4",
+                  "Nxd4",
+                  "Bb4",
+                  "Nxc6",
+                  "bxc6",
+                  "Bd3",
+                  "O-O",
+                  "O-O",
+                  "d5",
+                  "exd5",
+                  "cxd5",
+                  "a3",
+                  "Bd6",
+                  "Nb5",
+                  "Bg4",
+                  "Qd2",
+                  "Bc5"
+                ],
+                "san": "Nge2",
+                "score": {
+                  "cp": -1
+                },
+                "scoreStm": {
+                  "cp": -1
+                },
+                "uci": "g1e2"
+              }
+            ],
+            "terminal": null
+          }
+        },
+        "explorer": {
+          "database": "Lichess masters",
+          "inTree": true,
+          "moves": [
+            {
+              "black": 208,
+              "draws": 310,
+              "games": 760,
+              "percent": 37,
+              "san": "Bc4",
+              "uci": "f1c4",
+              "white": 242
+            },
+            {
+              "black": 162,
+              "draws": 250,
+              "games": 633,
+              "percent": 30.8,
+              "san": "g3",
+              "uci": "g2g3",
+              "white": 221
+            },
+            {
+              "black": 81,
+              "draws": 149,
+              "games": 334,
+              "percent": 16.3,
+              "san": "Nf3",
+              "uci": "g1f3",
+              "white": 104
+            },
+            {
+              "black": 110,
+              "draws": 96,
+              "games": 298,
+              "percent": 14.5,
+              "san": "f4",
+              "uci": "f2f4",
+              "white": 92
+            },
+            {
+              "black": 1,
+              "draws": 2,
+              "games": 9,
+              "percent": 0.4,
+              "san": "Bb5",
+              "uci": "f1b5",
+              "white": 6
+            },
+            {
+              "black": 4,
+              "draws": 4,
+              "games": 9,
+              "percent": 0.4,
+              "san": "Nge2",
+              "uci": "g1e2",
+              "white": 1
+            },
+            {
+              "black": 1,
+              "draws": 5,
+              "games": 8,
+              "percent": 0.4,
+              "san": "d3",
+              "uci": "d2d3",
+              "white": 2
+            },
+            {
+              "black": 1,
+              "draws": 2,
+              "games": 3,
+              "percent": 0.1,
+              "san": "a3",
+              "uci": "a2a3",
+              "white": 0
+            }
+          ],
+          "played": {
+            "black": 208,
+            "draws": 310,
+            "games": 760,
+            "percent": 37,
+            "san": "Bc4",
+            "uci": "f1c4",
+            "white": 242
+          },
+          "total": 2054
+        },
+        "ideas": {
+          "after": [],
+          "before": [
+            {
+              "id": "vienna-delayed-f4",
+              "offPlanMove": false,
+              "onPlanMove": false,
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            },
+            {
+              "id": "vienna-gambit-nc6-f4",
+              "offPlanMove": false,
+              "onPlanMove": false,
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": "Vienna Gambit (2...Nc6 3.f4)"
+            },
+            {
+              "id": "vienna-quiet-bc4-g3",
+              "offPlanMove": false,
+              "onPlanMove": true,
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            }
+          ],
+          "lineNoteAfter": null,
+          "lineNoteBefore": null
+        },
+        "internal": {
+          "sources": [
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-delayed-f4",
+              "quote": "The original idea behind the Vienna Game was to play a delayed King's Gambit with f4",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-gambit-nc6-f4",
+              "quote": "With 2...Nc6 3.f4, White sacrifices a pawn to gain control of the center, with a similar idea to the King's Gambit.",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-quiet-bc4-g3",
+              "quote": "in modern play White often adopts a more quiet approach, such as by playing 3.Bc4 or 3.g3.",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            }
+          ]
+        },
+        "move": {
+          "engineRank": null,
+          "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+          "fenBefore": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+          "line": [
+            "e4",
+            "e5",
+            "Nc3",
+            "Nc6"
+          ],
+          "san": "Bc4",
+          "side": "white",
+          "uci": "f1c4"
+        },
+        "moveCaptureThreats": [],
+        "moveFacts": [
+          {
+            "kind": "develops",
+            "piece": "b",
+            "square": "c4"
+          },
+          {
+            "kind": "attacks",
+            "targets": [
+              {
+                "piece": "p",
+                "square": "f7",
+                "undefended": false
+              }
+            ]
+          },
+          {
+            "attacks": [
+              "d5"
+            ],
+            "kind": "centre",
+            "occupies": null
+          }
+        ],
+        "opening": {
+          "after": null,
+          "before": {
+            "eco": "C25",
+            "name": "Vienna Game: Max Lange Defense"
+          }
+        },
+        "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+        "schemaVersion": 1,
+        "sharp": {
+          "after": {
+            "forcingMoves": [],
+            "gapCp": 18,
+            "sharp": false
+          },
+          "before": {
+            "forcingMoves": [],
+            "gapCp": 8,
+            "sharp": false
+          }
+        }
+      },
+      "packetHash": "50706e93b7e2b8ccc975369c7806c7d786df64d0751b48c504ed3d2ab65a16c4",
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -"
+    },
+    {
+      "move": "Nf6",
+      "packet": {
+        "alternatives": [
+          {
+            "depth": 16,
+            "engineRank": 2,
+            "eval": {
+              "cp": 10
+            },
+            "explorer": {
+              "black": 521,
+              "draws": 746,
+              "games": 1880,
+              "percent": 22,
+              "san": "Nc6",
+              "uci": "b8c6",
+              "white": 613
+            },
+            "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "line": [
+              "Nc6",
+              "Nf3",
+              "Nf6",
+              "Bb5",
+              "Nd4",
+              "Nxd4",
+              "exd4",
+              "e5",
+              "dxc3",
+              "exf6",
+              "Qxf6",
+              "Qe2+",
+              "Qe7",
+              "dxc3",
+              "c6",
+              "Bd3",
+              "Qxe2+",
+              "Bxe2"
+            ],
+            "san": "Nc6",
+            "terminal": null,
+            "uci": "b8c6"
+          },
+          {
+            "depth": 16,
+            "engineRank": 3,
+            "eval": {
+              "cp": 34
+            },
+            "explorer": {
+              "black": 92,
+              "draws": 126,
+              "games": 317,
+              "percent": 3.7,
+              "san": "Bc5",
+              "uci": "f8c5",
+              "white": 99
+            },
+            "fenAfter": "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "line": [
+              "Bc5",
+              "Nf3",
+              "d6",
+              "Na4",
+              "Nc6",
+              "Bb5",
+              "Bd7",
+              "Nxc5",
+              "dxc5",
+              "d3",
+              "Nge7",
+              "c3",
+              "O-O",
+              "Qe2",
+              "a6",
+              "Ba4",
+              "b6",
+              "Be3"
+            ],
+            "san": "Bc5",
+            "terminal": null,
+            "uci": "f8c5"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 58
+            },
+            "explorer": {
+              "black": 45,
+              "draws": 41,
+              "games": 127,
+              "percent": 1.5,
+              "san": "d6",
+              "uci": "d7d6",
+              "white": 41
+            },
+            "fenAfter": "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "d6",
+              "d4",
+              "Nf6",
+              "f4",
+              "exd4",
+              "Qxd4",
+              "Nc6",
+              "Qf2",
+              "Be7"
+            ],
+            "san": "d6",
+            "terminal": null,
+            "uci": "d7d6"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 42
+            },
+            "explorer": {
+              "black": 12,
+              "draws": 7,
+              "games": 36,
+              "percent": 0.4,
+              "san": "Bb4",
+              "uci": "f8b4",
+              "white": 17
+            },
+            "fenAfter": "rnbqk1nr/pppp1ppp/8/4p3/1b2P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "line": [
+              "Bb4",
+              "d4",
+              "d6",
+              "Ne2",
+              "Nc6",
+              "dxe5",
+              "dxe5",
+              "Qxd8+",
+              "Kxd8",
+              "Be3",
+              "Bd7",
+              "O-O-O",
+              "Nf6",
+              "f3"
+            ],
+            "san": "Bb4",
+            "terminal": null,
+            "uci": "f8b4"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 83
+            },
+            "explorer": {
+              "black": 1,
+              "draws": 1,
+              "games": 8,
+              "percent": 0.1,
+              "san": "c6",
+              "uci": "c7c6",
+              "white": 6
+            },
+            "fenAfter": "rnbqkbnr/pp1p1ppp/2p5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "c6",
+              "d4",
+              "d6",
+              "f4",
+              "exd4",
+              "Qxd4",
+              "Qb6",
+              "Nf3",
+              "Nf6",
+              "Be3",
+              "Qxb2",
+              "Rb1",
+              "Qa3",
+              "Bc4",
+              "Be7",
+              "Rb3"
+            ],
+            "san": "c6",
+            "terminal": null,
+            "uci": "c7c6"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 129
+            },
+            "explorer": {
+              "black": 2,
+              "draws": 3,
+              "games": 7,
+              "percent": 0.1,
+              "san": "g6",
+              "uci": "g7g6",
+              "white": 2
+            },
+            "fenAfter": "rnbqkbnr/pppp1p1p/6p1/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "g6",
+              "d4",
+              "Nc6",
+              "dxe5",
+              "Nxe5",
+              "f4",
+              "Nc6",
+              "Be3",
+              "d6",
+              "Qd2",
+              "Nf6",
+              "O-O-O",
+              "Ng4",
+              "Bd4",
+              "Nxd4",
+              "Qxd4",
+              "Qf6",
+              "Nd5"
+            ],
+            "san": "g6",
+            "terminal": null,
+            "uci": "g7g6"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 56
+            },
+            "explorer": {
+              "black": 2,
+              "draws": 0,
+              "games": 6,
+              "percent": 0.1,
+              "san": "Be7",
+              "uci": "f8e7",
+              "white": 4
+            },
+            "fenAfter": "rnbqk1nr/ppppbppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "line": [
+              "Be7",
+              "d4",
+              "d6",
+              "Nf3",
+              "Nd7",
+              "Bc4",
+              "Ngf6",
+              "O-O",
+              "O-O",
+              "a4",
+              "c6",
+              "Ba2",
+              "exd4",
+              "Nxd4",
+              "Re8"
+            ],
+            "san": "Be7",
+            "terminal": null,
+            "uci": "f8e7"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 93
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 2,
+              "games": 3,
+              "percent": 0,
+              "san": "Ne7",
+              "uci": "g8e7",
+              "white": 1
+            },
+            "fenAfter": "rnbqkb1r/ppppnppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "line": [
+              "Ne7",
+              "Nf3",
+              "Nec6",
+              "Nd5",
+              "d6",
+              "c3",
+              "Be7",
+              "d4",
+              "O-O",
+              "Bd3",
+              "Bg4",
+              "Be3",
+              "Nd7",
+              "O-O",
+              "Nb6",
+              "h3",
+              "Bh5",
+              "Nxe7+",
+              "Qxe7"
+            ],
+            "san": "Ne7",
+            "terminal": null,
+            "uci": "g8e7"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 72
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "a6",
+              "uci": "a7a6",
+              "white": 1
+            },
+            "fenAfter": "rnbqkbnr/1ppp1ppp/p7/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "a6",
+              "Nf3",
+              "Nc6",
+              "d4",
+              "exd4",
+              "Nxd4",
+              "Bb4",
+              "Qd3",
+              "Nf6",
+              "a3",
+              "Bxc3+",
+              "Qxc3",
+              "Qe7",
+              "Bd3"
+            ],
+            "san": "a6",
+            "terminal": null,
+            "uci": "a7a6"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 85
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "c5",
+              "uci": "c7c5",
+              "white": 1
+            },
+            "fenAfter": "rnbqkbnr/pp1p1ppp/8/2p1p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "c5",
+              "Bc4",
+              "Nc6",
+              "d3",
+              "d6",
+              "f4",
+              "exf4",
+              "Bxf4",
+              "Nge7",
+              "Qh5",
+              "g6",
+              "Qh4",
+              "Bg7",
+              "Nf3",
+              "h6"
+            ],
+            "san": "c5",
+            "terminal": null,
+            "uci": "c7c5"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": 126
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "d5",
+              "uci": "d7d5",
+              "white": 1
+            },
+            "fenAfter": "rnbqkbnr/ppp2ppp/8/3pp3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "line": [
+              "d5",
+              "Nxd5",
+              "Nf6",
+              "Nxf6+",
+              "Qxf6",
+              "c3",
+              "Qg6",
+              "d3",
+              "c5",
+              "h4"
+            ],
+            "san": "d5",
+            "terminal": null,
+            "uci": "d7d5"
+          }
+        ],
+        "board": {
+          "after": {
+            "captureThreatMoves": [
+              {
+                "san": "d4",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "f4",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Nf3",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Qh5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              }
+            ],
+            "captures": [],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 1,
+              "white": 1
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [],
+              "white": []
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2",
+                  "f2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                },
+                {
+                  "from": "f2",
+                  "san": "f4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "f4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "n",
+                "square": "b8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b8",
+                  "c8",
+                  "d8",
+                  "e8",
+                  "f6"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [
+                  "f6"
+                ],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "f6"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "b",
+                "square": "f1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "f2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "g7"
+                ],
+                "piece": "n",
+                "square": "f6"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8",
+                  "h8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "f1"
+                ],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f6",
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "white"
+          },
+          "before": {
+            "captureThreatMoves": [],
+            "captures": [],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 0,
+              "white": 1
+            },
+            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [],
+              "white": []
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2",
+                  "f2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                },
+                {
+                  "from": "f7",
+                  "san": "f5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "f5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                },
+                {
+                  "from": "f2",
+                  "san": "f4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "f4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "n",
+                "square": "b8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b8",
+                  "c8",
+                  "d8",
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "b",
+                "square": "f1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "f2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "f1"
+                ],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "n",
+                "square": "g8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "black"
+          }
+        },
+        "engine": {
+          "budget": {
+            "clearHash": true,
+            "depth": 16,
+            "go": "go depth 16 nodes 1500000",
+            "multiPv": 3,
+            "nodes": 1500000
+          },
+          "name": "Stockfish 19 Lite WASM",
+          "package": "stockfish@19.0.2"
+        },
+        "eval": {
+          "after": {
+            "depth": 16,
+            "eval": {
+              "cp": 10
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "lines": [
+              {
+                "pv": [
+                  "Nf3",
+                  "Nc6",
+                  "d4",
+                  "exd4",
+                  "Nxd4",
+                  "Bb4",
+                  "Nxc6",
+                  "bxc6",
+                  "Bd3",
+                  "d5",
+                  "exd5",
+                  "cxd5",
+                  "Qe2+",
+                  "Qe7",
+                  "Qxe7+",
+                  "Kxe7",
+                  "Be3",
+                  "c5"
+                ],
+                "san": "Nf3",
+                "score": {
+                  "cp": 10
+                },
+                "scoreStm": {
+                  "cp": 10
+                },
+                "uci": "g1f3"
+              },
+              {
+                "pv": [
+                  "Bc4",
+                  "Nc6",
+                  "d3",
+                  "Na5",
+                  "Nge2",
+                  "Be7",
+                  "a4",
+                  "Nxc4",
+                  "dxc4",
+                  "c6",
+                  "Ng3",
+                  "d6",
+                  "O-O",
+                  "Be6",
+                  "Qd3",
+                  "O-O",
+                  "h3",
+                  "d5",
+                  "cxd5"
+                ],
+                "san": "Bc4",
+                "score": {
+                  "cp": -2
+                },
+                "scoreStm": {
+                  "cp": -2
+                },
+                "uci": "f1c4"
+              },
+              {
+                "pv": [
+                  "d4",
+                  "exd4",
+                  "Qxd4",
+                  "Nc6",
+                  "Qa4",
+                  "Bc5",
+                  "h3",
+                  "d5",
+                  "Bg5",
+                  "d4",
+                  "O-O-O",
+                  "O-O"
+                ],
+                "san": "d4",
+                "score": {
+                  "cp": -19
+                },
+                "scoreStm": {
+                  "cp": -19
+                },
+                "uci": "d2d4"
+              }
+            ],
+            "terminal": null
+          },
+          "before": {
+            "depth": 16,
+            "eval": {
+              "cp": 24
+            },
+            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "lines": [
+              {
+                "pv": [
+                  "Nf6",
+                  "Nf3",
+                  "Nc6",
+                  "d4",
+                  "exd4",
+                  "Nxd4",
+                  "Bb4",
+                  "Nxc6",
+                  "bxc6",
+                  "Bd3",
+                  "O-O",
+                  "O-O",
+                  "Re8",
+                  "Bg5",
+                  "h6",
+                  "Bh4",
+                  "d5",
+                  "exd5",
+                  "g5",
+                  "Bg3",
+                  "cxd5",
+                  "Nb5",
+                  "Ba5",
+                  "h3",
+                  "Ne4",
+                  "Bxe4",
+                  "dxe4"
+                ],
+                "san": "Nf6",
+                "score": {
+                  "cp": 24
+                },
+                "scoreStm": {
+                  "cp": -24
+                },
+                "uci": "g8f6"
+              },
+              {
+                "pv": [
+                  "Nc6",
+                  "Nf3",
+                  "Nf6",
+                  "d4",
+                  "exd4",
+                  "Nxd4",
+                  "Bb4",
+                  "Nxc6",
+                  "bxc6",
+                  "Bd3",
+                  "O-O",
+                  "O-O",
+                  "Re8",
+                  "Bg5",
+                  "h6",
+                  "Bh4",
+                  "d5",
+                  "exd5",
+                  "g5",
+                  "Bg3"
+                ],
+                "san": "Nc6",
+                "score": {
+                  "cp": 24
+                },
+                "scoreStm": {
+                  "cp": -24
+                },
+                "uci": "b8c6"
+              },
+              {
+                "pv": [
+                  "Bc5",
+                  "Nf3",
+                  "d6",
+                  "Na4",
+                  "Nf6",
+                  "Nxc5",
+                  "dxc5",
+                  "Nxe5",
+                  "Qd4",
+                  "Bb5+",
+                  "Nbd7",
+                  "Nc4",
+                  "Qxe4+",
+                  "Ne3",
+                  "O-O",
+                  "Be2",
+                  "Qh4",
+                  "O-O",
+                  "Ne5",
+                  "d3",
+                  "Re8",
+                  "f4"
+                ],
+                "san": "Bc5",
+                "score": {
+                  "cp": 27
+                },
+                "scoreStm": {
+                  "cp": -27
+                },
+                "uci": "f8c5"
+              }
+            ],
+            "terminal": null
+          }
+        },
+        "explorer": {
+          "database": "Lichess masters",
+          "inTree": true,
+          "moves": [
+            {
+              "black": 1547,
+              "draws": 2812,
+              "games": 6151,
+              "percent": 72,
+              "san": "Nf6",
+              "uci": "g8f6",
+              "white": 1792
+            },
+            {
+              "black": 521,
+              "draws": 746,
+              "games": 1880,
+              "percent": 22,
+              "san": "Nc6",
+              "uci": "b8c6",
+              "white": 613
+            },
+            {
+              "black": 92,
+              "draws": 126,
+              "games": 317,
+              "percent": 3.7,
+              "san": "Bc5",
+              "uci": "f8c5",
+              "white": 99
+            },
+            {
+              "black": 45,
+              "draws": 41,
+              "games": 127,
+              "percent": 1.5,
+              "san": "d6",
+              "uci": "d7d6",
+              "white": 41
+            },
+            {
+              "black": 12,
+              "draws": 7,
+              "games": 36,
+              "percent": 0.4,
+              "san": "Bb4",
+              "uci": "f8b4",
+              "white": 17
+            },
+            {
+              "black": 1,
+              "draws": 1,
+              "games": 8,
+              "percent": 0.1,
+              "san": "c6",
+              "uci": "c7c6",
+              "white": 6
+            },
+            {
+              "black": 2,
+              "draws": 3,
+              "games": 7,
+              "percent": 0.1,
+              "san": "g6",
+              "uci": "g7g6",
+              "white": 2
+            },
+            {
+              "black": 2,
+              "draws": 0,
+              "games": 6,
+              "percent": 0.1,
+              "san": "Be7",
+              "uci": "f8e7",
+              "white": 4
+            },
+            {
+              "black": 0,
+              "draws": 2,
+              "games": 3,
+              "percent": 0,
+              "san": "Ne7",
+              "uci": "g8e7",
+              "white": 1
+            },
+            {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "a6",
+              "uci": "a7a6",
+              "white": 1
+            },
+            {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "c5",
+              "uci": "c7c5",
+              "white": 1
+            },
+            {
+              "black": 0,
+              "draws": 0,
+              "games": 1,
+              "percent": 0,
+              "san": "d5",
+              "uci": "d7d5",
+              "white": 1
+            }
+          ],
+          "played": {
+            "black": 1547,
+            "draws": 2812,
+            "games": 6151,
+            "percent": 72,
+            "san": "Nf6",
+            "uci": "g8f6",
+            "white": 1792
+          },
+          "total": 8538
+        },
+        "ideas": {
+          "after": [
+            {
+              "id": "vienna-delayed-f4",
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            },
+            {
+              "id": "vienna-quiet-bc4-g3",
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            }
+          ],
+          "before": [],
+          "lineNoteAfter": null,
+          "lineNoteBefore": null
+        },
+        "internal": {
+          "sources": [
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-delayed-f4",
+              "quote": "The original idea behind the Vienna Game was to play a delayed King's Gambit with f4",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-quiet-bc4-g3",
+              "quote": "in modern play White often adopts a more quiet approach, such as by playing 3.Bc4 or 3.g3.",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            }
+          ]
+        },
+        "move": {
+          "engineRank": 1,
+          "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+          "fenBefore": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+          "line": [
+            "e4",
+            "e5",
+            "Nc3"
+          ],
+          "san": "Nf6",
+          "side": "black",
+          "uci": "g8f6"
+        },
+        "moveCaptureThreats": [],
+        "moveFacts": [
+          {
+            "kind": "develops",
+            "piece": "n",
+            "square": "f6"
+          },
+          {
+            "kind": "attacks",
+            "targets": [
+              {
+                "piece": "p",
+                "square": "e4",
+                "undefended": false
+              }
+            ]
+          },
+          {
+            "attacks": [
+              "e4",
+              "d5"
+            ],
+            "kind": "centre",
+            "occupies": null
+          },
+          {
+            "kind": "opens-line",
+            "lines": [
+              {
+                "line": "rank",
+                "piece": "r",
+                "square": "h8"
+              }
+            ]
+          }
+        ],
+        "opening": {
+          "after": {
+            "eco": "C26",
+            "name": "Vienna Game: Falkbeer Variation"
+          },
+          "before": {
+            "eco": "C25",
+            "name": "Vienna Game"
+          }
+        },
+        "positionKey": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -",
+        "schemaVersion": 1,
+        "sharp": {
+          "after": {
+            "forcingMoves": [],
+            "gapCp": 12,
+            "sharp": false
+          },
+          "before": {
+            "forcingMoves": [],
+            "gapCp": 0,
+            "sharp": false
+          }
+        }
+      },
+      "packetHash": "87acbb19d5032beecc27764d38c471de9805e139651178c4d9dbc107204d9c1a",
+      "positionKey": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -"
+    },
+    {
+      "move": "f4",
+      "packet": {
+        "alternatives": [
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -7
+            },
+            "explorer": {
+              "black": 530,
+              "draws": 1101,
+              "games": 2364,
+              "percent": 34.6,
+              "san": "g3",
+              "uci": "g2g3",
+              "white": 733
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "g3",
+              "d5",
+              "exd5",
+              "c6",
+              "dxc6",
+              "Nxc6",
+              "d3",
+              "Bb4",
+              "Bg2",
+              "Bg4",
+              "f3",
+              "Be6",
+              "a3",
+              "Ba5"
+            ],
+            "san": "g3",
+            "terminal": null,
+            "uci": "g2g3"
+          },
+          {
+            "depth": 16,
+            "engineRank": 2,
+            "eval": {
+              "cp": 2
+            },
+            "explorer": {
+              "black": 481,
+              "draws": 735,
+              "games": 1661,
+              "percent": 24.3,
+              "san": "Bc4",
+              "uci": "f1c4",
+              "white": 445
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+            "line": [
+              "Bc4",
+              "Nc6",
+              "d3",
+              "Na5",
+              "Nge2",
+              "c6",
+              "O-O",
+              "Bc5",
+              "Bb3",
+              "d6",
+              "h3",
+              "Nxb3",
+              "axb3"
+            ],
+            "san": "Bc4",
+            "terminal": null,
+            "uci": "f1c4"
+          },
+          {
+            "depth": 16,
+            "engineRank": 1,
+            "eval": {
+              "cp": 6
+            },
+            "explorer": {
+              "black": 261,
+              "draws": 615,
+              "games": 1173,
+              "percent": 17.2,
+              "san": "Nf3",
+              "uci": "g1f3",
+              "white": 297
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 3 3",
+            "line": [
+              "Nf3",
+              "Nc6",
+              "d4",
+              "exd4",
+              "Nxd4",
+              "Bb4",
+              "Nxc6",
+              "bxc6",
+              "Bd3",
+              "d5",
+              "exd5",
+              "O-O",
+              "O-O",
+              "cxd5",
+              "Bg5",
+              "c6",
+              "Qf3",
+              "Re8",
+              "Rfe1",
+              "Be6",
+              "h3"
+            ],
+            "san": "Nf3",
+            "terminal": null,
+            "uci": "g1f3"
+          },
+          {
+            "depth": 16,
+            "engineRank": 3,
+            "eval": {
+              "cp": -11
+            },
+            "explorer": {
+              "black": 80,
+              "draws": 99,
+              "games": 295,
+              "percent": 4.3,
+              "san": "d4",
+              "uci": "d2d4",
+              "white": 116
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "d4",
+              "exd4",
+              "Qxd4",
+              "Nc6",
+              "Qd3",
+              "d5",
+              "Bg5",
+              "d4",
+              "Nd5",
+              "Nb4",
+              "Nxb4",
+              "Bxb4+",
+              "c3",
+              "dxc3",
+              "Qb5+",
+              "Nd7",
+              "Qxb4",
+              "Qxg5",
+              "Qxc3",
+              "O-O",
+              "Nf3",
+              "Qe7"
+            ],
+            "san": "d4",
+            "terminal": null,
+            "uci": "d2d4"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -18
+            },
+            "explorer": {
+              "black": 10,
+              "draws": 19,
+              "games": 47,
+              "percent": 0.7,
+              "san": "a3",
+              "uci": "a2a3",
+              "white": 18
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/P1N5/1PPP1PPP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "a3",
+              "Nc6",
+              "Nf3",
+              "d5",
+              "exd5",
+              "Nxd5",
+              "Bb5",
+              "Nxc3",
+              "bxc3",
+              "Bd6",
+              "O-O",
+              "O-O",
+              "d4",
+              "exd4",
+              "cxd4",
+              "Bg4",
+              "c3",
+              "Qf6",
+              "h3",
+              "Bxf3",
+              "Qxf3",
+              "Qxf3",
+              "gxf3"
+            ],
+            "san": "a3",
+            "terminal": null,
+            "uci": "a2a3"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -22
+            },
+            "explorer": {
+              "black": 4,
+              "draws": 10,
+              "games": 15,
+              "percent": 0.2,
+              "san": "d3",
+              "uci": "d2d3",
+              "white": 1
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2NP4/PPP2PPP/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "d3",
+              "d5",
+              "exd5",
+              "Nxd5",
+              "Nf3",
+              "Nc6",
+              "g3",
+              "Bg4",
+              "Bg2",
+              "f6",
+              "O-O",
+              "Nxc3",
+              "bxc3",
+              "Qd7",
+              "Rb1",
+              "b6",
+              "Re1",
+              "O-O-O",
+              "Be3"
+            ],
+            "san": "d3",
+            "terminal": null,
+            "uci": "d2d3"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -18
+            },
+            "explorer": {
+              "black": 5,
+              "draws": 4,
+              "games": 11,
+              "percent": 0.2,
+              "san": "Nge2",
+              "uci": "g1e2",
+              "white": 2
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPPNPPP/R1BQKB1R b KQkq - 3 3",
+            "line": [
+              "Nge2",
+              "d5",
+              "d4",
+              "Nxe4",
+              "dxe5",
+              "Nxc3",
+              "Nxc3",
+              "Be6",
+              "Bf4",
+              "Qd7",
+              "Bb5",
+              "Nc6",
+              "Ne2",
+              "a6",
+              "Bxc6",
+              "Qxc6",
+              "Nd4",
+              "Qd7",
+              "c3",
+              "Be7",
+              "Be3"
+            ],
+            "san": "Nge2",
+            "terminal": null,
+            "uci": "g1e2"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -17
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 2,
+              "games": 3,
+              "percent": 0,
+              "san": "h3",
+              "uci": "h2h3",
+              "white": 1
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N4P/PPPP1PP1/R1BQKBNR b KQkq - 0 3",
+            "line": [
+              "h3",
+              "Bb4",
+              "Nf3",
+              "O-O",
+              "Nxe5",
+              "Re8",
+              "Ng4",
+              "Nxe4",
+              "Nxe4",
+              "d5",
+              "c3",
+              "Bd6",
+              "d4",
+              "dxe4",
+              "Bc4",
+              "Nc6",
+              "Ne3",
+              "Na5",
+              "Be2"
+            ],
+            "san": "h3",
+            "terminal": null,
+            "uci": "h2h3"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -20
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 1,
+              "games": 2,
+              "percent": 0,
+              "san": "Be2",
+              "uci": "f1e2",
+              "white": 1
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPPBPPP/R1BQK1NR b KQkq - 3 3",
+            "line": [
+              "Be2",
+              "d5",
+              "exd5",
+              "Nxd5",
+              "d4",
+              "Nxc3",
+              "bxc3",
+              "e4",
+              "g3",
+              "c5"
+            ],
+            "san": "Be2",
+            "terminal": null,
+            "uci": "f1e2"
+          },
+          {
+            "depth": 16,
+            "engineRank": null,
+            "eval": {
+              "cp": -34
+            },
+            "explorer": {
+              "black": 0,
+              "draws": 1,
+              "games": 1,
+              "percent": 0,
+              "san": "Bb5",
+              "uci": "f1b5",
+              "white": 0
+            },
+            "fenAfter": "rnbqkb1r/pppp1ppp/5n2/1B2p3/4P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 3 3",
+            "line": [
+              "Bb5",
+              "c6",
+              "Ba4",
+              "Qa5",
+              "Bb3",
+              "d5",
+              "exd5",
+              "cxd5",
+              "Nf3",
+              "Nc6",
+              "d4",
+              "exd4",
+              "Nxd4",
+              "Bc5",
+              "Be3",
+              "Bg4",
+              "Qd3",
+              "O-O"
+            ],
+            "san": "Bb5",
+            "terminal": null,
+            "uci": "f1b5"
+          }
+        ],
+        "board": {
+          "after": {
+            "captureThreatMoves": [
+              {
+                "san": "g5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "f4",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Nd5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "f4",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Nh5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "f4",
+                    "undefended": true
+                  }
+                ]
+              }
+            ],
+            "captures": [
+              {
+                "captured": "p",
+                "from": "e5",
+                "piece": "p",
+                "san": "exf4",
+                "to": "f4"
+              },
+              {
+                "captured": "p",
+                "from": "f6",
+                "piece": "n",
+                "san": "Nxe4",
+                "to": "e4"
+              }
+            ],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 1,
+              "white": 1
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [
+                {
+                  "lowerValueAttackers": [],
+                  "piece": "p",
+                  "square": "e5",
+                  "undefended": true
+                }
+              ],
+              "white": [
+                {
+                  "lowerValueAttackers": [],
+                  "piece": "p",
+                  "square": "f4",
+                  "undefended": true
+                }
+              ]
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                },
+                {
+                  "from": "g7",
+                  "san": "g5",
+                  "targets": [
+                    "f4"
+                  ],
+                  "to": "g5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "n",
+                "square": "b8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b8",
+                  "c8",
+                  "d8",
+                  "e8",
+                  "f6"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [
+                  "f6"
+                ],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [
+                  "f4"
+                ],
+                "color": "black",
+                "defenders": [],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "f6"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "b",
+                "square": "f1"
+              },
+              {
+                "attackers": [
+                  "e5"
+                ],
+                "color": "white",
+                "defenders": [],
+                "piece": "p",
+                "square": "f4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "g7"
+                ],
+                "piece": "n",
+                "square": "f6"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8",
+                  "h8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "f1"
+                ],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f6",
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "black"
+          },
+          "before": {
+            "captureThreatMoves": [
+              {
+                "san": "d4",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "f4",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Nf3",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              },
+              {
+                "san": "Qh5",
+                "targets": [
+                  {
+                    "higherValue": false,
+                    "piece": "p",
+                    "square": "e5",
+                    "undefended": true
+                  }
+                ]
+              }
+            ],
+            "captures": [],
+            "castling": {
+              "black": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              },
+              "white": {
+                "castled": null,
+                "kingsideRight": true,
+                "queensideRight": true
+              }
+            },
+            "development": {
+              "black": 1,
+              "white": 1
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "files": {
+              "halfOpen": {
+                "black": [],
+                "white": []
+              },
+              "open": []
+            },
+            "hanging": {
+              "black": [],
+              "white": []
+            },
+            "inCheck": false,
+            "kingSafety": {
+              "black": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e8",
+                "shieldPawns": [
+                  "d7",
+                  "f7"
+                ],
+                "shieldSquares": [
+                  "d7",
+                  "e7",
+                  "f7"
+                ]
+              },
+              "white": {
+                "filesWithoutOwnPawn": [],
+                "inCheck": false,
+                "king": "e1",
+                "shieldPawns": [
+                  "d2",
+                  "f2"
+                ],
+                "shieldSquares": [
+                  "d2",
+                  "e2",
+                  "f2"
+                ]
+              }
+            },
+            "pawnBreaks": {
+              "black": [
+                {
+                  "from": "d7",
+                  "san": "d5",
+                  "targets": [
+                    "e4"
+                  ],
+                  "to": "d5"
+                }
+              ],
+              "white": [
+                {
+                  "from": "d2",
+                  "san": "d4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "d4"
+                },
+                {
+                  "from": "f2",
+                  "san": "f4",
+                  "targets": [
+                    "e5"
+                  ],
+                  "to": "f4"
+                }
+              ]
+            },
+            "pieces": [
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "a1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "a2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "p",
+                "square": "a7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "a8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1"
+                ],
+                "piece": "p",
+                "square": "b2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "c8"
+                ],
+                "piece": "p",
+                "square": "b7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "a8"
+                ],
+                "piece": "n",
+                "square": "b8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "a1",
+                  "d1"
+                ],
+                "piece": "b",
+                "square": "c1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "p",
+                "square": "c2"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "b2",
+                  "d2"
+                ],
+                "piece": "n",
+                "square": "c3"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "p",
+                "square": "c7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8"
+                ],
+                "piece": "b",
+                "square": "c8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c3",
+                  "e1"
+                ],
+                "piece": "q",
+                "square": "d1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "c1",
+                  "d1",
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "d2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "b8",
+                  "c8",
+                  "d8",
+                  "e8",
+                  "f6"
+                ],
+                "piece": "p",
+                "square": "d7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "q",
+                "square": "d8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "d1"
+                ],
+                "piece": "k",
+                "square": "e1"
+              },
+              {
+                "attackers": [
+                  "f6"
+                ],
+                "color": "white",
+                "defenders": [
+                  "c3"
+                ],
+                "piece": "p",
+                "square": "e4"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "p",
+                "square": "e5"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "f6"
+                ],
+                "piece": "k",
+                "square": "e8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "b",
+                "square": "f1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "e1"
+                ],
+                "piece": "p",
+                "square": "f2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "d8",
+                  "g7"
+                ],
+                "piece": "n",
+                "square": "f6"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8"
+                ],
+                "piece": "p",
+                "square": "f7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "e8",
+                  "h8"
+                ],
+                "piece": "b",
+                "square": "f8"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "n",
+                "square": "g1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "f1"
+                ],
+                "piece": "p",
+                "square": "g2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f8"
+                ],
+                "piece": "p",
+                "square": "g7"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [],
+                "piece": "r",
+                "square": "h1"
+              },
+              {
+                "attackers": [],
+                "color": "white",
+                "defenders": [
+                  "h1"
+                ],
+                "piece": "p",
+                "square": "h2"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [
+                  "f6",
+                  "h8"
+                ],
+                "piece": "p",
+                "square": "h7"
+              },
+              {
+                "attackers": [],
+                "color": "black",
+                "defenders": [],
+                "piece": "r",
+                "square": "h8"
+              }
+            ],
+            "pins": [],
+            "pressure": {
+              "f2": {
+                "attackers": [],
+                "defenders": [
+                  "e1"
+                ],
+                "onlyDefender": "e1",
+                "square": "f2"
+              },
+              "f7": {
+                "attackers": [],
+                "defenders": [
+                  "e8"
+                ],
+                "onlyDefender": "e8",
+                "square": "f7"
+              }
+            },
+            "sideToMove": "white"
+          }
+        },
+        "engine": {
+          "budget": {
+            "clearHash": true,
+            "depth": 16,
+            "go": "go depth 16 nodes 1500000",
+            "multiPv": 3,
+            "nodes": 1500000
+          },
+          "name": "Stockfish 19 Lite WASM",
+          "package": "stockfish@19.0.2"
+        },
+        "eval": {
+          "after": {
+            "depth": 16,
+            "eval": {
+              "cp": -19
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+            "lines": [
+              {
+                "pv": [
+                  "d5",
+                  "fxe5",
+                  "Nxe4",
+                  "Nf3",
+                  "Be7",
+                  "Bd3",
+                  "Nxc3",
+                  "bxc3",
+                  "c5",
+                  "Be2",
+                  "Nc6"
+                ],
+                "san": "d5",
+                "score": {
+                  "cp": -19
+                },
+                "scoreStm": {
+                  "cp": 19
+                },
+                "uci": "d7d5"
+              },
+              {
+                "pv": [
+                  "d6",
+                  "Nf3",
+                  "Be7",
+                  "d4",
+                  "exd4",
+                  "Qxd4",
+                  "Nc6",
+                  "Qd2",
+                  "O-O",
+                  "a3",
+                  "Re8",
+                  "Bd3",
+                  "b6",
+                  "b4",
+                  "a5"
+                ],
+                "san": "d6",
+                "score": {
+                  "cp": 42
+                },
+                "scoreStm": {
+                  "cp": -42
+                },
+                "uci": "d7d6"
+              },
+              {
+                "pv": [
+                  "exf4",
+                  "e5",
+                  "Ng8",
+                  "Nf3",
+                  "d6",
+                  "d4",
+                  "dxe5",
+                  "Qe2",
+                  "Be7",
+                  "Qxe5",
+                  "Nf6",
+                  "Bxf4",
+                  "c6",
+                  "O-O-O",
+                  "O-O",
+                  "d5",
+                  "Nbd7",
+                  "Qe1",
+                  "Bb4",
+                  "dxc6",
+                  "bxc6",
+                  "Bc4",
+                  "Qb6",
+                  "a3",
+                  "Re8",
+                  "Bxf7+",
+                  "Kxf7",
+                  "axb4",
+                  "Rxe1"
+                ],
+                "san": "exf4",
+                "score": {
+                  "cp": 52
+                },
+                "scoreStm": {
+                  "cp": -52
+                },
+                "uci": "e5f4"
+              }
+            ],
+            "terminal": null
+          },
+          "before": {
+            "depth": 16,
+            "eval": {
+              "cp": 10
+            },
+            "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+            "lines": [
+              {
+                "pv": [
+                  "Nf3",
+                  "Nc6",
+                  "d4",
+                  "exd4",
+                  "Nxd4",
+                  "Bb4",
+                  "Nxc6",
+                  "bxc6",
+                  "Bd3",
+                  "d5",
+                  "exd5",
+                  "cxd5",
+                  "Qe2+",
+                  "Qe7",
+                  "Qxe7+",
+                  "Kxe7",
+                  "Be3",
+                  "c5"
+                ],
+                "san": "Nf3",
+                "score": {
+                  "cp": 10
+                },
+                "scoreStm": {
+                  "cp": 10
+                },
+                "uci": "g1f3"
+              },
+              {
+                "pv": [
+                  "Bc4",
+                  "Nc6",
+                  "d3",
+                  "Na5",
+                  "Nge2",
+                  "Be7",
+                  "a4",
+                  "Nxc4",
+                  "dxc4",
+                  "c6",
+                  "Ng3",
+                  "d6",
+                  "O-O",
+                  "Be6",
+                  "Qd3",
+                  "O-O",
+                  "h3",
+                  "d5",
+                  "cxd5"
+                ],
+                "san": "Bc4",
+                "score": {
+                  "cp": -2
+                },
+                "scoreStm": {
+                  "cp": -2
+                },
+                "uci": "f1c4"
+              },
+              {
+                "pv": [
+                  "d4",
+                  "exd4",
+                  "Qxd4",
+                  "Nc6",
+                  "Qa4",
+                  "Bc5",
+                  "h3",
+                  "d5",
+                  "Bg5",
+                  "d4",
+                  "O-O-O",
+                  "O-O"
+                ],
+                "san": "d4",
+                "score": {
+                  "cp": -19
+                },
+                "scoreStm": {
+                  "cp": -19
+                },
+                "uci": "d2d4"
+              }
+            ],
+            "terminal": null
+          }
+        },
+        "explorer": {
+          "database": "Lichess masters",
+          "inTree": true,
+          "moves": [
+            {
+              "black": 530,
+              "draws": 1101,
+              "games": 2364,
+              "percent": 34.6,
+              "san": "g3",
+              "uci": "g2g3",
+              "white": 733
+            },
+            {
+              "black": 481,
+              "draws": 735,
+              "games": 1661,
+              "percent": 24.3,
+              "san": "Bc4",
+              "uci": "f1c4",
+              "white": 445
+            },
+            {
+              "black": 382,
+              "draws": 512,
+              "games": 1262,
+              "percent": 18.5,
+              "san": "f4",
+              "uci": "f2f4",
+              "white": 368
+            },
+            {
+              "black": 261,
+              "draws": 615,
+              "games": 1173,
+              "percent": 17.2,
+              "san": "Nf3",
+              "uci": "g1f3",
+              "white": 297
+            },
+            {
+              "black": 80,
+              "draws": 99,
+              "games": 295,
+              "percent": 4.3,
+              "san": "d4",
+              "uci": "d2d4",
+              "white": 116
+            },
+            {
+              "black": 10,
+              "draws": 19,
+              "games": 47,
+              "percent": 0.7,
+              "san": "a3",
+              "uci": "a2a3",
+              "white": 18
+            },
+            {
+              "black": 4,
+              "draws": 10,
+              "games": 15,
+              "percent": 0.2,
+              "san": "d3",
+              "uci": "d2d3",
+              "white": 1
+            },
+            {
+              "black": 5,
+              "draws": 4,
+              "games": 11,
+              "percent": 0.2,
+              "san": "Nge2",
+              "uci": "g1e2",
+              "white": 2
+            },
+            {
+              "black": 0,
+              "draws": 2,
+              "games": 3,
+              "percent": 0,
+              "san": "h3",
+              "uci": "h2h3",
+              "white": 1
+            },
+            {
+              "black": 0,
+              "draws": 1,
+              "games": 2,
+              "percent": 0,
+              "san": "Be2",
+              "uci": "f1e2",
+              "white": 1
+            },
+            {
+              "black": 0,
+              "draws": 1,
+              "games": 1,
+              "percent": 0,
+              "san": "Bb5",
+              "uci": "f1b5",
+              "white": 0
+            }
+          ],
+          "played": {
+            "black": 382,
+            "draws": 512,
+            "games": 1262,
+            "percent": 18.5,
+            "san": "f4",
+            "uci": "f2f4",
+            "white": 368
+          },
+          "total": 6834
+        },
+        "ideas": {
+          "after": [
+            {
+              "id": "vienna-falkbeer-d5",
+              "opening": "Vienna Game",
+              "side": "black",
+              "variation": "Falkbeer Variation (2...Nf6 3.f4)"
+            }
+          ],
+          "before": [
+            {
+              "id": "vienna-delayed-f4",
+              "offPlanMove": false,
+              "onPlanMove": true,
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            },
+            {
+              "id": "vienna-quiet-bc4-g3",
+              "offPlanMove": false,
+              "onPlanMove": false,
+              "opening": "Vienna Game",
+              "side": "white",
+              "variation": null
+            }
+          ],
+          "lineNoteAfter": null,
+          "lineNoteBefore": null
+        },
+        "internal": {
+          "sources": [
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-delayed-f4",
+              "quote": "The original idea behind the Vienna Game was to play a delayed King's Gambit with f4",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-falkbeer-d5",
+              "quote": "Black should not capture the pawn as 3...exf4 4.e5 forces Black to retreat with 4...Ng8",
+              "supports": "offPlan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-falkbeer-d5",
+              "quote": "Black usually replies with 3...d5, striking back in the center with a similar idea to the Falkbeer Countergambit.",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            },
+            {
+              "opening": "Vienna Game",
+              "owner": "idea",
+              "ownerId": "vienna-quiet-bc4-g3",
+              "quote": "in modern play White often adopts a more quiet approach, such as by playing 3.Bc4 or 3.g3.",
+              "supports": "plan",
+              "url": "https://en.wikipedia.org/w/index.php?title=Vienna_Game&oldid=1391574984"
+            }
+          ]
+        },
+        "move": {
+          "engineRank": null,
+          "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+          "fenBefore": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+          "line": [
+            "e4",
+            "e5",
+            "Nc3",
+            "Nf6"
+          ],
+          "san": "f4",
+          "side": "white",
+          "uci": "f2f4"
+        },
+        "moveCaptureThreats": [
+          {
+            "higherValue": false,
+            "piece": "p",
+            "square": "e5",
+            "undefended": true
+          }
+        ],
+        "moveFacts": [
+          {
+            "captureSan": "fxe5",
+            "kind": "threat",
+            "piece": "p",
+            "square": "e5",
+            "undefended": true
+          },
+          {
+            "kind": "pawn-break",
+            "targets": [
+              "e5"
+            ]
+          },
+          {
+            "attacks": [
+              "e5"
+            ],
+            "kind": "centre",
+            "occupies": null
+          }
+        ],
+        "opening": {
+          "after": {
+            "eco": "C29",
+            "name": "Vienna Game: Vienna Gambit"
+          },
+          "before": {
+            "eco": "C26",
+            "name": "Vienna Game: Falkbeer Variation"
+          }
+        },
+        "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+        "schemaVersion": 1,
+        "sharp": {
+          "after": {
+            "forcingMoves": [
+              "Nxe4",
+              "exf4"
+            ],
+            "gapCp": 61,
+            "sharp": false
+          },
+          "before": {
+            "forcingMoves": [],
+            "gapCp": 12,
+            "sharp": false
+          }
+        }
+      },
+      "packetHash": "bbef274abc5baa7e2d388673708e604187c2a149db45d5bcdddb21638431254c",
+      "positionKey": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -"
+    }
+  ],
+  "schemaVersion": 1,
+  "set": "vienna"
+}
