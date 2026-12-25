@@ -1,0 +1,35 @@
+# Coach notes: schema and structural lint (T-307, D46)
+
+A coach note is short plain text about one move in one key position of a line. An agent writes it at build time from the fact packet for that position (`data/coach/packets/<set>.json`, `src/coach/notes/packet.ts`). Code then lints its STRUCTURE (`src/coach/notes/lint.ts`), and the independent reviewer reads EVERY note one by one (T-311). Nothing is generated at runtime.
+
+## The note (`src/coach/notes/schema.ts`, the only definition)
+`positionKey`, `move` (SAN), `lineIdea` (the long-term idea of the line), `why`, `watchFor`, `ifDeviates` and `commonMistakes` (lists of `{move, text}`), `sourceIds`, `generator {model, date}`, `packetHash`, `contentHash`, `status` (`draft`, `approved`, `rejected`), `schemaVersion` (1). All text is plain strings. The parse is strict: a missing field, an unknown field (at any level) or a wrong type is an error, and text may not be empty.
+
+## What the lint proves
+For one note against its own packet, with chess.js board lookups only (no engine, same answer every run):
+1. **It belongs to the packet**: same position and move; every `sourceId` is an idea or line note attached to that packet.
+2. **Limits**: lineIdea at most 40 words, why 35, watchFor 25, each ifDeviates / commonMistakes text 30. A word is a space-separated run that holds a letter or digit.
+3. **Entries only for searched moves**: an ifDeviates or commonMistakes entry must be for a packet alternative, i.e. a move with its own fixed-budget engine search. Explorer moves below 20 games that are not engine top moves are rejected, as are the note's own move and moves not in the packet.
+4. **Squares exist**: every letter+digit run must be a1 to h8 ("i9", "e0", "h10" fail).
+5. **Digits**: allowed only in squares, SAN moves and move numbers ("3." or "3...", followed by a move). Everything else fails: evals ("+0.5"), percentages, years, game counts and counts of moves ("2 moves"); write counts as words ("two moves"). Non-ASCII digits and number signs ("３", "½", "²") and figurine symbols ("♗c4") always fail.
+6. **SAN moves are legal where they are said**: each named move must be one of the (move, position) pairs the packet provides for that section, compared without "+"/"#" and with chess.js disambiguation ("Nge2", not "Ne2"). A stated "+" or "#" must be right. A move number must be the move's real number and side ("3." is White, "3..." is Black, "...Nf6" is Black).
+   - Every section may use: the moves leading to the position, and at the position: the played move, every explorer move, every engine top-line first move and every alternative.
+   - lineIdea / why / watchFor add the engine lines after the move. An entry for move X adds X's stored line (X plus the engine's best line after it).
+7. **Side**: a move after "White / Black / you / your opponent ... plays" (with helpers like "can", "wants to", "has to" in between), after "... answers/replies with", or after a possessive ("Black's Nf6", "your Bc4") must be that side's move. "You" is the side that plays the note's move. The nearest subject counts ("White wants Black to play X" is Black's move). The side carries over an "and"/"or" list ("Black plays Nf6 and Bc4" checks both) when the later move ends the clause or is followed by a word like "then", "later" or "in"; a move that starts a new clause ("... and Bc4 hits f7") is not part of the list.
+8. **Named pieces are where stated**: "the bishop on c4", "the knight is now on c4", "knights stand on c3 and g1", "the c4 bishop", "the e4 and d5 pawns" and "bishop c4" need a piece of that type on that square, and a stated colour (White's, Black's, white, black, your, opponent's) must match on the same board. Boards checked: for lineIdea / why / watchFor, the position before or after the move; for an entry, the position before the move or any position along that entry's stored line. "The d4 pawn break" is not a piece mention. "White is on f7" (a side, not a piece) fails.
+
+Between the piece word and "on"/"at" the lint skips linking words and adverbs (is, are, was, stands, sits, remains, now, still, already, firmly, not, ...).
+
+**Bare pawn moves**: a token like "f4" is a SQUARE (only checked to exist) unless it directly follows a move number ("3.f4"), an attached ellipsis ("...f5"), a play or reply verb ("plays f4", "answers f5", "answers with f5"), a possessive ("Black's h6"; but "your e4 pawn" and "Black's d5 square" stay square mentions), or continues such a move in an "and"/"or" list ("plays Nf6 and h6"); then it is a move and rules 6-7 apply. Piece moves (Nf3), captures (exd5), castling, promotions and anything with "+"/"#" are always moves.
+
+## What the lint does NOT prove
+- That the advice is wise, the plan is right, or the explanation is the real reason for a move.
+- Relational claims: attacks, defends, pins, controls, threatens, "only the king guards f7". The lint only checks that named pieces stand on named squares.
+- That a piece lookup refers to the right moment: it passes if the piece is on that square in any allowed position.
+- Moves named without a side, number or possessive are only checked to be legal somewhere in the section's pairs, not who plays them. Sides named after commas or in unusual wording ("Black, of course, plays Bc4") are not attributed.
+- Bare pawn moves in wording the triggers above do not cover are treated as squares and never checked for legality or side: "Black meets it with h6", "after h6", "then f4 comes". Only the square's existence is checked.
+- A side does not carry into a later move that starts its own clause ("Black plays Nf6 and Bc4 hits f7": Bc4 is only checked for legality).
+- Piece phrasings other than those in rule 8 ("the knight that went to c4", "a knight to c4") are not checked.
+- Evaluation and frequency words ("equal", "popular"), copied source text and hash freshness: those are T-308 (allowlist, copy detection, `notes:validate`).
+
+Everything in this list is covered by the T-311 review of every note, which re-checks the board, the engine lines and whether the advice makes sense.
