@@ -17,11 +17,16 @@
  *      ("3." or "3...", followed directly or after one space by a SAN move).
  *      Every other digit is rejected: evals, percentages, years, game counts
  *      and counts of moves ("2 moves"): write counts as words ("two moves").
+ *      Non-ASCII digits and number signs ("３", "½") and figurines ("♗") are
+ *      rejected outright.
  *    - SAN moves: a token is a move when it is castling, a piece move (Nf3,
  *      Bxc6+), a pawn capture (exd5), a promotion or carries +/#. A BARE pawn
  *      token like "f4" is a SQUARE unless it directly follows a move number
- *      ("3.f4", "3...f5"), an attached ellipsis ("...f5") or a play verb
- *      ("plays f4", "answers with f5"); then it is a move.
+ *      ("3.f4", "3...f5"), an attached ellipsis ("...f5"), a play or reply
+ *      verb ("plays f4", "answers f5", "answers with f5"), a possessive
+ *      ("Black's h6", but not "your e4 pawn" / "Black's d5 square"), or it
+ *      continues such a move in an "and"/"or" list ("plays Nf6 and h6");
+ *      then it is a move.
  *    - Every move must be one of the (SAN, position) pairs the packet provides
  *      for that section (see `contexts`), compared without the +/# suffix and
  *      with chess.js disambiguation ("Nge2", not "Ne2" when both knights can
@@ -30,9 +35,12 @@
  *    - Side: a move after "<White|Black|you|opponent> [can/should/...] plays",
  *      after "<side> answers/replies with", or after a possessive ("Black's
  *      Nf6", "your Bc4", "the opponent's Nf6") must be that side's move in a
- *      matching pair. "you" is the side that plays the note's move.
- *    - Pieces: "PIECE on/at SQUARE[, SQUARE and SQUARE]", "PIECE SQUARE" and
- *      "SQUARE PIECE" (the c4 bishop) must name a piece of that type on that
+ *      matching pair. "you" is the side that plays the note's move. The side
+ *      carries over an "and"/"or" list ("Black plays Nf6 and Bc4") when the
+ *      later move ends the clause or is followed by a word like "then", "in".
+ *    - Pieces: "PIECE [is/now/still/sits/...] on/at SQUARE[, SQUARE and
+ *      SQUARE]", "PIECE SQUARE" and "SQUARE[, SQUARE and SQUARE] PIECE" (the
+ *      c4 bishop, the e4 and d5 pawns) must name a piece of that type on that
  *      square in one of the section's boards (see `contexts`); a stated colour
  *      (White's / Black's / white / black / your / opponent's) must match on
  *      the same board. "SQUARE pawn break(s)/push(es)" is not a piece mention.
@@ -192,6 +200,18 @@ const PIECE_WORDS: Record<string, 'p' | 'n' | 'b' | 'r' | 'q' | 'k'> = {
 }
 const PIECE_NAME: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const NOT_A_PIECE_AFTER_PAWN = new Set(['break', 'breaks', 'push', 'pushes', 'move', 'moves', 'storm', 'storms', 'lever', 'levers'])
+/** Copulas and adverbs allowed between a piece (or side) word and on/at: "the knight is now on c4". */
+const LINK_WORDS = new Set([
+  'is', 'are', 'was', 'were', 'be', 'been', 'being', 'stands', 'stand', 'stood', 'standing', 'sits', 'sit', 'sat', 'sitting', 'remains', 'remain',
+  'remained', 'stays', 'stay', 'stayed', 'lands', 'land', 'landed', 'placed', 'posted', 'located', 'now', 'still', 'already', 'then', 'also',
+  'well', 'firmly', 'currently', 'safely', 'nicely', 'there', 'here', 'right', 'not', 'no', 'longer', 'left',
+])
+/** After a possessive, a bare square followed by one of these words is a square/piece mention, not a pawn move. */
+const NOT_A_MOVE_AFTER = new Set(['square', 'squares', 'outpost', 'outposts', 'point', 'points', 'area', 'file', 'diagonal', ...Object.keys(PIECE_WORDS)])
+/** Words that may follow the second move of "plays Nf6 and Be7" for the side to carry over to it. */
+const LIST_TAIL = new Set(['and', 'or', 'then', 'later', 'next', 'soon', 'too', 'also', 'here', 'there', 'in', 'after', 'before', 'with', 'first', 'again'])
+/** Figurine chess symbols. */
+const FIGURINE_RE = /[\u2654-\u265F]/u
 
 type SideRef = Turn | 'you' | 'other'
 const SUBJECTS: Record<string, SideRef> = { white: 'w', black: 'b', you: 'you', opponent: 'other' }
@@ -220,8 +240,21 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
   const words = wordCount(sec.text)
   if (words > sec.limit) err(`${words} words, the limit is ${sec.limit}`)
 
+  // Only ASCII digits are tokenised; any other number character ("３", "½", "²") or figurine ("♗") is rejected outright.
+  const oddDigits = [...new Set([...sec.text].filter((ch) => /\p{N}/u.test(ch) && !/[0-9]/.test(ch)))]
+  if (oddDigits.length > 0) err(`non-ASCII digits or number signs are not allowed (${oddDigits.join(' ')})`)
+  const figurines = [...new Set([...sec.text].filter((ch) => FIGURINE_RE.test(ch)))]
+  if (figurines.length > 0) err(`figurine symbols are not allowed; write moves in SAN letters (${figurines.join(' ')})`)
+
   const toks = tokenize(sec.text)
   const isWord = (i: number) => i >= 0 && i < toks.length && toks[i].kind === 'word'
+  /** Index of the token before a ", " / "and" / "or" / ", and" connector ending at i - 1, or -1. */
+  const beforeConnector = (i: number): number => {
+    let k = i - 1
+    if (isWord(k) && (toks[k].lower === 'and' || toks[k].lower === 'or')) k--
+    if (k >= 0 && toks[k].text === ',') k--
+    return k < i - 1 ? k : -1
+  }
 
   // Move numbers and ellipses bind to the SAN token right after them.
   const numberOf = new Map<number, { n: number; turn: Turn; text: string }>()
@@ -243,14 +276,42 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
 
   // Classify word tokens: move, square or (rejected) other digits.
   const kind = new Map<number, 'move' | 'square'>()
+  /** Moves introduced by a play/reply verb or a possessive, or continuing such a move in an "and"/"or" list. */
+  const listed = new Set<number>()
+  /** List continuation: move index -> the earlier move of the list it continues. */
+  const continues = new Map<number, number>()
+  const listTailOk = (i: number) => !isWord(i + 1) || LIST_TAIL.has(toks[i + 1].lower)
+  const bareSquare = (i: number) => isWord(i) && SQUARE_RE.test(toks[i].text)
+  /** Token i starts "SQ[, SQ][and SQ] <square/piece noun>" ("your e4 pawn", "White's d4 and e4 pawns"). */
+  const squaresThenNoun = (i: number): boolean => {
+    let k = i
+    for (;;) {
+      let n = k + 1
+      if (toks[n] && toks[n].text === ',') n++
+      if (isWord(n) && (toks[n].lower === 'and' || toks[n].lower === 'or')) n++
+      if (n > k + 1 && bareSquare(n)) k = n
+      else break
+    }
+    return isWord(k + 1) && NOT_A_MOVE_AFTER.has(toks[k + 1].lower)
+  }
   toks.forEach((t, i) => {
     if (t.kind !== 'word') return
     const m = SAN_RE.exec(t.text)
     if (m) {
+      const j = numberOf.has(i) || blackByEllipsis.has(i) ? i - 2 : i - 1
+      const prev = isWord(j) ? toks[j].lower : ''
+      const byVerb = PLAY_VERBS.has(prev) || REPLY_VERBS.has(prev) || (prev === 'with' && isWord(j - 1) && REPLY_VERBS.has(toks[j - 1].lower))
+      const byPossessive = !!POSSESSIVES[prev] && !(SQUARE_RE.test(t.text) && squaresThenNoun(i))
+      const s = j + 1
+      const k = isWord(s - 1) && (toks[s - 1].lower === 'and' || toks[s - 1].lower === 'or') ? beforeConnector(s) : -1
+      const byList = k >= 0 && listed.has(k) && listTailOk(i)
+      if (byVerb || byPossessive) listed.add(i)
+      if (byList) {
+        listed.add(i)
+        continues.set(i, k)
+      }
       if (SQUARE_RE.test(t.text)) {
-        const prev = toks[i - 1]
-        const byVerb = isWord(i - 1) && (PLAY_VERBS.has(prev.lower) || (prev.lower === 'with' && isWord(i - 2) && REPLY_VERBS.has(toks[i - 2].lower)))
-        kind.set(i, numberOf.has(i) || blackByEllipsis.has(i) || byVerb ? 'move' : 'square')
+        kind.set(i, numberOf.has(i) || blackByEllipsis.has(i) || byVerb || byPossessive || byList ? 'move' : 'square')
       } else kind.set(i, 'move')
       return
     }
@@ -262,6 +323,7 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
   })
 
   // Moves: in the packet's pairs, right number, right side.
+  const sideOf = new Map<number, { side: SideRef; phrase: string }>()
   for (const [i, k] of kind) {
     if (k !== 'move') continue
     const t = toks[i]
@@ -307,7 +369,7 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
       phrase = toks[j].text
     } else {
       let v = -1
-      if (isWord(j) && PLAY_VERBS.has(toks[j].lower)) v = j
+      if (isWord(j) && (PLAY_VERBS.has(toks[j].lower) || REPLY_VERBS.has(toks[j].lower))) v = j
       else if (isWord(j) && toks[j].lower === 'with' && isWord(j - 1) && REPLY_VERBS.has(toks[j - 1].lower)) v = j - 1
       if (v >= 0) {
         let s = v - 1
@@ -318,6 +380,14 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
         }
       }
     }
+    if (!side && continues.has(i)) {
+      const from = sideOf.get(continues.get(i)!)
+      if (from) {
+        side = from.side
+        phrase = `${from.phrase} ... and`
+      }
+    }
+    if (side) sideOf.set(i, { side, phrase })
     if (side) {
       const turn = resolve(side)
       if (!cands.some((x) => x.turn === turn)) {
@@ -332,7 +402,7 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
   toks.forEach((t, i) => {
     if (!isWord(i) || (t.lower !== 'white' && t.lower !== 'black')) return
     let k = i + 1
-    if (isWord(k) && ['is', 'are', 'was', 'stands', 'sits'].includes(toks[k].lower)) k++
+    while (isWord(k) && LINK_WORDS.has(toks[k].lower)) k++
     if (isWord(k) && (toks[k].lower === 'on' || toks[k].lower === 'at') && isSquare(k + 1)) {
       err(`"${sec.text.slice(t.start, toks[k + 1].end)}": names a side, not a piece, on a square`)
     }
@@ -345,8 +415,11 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
     if (!piece) return
     const squares: number[] = []
     let start = i
-    if (isWord(i + 1) && (toks[i + 1].lower === 'on' || toks[i + 1].lower === 'at') && isSquare(i + 2)) {
-      let k = i + 2
+    // "PIECE [is/now/still/...] on|at SQUARE[, SQUARE and SQUARE]"
+    let on = i + 1
+    while (isWord(on) && LINK_WORDS.has(toks[on].lower)) on++
+    if (isWord(on) && (toks[on].lower === 'on' || toks[on].lower === 'at') && isSquare(on + 1)) {
+      let k = on + 1
       squares.push(k)
       for (;;) {
         let n = k + 1
@@ -360,9 +433,17 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
     } else if (isSquare(i + 1)) {
       squares.push(i + 1)
     }
+    // "SQUARE[, SQUARE and SQUARE] PIECE": "the c4 bishop", "the e4 and d5 pawns".
     if (isSquare(i - 1) && !(piece === 'p' && isWord(i + 1) && NOT_A_PIECE_AFTER_PAWN.has(toks[i + 1].lower))) {
-      squares.push(i - 1)
-      start = i - 1
+      let k = i - 1
+      squares.push(k)
+      for (;;) {
+        const b = beforeConnector(k)
+        if (b < 0 || !isSquare(b)) break
+        squares.push(b)
+        k = b
+      }
+      start = k
     }
     if (squares.length === 0) return
     const colourTok = toks[start - 1]

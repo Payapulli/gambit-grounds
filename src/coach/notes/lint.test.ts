@@ -220,6 +220,57 @@ describe('bad notes are rejected', () => {
     expectRejected(lintNote({ ...goodNote(), sourceIds: ['no-such-idea'] }, P), 'note', /sourceId "no-such-idea" is not an idea or line note attached/)
   })
 
+  it('review B1: copulas and adverbs between the piece and on/at do not hide a wrong piece', () => {
+    expectRejected(lintNote(withText('why', 'Your knight is on c4.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('lineIdea', 'Your knight is on c4.'), P), 'lineIdea', /no knight on c4/)
+    expectRejected(lintNote(withText('why', 'The knight is on c4.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', "Black's queen sits on h4."), P), 'why', /no queen on h4/)
+    expectRejected(lintNote(withText('why', 'The knight now on c4 eyes f7.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', 'Your knights stand on c3 and f3.'), P), 'why', /no knight on f3/)
+    expectRejected(lintNote(withText('why', 'Your knight is still not on c4.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', "Black's bishop is now on c4."), P), 'why', /bishop on c4 is White's, not Black's/)
+    expectRejected(lintNote(withText('why', 'White is now on f7.'), P), 'why', /names a side, not a piece/)
+    expect(msgs(lintNote(withText('why', 'Your bishop is on c4.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', 'Your bishop is now firmly on c4.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', 'Your knights stand on c3 and g1.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', "Black's queen still sits on d8."), P))).toEqual([])
+  })
+
+  it('review 1: bare pawn moves after a reply verb or a possessive are moves', () => {
+    expectRejected(lintNote(withText('watchFor', 'Black answers h6.'), P), 'watchFor', /"h6" is not a legal move/)
+    expectRejected(lintNote(withText('watchFor', "Black's h6 is slow."), P), 'watchFor', /"h6" is not a legal move/)
+    // 1...e5 is Black's move in the line that led here.
+    expect(msgs(lintNote(withText('watchFor', "Black's e5 holds the centre."), P))).toEqual([])
+    // f4 is only White's move here (explorer move at the position before).
+    expectRejected(lintNote(withText('watchFor', "Black's f4 is rare."), P), 'watchFor', /f4 is White's move there, not Black's/)
+    // Followed by a piece or square noun it stays a square mention.
+    expect(msgs(lintNote(withText('watchFor', "Your e4 pawn and Black's d5 square matter."), P))).toEqual([])
+  })
+
+  it("review 2: a side carries over an 'and' list of moves", () => {
+    expectRejected(lintNote(withText('watchFor', 'Black plays Nf6 and Bc4.'), P), 'watchFor', /Bc4 is White's move there, not Black's/)
+    expectRejected(lintNote(withText('watchFor', 'Black plays Nf6, and Bc4 later.'), P), 'watchFor', /Bc4 is White's move there, not Black's/)
+    expectRejected(lintNote(withText('watchFor', 'Black plays Nf6 and h6.'), P), 'watchFor', /"h6" is not a legal move/)
+    expect(msgs(lintNote(withText('watchFor', 'Black plays Nf6 and Nxe4.'), P))).toEqual([])
+    // A move that starts a new clause ("Bc4 hits f7") is not part of the list.
+    expect(msgs(lintNote(withText('watchFor', 'Black plays Nf6 and Bc4 hits f7.'), P))).toEqual([])
+  })
+
+  it('review 3: every square of a square list before a piece word is checked', () => {
+    expectRejected(lintNote(withText('watchFor', 'The d4 and e5 pawns matter.'), P), 'watchFor', /no pawn on d4/)
+    expectRejected(lintNote(withText('watchFor', "White's d4, e4 pawns matter."), P), 'watchFor', /no pawn on d4/)
+    expect(msgs(lintNote(withText('watchFor', 'The e4 and e5 pawns lock the centre.'), P))).toEqual([])
+    expectRejected(lintNote(withText('watchFor', 'Your e4 and e5 pawns lock the centre.'), P), 'watchFor', /pawn on e5 is Black's, not White's/)
+  })
+
+  it('review 4: non-ASCII digits, number signs and figurines are rejected', () => {
+    expectRejected(lintNote(withText('why', 'Bc4 is move ３.'), P), 'why', /non-ASCII digits/)
+    expectRejected(lintNote(withText('why', 'Black scores ½ here.'), P), 'why', /non-ASCII digits/)
+    expectRejected(lintNote(withText('why', 'The eval is ²⁄₃.'), P), 'why', /non-ASCII digits/)
+    expectRejected(lintNote(withText('why', '♗c4 eyes f7.'), P), 'why', /figurine/)
+    expectRejected(lintNote(withEntry('ifDeviates', 'f4', 'After ♙f4 things open.'), P), 'ifDeviates[0]', /figurine/)
+  })
+
   it('the same piece mention passes in an entry along its line but fails in a main section', () => {
     expectRejected(lintNote(withText('why', 'Your king on e2 is exposed.'), P), 'why', /no king on e2/)
   })
