@@ -2082,8 +2082,26 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine-grounded reason selection and tactic wording; a wrong rule here produces false chess claims.",
-      "status": "todo",
+      "status": "done",
       "branch": "task/T-412-mistake-reasons",
+      "pr": 91,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "be8252fb32cd0be309770e06f48c953c222f1c11",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, no blocking findings. Reviewer hand-checked the FENs (Ruy Lopez 4...a5 / 5.Bb5 quiet; Moscow Sicilian 3...Qd7 pinned queen guarding h3 / 4.h3; Scholar Qxf7#) and found that the D45 addendum matches replyIsToThePoint. Non-blocking: the wording is 'has a mate in one with X' rather than 'can answer with', because 'can' is outside the D46 vocabulary (recorded in D45); afterLines adds a chess.js-proven mate 1 line to the lint packet; the relevance rule is a little wider than the criterion (documented); swingSlots strips eval tokens anywhere in the sentence. The reviewer could not run Bash, so the lead ran the tests. Verdict posted as a PR #91 comment."
+      },
+      "evidence": [
+        "Criterion 1 (fail first): the lead checked out the 6 pre-fix source files from origin/main (feedbackView.ts, coachTone.ts, explain.ts, feedback.ts, mistakeReasons.ts, templates.ts) with the new tests, ran `npx vitest run src/coach src/board/feedbackView.test.ts`, and got 26 failed. These include 'T-412 bug 1' x5, 'T-412 bug 2' x2, 'T-412 bug 3' x2 (Ruy Lopez 4...a5, Moscow Sicilian 3...Qd7) and 'T-412: a withheld label never comes with Reason ... not determined'. After restoring be8252f, all pass.",
+        "Criterion 2: mistakeReasons.test.ts 'T-412 bug 1'. The swing sentence 'The engine rates your position at A before your move and at B after it.' passes the coach lint on 4 real positions. A negator, a hedge, an unbacked 'big advantage', a changed number and forged inputs are each rejected (coachTone.ts swing check).",
+        "Criterion 3: 'T-412 bug 2' tests. If the mate in one is not the engine's best reply, the text is 'Your opponent has a mate in one with X'. If it is the best reply (Scholar 3...Nf6 Qxf7#), it stays 'Your opponent answers with Qxf7#, which is mate.' (feedback.test.ts). 'can' is outside the D46 vocabulary, recorded in D45.",
+        "Criterion 4: D45 addendum in docs/DECISIONS.md (replyIsToThePoint). Negative FENs: Ruy Lopez 4...a5 with quiet 5.Bb5 (no only-defender reason), Moscow Sicilian 3...Qd7 with quiet 4.h3 (no pinned-defender reason). Positive FENs still assert the reason: 3...d5 Nxe5, and fishing pole Qh4 with Qh1#/Qh2#.",
+        "Criterion 5: feedback.test.ts 'T-412: a withheld label (Not evaluated) never comes with Reason ... not determined', covering a missed mate and an engine-only allowed mate: kind not-evaluated, no 'not determined', no engine.no-tactic/status.reason-unknown.",
+        "Criterion 6, changed existing assertions (wording or rule only, from `git diff origin/main...be8252f` on the test files): feedback.test.ts:124 exact text drops the trailing 'Reason ... not determined' (label withheld). feedback.test.ts:171 and :214 'toContain(not determined)' became 'not.toContain' (the new rule). explain.test.ts swing text moved to the new 'The engine rates your position at ...' wording, plus engineReply:false in the allows-mate fact. explain.golden.test.ts adds status.reason-unknown to 2 template lists and updates the stems. feedbackView.test.ts:71-72 has the new swing text as the card reason, with status.reason-unknown in More. No test deleted, none weakened.",
+        "scripts/verify.sh at be8252f: verify OK, 75 files, 1422 unit tests.",
+        "Full e2e: `npm run test:e2e` gave 146 passed / 15 failed / 8 skipped. The 15 failures were home.spec.ts and m4-acceptance.spec.ts, 'Expected 3, Received 2' daily openings, from the stale :5173 dev server serving an old checkout. Re-run on an own server at port 5273 (untracked .tmp-pw.config.ts): `npx playwright test -c .tmp-pw.config.ts e2e/home.spec.ts e2e/m4-acceptance.spec.ts` gave 18 passed. Total 161 passed / 8 skipped (same as M4).",
+        "`npm run test:stability -- -c .tmp-pw.config.ts` (fresh server): 3 passed; analyses SAME; top-lines labels identical on and off (14/14 moves during a running search)."
+      ],
       "acceptance": [
         "Each of the four bugs below first gets a failing unit test (commit or evidence shows it failing before the fix), then passes",
         "The eval-swing sentence of a mistake reason goes through the same lint as the other reason sentences; a test feeds a swing sentence with a banned or unbacked word and it is rejected or replaced by the fact template",
