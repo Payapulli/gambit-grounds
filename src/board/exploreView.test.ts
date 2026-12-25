@@ -43,7 +43,11 @@ describe('exploreRows on the node after 1.e4 e5 2.Nc3 (numbers from the snapshot
   })
 
   it('maps castling and promotions to board moves', () => {
-    expect(uciToMove('e1h1')).toEqual({ from: 'e1', to: 'g1' })
-    expect(uciToMove('a7a8q')).toEqual({ from: 'a7', to: 'a8', promotion: 'q' })
+    // White can castle short here (king e1, rook h1, f1/g1 empty).
+    const castleReady = 'rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
+    expect(uciToMove(castleReady, 'e1h1')).toEqual({ from: 'e1', to: 'g1' })
+    // T-420: a rook on e1 moving to h1 is not castling.
+    expect(uciToMove('6k1/8/8/8/8/8/8/K3R3 w - - 0 1', 'e1h1')).toEqual({ from: 'e1', to: 'h1' })
+    expect(uciToMove('1k6/P7/8/8/8/8/8/K7 w - - 0 1', 'a7a8q')).toEqual({ from: 'a7', to: 'a8', promotion: 'q' })
   })
 })

@@ -58,7 +58,7 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
     for (const x of snapshot.nodes) {
       const c = new Chess()
       for (const raw of x.play) {
-        const u = standardUci(raw) // the snapshot writes castling as king-takes-rook
+        const u = standardUci(c, raw) // the snapshot writes castling as king-takes-rook
         c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u.slice(4) || undefined })
       }
       const k = normaliseFen(c.fen())

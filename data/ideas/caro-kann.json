@@ -14,7 +14,7 @@
             { "id": "side-to-move", "params": { "color": "black" } },
             { "id": "piece-on", "params": { "color": "black", "piece": "n", "squares": ["b8", "g8"] } },
             { "id": "piece-on", "params": { "color": "black", "piece": "b", "squares": ["c8", "f8"] } },
-            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "d7", "e7"] } },
+            { "id": "pawn-structure", "params": { "color": "black", "present": ["c6", "d7", "e7", "g7"] } },
             { "id": "pawn-structure", "params": { "color": "white", "present": ["e4"] } }
           ]
         }
@@ -41,7 +41,8 @@
           { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "origin": "initial position" },
           { "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "origin": "after 1.e4 c6 (Wikipedia 'Caro–Kann Defence' oldid=1392580961; White to move)" },
           { "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3", "origin": "after 1.e4 c6 2.d4 d5 (Wikipedia 'Caro–Kann Defence' oldid=1392580961, main line; ...d5 already played)" },
-          { "fen": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "origin": "after 1.e4 e6 2.d4 (Wikipedia 'French Defence' oldid=1392242281; not the Caro–Kann: no pawn on c6)" }
+          { "fen": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "origin": "after 1.e4 e6 2.d4 (Wikipedia 'French Defence' oldid=1392242281; not the Caro–Kann: no pawn on c6)" },
+          { "fen": "rnbqkbnr/pp1ppp1p/2p3p1/8/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3", "origin": "after 1.e4 g6 2.d4 c6 3.Nc3 (test position, a ...g6 and ...c6 move order: Black has played ...g6 instead of 2...d5)" }
         ]
       }
     },
@@ -417,7 +418,7 @@
       },
       "plan": "In the Panov–Botvinnik Attack after 4...Nf6 5.Nc3 e6 6.Nf3, Black's main alternatives are 6...Bb4 (a position often transposing into lines of the Nimzo-Indian Defence) and 6...Be7, once the most common line.",
       "onPlan": [{ "san": "Bb4" }, { "san": "Be7" }],
-      "offPlan": [{ "san": "Nc6", "note": "6...Nc6?! is inferior as it is favourably met by 7.c5!" }],
+      "offPlan": [],
       "sources": [
         {
           "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
@@ -434,14 +435,6 @@
           "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
           "licence": "CC BY-SA 4.0",
           "supports": "plan"
-        },
-        {
-          "url": "https://en.wikipedia.org/w/index.php?title=Caro%E2%80%93Kann_Defence&oldid=1392580961",
-          "quote": "6...Nc6?! is inferior as it is favourably met by 7.c5!",
-          "accessed": "2026-12-24",
-          "attribution": "Wikipedia contributors, \"Caro–Kann Defence\"",
-          "licence": "CC BY-SA 4.0",
-          "supports": "offPlan"
         }
       ],
       "examples": {

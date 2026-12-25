@@ -2,6 +2,7 @@
  * T-303: rows of the Explore tab, from the bundled explorer snapshot (no network).
  * Share = move games / node total (both colours); rows sorted by game count.
  */
+import { explorerUciToStandard } from '../chess/explorerUci'
 import type { PromotionPiece, Square } from '../chess/game'
 import { lookupTheory, THEORY_DATABASE } from '../openings/explorer'
 import type { TheoryResult } from '../openings/explorer'
@@ -50,11 +51,9 @@ export function exploreSource(): string {
   return `Source: ${THEORY_DATABASE} (explorer snapshot, ${source.fetched})`
 }
 
-const CASTLING: Record<string, string> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }
-
-/** Board move for a snapshot UCI (Lichess writes castling as king takes rook). */
-export function uciToMove(raw: string): BoardMove {
-  const uci = CASTLING[raw] ?? raw
+/** Board move for a snapshot UCI played in `fen` (Lichess writes castling as king takes rook; translated for a king only, T-420). */
+export function uciToMove(fen: string, raw: string): BoardMove {
+  const uci = explorerUciToStandard(fen, raw)
   return {
     from: uci.slice(0, 2) as Square,
     to: uci.slice(2, 4) as Square,

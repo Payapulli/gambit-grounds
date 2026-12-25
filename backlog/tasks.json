@@ -2343,8 +2343,23 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Detector conditions and PGN/castling edge cases; must not add uncited chess claims.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-420-ideas-tree-followups",
+      "pr": 101,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "98bd44d971d79d4b7429c6291e6ff02c442e48b5",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "No blocking findings. Re-ran check:citations 181/181, ideas:sanity, repertoire:build caro-kann --check, vitest over chess/ideas/repertoire/openings/coach (1261 tests). g7 condition only suppresses Modern-style setups where ...d5 is unprepared; Gurgenidze-type ...d5-first lines were never in scope. Castling helper correct for all four squares; rook e1h1/e1a1 and black king on e1 not translated. No tests weakened, no new uncited chess text. Non-blocking: scope.ts keeps an inline duplicate (guarded by an agreement test); Panov idea offPlan list is now empty, so the app no longer warns about the source's '?!' 6...Nc6 (owner trade-off); explorerUci doc says 'start square' but checks the from-square (equivalent by construction)."
+      },
+      "evidence": [
+        "scripts/verify.sh at 98bd44d: verify OK, 83 files, 1495 tests (TPM run)",
+        "C1: npx vitest run src/ideas/caroKann.test.ts (part of 49 passed with explorerUci/openings tests): 7 Modern Defence negative tests; builder showed 4 of them failing before the fix with \"expected [ 'ck-black-d5' ] to deeply equal []\" (1.e4 g6 2.d4 c6; ...3.Nf3; 1.e4 g6 2.Nc3 c6 3.d4; 1.e4 c6 2.d4 g6 3.Nc3); positives after 1.e4 c6 2.d4/2.Nc3/2.Nf3/2.d3 still fire. Fix: detector requires Black's g7 pawn (data/ideas/caro-kann.json); reviewer confirmed the 4-of-7 count by reasoning over registry.ts piece-on rules",
+        "C2: 6...Nc6 removed from ck-panov-6-bb4-or-be7 offPlan with its quote; tree data has Bb4 -30, Be7 -34, Nc6 -43, all accepted (caro-kann.tree.json:9732-9734); remaining quotes verbatim in data/raw/sources/Caro_Kann_Defence.txt:172; no new idea text. New guard test in src/repertoire/openings.test.ts (no idea calls a tree-accepted move off-plan) failed on the original entry. npm run check:citations: 181 PASS, 0 FAIL; npm run ideas:sanity: 2 passed (incl. negative control)",
+        "C3: src/chess/explorerUci.test.ts: rook on e1 playing legal e1h1 stays e1h1 (same for e8h8), king castling translated; helper used by tree.ts, explorer.ts, exploreView.ts, GamePage.tsx; scope.ts inline copy tested to agree",
+        "C4: npm run repertoire:build -- --opening vienna --check / kings-indian --check / caro-kann --check: all 'check passed (exit 0)' (TPM runs); no tree changed",
+        "Extra: full e2e npx playwright test -c .tmp-pw-417.config.ts (fresh vite on 5473): 170 passed, 8 skipped"
+      ],
       "acceptance": [
         "The ck-black-d5 detector does not fire in Modern Defence move orders with ...g6 and ...c6 (negative examples in src/ideas/caroKann.test.ts, failing before the fix); existing positive examples still fire",
         "Panov 6...Nc6: either the tree marks it consistently with the idea or the idea text no longer calls an accepted move inferior; any changed idea text keeps verbatim quotes from data/raw/sources/Caro_Kann_Defence.txt (an isolated-pawn clause only if it is in the snapshot); npm run check:citations and npm run ideas:sanity pass",

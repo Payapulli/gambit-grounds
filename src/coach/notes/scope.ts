@@ -165,6 +165,19 @@ export interface ScopeInput {
 
 const CASTLING: Record<string, string> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }
 
+/**
+ * Lichess king-takes-rook castling (e1h1) -> chess.js (e1g1), only when the
+ * piece on the from-square is that side's king on its start square (T-420). Same rule
+ * as src/chess/explorerUci.ts, inlined because this module may not use
+ * relative imports (see the header); tested against it in src/chess/explorerUci.test.ts.
+ */
+export function scopeUci(chess: Chess, raw: string): string {
+  const to = CASTLING[raw]
+  if (to === undefined) return raw
+  const p = chess.get(raw.slice(0, 2) as Parameters<Chess['get']>[0])
+  return p && p.type === 'k' && p.color === (raw[1] === '1' ? 'w' : 'b') ? to : raw
+}
+
 export function positionKeyOf(fen: string): string {
   return fen.trim().split(/\s+/).slice(0, 4).join(' ')
 }
@@ -182,7 +195,7 @@ function replayUci(play: string[]): { chess: Chess; line: string[] } {
   const chess = new Chess()
   const line: string[] = []
   for (const raw of play) {
-    const uci = CASTLING[raw] ?? raw
+    const uci = scopeUci(chess, raw)
     let m
     try {
       m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) })

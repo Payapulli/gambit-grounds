@@ -879,7 +879,7 @@ function ExplorePanel({ fen, disabled, onPlay }: { fen: string; disabled: boolea
                 className="explore-play"
                 disabled={disabled}
                 aria-label={`Play ${r.san}: ${r.games} games, ${r.percentText}`}
-                onClick={() => onPlay(uciToMove(r.uci))}
+                onClick={() => onPlay(uciToMove(fen, r.uci))}
               >
                 <span className="explore-san"><Figurine san={r.san} /></span>
                 <span className="explore-games" data-testid="explore-games">{r.games.toLocaleString('en-US')}</span>
