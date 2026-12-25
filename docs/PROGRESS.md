@@ -170,6 +170,8 @@ T-415 in progress (2026-12-26, branch task/T-415-storage-robustness from origin/
 T-415 DONE 2026-12-26: PR #96, independent-reviewer (Sonnet) APPROVE at ff58765, first attempt; verdict posted on PR; evidence recorded; awaiting runner merge. Next: T-416 from updated origin/main. Needs lead: delete untracked .tmp-* (incl. .tmp-pr415.md, .tmp-t415.diff), src/coach/notes/tmpT422debug.test.ts; add runs.jsonl lines for T-415 (done, attempts 0).
 (History) T-415 UPDATE (2026-12-26): builder committed ff58765; verify OK (1455 tests); full e2e on a fresh port-5373 server: 166 passed, 8 skipped. independent-reviewer (Sonnet) running on ff58765. Next: on APPROVE push, gh pr create, PR comment, record review {verdict, sha, notes} + evidence, mark done. Needs lead: delete .tmp-pw-415.config.ts and other .tmp-*; stop the stale vite on 5173.
 
+T-421 DONE 2026-12-26: PR #102, independent-reviewer (Sonnet) APPROVE at 96cd2d6, first attempt; vitest 3 -> 4.1.12, npm audit 0 vulnerabilities, verify OK 1495 tests, full e2e 170 passed on a fresh server (port 5673; the stale vite on 5173 still serves old code and fails 10 tests, Needs lead: stop it). Awaiting runner merge. Next: T-424 (Caro-Kann scope and packets; requires data/raw/explorer/masters-caro-kann.json, check it exists). Needs lead: delete `.tmp-*` (incl. .tmp-pr421.md, .tmp-pw-421.config.ts), stray tmpT422debug.test.ts; discard regenerated PNGs under docs/screenshots; runs.jsonl line {"task":"T-421","outcome":"done","attempts":0}.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 
