@@ -6,6 +6,7 @@
 import vienna from '../../data/coach/notes/vienna.json'
 import { loadIdeas, loadLineNotes } from '../ideas/load'
 import type { Source } from '../ideas/schema'
+import { marginFor } from './margins'
 import type { NoteEntry, NoteRecord } from './notes/schema'
 
 /** FEN without the move counters (position, side, castling, en passant). */
@@ -33,7 +34,16 @@ export interface CoachCard {
   ifDeviates: string | null
   /** For ifDeviates: the noted move(s) this move deviates from. */
   deviatesFrom: string[]
+  /** Typical mistakes instead of the played move (own note only), each with its eval margin (T-413, D50). */
+  commonMistakes: CommonMistake[]
   sources: Source[]
+}
+
+export interface CommonMistake {
+  move: string
+  text: string
+  /** Signed pawn value of (the note move minus this try) for the mover, e.g. "+1.7"; null when there is none. */
+  margin: string | null
 }
 
 /** The notes of one position, in file order. */
@@ -88,11 +98,12 @@ export function coachCardFor(fenBefore: string, san: string, notes: readonly Not
       watchFor: own.watchFor,
       ifDeviates: hits[0]?.entry.text ?? null,
       deviatesFrom: hits.map((h) => h.note.move),
+      commonMistakes: own.commonMistakes.map((e) => ({ move: e.move, text: e.text, margin: marginFor(own.positionKey, own.move, e.move) })),
       sources: sourcesForNotes([own]),
     }
   }
   if (hits.length === 0) {
-    return { lineIdea: here[0].lineIdea, why: null, watchFor: null, ifDeviates: null, deviatesFrom: [], sources: sourcesForNotes(here) }
+    return { lineIdea: here[0].lineIdea, why: null, watchFor: null, ifDeviates: null, deviatesFrom: [], commonMistakes: [], sources: sourcesForNotes(here) }
   }
   return {
     lineIdea: here[0].lineIdea,
@@ -101,6 +112,7 @@ export function coachCardFor(fenBefore: string, san: string, notes: readonly Not
     // Notes of one position name the same alternative; show the first entry.
     ifDeviates: hits[0].entry.text,
     deviatesFrom: hits.map((h) => h.note.move),
+    commonMistakes: [],
     sources: sourcesForNotes(here),
   }
 }
