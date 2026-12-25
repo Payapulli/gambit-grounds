@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GamePage } from './board/GamePage'
 import { Footer } from './Footer'
 import { parseRoute, routeHref, ROUTES, type Route } from './route'
@@ -16,12 +16,25 @@ const DailyPage = lazy(() => import('./board/DailyPage').then((m) => ({ default:
 const RepertoirePage = lazy(() => import('./board/RepertoirePage').then((m) => ({ default: m.RepertoirePage })))
 const SettingsPage = lazy(() => import('./board/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
-export function isDailyUrl(search: string): boolean {
-  return new URLSearchParams(search).has('daily')
-}
-
-export function isRepertoireUrl(search: string): boolean {
-  return new URLSearchParams(search).has('repertoire')
+/** Moves focus to the page heading after a route change (screens are lazy chunks, so wait for the heading to exist). */
+function useFocusHeadingOnRouteChange(route: Route) {
+  const previous = useRef(route) // compare with the last route, not a "first run" flag: StrictMode runs effects twice on mount
+  useEffect(() => {
+    if (previous.current === route) return
+    previous.current = route
+    let frame = 0
+    let tries = 0
+    const attempt = () => {
+      // A suspended screen leaves the previous one in the DOM, hidden; focus() on it is a no-op, so keep trying until the focus sticks.
+      for (const heading of document.querySelectorAll<HTMLElement>('main [data-page-heading]')) {
+        heading.focus()
+        if (document.activeElement === heading) return
+      }
+      if (tries++ < 180) frame = requestAnimationFrame(attempt)
+    }
+    attempt()
+    return () => cancelAnimationFrame(frame)
+  }, [route])
 }
 
 function currentRoute(): Route {
@@ -40,6 +53,7 @@ function useRoute(): Route {
 
 export function App() {
   const route = useRoute()
+  useFocusHeadingOnRouteChange(route)
   return (
     <>
       <main>

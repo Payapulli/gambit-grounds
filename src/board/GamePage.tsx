@@ -424,6 +424,9 @@ export function GamePage() {
 
   return (
     <div className="game">
+      <h2 className="visually-hidden" tabIndex={-1} data-page-heading>
+        Explorer
+      </h2>
       <div className="board-column">
         {strip(topColor)}
         <div className="board-row">

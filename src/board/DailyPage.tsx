@@ -199,7 +199,12 @@ export function DailyPage() {
   return (
     <section className="daily" aria-labelledby="daily-heading" data-testid="daily-lines">
       {notices}
-      <h2 id="daily-heading">Daily Lines</h2>
+      <h2 id="daily-heading" tabIndex={-1} data-page-heading>
+        Daily Lines
+      </h2>
+      <p className="muted" data-testid="daily-intro">
+        Daily Lines is a short daily practice: replay lines from your repertoire move by move. Today&apos;s openings and your streak are below.
+      </p>
       <p className="muted" data-testid="daily-date">
         Session of {session.date}
         {session.completed ? ': done' : ''}

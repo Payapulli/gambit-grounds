@@ -46,7 +46,7 @@ export function RepertoirePage() {
 
   return (
     <section className="repertoire" aria-labelledby="repertoire-heading" data-testid="repertoire">
-      <h2 id="repertoire-heading">Repertoire</h2>
+      <h2 id="repertoire-heading" tabIndex={-1} data-page-heading>Repertoire</h2>
       <p className="muted">
         Strength runs from 0 (new) to 100 and falls when a line is overdue. Lines are listed weakest first.
       </p>
