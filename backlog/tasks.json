@@ -2305,8 +2305,24 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Spaced-repetition and rating logic; tests must pin the exact formulas.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-419-strength-followups",
+      "pr": 100,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f6e5144235d03f102029f588b35177f48a5bdeb2",
+        "notes": "independent-reviewer (Opus), first attempt, no blocking findings. All 7 criteria met. The DST tests keep every old assertion inside a pinned-zone loop. The guards match progress validation, so stored values never throw. The Tarjan memo rule is sound, and the cycle test fails on old code (1 vs 4). Non-blocking: two cap assertions are implied by itemKeys <= targetLength; withTimeZone relies on vitest's forks pool (T-421); cyclic nodes are recomputed (none in the real trees). Posted on PR #100."
+      },
+      "evidence": [
+        "scripts/verify.sh at f6e5144: verify OK, 82 files, 1481 tests passed (1 is the unrelated untracked tmpT422debug stray)",
+        "C1: strength.test.ts 'E uses the MEAN difficulty': expectedScore(1000,1200).toFixed(4) = 0.2403, the per-item mean 0.2955; updateRating gives 1008.3119; passes",
+        "C2: strength.test.ts guard tests: NaN/Infinity/out-of-range rating, attempted, difficulty, score, moveNumber, w and wMax throw; rating 100, w=0 and w=wMax accepted; every item of the vienna/kings-indian/caro-kann trees passes itemDifficulty; rule in DECISIONS.md D47 addendum (T-419)",
+        "C3: DST tests loop over Pacific/Kiritimati, America/Adak, Europe/Berlin and UTC via process.env.TZ, plus an offset test (Kiritimati -840, Adak 600/540, Berlin -60/-120); `TZ=Pacific/Kiritimati npx vitest run src/repertoire/strength.test.ts` 44 passed; `TZ=America/Adak ...` 44 passed",
+        "C4: dailySession.test.ts new test: startDrill gives practise-again attempts 1 then 2 (counter 3), replySeed differs, plan-less walkers differ in >= 5 of 20 pairs; the existing daily.test.ts attempt 1 vs 2 test is unchanged",
+        "C5: daily.test.ts synthetic unmarked cycle A->oA->B->oB->A: on the old code the shared-cache call from B returned 1 (expected 4); passes after the fix (memoise only non-SCC nodes, cyclicNodes via Tarjan); real trees have no unmarked cycle (tested)",
+        "C6: D47 addendum: 'attempted' counts every judged move, repeats included (strength.test.ts repeats test: 4 + 2 = 6). daily.test.ts engineDisagrees cap: flagged, due, box-1 copies of the 3 real trees plan identically to the originals, each plan <= N <= 10 items, the session has 3 openings, practise-again <= N, flagged items appear (not vacuous)",
+        "C7: no existing assertion removed (moved DST assertions all kept, reviewer checked); `npx vitest run src/repertoire -t <T-419 tests>` 31 passed"
+      ],
       "acceptance": [
         "Unit test: with item difficulties 1000 and 1400 the expected score E uses the mean difficulty (E = 0.2403 to 4 decimals for the test rating used in T-404, not 0.2955)",
         "updateRating and itemDifficulty reject or clamp NaN, Infinity and out-of-range inputs (rule written in D47 addendum); unit tests for each",
