@@ -194,22 +194,101 @@ function mainMove(n: TreeNode): TreeMove | undefined {
   return n.yours ? n.moves.find((m) => m.main) : undefined
 }
 
-const reachCache = new WeakMap<LineTree, Map<string, number>>()
+interface ReachCache {
+  /** Nodes on a cycle of followed (non-repeat) edges: their value depends on the path that reached them, never memoised. */
+  cyclic: Set<string>
+  memo: Map<string, number>
+}
+
+const reachCache = new WeakMap<LineTree, ReachCache>()
+
+/** The edges maxYourMoves follows from a node: your main move, or every opponent reply; repeat edges end a path. */
+function followedEdges(n: TreeNode): string[] {
+  if (n.yours) {
+    const main = mainMove(n)
+    return main && !main.repeats ? [main.to] : []
+  }
+  return n.moves.filter((r) => !r.repeats).map((r) => r.to)
+}
+
+/**
+ * Nodes that lie on a cycle of followed edges (a strongly connected component
+ * of size > 1, or a self-loop), by Tarjan's algorithm (iterative).
+ */
+export function cyclicNodes(tree: LineTree): Set<string> {
+  const index = new Map<string, number>()
+  const low = new Map<string, number>()
+  const onStack = new Set<string>()
+  const stack: string[] = []
+  const out = new Set<string>()
+  let counter = 0
+  const succ = (k: string): string[] => {
+    const n = tree.nodes[k]
+    return n ? followedEdges(n).filter((t) => tree.nodes[t] !== undefined) : []
+  }
+  for (const start of Object.keys(tree.nodes)) {
+    if (index.has(start)) continue
+    const work: { k: string; next: string[]; i: number }[] = []
+    const open = (k: string): void => {
+      index.set(k, counter)
+      low.set(k, counter)
+      counter++
+      stack.push(k)
+      onStack.add(k)
+      work.push({ k, next: succ(k), i: 0 })
+    }
+    open(start)
+    while (work.length > 0) {
+      const top = work[work.length - 1]
+      if (top.i < top.next.length) {
+        const t = top.next[top.i++]
+        if (!index.has(t)) open(t)
+        else if (onStack.has(t)) low.set(top.k, Math.min(low.get(top.k) as number, index.get(t) as number))
+        continue
+      }
+      work.pop()
+      if (work.length > 0) {
+        const parent = work[work.length - 1].k
+        low.set(parent, Math.min(low.get(parent) as number, low.get(top.k) as number))
+      }
+      if (low.get(top.k) === index.get(top.k)) {
+        const comp: string[] = []
+        for (;;) {
+          const x = stack.pop() as string
+          onStack.delete(x)
+          comp.push(x)
+          if (x === top.k) break
+        }
+        if (comp.length > 1 || top.next.includes(top.k)) for (const x of comp) out.add(x)
+      }
+    }
+  }
+  return out
+}
 
 /**
  * Most of YOUR moves a path from `key` can still contain, when you play the
- * main move and the opponent may play any reply (repeat edges end a path).
+ * main move and the opponent may play any reply (repeat edges end a path; a
+ * path never visits a position twice).
+ *
+ * Memoised per tree, but only for nodes NOT on a cycle of followed edges
+ * (T-419): such a node cannot reach any node of the current path, so its
+ * value does not depend on how it was reached. A node on a cycle (a
+ * transposition without a `repeats` mark) is recomputed each time, because a
+ * value computed while a node of its cycle was already on the path is too
+ * small for a later call that starts elsewhere. The real trees mark their
+ * cycles with `repeats`, so in practice nothing is recomputed.
  */
 export function maxYourMoves(tree: LineTree, key: string): number {
-  let memo = reachCache.get(tree)
-  if (!memo) {
-    memo = new Map()
-    reachCache.set(tree, memo)
+  let cache = reachCache.get(tree)
+  if (!cache) {
+    cache = { cyclic: cyclicNodes(tree), memo: new Map() }
+    reachCache.set(tree, cache)
   }
-  const m = memo
+  const { cyclic, memo } = cache
   const busy = new Set<string>()
   const f = (k: string): number => {
-    const cached = m.get(k)
+    const cached = memo.get(k)
     if (cached !== undefined) return cached
     const n = tree.nodes[k]
     if (!n || busy.has(k)) return 0
@@ -222,7 +301,7 @@ export function maxYourMoves(tree: LineTree, key: string): number {
       for (const r of n.moves) v = Math.max(v, r.repeats ? 0 : f(r.to))
     }
     busy.delete(k)
-    m.set(k, v)
+    if (!cyclic.has(k)) memo.set(k, v)
     return v
   }
   return f(key)

@@ -6,12 +6,14 @@ import type { DailySession, ItemState } from '../progress/types'
 import {
   branchWeight,
   createDrillWalker,
+  cyclicNodes,
   daysSinceLastSeen,
   DrillWalker,
   drawReply,
   firstItems,
   fnv1a32,
   itemDueness,
+  MAX_TARGET_LENGTH,
   maxYourMoves,
   mulberry32,
   NEVER_SEEN_DAYS,
@@ -21,6 +23,7 @@ import {
   planSession,
   replyRng,
   replySeed,
+  SESSION_SIZE,
   targetLength,
   weightedShuffle,
 } from './daily'
@@ -279,6 +282,57 @@ describe('daily session selection', () => {
     }
   })
 
+  it('engineDisagrees items that are all due and weak (box 1) never exceed the cap: N (5..10) items per opening, 3 openings per session (T-419)', () => {
+    // Every item and node of copies of the real trees is flagged
+    // engineDisagrees (test data, not a claim about any move), and every item
+    // is a due box-1 item (the state such items stay in, D47 addendum T-404).
+    const flagged = (t: LineTree): LineTree => ({
+      ...t,
+      opening: { ...t.opening, id: `${t.opening.id}-flagged` },
+      nodes: Object.fromEntries(Object.entries(t.nodes).map(([k, n]) => [k, { ...n, engineDisagrees: n.main !== null }])),
+      items: t.items.map((x) => ({ ...x, accepted: [], engineDisagrees: true })),
+    })
+    const base = [VIENNA, KID, CARO]
+    const trees = [...base, ...base.map(flagged)]
+    for (const t of trees.slice(3)) expect(t.items.every((x) => x.engineDisagrees)).toBe(true)
+    let flaggedPlanned = 0
+    for (let i = 0; i < 20; i++) {
+      const date = addDays(TODAY, 5 * i)
+      const due: ItemState = { box: 1, lastSeen: addDays(date, -3), nextDue: addDays(date, -2) }
+      const progress: Record<string, Record<string, ItemState>> = {}
+      for (const t of trees) progress[t.opening.id] = Object.fromEntries(t.items.map((x) => [x.key, due]))
+      const s = planSession(trees, progress, date)
+      // the session size is unchanged: 3 openings of 6
+      expect(s.openings).toHaveLength(SESSION_SIZE)
+      let flaggedInSession = 0
+      for (const id of s.openings) {
+        const plan = s.plans[id]
+        expect(plan.targetLength).toBe(targetLength(date, id))
+        expect(plan.targetLength).toBeLessThanOrEqual(MAX_TARGET_LENGTH)
+        expect(plan.itemKeys.length).toBeLessThanOrEqual(plan.targetLength)
+        const tree = trees.find((t) => t.opening.id === id) as LineTree
+        const items = new Map(tree.items.map((x) => [x.key, x]))
+        const flaggedHere = plan.itemKeys.filter((k) => items.get(k)?.engineDisagrees).length
+        expect(flaggedHere).toBeLessThanOrEqual(plan.targetLength)
+        flaggedInSession += flaggedHere
+        // the flag does not change planning: the flagged copy plans exactly as its unflagged tree would under that id
+        const unflagged = base.find((t) => id === t.opening.id || id === `${t.opening.id}-flagged`) as LineTree
+        expect(planPath(unflagged, progress[id], date, plan.targetLength, replyRng(date, id, 0))).toEqual(plan)
+        // practise again cannot go past N either
+        const w = createDrillWalker(tree, s, id, 1)
+        while (!w.done) {
+          if (w.opponentToMove) w.opponentReply()
+          else w.playYourMove(w.expected()[0].san)
+        }
+        expect(w.yourMoves).toBeLessThanOrEqual(plan.targetLength)
+      }
+      expect(flaggedInSession).toBeLessThanOrEqual(SESSION_SIZE * MAX_TARGET_LENGTH)
+      flaggedPlanned += flaggedInSession
+    }
+    // not vacuous: flagged openings were chosen and their items planned
+    expect(flaggedPlanned).toBeGreaterThan(0)
+  })
+
   it('a new session is not started and its plans replay legally on the real trees', () => {
     for (let i = 0; i < 20; i++) {
       const date = addDays(TODAY, i)
@@ -326,6 +380,42 @@ describe('path choice', () => {
     expect(firstItems(tree, b)).toEqual([]) // By1 is a leaf, not an item
     expect(branchWeight(tree, a, {}, TODAY)).toBe(1 + 3 * 2)
     expect(branchWeight(tree, b, {}, TODAY)).toBe(1)
+  })
+
+  it('maxYourMoves with a transposition cycle WITHOUT repeats marks does not depend on which node was asked first (T-419)', () => {
+    // SYNTHETIC tree shape only (made-up keys and labels, no chess claim):
+    // A -> oA -> B -> oB -> A is a cycle of NON-repeat edges (a transposition
+    // the cycle guard did not mark); oA can also go to a tail X of 2 of your
+    // moves. From B the longest path goes THROUGH A: B, A, X1, X2.
+    const spec: Spec = {
+      A: { yours: true, moves: [['a', 'oA']] },
+      oA: { yours: false, moves: [['toB', 'B'], ['toX', 'Xy1']] },
+      B: { yours: true, moves: [['b', 'oB']] },
+      oB: { yours: false, moves: [['toA', 'A']] },
+    }
+    chain(spec, 'X', 2)
+    const fresh = () => mkTree(spec, 'A')
+    // Hand values: from A: A, X1, X2 = 3 (or A, B = 2); from B: B, A, X1, X2 = 4; from oB: A, X1, X2 = 3.
+    expect(maxYourMoves(fresh(), 'A')).toBe(3)
+    expect(maxYourMoves(fresh(), 'B')).toBe(4)
+    expect(maxYourMoves(fresh(), 'oB')).toBe(3)
+    // Shared cache: asking from A first must not change the later answers from B and oB.
+    const shared = fresh()
+    expect(maxYourMoves(shared, 'A')).toBe(3)
+    expect(maxYourMoves(shared, 'B')).toBe(maxYourMoves(fresh(), 'B'))
+    expect(maxYourMoves(shared, 'oB')).toBe(maxYourMoves(fresh(), 'oB'))
+    expect(maxYourMoves(shared, 'A')).toBe(3)
+    // And the other order.
+    const shared2 = fresh()
+    expect(maxYourMoves(shared2, 'B')).toBe(4)
+    expect(maxYourMoves(shared2, 'A')).toBe(3)
+    expect(maxYourMoves(shared2, 'oA')).toBe(maxYourMoves(fresh(), 'oA'))
+    // the cycle is found; the tail is not on it (so it stays memoised)
+    expect(cyclicNodes(fresh())).toEqual(new Set(['A', 'oA', 'B', 'oB']))
+  })
+
+  it('the real trees have no cycle of non-repeat edges (every maxYourMoves value is memoised)', () => {
+    for (const tree of [VIENNA, KID, CARO]) expect(cyclicNodes(tree).size).toBe(0)
   })
 
   it('paths shorter than 3 of your moves are not chosen while a longer one exists', () => {

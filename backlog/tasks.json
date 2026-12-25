@@ -2305,8 +2305,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Spaced-repetition and rating logic; tests must pin the exact formulas.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-419-strength-followups",
       "acceptance": [
         "Unit test: with item difficulties 1000 and 1400 the expected score E uses the mean difficulty (E = 0.2403 to 4 decimals for the test rating used in T-404, not 0.2955)",
         "updateRating and itemDifficulty reject or clamp NaN, Infinity and out-of-range inputs (rule written in D47 addendum); unit tests for each",
