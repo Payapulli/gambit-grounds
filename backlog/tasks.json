@@ -1278,7 +1278,21 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Tricky chess-rules logic (pins, hanging pieces, only-defender, pawn breaks) that every coach claim is verified against.",
-      "status": "in_progress",
+      "status": "done",
+      "branch": "task/T-305-coach-detectors-v2",
+      "pr": 60,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "3ce1fa6c0e8b3ec9316ca649f6860d1716339f46",
+        "notes": "independent-reviewer (Opus), 2nd review. 1st review CHANGES_REQUESTED at c9d19b4: attackers pinned to own king counted for hanging/capture threats (1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 4.e3 Ne4); relative pins ignored a defended piece behind (Bc4/f7/g8). Fixed with pin-aware canTake/legalTakers and a stricter relative-pin rule. Reviewer hand-checked every new test position. Non-blocking follow-up: the a8=Q promotion test passes for a different reason (a7 already attacked b8); use 4rk2/P7/8/8/8/8/8/4K3 w - - 0 1 with a8=Q. Accepted misses (documented): pinned defenders, discovered attacks, castling rook."
+      },
+      "evidence": [
+        "AC1: src/coach/coachDetectors.ts exports attacks, defends, defenders/onlyDefender, controllers/controlsSquare, pins (absolute+relative with pinner/pinned/behind), hangingPieces, fileStatus/openFiles/halfOpenFiles, pawnBreaks, canCapture, captureThreats/threatensCapture, castlingState, developmentCount, kingSafety, pressureOn/f7f2Pressure, sharp; pure chess.js functions over a FEN.",
+        "AC2: `npx vitest run src/coach/coachDetectors.test.ts` -> 54 passed; at least 3 tests per detector with a negative case each; 'after 1.e4 e5 2.Nc3 Nc6 3.Bc4, f7 is defended only by the black king' asserts defenders(f7)=['e8'] and onlyDefender={k,e8}; Bc4 attacks f7 asserted.",
+        "AC3: sharp() uses SHARP_MIN_FORCING_MOVES=2 and SHARP_MIN_GAP_CP=80 (inclusive); tests pin 80 -> true, 79 -> false, mate vs cp, one line, one forcing move; thresholds and mate semantics recorded as a D45 sub-bullet in docs/DECISIONS.md.",
+        "AC4: `git diff --stat origin/main...HEAD` touches only backlog/tasks.json, docs/DECISIONS.md, src/coach/coachDetectors.ts, src/coach/coachDetectors.test.ts; `npx vitest run src/coach/detectors.test.ts src/coach/explain.golden.test.ts` -> 90 passed (50 + 40), unchanged.",
+        "AC5: scripts/verify.sh -> 'verify OK', 46 files, 796 tests passed at 3ce1fa6."
+      ],
       "acceptance": [
         "New pure functions (chess.js based) in src/coach/ (e.g. coachDetectors.ts) for: attacks(piece,from,target), defends, only-defender of a square/piece, pins (absolute and relative, with pinned piece and pinner), hanging pieces (attacked and not defended, or attacked by a lower-value piece), controls-square, open and half-open files, pawn breaks available, can-capture, threatens-capture (a legal move that would attack an undefended or higher-value piece), castled/castling rights, piece development count, king safety summary (pawn shield squares, open files next to the king), pressure on f7/f2",
         "Unit tests on real positions given by FEN, at least 3 per detector including one negative case; includes: after 1.e4 e5 2.Nc3 Nc6 3.Bc4 the Bc4 attacks f7 and f7 is defended only by the black king (only-defender)",
@@ -1286,7 +1300,7 @@
         "Existing detectors.ts behaviour and the existing explain golden tests are unchanged (no golden test edited)",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-306",
