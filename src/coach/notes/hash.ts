@@ -11,8 +11,20 @@
  * symbols and bigints throw.
  *
  * packetHash = sha256 (hex) of canonicalJson(packet).
+ *
+ * contentHash (T-308) = sha256 (hex) of canonicalJson of the object made of
+ * exactly the note's user-visible content fields NOTE_CONTENT_FIELDS:
+ * positionKey, move, lineIdea, why, watchFor, ifDeviates, commonMistakes
+ * (lists of {move, text}, order kept) and sourceIds (order kept). Not
+ * covered: schemaVersion, generator, packetHash, contentHash, status, so
+ * approving a note (status) does not change its contentHash, but any edit of
+ * its text does.
  */
 import { createHash } from 'node:crypto'
+import type { NoteRecord } from './schema'
+
+export const NOTE_CONTENT_FIELDS = ['positionKey', 'move', 'lineIdea', 'why', 'watchFor', 'ifDeviates', 'commonMistakes', 'sourceIds'] as const
+export type NoteContent = Pick<NoteRecord, (typeof NOTE_CONTENT_FIELDS)[number]>
 
 function canonical(value: unknown, path: string): unknown {
   if (value === null) return null
@@ -46,4 +58,11 @@ export function canonicalJson(value: unknown): string {
 /** sha256 (lowercase hex) of the canonical JSON of `packet`. */
 export function packetHash(packet: unknown): string {
   return createHash('sha256').update(canonicalJson(packet), 'utf8').digest('hex')
+}
+
+/** sha256 (lowercase hex) of the canonical JSON of the note's NOTE_CONTENT_FIELDS (other fields are ignored). */
+export function noteContentHash(note: NoteContent): string {
+  const content: Record<string, unknown> = {}
+  for (const k of NOTE_CONTENT_FIELDS) content[k] = note[k]
+  return createHash('sha256').update(canonicalJson(content), 'utf8').digest('hex')
 }

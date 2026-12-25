@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { canonicalJson, packetHash } from './hash'
+import { createHash } from 'node:crypto'
+import { canonicalJson, NOTE_CONTENT_FIELDS, noteContentHash, packetHash } from './hash'
 import type { Packet } from './packet'
+import type { NoteRecord } from './schema'
 import { comparePacketsFiles, diffPaths, type PacketsFile } from './packetsFile'
 
 const stored = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/coach/packets/vienna.json', import.meta.url)), 'utf8')) as PacketsFile
@@ -47,6 +49,40 @@ describe('packetHash', () => {
       expect(packetHash(p)).not.toBe(packetHash(packet))
     })
   }
+})
+
+describe('noteContentHash (T-308)', () => {
+  const note: NoteRecord = {
+    schemaVersion: 1,
+    positionKey: packet.positionKey,
+    move: packet.move.san,
+    lineIdea: 'Idea.',
+    why: 'Why.',
+    watchFor: 'Watch.',
+    ifDeviates: [{ move: 'g3', text: 'A.' }],
+    commonMistakes: [],
+    sourceIds: ['s'],
+    generator: { model: 'm', date: '2026-12-25' },
+    packetHash: 'a'.repeat(64),
+    contentHash: 'b'.repeat(64),
+    status: 'draft',
+  }
+  it('is sha256 of the canonical JSON of exactly the content fields', () => {
+    expect(NOTE_CONTENT_FIELDS).toEqual(['positionKey', 'move', 'lineIdea', 'why', 'watchFor', 'ifDeviates', 'commonMistakes', 'sourceIds'])
+    const content = { positionKey: note.positionKey, move: note.move, lineIdea: 'Idea.', why: 'Why.', watchFor: 'Watch.', ifDeviates: note.ifDeviates, commonMistakes: [], sourceIds: ['s'] }
+    expect(noteContentHash(note)).toBe(createHash('sha256').update(canonicalJson(content), 'utf8').digest('hex'))
+  })
+  it('ignores status, generator and the hashes; any text or list change changes it', () => {
+    const h = noteContentHash(note)
+    const changed: NoteRecord = { ...note, status: 'approved', generator: { model: 'x', date: '2026-12-26' }, packetHash: 'c'.repeat(64), contentHash: h }
+    expect(noteContentHash(changed)).toBe(h)
+    for (const n of [
+      { ...note, why: 'Why!' },
+      { ...note, ifDeviates: [{ move: 'g3', text: 'B.' }] },
+      { ...note, sourceIds: [] },
+      { ...note, commonMistakes: [{ move: 'Nf3', text: 'C.' }] },
+    ]) expect(noteContentHash(n)).not.toBe(h)
+  })
 })
 
 describe('canonicalJson', () => {

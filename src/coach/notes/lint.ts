@@ -156,9 +156,9 @@ function contexts(packet: Packet, errs: LintError[]): { main: Context; entry: (a
 
 // ---- tokens ------------------------------------------------------------------------
 
-type TokKind = 'num' | 'ellipsis' | 'word' | 'punct'
+export type TokKind = 'num' | 'ellipsis' | 'word' | 'punct'
 
-interface Tok {
+export interface Tok {
   kind: TokKind
   text: string
   /** Lowercase, curly apostrophe as straight. */
@@ -169,7 +169,8 @@ interface Tok {
 
 const TOKEN_RE = /O-O-O[+#]?|O-O[+#]?|\d+\.(?:\.\.)?(?!\d)|\.\.\.|[A-Za-z0-9][A-Za-z0-9+#=]*(?:['\u2019][A-Za-z]+)?|\S/g
 
-function tokenize(s: string): Tok[] {
+/** Tokens of a note text (move numbers, ellipses, words, single punctuation marks). Also used by ./words.ts. */
+export function tokenize(s: string): Tok[] {
   const out: Tok[] = []
   for (const m of s.matchAll(TOKEN_RE)) {
     const text = m[0]
@@ -205,6 +206,8 @@ const LINK_WORDS = new Set([
   'is', 'are', 'was', 'were', 'be', 'been', 'being', 'stands', 'stand', 'stood', 'standing', 'sits', 'sit', 'sat', 'sitting', 'remains', 'remain',
   'remained', 'stays', 'stay', 'stayed', 'lands', 'land', 'landed', 'placed', 'posted', 'located', 'now', 'still', 'already', 'then', 'also',
   'well', 'firmly', 'currently', 'safely', 'nicely', 'there', 'here', 'right', 'not', 'no', 'longer', 'left',
+  // T-308 (T-307 review carry-over): "the knight has landed on c4", "the knight that is on c4", "the bishop which is on c4".
+  'has', 'have', 'had', 'that', 'which',
 ])
 /** After a possessive, a bare square followed by one of these words is a square/piece mention, not a pawn move. */
 const NOT_A_MOVE_AFTER = new Set(['square', 'squares', 'outpost', 'outposts', 'point', 'points', 'area', 'file', 'diagonal', ...Object.keys(PIECE_WORDS)])
@@ -246,82 +249,11 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
   const figurines = [...new Set([...sec.text].filter((ch) => FIGURINE_RE.test(ch)))]
   if (figurines.length > 0) err(`figurine symbols are not allowed; write moves in SAN letters (${figurines.join(' ')})`)
 
-  const toks = tokenize(sec.text)
-  const isWord = (i: number) => i >= 0 && i < toks.length && toks[i].kind === 'word'
-  /** Index of the token before a ", " / "and" / "or" / ", and" connector ending at i - 1, or -1. */
-  const beforeConnector = (i: number): number => {
-    let k = i - 1
-    if (isWord(k) && (toks[k].lower === 'and' || toks[k].lower === 'or')) k--
-    if (k >= 0 && toks[k].text === ',') k--
-    return k < i - 1 ? k : -1
-  }
+  const { toks, isWord, beforeConnector, numberOf, blackByEllipsis, kind, continues } = scan(sec.text, err)
+  lintMoves()
+  lintPieces()
 
-  // Move numbers and ellipses bind to the SAN token right after them.
-  const numberOf = new Map<number, { n: number; turn: Turn; text: string }>()
-  const blackByEllipsis = new Set<number>()
-  toks.forEach((t, i) => {
-    if (t.kind === 'num') {
-      const next = toks[i + 1]
-      const gap = next ? sec.text.slice(t.end, next.start) : ''
-      if (next && next.kind === 'word' && SAN_RE.test(next.text) && (gap === '' || gap === ' ')) {
-        numberOf.set(i + 1, { n: Number(t.text.replace(/\.+$/, '')), turn: t.text.endsWith('...') ? 'b' : 'w', text: t.text })
-      } else {
-        err(`stray number "${t.text}": a move number must be followed by a move (only move numbers, squares and moves may contain digits)`)
-      }
-    } else if (t.kind === 'ellipsis') {
-      const next = toks[i + 1]
-      if (next && next.kind === 'word' && next.start === t.end && SAN_RE.test(next.text)) blackByEllipsis.add(i + 1)
-    }
-  })
-
-  // Classify word tokens: move, square or (rejected) other digits.
-  const kind = new Map<number, 'move' | 'square'>()
-  /** Moves introduced by a play/reply verb or a possessive, or continuing such a move in an "and"/"or" list. */
-  const listed = new Set<number>()
-  /** List continuation: move index -> the earlier move of the list it continues. */
-  const continues = new Map<number, number>()
-  const listTailOk = (i: number) => !isWord(i + 1) || LIST_TAIL.has(toks[i + 1].lower)
-  const bareSquare = (i: number) => isWord(i) && SQUARE_RE.test(toks[i].text)
-  /** Token i starts "SQ[, SQ][and SQ] <square/piece noun>" ("your e4 pawn", "White's d4 and e4 pawns"). */
-  const squaresThenNoun = (i: number): boolean => {
-    let k = i
-    for (;;) {
-      let n = k + 1
-      if (toks[n] && toks[n].text === ',') n++
-      if (isWord(n) && (toks[n].lower === 'and' || toks[n].lower === 'or')) n++
-      if (n > k + 1 && bareSquare(n)) k = n
-      else break
-    }
-    return isWord(k + 1) && NOT_A_MOVE_AFTER.has(toks[k + 1].lower)
-  }
-  toks.forEach((t, i) => {
-    if (t.kind !== 'word') return
-    const m = SAN_RE.exec(t.text)
-    if (m) {
-      const j = numberOf.has(i) || blackByEllipsis.has(i) ? i - 2 : i - 1
-      const prev = isWord(j) ? toks[j].lower : ''
-      const byVerb = PLAY_VERBS.has(prev) || REPLY_VERBS.has(prev) || (prev === 'with' && isWord(j - 1) && REPLY_VERBS.has(toks[j - 1].lower))
-      const byPossessive = !!POSSESSIVES[prev] && !(SQUARE_RE.test(t.text) && squaresThenNoun(i))
-      const s = j + 1
-      const k = isWord(s - 1) && (toks[s - 1].lower === 'and' || toks[s - 1].lower === 'or') ? beforeConnector(s) : -1
-      const byList = k >= 0 && listed.has(k) && listTailOk(i)
-      if (byVerb || byPossessive) listed.add(i)
-      if (byList) {
-        listed.add(i)
-        continues.set(i, k)
-      }
-      if (SQUARE_RE.test(t.text)) {
-        kind.set(i, numberOf.has(i) || blackByEllipsis.has(i) || byVerb || byPossessive || byList ? 'move' : 'square')
-      } else kind.set(i, 'move')
-      return
-    }
-    if (!/\d/.test(t.text)) return
-    const bad = [...t.text.matchAll(/[a-z]\d+/g)].map((x) => x[0]).filter((sq) => !SQUARE_RE.test(sq))
-    if (bad.length > 0) err(`"${t.text}" names a square that does not exist (${bad.join(', ')})`)
-    else if (/^\d+$/.test(t.text)) err(`stray number "${t.text}": write counts as words; evals, percentages, years and game counts are not allowed`)
-    else err(`"${t.text}" is not a square or a SAN move (stray digits)`)
-  })
-
+  function lintMoves(): void {
   // Moves: in the packet's pairs, right number, right side.
   const sideOf = new Map<number, { side: SideRef; phrase: string }>()
   for (const [i, k] of kind) {
@@ -395,7 +327,9 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
       }
     }
   }
+  }
 
+  function lintPieces(): void {
   const isSquare = (i: number) => kind.get(i) === 'square'
 
   // A side (not a piece) on a square: "White on f7", "Black is on f7".
@@ -464,6 +398,109 @@ function lintSection(sec: Section, you: Turn, out: LintError[]): void {
       }
     }
   })
+  }
+}
+
+/** A SAN move named in a note text, as the lint classifies it (bare pawn tokens only when a trigger makes them moves). */
+export interface MoveToken {
+  text: string
+  /** SAN without +/#. */
+  plain: string
+  start: number
+  end: number
+}
+
+/** The move tokens of `text`, with exactly the lint's classification (./words.ts binds eval words with it). */
+export function moveTokens(text: string): MoveToken[] {
+  const { toks, kind } = scan(text, () => {})
+  const out: MoveToken[] = []
+  for (const [i, k] of kind) {
+    if (k !== 'move') continue
+    const t = toks[i]
+    out.push({ text: t.text, plain: SAN_RE.exec(t.text)![1], start: t.start, end: t.end })
+  }
+  return out
+}
+
+/** Tokenises `text` and classifies each word token as a move or a square (digit errors go to `err`). */
+function scan(text: string, err: (message: string) => void) {
+  const toks = tokenize(text)
+  const isWord = (i: number) => i >= 0 && i < toks.length && toks[i].kind === 'word'
+  /** Index of the token before a ", " / "and" / "or" / ", and" connector ending at i - 1, or -1. */
+  const beforeConnector = (i: number): number => {
+    let k = i - 1
+    if (isWord(k) && (toks[k].lower === 'and' || toks[k].lower === 'or')) k--
+    if (k >= 0 && toks[k].text === ',') k--
+    return k < i - 1 ? k : -1
+  }
+
+  // Move numbers and ellipses bind to the SAN token right after them.
+  const numberOf = new Map<number, { n: number; turn: Turn; text: string }>()
+  const blackByEllipsis = new Set<number>()
+  toks.forEach((t, i) => {
+    if (t.kind === 'num') {
+      const next = toks[i + 1]
+      const gap = next ? text.slice(t.end, next.start) : ''
+      if (next && next.kind === 'word' && SAN_RE.test(next.text) && (gap === '' || gap === ' ')) {
+        numberOf.set(i + 1, { n: Number(t.text.replace(/\.+$/, '')), turn: t.text.endsWith('...') ? 'b' : 'w', text: t.text })
+      } else {
+        err(`stray number "${t.text}": a move number must be followed by a move (only move numbers, squares and moves may contain digits)`)
+      }
+    } else if (t.kind === 'ellipsis') {
+      const next = toks[i + 1]
+      if (next && next.kind === 'word' && next.start === t.end && SAN_RE.test(next.text)) blackByEllipsis.add(i + 1)
+    }
+  })
+
+  // Classify word tokens: move, square or (rejected) other digits.
+  const kind = new Map<number, 'move' | 'square'>()
+  /** Moves introduced by a play/reply verb or a possessive, or continuing such a move in an "and"/"or" list. */
+  const listed = new Set<number>()
+  /** List continuation: move index -> the earlier move of the list it continues. */
+  const continues = new Map<number, number>()
+  const listTailOk = (i: number) => !isWord(i + 1) || LIST_TAIL.has(toks[i + 1].lower)
+  const bareSquare = (i: number) => isWord(i) && SQUARE_RE.test(toks[i].text)
+  /** Token i starts "SQ[, SQ][and SQ] <square/piece noun>" ("your e4 pawn", "White's d4 and e4 pawns"). */
+  const squaresThenNoun = (i: number): boolean => {
+    let k = i
+    for (;;) {
+      let n = k + 1
+      if (toks[n] && toks[n].text === ',') n++
+      if (isWord(n) && (toks[n].lower === 'and' || toks[n].lower === 'or')) n++
+      if (n > k + 1 && bareSquare(n)) k = n
+      else break
+    }
+    return isWord(k + 1) && NOT_A_MOVE_AFTER.has(toks[k + 1].lower)
+  }
+  toks.forEach((t, i) => {
+    if (t.kind !== 'word') return
+    const m = SAN_RE.exec(t.text)
+    if (m) {
+      const j = numberOf.has(i) || blackByEllipsis.has(i) ? i - 2 : i - 1
+      const prev = isWord(j) ? toks[j].lower : ''
+      const byVerb = PLAY_VERBS.has(prev) || REPLY_VERBS.has(prev) || (prev === 'with' && isWord(j - 1) && REPLY_VERBS.has(toks[j - 1].lower))
+      const byPossessive = !!POSSESSIVES[prev] && !(SQUARE_RE.test(t.text) && squaresThenNoun(i))
+      const s = j + 1
+      const k = isWord(s - 1) && (toks[s - 1].lower === 'and' || toks[s - 1].lower === 'or') ? beforeConnector(s) : -1
+      const byList = k >= 0 && listed.has(k) && listTailOk(i)
+      if (byVerb || byPossessive) listed.add(i)
+      if (byList) {
+        listed.add(i)
+        continues.set(i, k)
+      }
+      if (SQUARE_RE.test(t.text)) {
+        kind.set(i, numberOf.has(i) || blackByEllipsis.has(i) || byVerb || byPossessive || byList ? 'move' : 'square')
+      } else kind.set(i, 'move')
+      return
+    }
+    if (!/\d/.test(t.text)) return
+    const bad = [...t.text.matchAll(/[a-z]\d+/g)].map((x) => x[0]).filter((sq) => !SQUARE_RE.test(sq))
+    if (bad.length > 0) err(`"${t.text}" names a square that does not exist (${bad.join(', ')})`)
+    else if (/^\d+$/.test(t.text)) err(`stray number "${t.text}": write counts as words; evals, percentages, years and game counts are not allowed`)
+    else err(`"${t.text}" is not a square or a SAN move (stray digits)`)
+  })
+
+  return { toks, isWord, beforeConnector, numberOf, blackByEllipsis, kind, continues }
 }
 
 // ---- note lint ---------------------------------------------------------------------

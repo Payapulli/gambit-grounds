@@ -1387,7 +1387,13 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
-      "status": "todo",
+      "status": "in_progress",
+      "branch": "task/T-308-notes-validate-v2",
+      "previous_review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "5f3060e",
+        "notes": "independent-reviewer (Opus), attempt 1 (on the old branch task/T-308-notes-validate, carried over to -v2 file by file after T-315): B1 negation window of 3 fixed words misses 'Black fails to equalise' / 'far from equal' / 'has not yet managed to equalise'; B2 unlisted frequency words pass ('Most masters play 3.Nge2', 'widely played', 'standard reply', 'main try' on a 9-game move); B3 unlisted eval words and stems pass ('favours White', 'ahead', 'fine', 'small plus', 'engine's top choice', 'prefers', 'busts', 'crushingly', 'mates'); B4 notes files outside data/coach/notes (e.g. data/coach/vienna.json, the T-311 path) are never validated. Cause: exact-word deny lists and a fixed look-back window. Non-blocking: non-ASCII/zero-width evasion, no on-disk failure test for validateNotesDir, packets JSON.parse not caught, copy detection may trip on main-line move strings, approved status not tied to a reviewed hash (T-311)."
+      },
       "acceptance": [
         "Evaluation words only from an allowlist mapped to centipawn bands (equal, slightly better, clearly better, big advantage) recorded in D46; unlisted evaluation words and absolutes (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail unless the packet's engine score supports them (band check against the eval of the move or line the text is about); frequency words ('most popular', 'rarely played', 'common') must match the explorer share bands recorded in D46",
         "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any data/raw/sources page fail",
@@ -1396,7 +1402,7 @@
         "`npm run notes:validate` runs lint + word rules + copy + freshness on every data/coach/*.json notes file, and a vitest test runs the same over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); passes on an empty set and a fixture note",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-309",
