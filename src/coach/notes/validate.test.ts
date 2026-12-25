@@ -499,6 +499,29 @@ describe('fail-closed binding (review of attempt 1)', () => {
     expect(errorsOf(g3(S('Bc4 is the most popular move here.', BC4_POPULAR.claims[0])))).toContain('in the g3 entry it must be about g3, not Bc4')
   })
 
+  it('review of attempt 2: unlisted words that reverse or replace a true claim are rejected (closed vocabulary)', () => {
+    const ATT_P: Claim = { ...ATT_F7, targetPiece: 'p' } as Claim
+    for (const [t, c, w] of [
+      ['Bc4 stops attacking f7.', ATT_F7, 'stops'],
+      ['Bc4 ceases to attack f7.', ATT_F7, 'ceases'],
+      ['Bc4 doesnt attack f7.', ATT_F7, 'doesnt'],
+      ['White gives up the bishop on c4.', ATT_F7, 'gives'],
+      ['White eats the pawn on f7.', ATT_P, 'eats'],
+      ['Bc4 aims at f7; White is a pawn up.', ATT_P, 'up'],
+      ['Bc4 aims at f7, and Black collapses.', ATT_F7, 'collapses'],
+      ['Bc4 zorbs f7.', ATT_F7, 'zorbs'],
+    ] as const) {
+      const n = why(S(t, c))
+      expect(ok(n).ok).toBe(false)
+      expect(errorsOf(n)).toContain(`word "${w}" is not in the closed vocabulary`)
+    }
+    // The conjunct "and Black" is not a copied target of "aims".
+    expect(errorsOf(why(S('Bc4 aims at f7, and Black collapses.', ATT_F7)))).not.toMatch(/target black/)
+    // Claim words need their own claim: "rare" with a most-popular claim, "equal" with no eval-band claim.
+    expect(errorsOf(why(S('Bc4 is rare here.', BC4_POPULAR.claims[0])))).toContain('word "rare" is allowed only with a frequency-band claim with band rare')
+    expect(errorsOf(why(S('Bc4 aims at f7 and the game stays equal.', ATT_F7)))).toContain('word "equal" is allowed only with an eval-band claim with band equal')
+  })
+
   it('idea sentences: a file, a piece pair or a square outside the idea parameters fails', () => {
     expect(errorsOf(bc4With({ idea: [S('Bc4 is one of your quiet set-ups on the f-file.', { kind: 'idea', ideaId: 'vienna-quiet-bc4-g3' })] }))).toContain(
       '"f-file" is outside the parameters of the sentence\'s idea',

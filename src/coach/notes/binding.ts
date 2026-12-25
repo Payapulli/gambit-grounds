@@ -10,6 +10,24 @@
  * FAIL CLOSED (review of attempt 1): anything this reader cannot read
  * unambiguously is reported as an error so the sentence is rejected and the
  * writer rephrases. Over-rejection is accepted; nothing unknown passes.
+ *
+ * CLOSED VOCABULARY (review of attempt 2): every word token must be on an
+ * explicit allowlist; any other word is an error naming it. The allowlist is
+ * ALLOWED_WORDS = the bindable verb forms (VERBS) + the structural words the
+ * parser reads (forms of "be" except get/gets/got, CLAUSE_WORDS, on/at/from,
+ * to/against/onto, with, by, ONLY_WORDS) + FUNCTION_WORDS (a, an, the, of,
+ * to, on, at, from, in, into, for, with, by, against, onto) + NEUTRAL_WORDS
+ * (move, square, piece, here, now, also, again, later, play, plays, played,
+ * game, can). Words that can state an evaluation, frequency, plan or material
+ * balance are never in ALLOWED_WORDS; they live in CLAIM_WORDS and are allowed
+ * only when the sentence carries the claim that verifies them (e.g. "rare"
+ * needs a frequency-band claim with band rare). CLAIM_WORDS is the extension
+ * point for T-308's wording lists. The block-lists below still run first so
+ * their messages are specific, but the allowlist is the gate.
+ * A clause without a bindable verb that names both a bare side word and a
+ * piece is rejected (nothing can be predicated of a side without a verb), and
+ * a conjunct copy of a verb needs a named chess thing (a bare side word is
+ * never a copied target).
  * Sentence-wide errors:
  * - any character that is not part of a word, a chess token or a clause
  *   break (digits outside move numbers, "F6", "bc4", "f6x", quotes, ...);
@@ -18,7 +36,8 @@
  *   no negated claim, so a negated sentence cannot be bound;
  * - tactical words with no claim kind (hangs, forks, trades, pressure, ...);
  * - "only" / "sole" / "alone" outside a clause whose verb is a defend word
- *   (there it marks an only-defender claim).
+ *   (there it marks an only-defender claim);
+ * - any word not in ALLOWED_WORDS and not licensed by a claim (CLAIM_WORDS).
  * Clause errors (a clause with a bindable verb):
  * - more than one bindable verb;
  * - a pronoun (it, they, this, that, ...), a plural piece or a quantifier
@@ -63,11 +82,12 @@
  *   clause before "and/or" gets its own copy of the verb, so each conjunct
  *   binds to its own claim.
  * - conjunct after a verb ("Qh5 hits f7 and e5", "..., the pawn on f7"): a
- *   verbless clause introduced by and/or/but/then/nor or a comma gets its own
- *   copy of the previous verb with the conjunct as target (as subject when
- *   the previous verb was passive with "by"). A pin cannot take a conjunct.
+ *   verbless clause introduced by and/or/but/then/nor or a comma that names a
+ *   square, piece, file or move gets its own copy of the previous verb with
+ *   the conjunct as target (as subject when the previous verb was passive
+ *   with "by"). A pin cannot take a conjunct.
  */
-import type { ClaimKind, Piece } from './schema'
+import type { Claim, ClaimKind, Piece } from './schema'
 
 export type SideWord = 'white' | 'black' | 'you' | 'opponent'
 
@@ -196,6 +216,72 @@ const CLAUSE_WORDS = new Set([
   'if', 'unless', 'until', 'after', 'before', 'then', 'though', 'although', 'once',
 ])
 
+const AT_WORDS = new Set(['on', 'at', 'from'])
+const PIN_SPLIT = new Set(['to', 'against', 'onto'])
+const WITH = new Set(['with'])
+const BY = new Set(['by'])
+
+// ---- closed vocabulary (T-307 review of attempt 2) ------------------------------------------
+
+/** Articles and prepositions. None of them can state a chess fact on its own. */
+export const FUNCTION_WORDS: readonly string[] = ['a', 'an', 'the', 'of', 'to', 'on', 'at', 'from', 'in', 'into', 'for', 'with', 'by', 'against', 'onto']
+
+/**
+ * Neutral words always allowed. Deliberately small: none of them can assert a
+ * chess fact, an evaluation, a plan, a frequency or a material balance.
+ */
+export const NEUTRAL_WORDS: readonly string[] = ['move', 'square', 'piece', 'here', 'now', 'also', 'again', 'later', 'play', 'plays', 'played', 'game', 'can']
+
+/**
+ * Forms of "be" allowed as words. "get/gets/got" stay in BE (passive
+ * detection) but are NOT allowed: "White gets f7" would state a gain.
+ */
+const BE_ALLOWED = ['is', 'are', 'was', 'were', 'be', 'been', 'being', 'stays', 'remains']
+
+/**
+ * The closed vocabulary: every word token (kind 'word') must be in this set or
+ * licensed by a claim of the sentence (CLAIM_WORDS), else the sentence is
+ * rejected naming the word. = bindable verb forms (VERBS) + structural words
+ * the parser reads (BE_ALLOWED, CLAUSE_WORDS, on/at/from, to/against/onto,
+ * with, by, ONLY_WORDS) + FUNCTION_WORDS + NEUTRAL_WORDS.
+ */
+export const ALLOWED_WORDS: ReadonlySet<string> = new Set([
+  ...VERB_BY_FORM.keys(),
+  ...BE_ALLOWED,
+  ...CLAUSE_WORDS,
+  ...AT_WORDS,
+  ...PIN_SPLIT,
+  ...WITH,
+  ...BY,
+  ...ONLY_WORDS,
+  ...FUNCTION_WORDS,
+  ...NEUTRAL_WORDS,
+])
+
+/**
+ * Words a claim LICENSES: allowed only in a sentence carrying a claim for
+ * which `licenses` is true. This is the extension point for T-308: its
+ * evaluation, frequency and plan words go here, each bound to the claim kind
+ * (and band) that verifies it. Today it holds only what the T-307 good-note
+ * fixtures need.
+ */
+export const CLAIM_WORDS: ReadonlyArray<{ words: readonly string[]; needs: string; licenses: (c: Claim) => boolean }> = [
+  { words: ['most', 'popular'], needs: 'a frequency-band claim with band most-popular', licenses: (c) => c.kind === 'frequency-band' && c.band === 'most-popular' },
+  { words: ['rare'], needs: 'a frequency-band claim with band rare', licenses: (c) => c.kind === 'frequency-band' && c.band === 'rare' },
+  { words: ['equal'], needs: 'an eval-band claim with band equal', licenses: (c) => c.kind === 'eval-band' && c.band === 'equal' },
+  { words: ['keep', 'keeps', 'material', 'level'], needs: 'a material-after-line claim with delta 0', licenses: (c) => c.kind === 'material-after-line' && c.delta === 0 },
+  { words: ['one', 'other', 'quiet', 'set-up', 'set-ups', 'often', 'meet', 'meets'], needs: 'an idea claim', licenses: (c) => c.kind === 'idea' },
+  { words: ['has', 'have', 'careful'], needs: 'an only-defender claim', licenses: (c) => c.kind === 'only-defender' },
+  { words: ['kingside', 'queenside'], needs: 'a castles claim', licenses: (c) => c.kind === 'castles' },
+]
+
+/** The claim-licensed words the given claims allow (see CLAIM_WORDS). */
+export function licensedWords(claims: readonly Claim[]): Set<string> {
+  const out = new Set<string>()
+  for (const e of CLAIM_WORDS) if (claims.some((c) => e.licenses(c))) e.words.forEach((w) => out.add(w))
+  return out
+}
+
 const TOKEN_RE = new RegExp(
   [
     // SAN with a piece letter, a pawn capture, a promotion or castling; optional move number.
@@ -246,7 +332,7 @@ const isWord = (it: Item | undefined, words: Set<string> | string): boolean =>
  */
 export function tokenize(text: string): Item[] {
   const items = rawTokens(text)
-  const AT = new Set(['on', 'at', 'from'])
+  const AT = AT_WORDS
   // Piece-on-square pairs.
   items.forEach((it, i) => {
     if (!isEnt(it, 'piece')) return
@@ -296,8 +382,12 @@ export function entityLabel(e: Entity): string {
   }
 }
 
-/** Sentence-wide reasons the text cannot be bound (see header). */
-export function lexicalErrors(text: string): string[] {
+/**
+ * Sentence-wide reasons the text cannot be bound (see header). `licensed` =
+ * the claim-licensed words of the sentence's claims (licensedWords); without
+ * it no CLAIM_WORDS word is allowed.
+ */
+export function lexicalErrors(text: string, licensed: ReadonlySet<string> = new Set()): string[] {
   const out: string[] = []
   for (const it of tokenize(text)) {
     if (it.kind === 'bad') out.push(`unreadable text "${it.text}" (write squares as e4, moves as SAN, no other digits or symbols)`)
@@ -305,6 +395,12 @@ export function lexicalErrors(text: string): string[] {
     const w = it.word
     if (NEGATION.has(w) || w.endsWith("n't")) out.push(`negation "${w}": the claim list has no negated claim, so a negated sentence cannot be bound`)
     else if (UNSUPPORTED.has(w) || UNSUPPORTED_STEMS.some((s) => w.startsWith(s))) out.push(`"${w}" has no claim kind that can verify it`)
+    else if (ALLOWED_WORDS.has(w) || licensed.has(w)) continue
+    else {
+      const gated = CLAIM_WORDS.find((e) => e.words.includes(w))
+      if (gated) out.push(`word "${w}" is allowed only with ${gated.needs}`)
+      else out.push(`word "${w}" is not in the closed vocabulary (binding.ts ALLOWED_WORDS / CLAIM_WORDS): rephrase with allowed words`)
+    }
   }
   return out
 }
@@ -379,19 +475,15 @@ const named = (items: readonly ClauseItem[]): Entity[] => items.flatMap((x) => (
 const chess = (l: readonly Entity[]): Entity[] => l.filter((e) => e.type !== 'side')
 const indexOfWord = (items: readonly ClauseItem[], words: Set<string>): number => items.findIndex((x) => x.kind === 'word' && words.has(x.word))
 
-const PIN_SPLIT = new Set(['to', 'against', 'onto'])
-const WITH = new Set(['with'])
-const BY = new Set(['by'])
-
 /**
  * Every bindable verb of `text` with its roles, plus every reason the text
  * could not be read (see header): the validator rejects a sentence with any
  * error.
  */
-export function relationalUses(text: string): Reading {
+export function relationalUses(text: string, licensed: ReadonlySet<string> = new Set()): Reading {
   const uses: RelationalUse[] = []
   const verbUses: RelationalUse[] = []
-  const errors: string[] = lexicalErrors(text)
+  const errors: string[] = lexicalErrors(text, licensed)
   const verbless: Entity[][] = []
   const sides: Reading['sides'] = []
   const items = tokenize(text)
@@ -419,7 +511,8 @@ export function relationalUses(text: string): Reading {
 
     if (verbs.length === 0) {
       if (onlyHere) errors.push('"only" (or sole/alone) may only describe a defender, in a clause with a defend word')
-      const conj = prev?.use && entities.length > 0 && (CONJUNCT.has(clause.intro ?? '') || (clause.intro === null && clause.after === ','))
+      // A conjunct must name a chess thing: a bare side word ("..., and Black ...") is never a copied target.
+      const conj = prev?.use && chess(entities).length > 0 && (CONJUNCT.has(clause.intro ?? '') || (clause.intro === null && clause.after === ','))
       if (conj && prev?.use) {
         const base: RelationalUse = prev.use
         if (base.kinds.includes('pins')) errors.push(`a list after "${base.word}" cannot be bound: write one pin per sentence`)
@@ -432,6 +525,10 @@ export function relationalUses(text: string): Reading {
         continue
       }
       const ch = chess(entities)
+      // Without a verb, nothing can be predicated of a side: "White is a pawn (up)" / "Black, a knight".
+      if (entities.some((e) => e.type === 'side') && entities.some((e) => e.type === 'piece')) {
+        errors.push(`a clause without a bindable verb names a side and a piece ("${named(ci).map(entityLabel).join(' ')}"): use a relational word with its claim`)
+      }
       let at: number | null = null
       if (ch.length > 0) {
         verbless.push(ch)

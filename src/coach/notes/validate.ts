@@ -52,7 +52,7 @@ import {
   sharp,
 } from '../coachDetectors'
 import { PIECE_VALUE } from '../facts'
-import { entitiesOf, entityLabel, relationalUses, tokenize, type Entity, type RelationalUse, type SideWord } from './binding'
+import { entitiesOf, entityLabel, licensedWords, relationalUses, tokenize, type Entity, type RelationalUse, type SideWord } from './binding'
 import type { Alternative, Packet } from './packet'
 import { isClaimKind, noteSchemaErrors, type At, type Claim, type ClaimKind, type EvalBand, type NoteRecord, type Piece, type Sentence, type Side } from './schema'
 
@@ -917,7 +917,8 @@ export function validateSentence(s: Sentence, path: string, ctx: VerifyContext):
   }
 
   // Relational words and move verbs bind to a claim of the matching kind with exactly the named roles.
-  const reading = relationalUses(s.text)
+  // Closed vocabulary: every word is allowed outright or licensed by a claim of this sentence (binding.ts).
+  const reading = relationalUses(s.text, licensedWords(known))
   for (const e of reading.errors) out.push(`${path}: ${e}`)
   for (const u of [...reading.uses, ...reading.verbUses]) {
     const why = bindUse(u, known, ctx)

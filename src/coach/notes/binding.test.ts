@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entitiesOf, entityLabel, lexicalErrors, relationalKinds, relationalUses, tokenize, verbKinds } from './binding'
+import { ALLOWED_WORDS, entitiesOf, entityLabel, lexicalErrors, licensedWords, relationalKinds, relationalUses, tokenize, verbKinds } from './binding'
 
 const labels = (text: string) => entitiesOf(text).map(entityLabel)
 
@@ -170,5 +170,50 @@ describe('fail closed: unreadable structure is an error, never a pass', () => {
     expect(r.sides).toEqual([{ type: 'side', side: 'white' }])
     expect(relationalUses('Your opponent loses a pawn.').uses[0].subject.map(entityLabel)).toEqual(['you', 'opponent'])
     expect(relationalUses('Your bishop on c4 covers d5.').sides).toEqual([])
+  })
+})
+
+// ---- review of attempt 2: closed vocabulary ------------------------------------------------
+
+describe('closed vocabulary: every word is allowlisted or licensed by a claim', () => {
+  it('an arbitrary unknown word is rejected, naming the word', () => {
+    expect(lexicalErrors('Bc4 zorbs f7.')).toEqual([expect.stringMatching(/word "zorbs" is not in the closed vocabulary/)])
+  })
+
+  it('unlisted modifiers that reverse a bindable verb are rejected', () => {
+    for (const [t, w] of [
+      ['Bc4 stops attacking f7.', 'stops'],
+      ['Bc4 ceases to attack f7.', 'ceases'],
+      ['Bc4 doesnt attack f7.', 'doesnt'],
+      ['White gives up the bishop on c4.', 'gives'],
+      ['White eats the pawn on f7.', 'eats'],
+      ['Bc4 aims at f7; White is a pawn up.', 'up'],
+      ['Bc4 aims at f7, and Black collapses.', 'collapses'],
+    ] as const) {
+      expect(relationalUses(t).errors.join('\n')).toContain(`word "${w}" is not in the closed vocabulary`)
+    }
+  })
+
+  it('a bare side word is never the target of a conjunct copy', () => {
+    const r = relationalUses('Bc4 aims at f7, and Black.')
+    expect(r.uses.map((u) => u.target.map(entityLabel))).toEqual([['f7']])
+  })
+
+  it('a verbless clause cannot predicate a piece of a side ("White is a pawn")', () => {
+    expect(relationalUses('White is a pawn.').errors.join('\n')).toMatch(/without a bindable verb names a side and a piece/)
+  })
+
+  it('claim words are allowed only with the claim that licenses them', () => {
+    expect(lexicalErrors('Bb5 is rare here.').join('\n')).toContain('word "rare" is allowed only with a frequency-band claim with band rare')
+    expect(lexicalErrors('Bb5 is rare here.', licensedWords([{ kind: 'frequency-band', move: 'Bb5', band: 'rare' }]))).toEqual([])
+    expect(licensedWords([{ kind: 'frequency-band', move: 'Bb5', band: 'common' }]).has('rare')).toBe(false)
+    expect(licensedWords([{ kind: 'eval-band', band: 'slightly-better', side: 'white' }]).has('equal')).toBe(false)
+  })
+
+  it('the allowlist holds no evaluation, frequency, plan or material word', () => {
+    // ("winning" is a form of the bindable verb "win": allowed, but it must bind to a material-after-line gain.)
+    for (const w of ['equal', 'better', 'rare', 'popular', 'often', 'plan', 'material', 'up', 'extra', 'strong', 'weak', 'good', 'bad', 'level', 'advantage']) {
+      expect(ALLOWED_WORDS.has(w)).toBe(false)
+    }
   })
 })
