@@ -394,3 +394,74 @@ describe('KID scope (data/raw/explorer/masters-kid.json, set kid: total >= 1000,
     expect(sum).toBe(t.subEntries)
   })
 })
+
+// ---- the real Caro-Kann snapshot and the committed files (T-424) ----------------------
+
+describe('Caro-Kann scope (data/raw/explorer/masters-caro-kann.json, set caro-kann: total >= 2000, Black note side)', () => {
+  const cfg = setConfig('caro-kann')
+  const CK_ENGINE = setPaths('caro-kann').engine
+  const ckSnapshot = readJson<Snapshot>(cfg.snapshot)
+  const ckRecord = existsSync(join(ROOT, CK_ENGINE)) ? readJson<ScopeEngineRecord>(CK_ENGINE) : null
+  const s = computeScope(ckSnapshot, cfg.rule)
+
+  it('counts: 50 Black-to-move nodes (85 node-notes) -> 36 positions, 67 notes, 20 commonMistakes positions', () => {
+    expect(s.rule.minTotal).toBe(2000)
+    expect(s.nodes).toBe(50)
+    expect(s.nodeNotes).toBe(85)
+    expect(s.positions).toHaveLength(36)
+    expect(scopeInputs(s)).toHaveLength(67)
+    expect(s.positions.filter((p) => p.commonMistakes)).toHaveLength(20)
+  })
+
+  it('threshold rule: total >= 2000 gives at least 10 positions, so the 1000 fallback is not used (it would give 61)', () => {
+    expect(s.positions.length).toBeGreaterThanOrEqual(10)
+    expect(computeScope(ckSnapshot, { ...cfg.rule, minTotal: 1000 }).positions).toHaveLength(61)
+  })
+
+  it('side filter: no White note moves; every Black-to-move node with total >= 2000 is a position', () => {
+    for (const p of s.positions) {
+      expect(new Chess(p.fen).turn()).toBe('b')
+      for (const m of p.notes) expect(new Chess(p.fen).move(m.san).color).toBe('b')
+    }
+    const keys = new Set(s.positions.map((p) => p.positionKey))
+    for (const n of ckSnapshot.nodes.filter((x) => x.total >= 2000)) {
+      const c = new Chess()
+      for (const u of n.play) c.move({ from: u.slice(0, 2), to: ({ e1h1: 'g1', e8h8: 'g8', e1a1: 'c1', e8a8: 'c8' } as Record<string, string>)[u] ?? u.slice(2, 4) })
+      expect(keys.has(positionKeyOf(c.fen()))).toBe(c.turn() === 'b')
+    }
+  })
+
+  it('data/coach/packets/inputs.json (set caro-kann) is the scope', () => {
+    const inputs = readJson<PacketInputsFile>('data/coach/packets/inputs.json')
+    expect(inputs.sets['caro-kann']).toEqual(scopeInputs(s))
+  })
+
+  it('docs/COACH_SCOPE_CARO_KANN.md is up to date with the snapshot and the recorded engine output (generated part, byte-exact up to the marker)', () => {
+    const md = readFileSync(join(ROOT, cfg.scopeDoc), 'utf8')
+    const generated = renderScopeMarkdown('caro-kann', cfg.snapshot, ckSnapshot, s, ckRecord, CK_ENGINE)
+    expect(scopeDocGeneratedPart(md)).toBe(generated)
+    expect(md).toContain('- Note side: Black')
+  })
+
+  it('the committed Caro-Kann packets cover every scope position with Black to move, and their sub-entries match the bounded rule', () => {
+    expect(ckRecord).not.toBeNull()
+    const t = scopeTotals(s, ckRecord)
+    expect(t).toMatchObject({ commonMistakesCandidates: 43, subEntries: 197, engineSearches: 159 })
+    const stored = readJson<PacketsFile>(setPaths('caro-kann').packets)
+    expect(stored.set).toBe('caro-kann')
+    expect(stored.packets).toHaveLength(67)
+    let sum = 0
+    for (const p of s.positions) {
+      const e = engineCandidates(p, ckRecord, s.rule)
+      p.notes.forEach((n, i) => {
+        const sp = stored.packets.find((x) => x.positionKey === p.positionKey && x.move === n.san)!
+        expect(sp).toBeDefined()
+        expect(new Chess(sp.packet.move.fenBefore).turn()).toBe('b')
+        expect(sp.packet.alternatives.length, `${numbered(p.line)} ${n.san} (rank ${p.rank}, subEntries ${p.subEntries})`).toBe(e.alternativesPerNote![i])
+        expect(sp.packet.alternatives.length).toBeLessThanOrEqual(s.rule.maxAlternatives)
+        sum += sp.packet.alternatives.length
+      })
+    }
+    expect(sum).toBe(t.subEntries)
+  })
+})

@@ -31,6 +31,16 @@ describe('set config (src/coach/notes/sets.ts)', () => {
     expect(setConfig('vienna').rule.noteSide).toBeUndefined()
   })
 
+  it('T-424: the Caro-Kann rule is the default rule (total >= 2000) with Black as the note side', () => {
+    expect(setConfig('caro-kann')).toMatchObject({
+      snapshot: 'data/raw/explorer/masters-caro-kann.json',
+      ideas: 'data/ideas/caro-kann.json',
+      scopeDoc: 'docs/COACH_SCOPE_CARO_KANN.md',
+    })
+    expect(setConfig('caro-kann').rule).toEqual({ ...DEFAULT_SET_RULE, noteSide: 'b' })
+    expect(parseSetArgs(['--set', 'caro-kann', '--check'])).toEqual({ set: 'caro-kann', check: true })
+  })
+
   it('parses --set and --check; the default set is vienna; unknown input is an error', () => {
     expect(parseSetArgs([])).toEqual({ set: DEFAULT_SET, check: false })
     expect(parseSetArgs(['--check'])).toEqual({ set: 'vienna', check: true })
