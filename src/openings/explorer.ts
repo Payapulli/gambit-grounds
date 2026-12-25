@@ -45,6 +45,10 @@ export interface TheoryMove {
   games: number
   /** Percentage (0-100, one decimal) of the games at this position. */
   percent: number
+  /** Result counts of the games with this move (White wins, draws, Black wins). */
+  white: number
+  draws: number
+  black: number
 }
 
 export interface TheoryResult {
@@ -95,6 +99,9 @@ export class ExplorerBook {
               san: m.san,
               uci: m.uci,
               games,
+              white: m.white,
+              draws: m.draws,
+              black: m.black,
               percent: node.total > 0 ? Math.round((games / node.total) * 1000) / 10 : 0,
             }
           })

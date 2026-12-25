@@ -33,7 +33,7 @@ test('tab row: tablist/tab roles, Analysis active, Explore placeholder, Games di
   await page.keyboard.press('ArrowRight')
   await expect(tabE).toBeFocused()
   await expect(tabE).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByTestId('explore-placeholder')).toBeVisible()
+  await expect(page.getByTestId('explore')).toBeVisible()
   await expect(page.getByTestId('tabpanel-analysis')).toBeHidden()
   await page.keyboard.press('ArrowLeft')
   await expect(tabA).toBeFocused()

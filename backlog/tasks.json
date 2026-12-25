@@ -1227,7 +1227,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Read-only list over existing explorer data (src/openings/explorer.ts); simple UI.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "8a26433059462d5ed5650d72b9f22242900d9d58",
+        "notes": "Sonnet independent-reviewer, first attempt; all criteria met by diff review; flaky npm-start e2e judged unrelated. PR #58."
+      },
+      "evidence": "scripts/verify.sh OK (742 tests); builder test:e2e 117 passed / 6 skipped / 2 failed (known-flaky Averbakh + npm-start board test), both pass on targeted re-run (23 passed incl. new explore-tab.spec.ts); full e2e not re-run; docs/screenshots/m3-explore-tab.png; PR https://github.com/Payapulli/gambit-grounds/pull/58",
       "acceptance": [
         "The Explore tab lists, for the position on the board, the moves found in the explorer snapshot (data/raw/explorer masters files via src/openings/explorer.ts) with figurine SAN, game count, share in percent (move games / node total, both colours) and a White/draw/Black result bar; rows sorted by game count",
         "Positions not in the snapshot show a quiet 'No explorer data for this position' message; the data source (Lichess masters, snapshot date from data/raw/explorer/SOURCE.json) is shown in small text",

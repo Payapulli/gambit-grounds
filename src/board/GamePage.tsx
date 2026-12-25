@@ -19,6 +19,7 @@ import { buildMoveRows } from './moveList'
 import { BookIcon, ChevronIcon, MoveIcon, NavIcon } from './icons'
 import { ANALYSIS_KEY, formatDepthHeader, nextTab, openingStripText, PANEL_TABS, parseAnalysisPref, type PanelTab } from './enginePanel'
 import { Figurine, FigurineText } from './figurine'
+import { exploreSource, exploreView, uciToMove, type BoardMove } from './exploreView'
 import { describeResult, kingSquare, parsePlacement, pieceGlyph } from './view'
 import './board.css'
 
@@ -592,7 +593,14 @@ export function GamePage() {
           </div>
 
           <div role="tabpanel" id="tabpanel-explore" aria-labelledby="tab-explore" hidden={tab !== 'explore'} data-testid="tabpanel-explore" tabIndex={0}>
-            <p className="note" data-testid="explore-placeholder">Explore: opening statistics will appear here.</p>
+            <ExplorePanel
+              fen={game.fen()}
+              disabled={!interactive}
+              onPlay={(m) => {
+                session.userMove(m)
+                setSelected(null)
+              }}
+            />
           </div>
         </section>
 
@@ -848,6 +856,42 @@ function GearStrength({ session }: { session: GameSession }) {
           </div>
         )}
     </>
+  )
+}
+
+/** Explore tab (T-303): book moves of the position from the explorer snapshot; a click plays the move. */
+function ExplorePanel({ fen, disabled, onPlay }: { fen: string; disabled: boolean; onPlay: (m: BoardMove) => void }) {
+  const view = exploreView(fen)
+  return (
+    <div className="explore" data-testid="explore">
+      {view.rows.length === 0 ? (
+        <p className="note" data-testid="explore-empty">No explorer data for this position</p>
+      ) : (
+        <ul className="explore-list" data-testid="explore-list">
+          {view.rows.map((r) => (
+            <li key={r.uci} className="explore-row" data-testid="explore-row" data-uci={r.uci}>
+              <button
+                type="button"
+                className="explore-play"
+                disabled={disabled}
+                aria-label={`Play ${r.san}: ${r.games} games, ${r.percentText}`}
+                onClick={() => onPlay(uciToMove(r.uci))}
+              >
+                <span className="explore-san"><Figurine san={r.san} /></span>
+                <span className="explore-games" data-testid="explore-games">{r.games.toLocaleString('en-US')}</span>
+                <span className="explore-pct" data-testid="explore-pct">{r.percentText}</span>
+                <span className="result-bar" role="img" aria-label={`White ${r.whitePct}%, draws ${r.drawPct}%, Black ${r.blackPct}%`}>
+                  <span className="rb-w" style={{ width: `${r.whitePct}%` }}>{r.whitePct >= 12 ? `${r.whitePct}%` : ''}</span>
+                  <span className="rb-d" style={{ width: `${r.drawPct}%` }}>{r.drawPct >= 12 ? `${r.drawPct}%` : ''}</span>
+                  <span className="rb-b" style={{ width: `${r.blackPct}%` }}>{r.blackPct >= 12 ? `${r.blackPct}%` : ''}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="explore-source" data-testid="explore-source">{exploreSource()}</p>
+    </div>
   )
 }
 
