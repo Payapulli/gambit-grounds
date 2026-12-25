@@ -1346,7 +1346,9 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
-      "status": "todo",
+      "status": "blocked",
+      "branch": "task/T-307-note-validator",
+      "blocker": "3 review attempts used, all CHANGES_REQUESTED (Opus); last review at c4fd5b4. Free-prose binding keeps leaking: 'Black plays Bc4.' (side vs move unchecked) and 'Bc4 aims at f7; g3 is the most popular move here.' (licensed words sentence-wide) pass. Work kept on the pushed branch (full review notes in its tasks.json). Needs an owner/lead decision (see docs/PROGRESS.md 'Needs owner'): narrower sentence-pattern design (recommended), template-only notes, or a looser rule.",
       "acceptance": [
         "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
         "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
@@ -1356,7 +1358,12 @@
         "Unit tests with deliberately bad notes that must be rejected: prose contradicting a true claim (wrong piece, e.g. knight vs bishop pin; wrong target, f7 vs f6), hallucinated square, wrong attacker, relational word without claim, unsupported material claim in ifDeviates, unknown claim kind; plus good notes that pass",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "c4fd5b4d48ca9c54d07337623d05dd04a22878cd",
+        "notes": "independent-reviewer (Opus), attempt 3: B2 neutral play/can + side word assigns a move to the wrong side; B3 frequency/eval words licensed sentence-wide. Criteria 1,2,3,5,6,7 met; no test weakened."
+      },
+      "attempts": 3
     },
     {
       "id": "T-308",
@@ -1406,7 +1413,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Runs the engine pipeline at scale and must be deterministic; errors here poison every note.",
-      "status": "todo",
+      "status": "in_progress",
+      "branch": "task/T-310-vienna-pilot-packets",
       "acceptance": [
         "A script computes the exact pilot scope from data/raw/explorer/masters-vienna.json: every node with total >= 2000; for each, every move with share >= 10% where share = (white+draws+black) of the move / node total; plus commonMistakes candidates for the 20 nodes with the highest total (candidates: the node's lesser-played moves plus the engine's worse moves, per the lead note 2026-12-25). The resulting counts of positions, notes and commonMistakes nodes are written to docs/COACH_SCOPE.md (planning estimate: about 55 positions and about 103 notes; the script's numbers are authoritative)",
         "Packets for every in-scope (position, move) and every ifDeviates/commonMistakes candidate are generated with npm run notes:packets and committed (e.g. data/coach/packets/vienna.json)",

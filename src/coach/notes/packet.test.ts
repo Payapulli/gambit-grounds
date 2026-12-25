@@ -6,6 +6,7 @@ import { explorerBook, ExplorerBook } from '../../openings/explorer'
 import { canonicalJson } from './hash'
 import { buildPacket, buildPurePart, engineFens, engineView, PACKET_ENGINE_BUDGET, type EngineRecord, type PacketInput } from './packet'
 import { packetsFile, type PacketInputsFile, type PacketsFile } from './packetsFile'
+import { ALT_MIN_GAMES } from './scope'
 
 /*
  * The pure builder with RECORDED engine output: data/coach/packets/vienna.engine.json
@@ -21,9 +22,12 @@ const stored = read<PacketsFile>('vienna.json')
 const BC4: PacketInput = inputs.find((i) => i.move === 'Bc4' && i.line.join(' ') === 'e4 e5 Nc3 Nc6')!
 
 describe('packet inputs', () => {
-  it('has 3 Vienna pairs, including 1.e4 e5 2.Nc3 Nc6 with the move 3.Bc4', () => {
-    expect(inputs).toHaveLength(3)
+  it('has the 55 Vienna pilot pairs (T-310 scope), including the three T-306 pairs (1.e4 e5 2.Nc3 Nc6 with 3.Bc4)', () => {
+    expect(inputs).toHaveLength(55)
     expect(BC4).toBeDefined()
+    const has = (line: string, move: string) => inputs.some((i) => i.line.join(' ') === line && i.move === move)
+    expect(has('e4 e5 Nc3', 'Nf6')).toBe(true)
+    expect(has('e4 e5 Nc3 Nf6', 'f4')).toBe(true)
   })
 })
 
@@ -74,16 +78,29 @@ describe('real position: 1.e4 e5 2.Nc3 Nc6 3.Bc4', () => {
     expect(p.explorer.moves.map((m) => m.san).sort()).toEqual(t.moves.map((m) => m.san).sort())
   })
 
-  it('alternatives = the other explorer moves (most games first), each with its own eval and principal line', () => {
-    const others = p.explorer.moves.filter((m) => m.san !== 'Bc4')
+  it('alternatives = the other explorer moves with >= ALT_MIN_GAMES games (most games first), then engine top moves; each with its own eval and principal line', () => {
+    const others = p.explorer.moves.filter((m) => m.san !== 'Bc4' && m.games >= ALT_MIN_GAMES)
+    const minor = p.explorer.moves.filter((m) => m.san !== 'Bc4' && m.games < ALT_MIN_GAMES)
+    // This position has both kinds (g3, Nf3, f4 vs Bb5, Nge2, d3, a3 under 20 games).
+    expect(others.length).toBeGreaterThan(0)
+    expect(minor.length).toBeGreaterThan(0)
     expect(p.alternatives.slice(0, others.length).map((a) => a.san)).toEqual(others.map((m) => m.san))
+    // The rest are engine top moves; a listed move under the minimum appears only as an engine move, with its explorer entry.
+    for (const a of p.alternatives.slice(others.length)) {
+      expect(a.engineRank).not.toBeNull()
+      expect(a.explorer).toEqual(minor.find((m) => m.san === a.san) ?? null)
+    }
+    for (const m of minor) {
+      const a = p.alternatives.find((x) => x.san === m.san)
+      if (a) expect(a.engineRank).not.toBeNull()
+    }
     for (const a of p.alternatives) {
       expect(a.uci).not.toBe(p.move.uci)
       expect(a.eval).toEqual(record.positions[a.fenAfter]!.lines[0].score)
       expect(a.line[0]).toBe(a.san)
       expect(a.line.slice(1)).toEqual(record.positions[a.fenAfter]!.lines[0].pv)
     }
-    // The engine's top moves are among the alternatives (here all are explorer moves).
+    // The engine's top moves are always among the alternatives.
     for (const l of p.eval.before.lines) if (l.uci !== p.move.uci) expect(p.alternatives.some((a) => a.uci === l.uci && a.engineRank !== null)).toBe(true)
   })
 

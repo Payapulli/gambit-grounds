@@ -59,7 +59,8 @@ interface PacketModule {
 
 test('notes:packets: build fact packets with the real engine (write, or --check against the stored files)', async ({ page }) => {
   test.skip(!RUN, 'run with npm run notes:packets')
-  test.setTimeout(1_800_000)
+  // T-310: the Vienna pilot set (55 packets, about 200 searches) needs more than the T-306 30 minutes on slow machines.
+  test.setTimeout(7_200_000)
   await page.goto('/?testBot=off') // board only: the page itself starts no engine
   const inputs = JSON.parse(readFileSync(join(DIR, 'inputs.json'), 'utf8')) as PacketInputsFile
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
