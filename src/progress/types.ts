@@ -74,6 +74,35 @@ export interface SessionPlan {
   itemKeys: string[]
 }
 
+/** One judged move of yours in a drill (T-406; for the review screen and the overall rating). */
+export interface DrillMoveRecord {
+  /** Line item key (position key). */
+  itemKey: string
+  /** The move you played (SAN). */
+  movePlayed: string
+  /** The accepted moves of the item (SAN); the main move when none is accepted. */
+  expected: string[]
+  result: AttemptResult
+  /** Item difficulty D of the rating formula (src/repertoire/strength.ts itemDifficulty). */
+  difficulty: number
+}
+
+/** A finished drill of the session (T-406), in finishing order. */
+export interface DrillRecord {
+  openingId: string
+  /** Attempt index (0 = first try, then practise again). */
+  attempt: number
+  /** SAN plies shown on the board from the initial position (start moves, replies, your accepted or expected moves). */
+  line: string[]
+  /** Your judged moves in order. */
+  moves: DrillMoveRecord[]
+  /** The opening rating before and after this drill (unrounded; equal when the drill had no judged move). */
+  ratingBefore: number
+  ratingAfter: number
+  /** Epoch milliseconds of the drill's end. */
+  finishedAt: number
+}
+
 /** The persisted daily session; created at the first open of the local day (schema v2). */
 export interface DailySession {
   /** Local date the session belongs to. */
@@ -92,6 +121,10 @@ export interface DailySession {
   completedOpenings: string[]
   /** True once every opening of the session is finished. */
   completed: boolean
+  /** Finished drills of this session (T-406; optional, absent before the first drill ends). */
+  drills?: DrillRecord[]
+  /** The overall rating before and after its one update at session completion (T-406; absent until then). */
+  overallChange?: { before: number; after: number }
 }
 
 export interface StreakState {

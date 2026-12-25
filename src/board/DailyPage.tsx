@@ -1,0 +1,290 @@
+/**
+ * Daily Lines (T-406): today's session and the drill on the existing board.
+ * Minimal entry point (`/?daily`); the Home screen, navigation, streak and
+ * review are later tasks (T-407, T-409).
+ *
+ * The drill shows no free analysis tools at all: no engine arrows, no top
+ * lines, no eval bar and no Explore tab (M4 section 2). The only engine
+ * output is the feedback card of a move after it has been judged.
+ * Opponent moves come from the drill walker (src/repertoire/drill.ts), never
+ * from the Stockfish bot; the engine is used only to judge your moves
+ * (src/coach/drillFeedback.ts). A pawn reaching the last rank is promoted to
+ * a queen (no picker: opening lines end long before that).
+ */
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Game, type Color, type Square } from '../chess/game'
+import type { MoveClass } from '../coach/classify'
+import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
+import { parseTestDate } from '../coach/testMode'
+import { createBrowserEngine } from '../engine/browser'
+import { LocalStorageProgressStore } from '../progress/localStorage'
+import type { AttemptResult, DailySession } from '../progress/types'
+import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/dailySession'
+import { DrillController, type DrillMoveResult } from '../repertoire/drill'
+import { displayRating } from '../repertoire/strength'
+import { loadRepertoireTrees } from '../repertoire/trees'
+import type { LineTree } from '../repertoire/types'
+import { Board } from './Board'
+import { LABEL_META, moveName } from './feedbackView'
+import { FeedbackBody } from './GamePage'
+import { kingSquare, parsePlacement } from './view'
+import './board.css'
+import './drill.css'
+
+type Drill = DrillController<DrillCardDetail>
+
+/** Result label, symbol and colour class; the word is always shown, colour is never the only signal. */
+export const RESULT_META: Record<AttemptResult, { name: string; symbol: string; className: string }> = {
+  correct: { name: 'Correct', symbol: '\u2713', className: 'drill-correct' },
+  playable: { name: 'Playable, not your line', symbol: '!?', className: 'drill-playable' },
+  mistake: { name: 'Mistake', symbol: '?', className: 'drill-mistake' },
+}
+
+const colourWord = (c: 'white' | 'black') => (c === 'white' ? 'White' : 'Black')
+
+/** Ply number (1-based) of the move played in `fen`. */
+function plyOf(fen: string): number {
+  const [, turn, , , , full] = fen.split(' ')
+  return (Number(full) - 1) * 2 + (turn === 'w' ? 1 : 2)
+}
+
+function signed(n: number): string {
+  return n > 0 ? `+${n}` : `${n}`
+}
+
+export function DailyPage() {
+  const clock: Clock = useMemo(() => {
+    const fixed = typeof window === 'undefined' ? null : parseTestDate(window.location.search)
+    return fixed ? () => fixed : systemClock
+  }, [])
+  const [store] = useState(() => new LocalStorageProgressStore())
+  const [trees, setTrees] = useState<LineTree[] | null>(null)
+  const [session, setSession] = useState<DailySession | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [active, setActive] = useState<{ drill: Drill; judge: DrillFeedback; tree: LineTree } | null>(null)
+
+  useEffect(() => {
+    let live = true
+    loadRepertoireTrees()
+      .then((t) => {
+        if (!live) return
+        setTrees(t)
+        setSession(getOrCreateDailySession(store, t, clock))
+      })
+      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)))
+    return () => {
+      live = false
+    }
+  }, [store, clock])
+
+  // Leaving the page releases the drill's engine.
+  useEffect(
+    () => () => {
+      active?.drill.dispose()
+      active?.judge.dispose()
+    },
+    [active],
+  )
+
+  const start = (tree: LineTree) => {
+    const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
+    const drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock })
+    setActive({ drill, judge, tree })
+  }
+
+  const leave = () => {
+    setActive(null) // the effect cleanup disposes the drill and its engine
+    setSession(store.getSession())
+  }
+
+  if (error) return <p role="alert" data-testid="daily-error">Daily Lines could not load: {error}</p>
+  if (!trees || !session) return <p data-testid="daily-loading">Loading Daily Lines&hellip;</p>
+  if (active) return <DrillView drill={active.drill} tree={active.tree} onLeave={leave} />
+
+  const byId = new Map(trees.map((t) => [t.opening.id, t]))
+  return (
+    <section className="daily" aria-labelledby="daily-heading" data-testid="daily-lines">
+      <h2 id="daily-heading">Daily Lines</h2>
+      <p className="muted" data-testid="daily-date">
+        Session of {session.date}
+        {session.completed ? ': done' : ''}
+      </p>
+      <ul className="daily-list">
+        {session.openings.map((id) => {
+          const tree = byId.get(id)
+          if (!tree) return null
+          const done = session.completedOpenings.includes(id)
+          return (
+            <li key={id} data-testid={`daily-opening-${id}`} data-done={done ? 'true' : 'false'}>
+              <span className="daily-name">
+                {tree.opening.name} <span className="muted">(you play {colourWord(tree.opening.colour)}, up to {session.plans[id].targetLength} moves)</span>
+              </span>
+              {done && <span className="daily-done">Done</span>}
+              <button type="button" data-testid={`start-${id}`} onClick={() => start(tree)}>
+                {done ? 'Practise again' : 'Start'}
+                <span className="visually-hidden"> {tree.opening.name}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p>
+        <a href="./" data-testid="to-explorer">
+          Explorer mode
+        </a>
+      </p>
+    </section>
+  )
+}
+
+function DrillView({ drill, tree, onLeave }: { drill: Drill; tree: LineTree; onLeave: () => void }) {
+  useSyncExternalStore(
+    (cb) => drill.subscribe(cb),
+    () => drill.getVersion(),
+  )
+  const [selected, setSelected] = useState<Square | null>(null)
+  const fen = drill.fen
+  const game = useMemo(() => new Game(fen), [fen])
+  const placement = parsePlacement(fen)
+  const mine: Color = drill.colour === 'white' ? 'w' : 'b'
+  const interactive = drill.phase === 'your-turn'
+  const targets = selected && interactive ? game.legalMoves(selected) : []
+  const ownPiece = (sq: Square) => placement.get(sq)?.color === mine
+  const last = drill.lastPly
+
+  const attemptMove = (from: Square, to: Square) => {
+    if (!interactive) return
+    const options = game.legalMoves(from).filter((m) => m.to === to)
+    setSelected(null)
+    if (options.length === 0) return
+    void drill.play(`${from}${to}${options.some((m) => m.promotion) ? 'q' : ''}`)
+  }
+  const activate = (sq: Square) => {
+    if (!interactive) return
+    if (selected && targets.some((m) => m.to === sq)) attemptMove(selected, sq)
+    else setSelected(ownPiece(sq) ? sq : null)
+  }
+
+  const status =
+    drill.phase === 'judging'
+      ? `Checking ${drill.pending?.san ?? 'your move'}\u2026`
+      : drill.phase === 'done'
+        ? 'Drill complete.'
+        : 'Your move: play your repertoire move.'
+
+  return (
+    <div className="game drill" data-testid="drill" data-opening={drill.openingId} data-attempt={drill.attempt}>
+      <div className="board-column">
+        <p className="drill-title" data-testid="drill-title">
+          {tree.opening.name}: you play {colourWord(drill.colour)}
+        </p>
+        <div className="board-slot">
+          <Board
+            placement={placement}
+            bottom={mine}
+            selected={selected}
+            targets={targets}
+            lastMove={last ? { from: last.uci.slice(0, 2) as Square, to: last.uci.slice(2, 4) as Square } : null}
+            checkSquare={game.inCheck() ? kingSquare(placement, game.turn()) : null}
+            canPickUp={(sq) => interactive && ownPiece(sq)}
+            onPickUp={setSelected}
+            onActivate={activate}
+            onDrop={attemptMove}
+            onEscape={() => setSelected(null)}
+          />
+        </div>
+      </div>
+      <aside className="side-panel">
+        <p className="bot-status" role="status" data-testid="drill-status" data-phase={drill.phase}>
+          {status}
+        </p>
+        <p className="muted" data-testid="drill-progress">
+          Your moves: {drill.yourMoves} of up to {drill.targetLength}
+        </p>
+        <DrillCard drill={drill} />
+        <nav aria-label="Drill moves" className="moves">
+          <ol className="drill-moves" data-testid="drill-moves">
+            {drill.line.map((p, i) => (
+              <li key={i} data-testid={`drill-ply-${i + 1}`} data-san={p.san} data-by={p.by}>
+                {moveName(i + 1, p.san)}
+                {p.by === 'expected' && <span className="muted"> (expected move)</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        {drill.summary && <DrillSummaryView drill={drill} onLeave={onLeave} />}
+        {!drill.summary && (
+          <button type="button" data-testid="drill-leave" onClick={onLeave}>
+            Leave drill
+          </button>
+        )}
+      </aside>
+    </div>
+  )
+}
+
+function DrillCard({ drill }: { drill: Drill }) {
+  const r: DrillMoveResult<DrillCardDetail> | null = drill.lastResult
+  const judging = drill.phase === 'judging'
+  const state = judging ? 'judging' : r ? r.result : 'none'
+  return (
+    <section className="feedback drill-card" aria-labelledby="drill-card-heading" aria-live="polite" aria-busy={judging} data-testid="drill-feedback" data-state={state}>
+      <h2 id="drill-card-heading">Move feedback</h2>
+      {judging && <p className="muted" data-testid="drill-judging">Checking your move&hellip;</p>}
+      {!judging && !r && <p className="muted">Play your move to be judged.</p>}
+      {!judging && r && <JudgedMove r={r} />}
+    </section>
+  )
+}
+
+function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
+  const meta = RESULT_META[r.result]
+  const fb = r.detail?.feedback ?? null
+  const engineName = (c: MoveClass | null) => (c ? LABEL_META[c].name : 'not evaluated')
+  return (
+    <>
+      <p className="feedback-head">
+        <span className={`label-badge ${meta.className}`} aria-hidden="true">
+          {meta.symbol}
+        </span>
+        <strong data-testid="drill-result-label">{meta.name}</strong>
+        <span data-testid="drill-played">{moveName(plyOf(r.fenBefore), r.playedSan)}</span>
+      </p>
+      {r.result !== 'correct' && (
+        <p data-testid="drill-expected" data-expected={r.expected.join(' ')}>
+          Expected: <strong>{r.expected.join(' or ')}</strong>. The drill continues with {r.continuedWith}.
+        </p>
+      )}
+      <p className="muted" data-testid="drill-engine-class">
+        Engine verdict on your move: {engineName(r.engineClass)}
+      </p>
+      {fb && <FeedbackBody key={r.index} sentences={fb.sentences} engineDetails={fb.engineDetails} />}
+    </>
+  )
+}
+
+function DrillSummaryView({ drill, onLeave }: { drill: Drill; onLeave: () => void }) {
+  const s = drill.summary!
+  const count = (x: AttemptResult) => s.record.moves.filter((m) => m.result === x).length
+  const before = displayRating(s.record.ratingBefore)
+  const after = displayRating(s.record.ratingAfter)
+  return (
+    <section className="drill-summary" aria-labelledby="drill-summary-heading" data-testid="drill-summary">
+      <h2 id="drill-summary-heading">Drill complete</h2>
+      <p data-testid="drill-counts">
+        {count('correct')} correct, {count('playable')} playable, {count('mistake')} mistakes
+      </p>
+      <p data-testid="drill-rating">
+        Opening rating: {after} ({signed(after - before)})
+      </p>
+      {s.overallChange && (
+        <p data-testid="drill-overall">
+          Overall rating: {displayRating(s.overallChange.after)} ({signed(displayRating(s.overallChange.after) - displayRating(s.overallChange.before))})
+        </p>
+      )}
+      <button type="button" data-testid="drill-back" onClick={onLeave}>
+        Back to Daily Lines
+      </button>
+    </section>
+  )
+}

@@ -58,20 +58,28 @@ export const MIGRATIONS: readonly Migration[] = [
 
 export type MigrationResult = { ok: true; doc: Record<string, unknown> } | { ok: false; error: string }
 
-/** Runs every migration needed to bring a stored document to `target`. */
+/**
+ * Runs every migration needed to bring a document to `target`. `subject`
+ * names the document in error messages: 'stored progress' (the default, data
+ * loaded from the browser) or 'the imported file' (exportImport.ts), so an
+ * import error never talks about stored data.
+ */
 export function migrateDocument(
   raw: unknown,
   migrations: readonly Migration[] = MIGRATIONS,
   target: number = CURRENT_SCHEMA_VERSION,
+  subject: string = 'stored progress',
 ): MigrationResult {
-  if (!isObject(raw)) return { ok: false, error: 'stored progress is not an object' }
+  if (!isObject(raw)) return { ok: false, error: `${subject} is not an object` }
   let doc = raw
   const declared = doc.schemaVersion
   if (typeof declared !== 'number' || !Number.isInteger(declared)) {
-    return { ok: false, error: 'stored progress has no valid schemaVersion' }
+    return { ok: false, error: `${subject} has no valid schemaVersion` }
   }
   let version: number = declared
-  if (version > target) return { ok: false, error: `stored progress is from a newer version (${version})` }
+  if (version > target) {
+    return { ok: false, error: `${subject} is from a newer version of the app (schema ${version}, this app reads up to ${target})` }
+  }
   while (version < target) {
     const step = migrations.find((m) => m.from === version)
     if (!step) return { ok: false, error: `no migration from version ${version}` }

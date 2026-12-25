@@ -1,0 +1,91 @@
+/* Daily Lines and the drill (T-406). Badge colours reuse the >= 4.5:1 pairs of the feedback labels. */
+
+.daily-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 40rem;
+}
+
+.daily-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.daily-name {
+  flex: 1 1 16rem;
+}
+
+.daily .muted,
+.drill .muted {
+  color: #c8c8c8;
+}
+
+.daily a {
+  color: #9cc3ff;
+}
+
+.daily-done {
+  font-weight: 700;
+  color: #b5e08a;
+}
+
+.drill-title {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+/* Green / amber / red; the word is always shown next to the symbol. */
+.drill-correct {
+  background: #81b64c;
+  color: #0f1f05;
+}
+.drill-playable {
+  background: #f7c631;
+  color: #2b2100;
+}
+.drill-mistake {
+  background: #c9302c;
+  color: #fff;
+}
+
+.drill-card[data-state='correct'] {
+  border-color: #81b64c;
+}
+.drill-card[data-state='playable'] {
+  border-color: #f7c631;
+}
+.drill-card[data-state='mistake'] {
+  border-color: #e06c66;
+}
+
+.drill-moves {
+  margin: 0 0 10px;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.drill-summary {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #81b64c;
+}
+
+.drill-summary h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}

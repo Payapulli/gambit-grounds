@@ -1,0 +1,154 @@
+/**
+ * The engine part of judging a drill move (T-406): the existing move feedback
+ * (book lookup, `classify` via explain/moveFeedback, the explanation text and
+ * the plan tag) for ONE move at a time, with the same analysis budget as
+ * Explorer mode (ANALYSIS_BUDGET). It is the same pipeline as GameSession's
+ * feedback task (src/coach/session.ts computeFeedback), without the bot,
+ * advance-analysis loop or top-3 lines: a drill has no free analysis tools.
+ *
+ * - prefetch(fen): analyse your position while you think, so the feedback
+ *   after your move needs one more search (the "existing 2 s budget").
+ * - judge(req): book move -> book feedback at once (class 'book'); otherwise
+ *   analyses before/after (+ the plan tag's MultiPV check when needed) and
+ *   moveFeedback. Engine class = the feedback label, or null when the move
+ *   could not be evaluated.
+ * - The engine runs one request at a time (a new request stops the running
+ *   one), so requests are serialised here: a request for the position being
+ *   prefetched shares that search. A cancelled or failed search is retried
+ *   once (a failed engine is replaced by a fresh one); after that the move is
+ *   shown as not evaluated, never guessed.
+ */
+import { Chess } from 'chess.js'
+import { isCancelled, isEngineFailure, type Analysis, type Budget } from '../engine/engine'
+import { viennaBook, type OpeningBook } from '../openings/book'
+import { explorerBook, theoryNote, type ExplorerBook } from '../openings/explorer'
+import type { DrillJudge, JudgeAnswer, JudgeRequest } from '../repertoire/drill'
+import { bookInfoFromReport, type BookInfo } from './classify'
+import { bookFeedback, moveFeedback, needsTopMoves, type FeedbackInput, type MoveFeedback } from './feedback'
+import { OFF_PLAN_TOP_N } from './plan'
+import { ANALYSIS_BUDGET, type CoachEngine } from './session'
+
+/** What the drill card shows for a judged move. */
+export interface DrillCardDetail {
+  feedback: MoveFeedback
+}
+
+export interface DrillFeedbackOptions {
+  createEngine: () => CoachEngine
+  book?: OpeningBook
+  explorer?: ExplorerBook
+  budget?: Budget
+}
+
+const ATTEMPTS = 2
+
+export class DrillFeedback implements DrillJudge<DrillCardDetail> {
+  private readonly createEngine: () => CoachEngine
+  private readonly book: OpeningBook
+  private readonly explorer: ExplorerBook
+  private readonly budget: Budget
+  private engine: CoachEngine | null = null
+  private readonly cache = new Map<string, Analysis>()
+  private inflight: { fen: string; promise: Promise<Analysis> } | null = null
+  private disposed = false
+
+  constructor(opts: DrillFeedbackOptions) {
+    this.createEngine = opts.createEngine
+    this.book = opts.book ?? viennaBook
+    this.explorer = opts.explorer ?? explorerBook
+    this.budget = opts.budget ?? ANALYSIS_BUDGET
+  }
+
+  /** Analyse `fen` in advance (errors are ignored; judge() asks again). */
+  prefetch(fen: string): void {
+    if (this.disposed || this.cache.has(fen)) return
+    this.analyse(fen).catch(() => {})
+  }
+
+  async judge(req: JudgeRequest): Promise<JudgeAnswer<DrillCardDetail>> {
+    const move = { from: req.uci.slice(0, 2), to: req.uci.slice(2, 4), promotion: req.uci[4] }
+    const info = this.bookInfo(req.fenBefore, move, req.san)
+    let fb: MoveFeedback
+    if (info.status === 'in-book') {
+      fb = bookFeedback(req.san, info, { fenBefore: req.fenBefore, move: req.san, previous: req.previous })
+    } else {
+      const before = await this.analyse(req.fenBefore)
+      const after = await this.analyse(fenAfter(req.fenBefore, req.uci))
+      const input: FeedbackInput = { fenBefore: req.fenBefore, playedSan: req.san, move: req.san, book: info, before, after, previous: req.previous }
+      if (needsTopMoves(input)) input.topMoves = await this.topMoves(req.fenBefore)
+      fb = moveFeedback(input)
+    }
+    return { engineClass: fb.kind === 'evaluated' ? fb.label : null, detail: { feedback: fb } }
+  }
+
+  dispose(): void {
+    this.disposed = true
+    this.inflight = null
+    this.engine?.dispose()
+    this.engine = null
+  }
+
+  private bookInfo(fenBefore: string, move: { from: string; to: string; promotion?: string }, san: string): BookInfo {
+    const report = this.book.reportMove(fenBefore, { from: move.from, to: move.to, promotion: move.promotion as 'q' | 'r' | 'b' | 'n' | undefined })
+    const info = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    return { ...info, theory: theoryNote(fenBefore, san, this.explorer) }
+  }
+
+  private getEngine(): CoachEngine {
+    if (!this.engine) this.engine = this.createEngine()
+    return this.engine
+  }
+
+  /** Cached single-line analysis; null when the engine gave no result after a retry. */
+  private async analyse(fen: string): Promise<Analysis | null> {
+    for (let i = 0; i < ATTEMPTS; i++) {
+      const cached = this.cache.get(fen)
+      if (cached) return cached
+      if (this.disposed) return null
+      try {
+        let p: Promise<Analysis>
+        if (this.inflight && this.inflight.fen === fen) p = this.inflight.promise
+        else {
+          p = this.getEngine().analyse(fen, this.budget)
+          this.inflight = { fen, promise: p }
+        }
+        const a = await p
+        if (this.inflight?.promise === p) this.inflight = null
+        this.cache.set(fen, a)
+        return a
+      } catch (e) {
+        if (this.inflight?.fen === fen) this.inflight = null
+        if (isEngineFailure(e)) {
+          this.engine?.dispose()
+          this.engine = null
+          continue
+        }
+        if (isCancelled(e)) continue
+        return null // the engine answered without a usable result
+      }
+    }
+    return null
+  }
+
+  /** The engine's top moves for the plan tag's safety rule; null when not known. */
+  private async topMoves(fen: string): Promise<readonly string[] | null> {
+    if (this.disposed) return null
+    try {
+      this.inflight = null
+      const a = await this.getEngine().analyse(fen, this.budget, { multiPv: OFF_PLAN_TOP_N })
+      return a.topMoves ?? null
+    } catch (e) {
+      if (isEngineFailure(e)) {
+        this.engine?.dispose()
+        this.engine = null
+      }
+      return null
+    }
+  }
+}
+
+function fenAfter(fen: string, uci: string): string {
+  const c = new Chess(fen)
+  c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
+  return c.fen()
+}
