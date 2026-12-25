@@ -86,10 +86,10 @@ while [ "$n" -lt "$MAX_RESTARTS" ]; do
       vf=$((vf+1))
       if [ "$vf" -ge 3 ]; then echo "$d (3 passes in a row)" > "$NEEDS"; log "verify failed 3 runs in a row, stopping"; notify "Build stopped" "verify keeps failing"; exit 2; fi
       br=$(git branch --show-current)
-      case "$br" in task/*) if [ -n "$(git status --porcelain -- . ':!docs/screenshots')" ]; then git add -A -- . ':!docs/screenshots' ':!logs' && git commit -qm "WIP: supervisor checkpoint, verify failing ($br)
+      case "$br" in task/*) if [ -n "$(git status --porcelain -- . ':!docs/screenshots')" ]; then git add -A -- . ':!docs/screenshots' ':!.tmp-*' ':!*.pem' ':!*.key' ':!*credential*' ':!*secret*' ':!*id_rsa*' ':!*id_ed25519*' && { git diff --cached | grep -Eq 'ghp_|sk-ant-|AKIA|PRIVATE KEY' && { git reset -q; log 'secret-like text in WIP, not committed'; false; } || true; } && git commit -qm "WIP: supervisor checkpoint, verify failing ($br)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" && log "committed WIP on $br"; fi;; esac
-      log "verify failed after a pass; retrying ($vf/2)"; sleep 20; continue;;
+      log "verify failed after a pass; retry $vf of 2"; sleep 20; continue;;
   esac
   vf=0
   sig=$(printf '%s|%s' "$cat" "$(jq -c '[.tasks[]|.status]' backlog/tasks.json | cksum)" | cksum)
