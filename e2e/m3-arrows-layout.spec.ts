@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { openGear } from './menu'
 
 /*
  * T-304: original SVG board arrows (best move prominent, others lighter and
@@ -45,14 +46,12 @@ test.describe('arrows', () => {
     await page.getByTestId('board').screenshot({ path: `${SHOTS}/${name}.png` })
 
     // the Arrows toggle still works (it lives in the gear menu)
-    await page.getByRole('button', { name: /settings|menu|gear/i }).first().click().catch(() => {})
+    await openGear(page)
     const toggle = page.getByTestId('arrows-toggle')
-    if (await toggle.isVisible()) {
-      await toggle.uncheck()
-      await expect(page.getByTestId('line-arrows')).toHaveCount(0)
-      await toggle.check()
-      await expect(page.getByTestId('line-arrows')).toHaveCount(1)
-    }
+    await toggle.uncheck()
+    await expect(page.getByTestId('line-arrows')).toHaveCount(0)
+    await toggle.check()
+    await expect(page.getByTestId('line-arrows')).toHaveCount(1)
   })
 })
 
