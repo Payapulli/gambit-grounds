@@ -1736,8 +1736,8 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Routine persistence and validation code with a clear interface.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-403-progress-store",
       "acceptance": [
         "src/progress/ defines a ProgressStore interface covering: attempts (opening id, line item key, move played, expected moves, result correct|playable|mistake, timestamp), per-item scheduling state, per-opening and overall ratings with attempted-item counts, the persisted daily session (date, openings, paths, attempt counter, completion), and streak data",
         "LocalStorageProgressStore stores one versioned document (schemaVersion field) under one key; a migration hook (ordered list of version-to-version functions) runs on load; a unit test migrates a v0 fixture document to the current version",
