@@ -1199,7 +1199,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI rebuild on top of the existing top-3 session API (T-222/T-224); the engine logic is unchanged.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "54dd2d5a2280c57e38e5bda93a25732af30333d1",
+        "notes": "Sonnet independent-reviewer, first attempt; all 8 criteria met by diff review; no tests weakened (layout.spec.ts only adds allowlist entries). PR #57."
+      },
+      "evidence": "scripts/verify.sh OK (738 tests); test:e2e 117 passed / 6 skipped / 1 known-flaky m2-acceptance Averbakh (passes alone); test:stability 3 passed; docs/screenshots/m3-engine-panel.png written by e2e/engine-panel.spec.ts; PR https://github.com/Payapulli/gambit-grounds/pull/57",
       "acceptance": [
         "The right-column panel has a tab row: Analysis (active, this panel) and Explore (filled in by T-303; placeholder allowed here); Games is either omitted or disabled with a tooltip. Tabs use role=tablist/tab with keyboard arrow navigation (e2e)",
         "Header row: an 'Analysis' role=switch that turns the top-3 search on/off and is remembered across reload (localStorage); with it off no top-3 search is started (unit/session test) and no arrows or line rows are shown (e2e); feedback labels and latency are unaffected either way",
