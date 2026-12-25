@@ -684,3 +684,56 @@ describe('top-3 lines: epoch changes during a running search (real cancel semant
     await userMoveStopsLines(session, engine(), 'e4')
   })
 })
+
+describe('Analysis switch (T-302)', () => {
+  it('off from the start: no top-3 search is ever started, feedback and advance analysis still run', async () => {
+    const { session, engine } = setup({ analysisOn: false })
+    session.start()
+    await flush()
+    expect(session.analysisOn).toBe(false)
+    expect(engine().plainCalls()).toHaveLength(1) // advance analysis
+    answer(engine().plainCalls()[0], { cp: 30 }, ['e4'])
+    await flush()
+    expect(engine().linesCalls()).toHaveLength(0)
+    expect(session.topLinesVisible()).toBe(false)
+    session.userMove('e4')
+    await flush()
+    expect(engine().linesCalls()).toHaveLength(0)
+  })
+
+  it('switching off stops a running top-3 search and starts none; switching on searches again', async () => {
+    const { session, engine } = await startToLines()
+    const search = engine().linesCalls()[0]
+    expect(search.settled).toBe(false)
+    session.setAnalysisOn(false)
+    await flush()
+    expect(search.settled).toBe(true)
+    expect(session.topLinesVisible()).toBe(false)
+    expect(engine().linesCalls()).toHaveLength(1)
+    session.setAnalysisOn(true)
+    await flush()
+    expect(engine().linesCalls()).toHaveLength(2)
+    expect(engine().linesCalls()[1].fen).toBe(START_FEN)
+  })
+
+  it('the engine name comes from the engine (engineName), not a constant', async () => {
+    const plain = setup()
+    expect(plain.session.engineName).toBeNull()
+    plain.session.start()
+    await flush()
+    expect(plain.session.engineName).toBeNull() // this fake reports no name
+    const named = new GameSession({
+      createEngine: () => {
+        const f = new FakeEngine() as FakeEngine & { engineName: () => string; whenReady: () => Promise<void> }
+        f.whenReady = () => Promise.resolve()
+        f.engineName = () => 'Fake Engine 7'
+        return f
+      },
+      rng: () => 0,
+      topLines: true,
+    })
+    named.start()
+    await flush()
+    expect(named.engineName).toBe('Fake Engine 7')
+  })
+})

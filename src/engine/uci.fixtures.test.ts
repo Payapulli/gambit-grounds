@@ -87,6 +87,13 @@ describe('recorded uci handshake (stockfish 19.0.2 lite single)', () => {
     await engine.whenReady()
     expect(engine.eloRange()).toEqual({ min: 1320, max: 3190 })
   })
+
+  it('the Engine reads its name from the recorded `id name` line (T-302)', async () => {
+    const engine = replayEngine(load('startpos-cp'))
+    expect(engine.engineName()).toBeNull()
+    await engine.whenReady()
+    expect(engine.engineName()).toBe('Stockfish 19 Lite WASM')
+  })
 })
 
 describe('recorded search output', () => {

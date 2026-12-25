@@ -138,6 +138,8 @@ test.describe('desktop 1280x720', () => {
       if (/^square-[a-h][1-8]$/.test(c.testid)) return true
       if (['bot-replies-toggle', 'flip', 'gear', 'jump-start'].includes(c.testid)) return true // jump-start: the "Start position" entry of the move list
       if (/^engine-line-/.test(c.testid)) return true // T-224
+      if (/^tab-(analysis|explore|games)$/.test(c.testid) || c.testid === 'analysis-toggle') return true // T-302 tab row and Analysis switch
+      if (/^line-(play|chevron)-\d$/.test(c.testid)) return true // T-302 engine line rows
       if (/^footer-/.test(c.testid) && c.tag === 'a') return true // licence / source links (legal, not game controls)
       if (/^move-\d+$/.test(c.testid)) return true
       if (/^nav-(first|prev|next|last)$/.test(c.testid)) return true

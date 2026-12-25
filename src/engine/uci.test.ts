@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   parseBestMove,
+  parseIdName,
   parseInfo,
   parseOptionDecl,
   parseSpinOption,
@@ -181,6 +182,14 @@ describe('side-to-move normalisation', () => {
     expect(toWhitePov({ cp: -15 }, 'b')).toEqual({ cp: 15 })
     expect(toWhitePov({ mate: 2 }, 'b')).toEqual({ mate: -2 })
     expect(toWhitePov({ mate: -3 }, 'b')).toEqual({ mate: 3 })
+  })
+
+  it('parseIdName reads the engine name from an `id name` line (T-302)', () => {
+    // RECORDED (uci-handshake.txt)
+    expect(parseIdName('id name Stockfish 19 Lite WASM')).toBe('Stockfish 19 Lite WASM')
+    expect(parseIdName('id author the Stockfish developers (see AUTHORS file)')).toBeNull()
+    expect(parseIdName('id name')).toBeNull()
+    expect(parseIdName('uciok')).toBeNull()
   })
 
   it('never produces -0', () => {

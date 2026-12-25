@@ -112,6 +112,15 @@ export function parseBestMove(line: string): BestMoveLine | null {
 }
 
 /**
+ * Parse an `id name <name...>` line of the `uci` handshake (T-302): the
+ * engine's own name, or null for other lines.
+ */
+export function parseIdName(line: string): string | null {
+  const m = /^id\s+name\s+(.+)$/.exec(line.trim())
+  return m ? m[1].trim() : null
+}
+
+/**
  * Parse the name and type of any `option name <name...> type <type> ...` line
  * (check, spin, combo, button, string). Returns null for other lines.
  */

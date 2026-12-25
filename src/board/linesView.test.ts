@@ -19,6 +19,8 @@ describe('lineRows', () => {
     expect(rows.map((r) => r.eval)).toEqual(['+0.4', '+0.2', '-0.3'])
     expect(rows.map((r) => r.dimmed)).toEqual([false, false, true])
     expect(rows[0].text).toBe('1. e4 e5 2. Nf3')
+    expect(rows[0].collapsed).toBe('1. e4 e5 2. Nf3')
+    expect(rows[1].collapsed).toBe('1. d4 d5')
     expect(rows[0].from).toBe('e2')
     expect(rows[0].to).toBe('e4')
   })

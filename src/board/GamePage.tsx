@@ -16,7 +16,8 @@ import { evalAria, evalLabel, leader, whiteShare, type BarEval } from './evalBar
 import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import { buildMoveRows } from './moveList'
-import { MoveIcon, NavIcon } from './icons'
+import { BookIcon, ChevronIcon, MoveIcon, NavIcon } from './icons'
+import { ANALYSIS_KEY, formatDepthHeader, nextTab, openingStripText, PANEL_TABS, parseAnalysisPref, type PanelTab } from './enginePanel'
 import { Figurine, FigurineText } from './figurine'
 import { describeResult, kingSquare, parsePlacement, pieceGlyph } from './view'
 import './board.css'
@@ -48,6 +49,22 @@ function readBotRepliesPref(): boolean {
 function writeBotRepliesPref(on: boolean): void {
   try {
     window.localStorage.setItem(BOT_REPLIES_KEY, on ? 'on' : 'off')
+  } catch {
+    // storage unavailable: the choice lasts until reload
+  }
+}
+
+function readAnalysisPref(): boolean {
+  try {
+    return parseAnalysisPref(window.localStorage.getItem(ANALYSIS_KEY))
+  } catch {
+    return true
+  }
+}
+
+function writeAnalysisPref(on: boolean): void {
+  try {
+    window.localStorage.setItem(ANALYSIS_KEY, on ? 'on' : 'off')
   } catch {
     // storage unavailable: the choice lasts until reload
   }
@@ -121,6 +138,8 @@ function createSession(): GameSession {
     // Top-3 engine lines (T-222): searched on the analysis engine after
     // feedback and advance analysis, stopped as soon as those need it.
     topLines: true,
+    // The Analysis switch is remembered across reloads (T-302).
+    analysisOn: typeof window === 'undefined' ? true : readAnalysisPref(),
   })
 }
 
@@ -258,6 +277,21 @@ export function GamePage() {
     setArrowsOnState(on)
     writeArrowsPref(on)
   }
+  const setAnalysisOn = (on: boolean) => {
+    session.setAnalysisOn(on)
+    writeAnalysisPref(on)
+  }
+  const ecoNames = useEcoNames()
+  const openingText = openingStripText(game.ply, ecoNames?.lookup(game.fen())?.name ?? null)
+  const [tab, setTab] = useState<PanelTab>('analysis')
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+  const toggleExpanded = (key: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
   const playLine = (r: LineRow) => {
     if (!interactive) return
     session.userMove({ from: r.from, to: r.to, promotion: r.promotion })
@@ -449,29 +483,117 @@ export function GamePage() {
           </div>
         )}
 
-        <section className="lines-box" aria-label="Engine suggestions" data-testid="lines-box">
-          <h2>Engine suggestions</h2>
-          <ol className="lines-list" data-testid="lines-list" data-state={linesVisible ? (lineRowsNow.length ? 'ready' : 'searching') : 'hidden'}>
-            {[0, 1, 2].map((i) => {
-              const r = linesVisible ? lineRowsNow[i] : undefined
-              if (!r) return <li key={i} className="line-row placeholder" data-testid={`line-row-${i}`} aria-hidden="true" />
-              return (
-                <li key={r.uci} className="line-row" data-testid={`line-row-${i}`} data-dimmed={r.dimmed ? 'true' : 'false'} data-uci={r.uci}>
-                  <button
-                    type="button"
-                    data-testid={`line-play-${i}`}
-                    disabled={!interactive}
-                    aria-label={`Play ${r.san}: engine eval ${r.eval}, line ${r.text}`}
-                    onClick={() => playLine(r)}
-                  >
-                    <span className="line-eval" data-testid={`line-eval-${i}`}>{r.eval}</span>
-                    <span className="line-move"><Figurine san={r.san} /></span>
-                    <span className="line-text"><FigurineText text={r.text} /></span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
+        <section className="lines-box engine-panel" aria-label="Engine suggestions" data-testid="lines-box">
+          <div className="panel-tabs" role="tablist" aria-label="Right panel" data-testid="panel-tabs">
+            {PANEL_TABS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                id={`tab-${t}`}
+                data-testid={`tab-${t}`}
+                aria-selected={tab === t}
+                aria-controls={`tabpanel-${t}`}
+                tabIndex={tab === t ? 0 : -1}
+                onClick={() => setTab(t)}
+                onKeyDown={(e) => {
+                  const to = nextTab(t, e.key)
+                  if (!to) return
+                  e.preventDefault()
+                  setTab(to)
+                  document.getElementById(`tab-${to}`)?.focus()
+                }}
+              >
+                {t === 'analysis' ? 'Analysis' : 'Explore'}
+              </button>
+            ))}
+            <button type="button" role="tab" className="tab-games" data-testid="tab-games" aria-selected="false" aria-disabled="true" tabIndex={-1} title="Games: coming later" onClick={(e) => e.preventDefault()}>
+              Games
+            </button>
+          </div>
+
+          <div role="tabpanel" id="tabpanel-analysis" aria-labelledby="tab-analysis" hidden={tab !== 'analysis'} data-testid="tabpanel-analysis">
+            <div className="engine-header">
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  data-testid="analysis-toggle"
+                  checked={session.analysisOn}
+                  aria-checked={session.analysisOn}
+                  onChange={(e) => setAnalysisOn(e.target.checked)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      setAnalysisOn(!session.analysisOn)
+                    }
+                  }}
+                />
+                <span className="switch-track" aria-hidden="true">
+                  <span className="switch-thumb" />
+                </span>
+                <span className="switch-label">Analysis</span>
+              </label>
+              <span className="engine-meta" data-testid="engine-meta" data-depth={linesResult?.depth ?? ''}>
+                {session.analysisOn ? formatDepthHeader(lineRowsNow.length ? linesResult!.depth : null, session.engineName) : ''}
+              </span>
+            </div>
+            <h2 className="visually-hidden">Engine suggestions</h2>
+            {session.analysisOn ? (
+              <ol className="lines-list" data-testid="lines-list" data-state={linesVisible ? (lineRowsNow.length ? 'ready' : 'searching') : 'hidden'}>
+                {[0, 1, 2].map((i) => {
+                  const r = linesVisible ? lineRowsNow[i] : undefined
+                  if (!r) return <li key={i} className="line-row placeholder" data-testid={`line-row-${i}`} aria-hidden="true" />
+                  const key = `${game.fen()}|${r.uci}`
+                  const open = expanded.has(key)
+                  const eval0 = r.eval.startsWith('-')
+                  return (
+                    <li
+                      key={r.uci}
+                      className={`line-row${open ? ' open' : ''}`}
+                      data-testid={`line-row-${i}`}
+                      data-dimmed={r.dimmed ? 'true' : 'false'}
+                      data-uci={r.uci}
+                    >
+                      <span className={`line-eval ${eval0 ? 'neg' : 'pos'}`} data-testid={`line-eval-${i}`}>{r.eval}</span>
+                      <button
+                        type="button"
+                        className="line-play"
+                        data-testid={`line-play-${i}`}
+                        disabled={!interactive}
+                        aria-label={`Play ${r.san}: engine eval ${r.eval}, line ${r.text}`}
+                        onClick={() => playLine(r)}
+                      >
+                        <span className="line-text" data-testid={`line-text-${i}`}>
+                          <FigurineText text={open ? r.text : r.collapsed} />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="line-chevron"
+                        data-testid={`line-chevron-${i}`}
+                        aria-expanded={open}
+                        aria-label={open ? `Collapse line ${i + 1}` : `Expand line ${i + 1}`}
+                        onClick={() => toggleExpanded(key)}
+                      >
+                        <ChevronIcon up={open} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+            ) : (
+              <p className="note engine-off" data-testid="analysis-off">Analysis is off.</p>
+            )}
+            <p className="opening-strip" data-testid="opening-strip">
+              <BookIcon />
+              <span data-testid="opening-name">{openingText}</span>
+            </p>
+          </div>
+
+          <div role="tabpanel" id="tabpanel-explore" aria-labelledby="tab-explore" hidden={tab !== 'explore'} data-testid="tabpanel-explore" tabIndex={0}>
+            <p className="note" data-testid="explore-placeholder">Explore: opening statistics will appear here.</p>
+          </div>
         </section>
 
         <nav aria-label="Moves" className="moves">

@@ -19,7 +19,12 @@ export interface LineRow {
   dimmed: boolean
   /** First moves of the line with move numbers. */
   text: string
+  /** The collapsed row's moves: the first COLLAPSED_PLIES plies of `text` (T-302). */
+  collapsed: string
 }
+
+/** Plies shown in a collapsed engine-line row; the expanded row shows the whole line. */
+export const COLLAPSED_PLIES = 3
 
 export function lineRows(result: TopLinesResult): LineRow[] {
   if (result.lines.length === 0) return []
@@ -33,6 +38,7 @@ export function lineRows(result: TopLinesResult): LineRow[] {
     eval: lineEvalLabel(l.score),
     dimmed: isDimmed(best, l.scoreStm),
     text: formatLine(result.fen, l.pv),
+    collapsed: formatLine(result.fen, l.pv.slice(0, COLLAPSED_PLIES)),
   }))
 }
 
