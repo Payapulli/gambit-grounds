@@ -1675,8 +1675,15 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core chess logic every M4 feature stands on: accepted-move rule, mate handling, transposition merge, reach probabilities; subtle rule edge cases.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-401-line-tree",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/77",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "537a0614774eb344b4375202f5ee416ff7a804c7",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, no blocking findings; all 7 criteria met, tests non-vacuous (Black side-to-move score, 50/51 cp boundary, mate-for vs allows-mate), w recomputed by hand. Non-blocking for later tasks: lines[0] assumed best (T-402 could validate MultiPV order); duplicate snapshot nodes with unequal totals untested; e1h1->e1g1 castling translation does not check the piece is a king (as explorer.ts); engineDisagrees items have accepted: [] so nothing is 'correct' there (T-404 must decide); items reached only via non-main accepted moves have w = 0. Verdict posted as PR #77 comment."
+      },
       "acceptance": [
         "src/repertoire/ has a pure builder buildLineTree(openingConfig, snapshot, book, engineRecord) with NO engine or network calls; types for the tree, nodes, moves, line items and the recorded engine format (per FEN: depth 16, 1.5M nodes, MultiPV 3, Clear Hash budget fields, top-3 lines with cp or mate) are exported; nodes are keyed by the FEN's first four fields like src/openings/book.ts",
         "Opening config is data (id, name, colour, start moves, snapshot file); data/repertoire/openings.json lists Vienna (white, from 1.e4 e5 2.Nc3) and KID (black, start as in masters-kid.json); Caro-Kann is NOT listed (T-410 adds it)",
@@ -1687,7 +1694,15 @@
         "No app runtime change; scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "Criterion 1: src/repertoire/tree.ts buildLineTree (no engine/fetch/worker imports; only the Score type), src/repertoire/types.ts exports tree/node/move/line item/engine record types; tests 'rejects a record made with another budget than D44 (and the budget equals the M3 packet budget)', 'nodes are keyed by the first four FEN fields...' pass (npx vitest run src/repertoire --reporter=verbose: 30 passed).",
+        "Criterion 2: data/repertoire/openings.json = Vienna (white, e4 e5 Nc3) and KID (black, d4 Nf6 c4 g6 = masters-kid.json start); test 'lists Vienna ... and KID ...; no Caro-Kann' and 'rejects malformed config data' pass.",
+        "Criterion 3: tree.test.ts 'your positions' block, 9 tests pass: 5% boundary, 50 accepted / 51 not, outside top 3 not accepted, engineDisagrees, mate beats cp, several mates, allows-mate never accepted, acceptedScore branch table, Black side-to-move score.",
+        "Criterion 4: 'replies = share >= 2 % and >= 20 games; weight proportional to games', 'a reply with share >= 2 % but under 20 games is not a reply', 'a move to a position missing from the snapshot ends the line there', 'merges positions reached by different move orders into one node' pass.",
+        "Criterion 5: 'reach weights match the hand computation; the root item has w = 1' passes (root 1, 0.7, 0.53 = 0.7*0.4 + 0.3*5/6, off-main 0); reviewer recomputed by hand.",
+        "Criterion 6: fixture path checks plus real-snapshot tests for Vienna and KID: 'every root-to-leaf path replays legally with chess.js' and 'per node, the explorer games of the moves in the tree never exceed the snapshot node total' pass.",
+        "Criterion 7: git diff --stat origin/main...HEAD touches only src/repertoire/, data/repertoire/, docs/ and backlog/; grep finds no import of src/repertoire outside it; scripts/verify.sh OK (61 files, 1235 tests) at 537a061 (TPM run)."
+      ]
     },
     {
       "id": "T-402",
