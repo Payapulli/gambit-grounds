@@ -134,6 +134,38 @@ export function validateNotesFile(x: unknown, file: string, packets: PacketsFile
   return out
 }
 
+/**
+ * T-311: lineIdea is per POSITION (the long-term idea of the line), so every
+ * note of one positionKey in a notes file must carry the identical lineIdea
+ * text. One error per position whose notes disagree (entries that are not
+ * objects with string positionKey / lineIdea are left to the schema check).
+ * notesData.test.ts applies it to every notes file under data/coach, so
+ * `npm run notes:validate` enforces it. The T-309 voice-guide fixtures predate
+ * the rule (one lineIdea per move) and are not checked by it.
+ */
+export function lineIdeaConsistencyErrors(notes: readonly unknown[], file: string): ValidationError[] {
+  const byPosition = new Map<string, Array<{ move: string; lineIdea: string }>>()
+  for (const n of notes) {
+    if (!isObj(n) || typeof n.positionKey !== 'string' || typeof n.lineIdea !== 'string') continue
+    const list = byPosition.get(n.positionKey) ?? []
+    list.push({ move: typeof n.move === 'string' ? n.move : '?', lineIdea: n.lineIdea })
+    byPosition.set(n.positionKey, list)
+  }
+  const out: ValidationError[] = []
+  for (const [positionKey, list] of byPosition) {
+    const texts = new Set(list.map((x) => x.lineIdea))
+    if (texts.size > 1) {
+      out.push({
+        file,
+        note: positionKey,
+        section: 'lineIdea',
+        message: `the ${list.length} notes of this position (${list.map((x) => x.move).join(', ')}) have ${texts.size} different lineIdea texts; lineIdea is per position and must be identical on every note of it`,
+      })
+    }
+  }
+  return out
+}
+
 /** The source index in SOURCES_DIR (metadata: title, permalink, file, licence); not page text. */
 export const SOURCES_INDEX = 'wikipedia-index.json'
 /** Files in SOURCES_DIR that are code, not page text. */

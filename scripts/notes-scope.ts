@@ -18,7 +18,17 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { computeScope, renderInputs, renderScopeMarkdown, scopeInputs, scopeTotals, type ScopeEngineRecord, type Snapshot } from '../src/coach/notes/scope.ts'
+import {
+  computeScope,
+  mergeScopeDoc,
+  renderInputs,
+  renderScopeMarkdown,
+  scopeDocIsFresh,
+  scopeInputs,
+  scopeTotals,
+  type ScopeEngineRecord,
+  type Snapshot,
+} from '../src/coach/notes/scope.ts'
 import { parseSetArgs, setConfig, setPaths } from '../src/coach/notes/sets.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -41,9 +51,13 @@ const record = existsSync(join(ROOT, ENGINE)) ? (JSON.parse(read(ENGINE)) as Sco
 const existingInputs = existsSync(join(ROOT, INPUTS)) ? JSON.parse(read(INPUTS)) : null
 
 const scope = computeScope(snapshot, cfg.rule)
-const files: Array<[string, string]> = [
-  [INPUTS, renderInputs(existingInputs, SET, scopeInputs(scope))],
-  [DOC, renderScopeMarkdown(SET, SNAPSHOT, snapshot, scope, record, ENGINE)],
+// T-311: the scope doc is a generated part (ending with the SCOPE_GENERATED_END marker line) plus a hand-written tail
+// (the note drafting log). --check compares only the generated part; regeneration keeps the tail.
+const existingDoc = existsSync(join(ROOT, DOC)) ? read(DOC) : null
+const generatedDoc = renderScopeMarkdown(SET, SNAPSHOT, snapshot, scope, record, ENGINE)
+const files: Array<[string, string, (current: string) => boolean]> = [
+  [INPUTS, renderInputs(existingInputs, SET, scopeInputs(scope)), (current) => current === renderInputs(existingInputs, SET, scopeInputs(scope))],
+  [DOC, mergeScopeDoc(generatedDoc, existingDoc), (current) => scopeDocIsFresh(current, generatedDoc)],
 ]
 const t = scopeTotals(scope, record)
 console.log(
@@ -53,9 +67,10 @@ console.log(
 )
 
 let stale = 0
-for (const [path, text] of files) {
+for (const [path, text, fresh] of files) {
   const abs = join(ROOT, path)
-  const same = existsSync(abs) && readFileSync(abs, 'utf8') === text
+  const current = existsSync(abs) ? readFileSync(abs, 'utf8') : null
+  const same = current !== null && (check ? fresh(current) : current === text)
   if (check) {
     console.log(`  ${path}: ${same ? 'up to date' : 'STALE'}`)
     if (!same) stale++

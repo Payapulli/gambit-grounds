@@ -1498,7 +1498,23 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Build-time note writing from packets plus the 10% audit; quality of the coach voice is the milestone's value.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-311-vienna-notes",
+      "pr": 73,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "e0bb40404d3c93ef6df0b1e4cc7765f6d8cf963d",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "Round 1 at 3d6f79f CHANGES_REQUESTED: 51/55 pass, 4 fail (P20/P22 lineIdea 'The engine plays both moves in each line.', D46 'in each' claim). Round 2 at e0bb404 APPROVE: 5/5 changed notes pass, docs faithful, no code/test/vocabulary change. Non-blocking: 9 top-20 positions have empty commonMistakes because every alternative is equal by the engine (accepted; suggested criterion wording 'where the packet has a worse alternative'); low-margin or near-zero-game mistakes (P15 Nb5, P17 f3) may make the 'Common mistakes' label overstate, consider in T-312; 8 strategic-advice items for the owner in COACH_AUDIT.md; delete untracked src/coach/notes/zzdraft.test.ts. Verdict posted as a PR #73 comment."
+      },
+      "evidence": [
+        "Criterion 1: jq on data/coach/notes/vienna.json -> 55 notes over 28 positions (matches COACH_SCOPE.md: 55 packets / 28 positions); 55/55 have non-empty lineIdea, why and watchFor; generator {claude-opus-5-5, 2026-12-25} on all; ifDeviates on 43 notes; commonMistakes non-empty at 11 of the 20 commonMistakes positions. The other 9 have no packet alternative worse by the engine; the reviewer accepted this as never inventing. lineIdea identity per position is checked by lineIdeaConsistencyErrors in src/coach/notes/notesData.test.ts. The file lives at data/coach/notes/vienna.json; the reviewer judged that a path detail.",
+        "Criterion 2: `npm run notes:validate` at e0bb404 -> passed (exit 0), 55 notes, 0 errors. Draft rejects and reasons are in the docs/COACH_SCOPE.md drafting log: 7 at drafting (word limit, copy check, piece-on-square lint), 4 at review round 1, 4 at the redraft (vocabulary).",
+        "Criterion 3: independent-reviewer (Opus) reviewed all 55 notes against the packet and the board; per-note verdicts in docs/COACH_AUDIT.md (round 1: 51 PASS / 4 FAIL; round 2: 5/5 PASS); strategic advice the engine cannot judge is listed separately (8 items).",
+        "Criterion 4: the D46 checklist was applied by the reviewer; the 'in each line' claim was caught and rejected (4 notes); no reply-word or hedged-equality issues found.",
+        "Criterion 5: the 4 failed notes had their lineIdea regenerated (not patched), re-validated with notes:validate, and re-reviewed (APPROVE); reject rate 4/55 = 7.3% recorded in docs/COACH_SCOPE.md.",
+        "Criterion 6: `scripts/verify.sh` at e0bb404 -> verify OK, 1119 tests passed."
+      ],
       "acceptance": [
         "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, each with a lineIdea (per POSITION: the long-term plan of that line in coach voice; the same text is repeated on every note of that position and the lint checks they are identical), why, watchFor; commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from the packets following docs/COACH_VOICE.md",
         "npm run notes:validate passes on every note; the number of drafts rejected and the reasons are recorded in docs/COACH_SCOPE.md",
@@ -1507,7 +1523,8 @@
         "Notes that fail review are regenerated (not silently edited) and re-validated; the reject rate is recorded",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 1,
+      "attempt_notes": "Attempt 1: Opus reviewer CHANGES_REQUESTED at 3d6f79f. The P20/P22 lineIdea ended 'The engine plays both moves in each line.' (D46 'in each' claim, 4 notes). Cause: the closed vocabulary allows each/line/both, and that sentence is one of the known T-308 limits left to the reviewer. Fix: lineIdea regenerated without the sentence; P17 f3 wording nit fixed; reject rate in COACH_SCOPE.md."
     },
     {
       "id": "T-312",
