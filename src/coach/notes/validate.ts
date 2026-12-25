@@ -15,14 +15,17 @@
  * Discovery and guard (`validateNotesDir`, review B4 of 5f3060e): the whole
  * tree is walked. The packets directory is skipped, except that a JSON file
  * there with a top-level `notes` key fails. Every other *.json must be a
- * notes file (validated) or a packets file (top-level `packets` list); any
- * other JSON fails, so no note can sit in a file the validator never reads.
+ * notes file (validated); a packets file (top-level `packets` list) outside
+ * the packets directory fails (review 2 of T-308: it would skip every check),
+ * and so does any other JSON, so no note can sit in a file the validator
+ * never reads.
  *
  * Every note, whatever its status, must pass, in this order:
  *   1. schema + structural lint (./lint.ts; schema errors stop here);
- *   2. word rules (./words.ts: eval, absolute and frequency words vs bands);
- *   3. copy detection (./copy.ts against the full text of every
- *      data/raw/sources/*.txt page);
+ *   2. word rules (./words.ts: the closed vocabulary of ./vocabulary.ts, and
+ *      eval, absolute and frequency words vs bands);
+ *   3. copy detection (./copy.ts against the full text of every page file in
+ *      data/raw/sources: every file except scripts and wikipedia-index.json);
  *   4. freshness: note.packetHash equals the stored packet's packetHash (and
  *      the stored packetHash equals packetHash(stored packet)); contentHash
  *      equals noteContentHash(note) (./hash.ts).
@@ -131,10 +134,32 @@ export function validateNotesFile(x: unknown, file: string, packets: PacketsFile
   return out
 }
 
-/** The copy-detection corpus: the full text of every *.txt page in `dir`. */
+/** The source index in SOURCES_DIR (metadata: title, permalink, file, licence); not page text. */
+export const SOURCES_INDEX = 'wikipedia-index.json'
+/** Files in SOURCES_DIR that are code, not page text. */
+const SOURCE_SCRIPT_RE = /\.(?:py|sh|js|mjs|cjs|ts)$/
+
+/**
+ * The page files of a sources directory: every regular file except scripts
+ * and the index, whatever its extension (so a page saved as .html or .md is
+ * covered too, review 2 of T-308). Every file the index names must exist.
+ */
+export function sourcePageFiles(dir: string): string[] {
+  const all = readdirSync(dir).filter((f) => statSync(join(dir, f)).isFile())
+  const pages = all.filter((f) => f !== SOURCES_INDEX && !SOURCE_SCRIPT_RE.test(f) && !f.startsWith('.')).sort()
+  if (all.includes(SOURCES_INDEX)) {
+    const index = JSON.parse(readFileSync(join(dir, SOURCES_INDEX), 'utf8')) as Array<{ file?: unknown }>
+    for (const e of index) {
+      if (typeof e.file === 'string' && !pages.includes(e.file)) throw new Error(`${SOURCES_INDEX} names ${e.file}, which is not a page file in ${dir}`)
+    }
+  }
+  return pages
+}
+
+/** The copy-detection corpus: the full text of every page file in `dir` (sourcePageFiles). */
 export function loadSourceCorpus(dir: string): SourceCorpus {
-  const files = readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()
-  if (files.length === 0) throw new Error(`no source pages (*.txt) in ${dir}`)
+  const files = sourcePageFiles(dir)
+  if (files.length === 0) throw new Error(`no source pages in ${dir}`)
   return buildCorpus(files.map((f) => ({ name: f, text: readFileSync(join(dir, f), 'utf8') })))
 }
 
@@ -169,7 +194,8 @@ const isInside = (child: string, parent: string) => resolve(child).startsWith(re
  * Validates every notes file under `dir` (recursively) against `packetsDir`.
  * A missing directory, or a tree without notes files, is an empty set (passes).
  * Guard: when `packetsDir` lies inside `dir` it is skipped, but a notes file
- * there fails; any other JSON that is neither a notes nor a packets file fails.
+ * there fails; outside it, every JSON that is not a notes file fails (a
+ * packets file included).
  * `files` lists the notes files found (relative to `dir`).
  */
 export function validateNotesDir(
@@ -221,7 +247,16 @@ export function validateNotesDir(
     const r = parse(join(dir, f), f, 'this file')
     if (!r.ok) continue
     const kind = coachJsonKind(r.x)
-    if (kind === 'packets') continue
+    if (kind === 'packets') {
+      // Review 2 of T-308: a file outside the packets directory may not skip every check just by holding a `packets` list.
+      errors.push({
+        file: f,
+        note: null,
+        section: 'file',
+        message: `a packets file (top-level "packets" list) may only live in the packets directory ${PACKETS_DIR}; outside it every JSON file must be a notes file`,
+      })
+      continue
+    }
     if (kind === 'other') {
       errors.push({
         file: f,

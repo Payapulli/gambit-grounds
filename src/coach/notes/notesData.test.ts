@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -37,14 +37,15 @@ describe('notes:validate', () => {
     expect(r.files).toContain(`${NOTES_DIR.slice(COACH_DIR.length + 1)}/vienna.json`)
   }, TIMEOUT_MS)
 
-  it(`guard: every JSON file under ${COACH_DIR} is a packets file or a notes file, and ${PACKETS_DIR} holds no notes`, () => {
+  it(`guard: every JSON file under ${COACH_DIR} outside ${PACKETS_DIR} is a notes file, and ${PACKETS_DIR} holds no notes`, () => {
     const kinds = (dir: string) =>
       listJsonFiles(join(ROOT, dir)).map((f) => ({ f: `${dir}/${f}`, kind: coachJsonKind(JSON.parse(readFileSync(join(ROOT, dir, f), 'utf8'))) }))
     const all = kinds(COACH_DIR)
     const packetsPrefix = `${PACKETS_DIR}/`
     const outside = all.filter((k) => !k.f.startsWith(packetsPrefix))
     const inside = all.filter((k) => k.f.startsWith(packetsPrefix))
-    expect(outside.filter((k) => k.kind === 'other').map((k) => k.f)).toEqual([])
+    // Outside the packets directory every JSON is a notes file (a packets-shaped file there fails notes:validate too).
+    expect(outside.filter((k) => k.kind !== 'notes').map((k) => k.f)).toEqual([])
     expect(inside.filter((k) => k.kind === 'notes').map((k) => k.f)).toEqual([])
     // Every notes file outside the packets directory is one notes:validate checked.
     const checked = validateNotesDir(join(ROOT, COACH_DIR), join(ROOT, PACKETS_DIR), corpus).files.map((f) => `${COACH_DIR}/${f}`)
@@ -67,6 +68,10 @@ describe('notes:validate', () => {
 
   it('the copy corpus is the full text of every data/raw/sources page', () => {
     expect(corpus.pages).toEqual(expect.arrayContaining(['Vienna_Game.txt', 'Glossary_of_chess.txt', 'French_Defence.txt']))
-    expect(corpus.pages.every((p) => p.endsWith('.txt'))).toBe(true)
+    // Every file the source index names, and every file in the directory except the fetch script and the index itself.
+    const index = JSON.parse(readFileSync(join(ROOT, SOURCES_DIR, 'wikipedia-index.json'), 'utf8')) as Array<{ file: string }>
+    expect(corpus.pages).toEqual(expect.arrayContaining(index.map((e) => e.file)))
+    const dirFiles = readdirSync(join(ROOT, SOURCES_DIR)).filter((f) => !f.startsWith('.') && f !== 'wikipedia-index.json' && !f.endsWith('.py'))
+    expect([...corpus.pages].sort()).toEqual(dirFiles.sort())
   })
 })

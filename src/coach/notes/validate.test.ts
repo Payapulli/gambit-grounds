@@ -7,7 +7,7 @@ import { noteContentHash, packetHash } from './hash'
 import type { LintError } from './lint'
 import type { PacketsFile, StoredPacket } from './packetsFile'
 import type { NoteRecord } from './schema'
-import { formatErrors, loadSourceCorpus, PACKETS_DIR, SOURCES_DIR, validateNote, validateNotesDir, validateNotesFile } from './validate'
+import { formatErrors, loadSourceCorpus, PACKETS_DIR, SOURCES_DIR, sourcePageFiles, validateNote, validateNotesDir, validateNotesFile } from './validate'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const packets = JSON.parse(readFileSync(join(ROOT, 'data/coach/packets/vienna.json'), 'utf8')) as PacketsFile
@@ -48,7 +48,13 @@ describe('copy detection', () => {
   it('a copied 6-word run fails; a 5-word run passes', () => {
     // "in modern play white often adopts" is six consecutive words of Vienna_Game.txt.
     bad(validateNote(edited({ why: 'In modern play White often adopts Bc4.' }), storedFor(good()), corpus), 'why', /copied text: "in modern play white often adopts" \(6 words\) appears in source page Vienna_Game\.txt/)
-    expect(msgs(validateNote(edited({ why: 'Modern play White often adopts Bc4.' }), storedFor(good()), corpus))).toEqual([])
+    // The same words without "In": a 5-word run is not a copy. ("modern" is left out of the closed vocabulary, so the
+    // note itself fails on that unknown word; the copy rule must not fire.)
+    const five = 'Modern play White often adopts Bc4.'
+    expect(copiedRuns(five, corpus)).toEqual([])
+    const errs = validateNote(edited({ why: five }), storedFor(good()), corpus)
+    expect(msgs(errs).filter((m) => /copied/.test(m))).toEqual([])
+    expect(msgs(errs)).toEqual(['why: unknown word "modern": add it to the vocabulary (src/coach/notes/vocabulary.ts) only if it carries no evaluation, frequency or negation meaning'])
   })
   it('reports the whole copied run once and checks entries too', () => {
     const errs = validateNote(
@@ -169,6 +175,36 @@ describe('validateNotesDir on disk', () => {
     const d = tree({ 'packets/vienna.json': readFileSync(join(realPackets, 'vienna.json'), 'utf8'), 'packets/vienna.notes.json': notesFile([good()]) })
     const r = validateNotesDir(d, join(d, 'packets'), corpus)
     expect(formatErrors(r.errors)).toEqual(['packets/vienna.notes.json file: a notes file may not live in the packets directory; move it out so it is validated'])
+  })
+  it('guard (review 2): a JSON with a top-level "packets" list outside the packets directory fails instead of skipping the checks', () => {
+    const d = tree({
+      'packets/vienna.json': readFileSync(join(realPackets, 'vienna.json'), 'utf8'),
+      'drafts/vienna.json': { schemaVersion: 1, set: 'vienna', packets: [], drafts: [good()] },
+      'vienna.json': { packets: [{ note: good() }] },
+    })
+    const r = validateNotesDir(d, join(d, 'packets'), corpus)
+    expect(r.files).toEqual([])
+    const m = formatErrors(r.errors)
+    expect(m.filter((s) => /a packets file \(top-level "packets" list\) may only live in the packets directory/.test(s))).toEqual([
+      expect.stringMatching(/^drafts\/vienna\.json file:/),
+      expect.stringMatching(/^vienna\.json file:/),
+    ])
+    // With the real packets directory outside the tree, a packets-shaped file anywhere in the tree fails too.
+    expect(formatErrors(validateNotesDir(tree({ 'x/vienna.json': { packets: [] } }), realPackets, corpus).errors)).toHaveLength(1)
+  })
+  it('the copy corpus covers every page file of a sources directory, not only *.txt; the index and scripts are not pages', () => {
+    const d = tree({
+      'A.txt': 'alpha beta gamma delta epsilon zeta',
+      'B.html': '<p>one two three four five six</p>',
+      'fetch.py': 'print("seven eight nine ten eleven twelve")',
+      'wikipedia-index.json': [{ file: 'A.txt' }, { file: 'B.html' }],
+    })
+    expect(sourcePageFiles(d)).toEqual(['A.txt', 'B.html'])
+    const c = loadSourceCorpus(d)
+    expect(copiedRuns('x one two three four five six y', c)).toEqual([{ run: 'one two three four five six', page: 'B.html' }])
+    expect(copiedRuns('seven eight nine ten eleven twelve', c)).toEqual([])
+    const missing = tree({ 'A.txt': 'a b c d e f', 'wikipedia-index.json': [{ file: 'A.txt' }, { file: 'Gone.txt' }] })
+    expect(() => sourcePageFiles(missing)).toThrow(/names Gone\.txt/)
   })
   it('a packets file that is not valid JSON gives a clear error, not a crash', () => {
     const d = tree({ 'packets/vienna.json': '{ not json', 'notes/vienna.json': notesFile([good()]) })

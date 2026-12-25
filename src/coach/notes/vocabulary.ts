@@ -29,6 +29,16 @@
  * Extending it is a reviewed change: add a word only if it carries no
  * evaluation, frequency, quality, negation or hedging meaning in ANY common
  * use; run vocabulary.test.ts.
+ *
+ * Judgement calls (left out although they have a neutral sense, because a
+ * common sense ranks or rates a move): first/second/third/last and top
+ * ("the engine's first choice"), choice/option ("the engine's choice"), right/
+ * left ("the right move"), same/different ("the sides stand the same"),
+ * drawback/weakness/initiative/counterplay, safe/active/passive/sharp, gain/
+ * gains ("White gains a pawn"), lead/leads ("leads in development"), modern/
+ * classical/established/original (frequency or fashion). Words that only
+ * appear inside a band-checked phrase ("choice" in "main choice", "only
+ * choice") are consumed by words.ts there and are unknown anywhere else.
  */
 export const VOCABULARY_WORDS: readonly string[] = [
   // articles, pronouns, determiners
@@ -38,9 +48,12 @@ export const VOCABULARY_WORDS: readonly string[] = [
   'white', 'black', 'you', 'your', 'yours', 'yourself', 'opponent', 'opponents', 'side', 'sides',
   // prepositions, conjunctions, linking words
   'and', 'or', 'of', 'to', 'in', 'into', 'on', 'onto', 'at', 'by', 'with', 'for', 'from', 'after', 'before', 'then', 'through',
-  'along', 'across', 'against', 'around', 'toward', 'towards', 'via', 'between', 'under', 'above', 'below', 'because', 'as',
-  'when', 'while', 'where', 'here', 'there', 'now', 'next', 'later', 'soon', 'early', 'again', 'also', 'too', 'together', 'both',
-  'each', 'back', 'forward',
+  // Left out on purpose: "too" ("f4 comes too early"), "under" ("Black is under pressure"), "above"/"below" ("the engine ranks
+  // Bc4 above g3"), "early"/"late", "up"/"down" ("White is a pawn up"), "over" ("takes over"), "if" (write "after"/"when"),
+  // "so", "still", "like", "all"/"some"/"any"/"every" (quantifiers read as frequency: "all lines", "some players").
+  'along', 'across', 'against', 'around', 'toward', 'towards', 'via', 'between', 'because', 'as',
+  'when', 'while', 'where', 'here', 'there', 'now', 'next', 'later', 'soon', 'again', 'also', 'together', 'both',
+  'each', 'back', 'forward', 'what', 'why', 'how', 'do', 'does', 'did',
   // be / have
   'is', 'are', 'was', 'were', 'be', 'been', 'being', 'has', 'have', 'had',
   // counts written as words
@@ -51,13 +64,17 @@ export const VOCABULARY_WORDS: readonly string[] = [
   // the board
   'square', 'squares', 'file', 'files', 'rank', 'ranks', 'diagonal', 'diagonals', 'centre', 'center', 'central', 'kingside',
   'queenside', 'wing', 'wings', 'flank', 'flanks', 'board', 'corner', 'long', 'light', 'dark', 'colour', 'color', 'half', 'open',
-  'closed', 'doubled', 'isolated', 'passed', 'chain', 'structure', 'tension',
+  'closed', 'doubled', 'isolated', 'passed', 'chain', 'structure', 'tension', 'outpost', 'outposts', 'island', 'islands', 'space',
+  'pair', 'route', 'routes', 'path', 'material', 'count', 'counts',
+  // file letters, for the hyphen-split halves of "e-pawn", "f-file", "h-pawn" ("a" is an article above)
+  'b', 'c', 'd', 'e', 'f', 'g', 'h',
   // the game, the engine, the line
   'game', 'position', 'positions', 'engine', 'line', 'lines', 'variation', 'variations', 'move', 'moves', 'reply', 'replies',
   'continuation', 'gambit', 'opening', 'plan', 'plans', 'idea', 'ideas', 'aim', 'aims', 'goal', 'goals', 'purpose', 'point',
   'pressure', 'attack', 'attacks', 'attacker', 'attackers', 'defence', 'defense', 'defender', 'defenders', 'development',
   'castling', 'check', 'checks', 'threat', 'threats', 'target', 'targets', 'break', 'breaks', 'lever', 'push', 'pushes', 'trade',
-  'trades', 'exchange', 'exchanges', 'sacrifice', 'sacrifices', 'fianchetto',
+  'trades', 'exchange', 'exchanges', 'sacrifice', 'sacrifices', 'fianchetto', 'fork', 'forks', 'storm', 'storms', 'tempo',
+  'endgame', 'middlegame', 'promotion', 'transposition', 'en', 'passant',
   // actions
   'play', 'plays', 'played', 'playing', 'moved', 'moving', 'develop', 'develops', 'developed', 'developing', 'castle', 'castles',
   'castled', 'attacked', 'attacking', 'defend', 'defends', 'defended', 'defending', 'guard', 'guards', 'guarded', 'guarding',
@@ -72,7 +89,9 @@ export const VOCABULARY_WORDS: readonly string[] = [
   'controlled', 'occupy', 'occupies', 'occupied', 'leave', 'leaves', 'allow', 'allows', 'want', 'wants', 'sacrificed',
   'fianchettoes', 'fianchettoed', 'return', 'returns', 'challenge', 'challenges', 'chase', 'chases', 'cover', 'covers', 'reroute',
   'reroutes', 'link', 'links', 'connect', 'connects', 'connected', 'advance', 'advances', 'advanced', 'frees', 'quick',
-  'quickly',
+  'quickly', 'build', 'builds', 'close', 'closes', 'swap', 'swaps', 'begin', 'begins', 'continue', 'continues', 'points', 'aiming',
+  'adopt', 'adopts', 'transpose', 'transposes', 'promote', 'promotes', 'accept', 'accepts', 'accepted', 'decline', 'declines',
+  'declined',
 ]
 
 export const VOCABULARY: ReadonlySet<string> = new Set(VOCABULARY_WORDS)

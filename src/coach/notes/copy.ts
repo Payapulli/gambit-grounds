@@ -1,6 +1,7 @@
 /**
  * Copy detection for coach notes (T-308, D45/D46). Pure: the caller passes the
- * page texts (./validate.ts reads every data/raw/sources/*.txt in full).
+ * page texts (./validate.ts reads every page file of data/raw/sources in full:
+ * every file except scripts and wikipedia-index.json).
  *
  * Normalisation (both note text and page text, identically):
  *   1. Unicode NFKC, then lowercase;

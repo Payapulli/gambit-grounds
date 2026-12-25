@@ -246,7 +246,7 @@ describe('absolutes need engine support', () => {
 describe('frequency words match explorer share bands', () => {
   it('real shares: 3.Bc4 is the most played, g3 and f4 common, Nge2 rare; 2...Nc6 common but not the most popular', () => {
     ok(main(P, 'Bc4 is the most popular move here.'))
-    ok(entry(P, 'g3', '3.g3 is a common choice.'))
+    ok(entry(P, 'g3', '3.g3 is a common move.'))
     ok(entry(P, 'f4', 'White often plays 3.f4.'))
     ok(entry(P, 'Nge2', '3.Nge2 is rarely played.'))
     ok(main(B, 'Black often plays Nc6 here.'))
@@ -278,7 +278,7 @@ describe('binding: the word must be about the section subject', () => {
     bad(main(P, 'If Black plays Be7, the game is equal.', 'watchFor'), /cannot be bound to Bc4: the sentence also names Be7/)
     ok(main(P, 'After 3...Nf6 4.Nf3, the game is equal.', 'watchFor'))
     // The same move in another sentence does not matter.
-    ok(main(P, 'Black can play Be7. The game is equal.', 'watchFor'))
+    ok(main(P, 'Black plays Be7 here. The game is equal.', 'watchFor'))
   })
   it('a frequency word next to any other move is rejected', () => {
     bad(main(P, "Black's 3...Nf6 is the most popular reply.", 'watchFor'), /may only name the move they are about/)
@@ -324,7 +324,7 @@ describe('review B1: negation and hedging are sentence-scoped', () => {
     it(`"${t}" is rejected although the eval is equal`, () => bad(main(B, t), /negated or comparative/))
   }
   it('frequency words: the negator may be anywhere in the sentence (real 3.g3, 633 of 2054 games, passes "common")', () => {
-    ok(entry(P, 'g3', '3.g3 is a common choice.'))
+    ok(entry(P, 'g3', '3.g3 is a common move.'))
     for (const t of ['3.g3 is not common.', '3.g3 is a common choice, but less so.', '3.g3 is hardly a common choice.', 'White rarely fails to find 3.g3 common.']) {
       bad(entry(P, 'g3', t), /negated or comparative/)
     }
@@ -434,9 +434,104 @@ describe('review B3: evaluation words are stems with a closed allowlist', () => 
   })
   it('no false positives on chess nouns that share a stem', () => {
     ok(main(P, 'Bc4 prepares play on the kingside wing.'))
-    ok(main(P, 'The drawback of Bc4 is that d5 can hit the bishop on c4.'))
+    ok(main(P, 'After Bc4, the pawn push d5 hits the bishop on c4.'))
     ok(main(P, 'Your knight heads for the edge of the board.'))
-    ok(main(P, 'The material is the same for both sides.'))
+    ok(main(P, 'Count the material on both sides.'))
+  })
+  it('"drawback" is not an evaluation stem hit, but it is left out of the closed vocabulary (it rates the move)', () => {
+    const errs = main(P, 'The drawback of Bc4 is that d5 hits the bishop on c4.')
+    bad(errs, /unknown word "drawback"/)
+    expect(errs.some((e) => /not an allowed evaluation word/.test(e.message))).toBe(false)
+  })
+})
+
+/*
+ * Regression tests for the independent review of fcb6891 (CHANGES_REQUESTED):
+ * every one of these passed attempt 2 because a word outside every stem rule
+ * counted as "no claim". The closed vocabulary (./vocabulary.ts) now rejects
+ * each of them on the word that carries the claim.
+ */
+describe('review 2: the closed vocabulary rejects every word outside the reviewed list', () => {
+  // The real 2...Nc6 packet is +10 cp, inside the equal band, so "equal" itself would pass: only the negating word can fail.
+  const negations: Array<[string, string]> = [
+    ['Black is nowhere near equal.', 'nowhere'],
+    ['The game is anything but equal.', 'anything'],
+    ['Black falls short of equality.', 'falls'],
+    ['Black falls short of equality.', 'short'],
+    ['Equality is out of reach for Black.', 'out'],
+    ['Equality is out of reach for Black.', 'reach'],
+    ['White stops Black from equalising.', 'stops'],
+    ['The game only looks equal.', 'only'],
+    ['The game only looks equal.', 'looks'],
+    ['The game isnt equal.', 'isnt'],
+    ["The game isn't equal.", "isn't"],
+  ]
+  for (const [t, word] of negations) {
+    it(`"${t}" fails on "${word}" (real 2...Nc6, +10 cp)`, () => bad(main(B, t), new RegExp(`unknown word "${word}"`)))
+  }
+  // Evaluation and ranking words on the real 3.Bc4 packet (+1 cp; 3.Nf3 is the engine's rank 1).
+  it('"3.Nf3 is the engine\'s first choice." fails although 3.Nf3 is rank 1', () => {
+    const errs = entry(P, 'Nf3', "3.Nf3 is the engine's first choice.")
+    bad(errs, /unknown word "first"/)
+    bad(errs, /unknown word "choice"/)
+  })
+  const evals: Array<[string, string]> = [
+    ['Bc4 is the right move.', 'right'],
+    ['Black is behind.', 'behind'],
+    ["Black's position is hopeless.", 'hopeless'],
+    ['Black is in trouble.', 'trouble'],
+    ['White is a pawn up.', 'up'],
+    ['Black is under pressure.', 'under'],
+    ['The engine ranks Bc4 above 3.g3.', 'above'],
+    ['White plays f4 too early.', 'too'],
+  ]
+  for (const [t, word] of evals) it(`"${t}" fails on "${word}"`, () => bad(main(P, t), new RegExp(`unknown word "${word}"`)))
+  // Frequency words: 3.Bc4 has the most games (760 of 2054), 3.Nge2 has 9.
+  it('"Few choose Bc4." fails on the most-played move', () => {
+    const errs = main(P, 'Few choose Bc4.')
+    bad(errs, /unknown word "few"/)
+    bad(errs, /unknown word "choose"/)
+  })
+  const freq: Array<[string, string]> = [
+    ['Many choose 3.Nge2.', 'many'],
+    ['3.Nge2 is the classical reply.', 'classical'],
+    ['3.Nge2 is an established choice.', 'established'],
+    ['3.Nge2 is the modern reply.', 'modern'],
+    ['All lines here start with 3.Nge2.', 'all'],
+    ['Some players answer with 3.Nge2.', 'some'],
+  ]
+  for (const [t, word] of freq) it(`"${t}" fails on "${word}" (real 3.Nge2, 9 games)`, () => bad(entry(P, 'Nge2', t), new RegExp(`unknown word "${word}"`)))
+  it('conditionals are not in the vocabulary', () => {
+    bad(main(B, 'If White errs, Black is equal.'), /unknown word "if"/)
+  })
+  it('hyphens split a word, and the halves are unknown words', () => {
+    bad(main(setAfter(clone(P), { cp: 250 }), 'White is win-ning.'), /unknown word "ning"/)
+    bad(main(P, 'Bc4 is well-known.'), /unknown word "well"/)
+    bad(main(P, 'Black is lo-sing.'), /unknown word "lo"/)
+    // File letters are listed, so "the f-file" and "the e-pawn" pass.
+    ok(main(P, 'Your rook goes to the f-file and your e-pawn stays on e4.'))
+  })
+})
+
+describe('review 2 (non-blocking): side resolution, passive absolutes, questions', () => {
+  it('"White\'s opponent" / "Black\'s opponent" name the other side of the NAMED side, not of "you" (real 2...Bc5, +34 cp for White)', () => {
+    ok(entry(B, 'Bc5', "After 2...Bc5, Black's opponent is slightly better."))
+    ok(entry(B, 'Bc5', "The position is slightly better for Black's opponent."))
+    bad(entry(B, 'Bc5', "After 2...Bc5, White's opponent is slightly better."), /for Black \(from "White's opponent"\)/)
+    bad(entry(B, 'Bc5', "The position is slightly better for White's opponent."), /for Black \(from "White's opponent"\)/)
+    // On the White-to-move packet "your opponent" is Black, "White's opponent" too, "Black's opponent" is White.
+    const p = setAfter(clone(P), { cp: 50 })
+    ok(main(p, "Black's opponent is slightly better."))
+    bad(main(p, "White's opponent is slightly better."), /for Black \(from "White's opponent"\)/)
+  })
+  it('passive "White is crushed" is not a win claim for White and never passes', () => {
+    for (const cp of [-250, 1, 250]) bad(main(setAfter(clone(P), { cp }), 'White is crushed.'), /"crushed" is not an allowed evaluation word/)
+    bad(main(setAfter(clone(P), { mate: 3 }), 'Black is crushed.'), /not an allowed evaluation word/)
+  })
+  it('a question does not state the band', () => {
+    bad(main(P, 'Is the game equal?'), /in a question/)
+    bad(main(setAfter(clone(P), { cp: 250 }), 'Is White winning?'), /in a question/)
+    bad(entry(P, 'g3', 'Is 3.g3 common?'), /in a question/)
   })
 })
 
@@ -449,6 +544,6 @@ describe('characters that could hide a word from the rules', () => {
     bad(main(P, 'Bc4 is the main line\u2026'), /U\+2026/)
   })
   it('typographic quotes and dashes are allowed', () => {
-    ok(main(P, 'Black\u2019s knight eyes e4 \u2013 and \u201Cf2\u201D too.'))
+    ok(main(P, 'Black\u2019s knight eyes e4 \u2013 and also \u201Cf2\u201D.'))
   })
 })
