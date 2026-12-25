@@ -951,6 +951,25 @@ function CoachSection({ fenBefore, san }: { fenBefore: string; san: string }) {
           <strong>Compared with {card.deviatesFrom.join(' or ')}:</strong> {card.ifDeviates}
         </p>
       )}
+      {card.commonMistakes.length > 0 && (
+        <div data-testid="coach-mistakes">
+          <strong>Common mistakes:</strong>
+          <ul>
+            {card.commonMistakes.map((m) => (
+              <li key={m.move} data-testid={`coach-mistake-${m.move}`}>
+                <strong>{m.move}</strong>
+                {m.margin && (
+                  <>
+                    {' '}
+                    (margin vs {san}: <span data-testid={`coach-mistake-margin-${m.move}`}>{m.margin}</span>)
+                  </>
+                )}
+                : {m.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <SourceList sources={card.sources} testId="coach-sources" />
     </section>
   )

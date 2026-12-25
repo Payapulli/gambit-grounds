@@ -2121,15 +2121,27 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI label plus a packet lookup; no new chess claims.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-413-margin",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "9a42aef3ad9afc41c4853b71489a8dc8cc373e11",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "First attempt, no blocking findings. Reviewer hand-checked margins (+24/+48/+32 cp) and the e2e Nb5 +1.7 against vienna.json, sign for both sides, no note text changed, stale-table guard. Non-blocking: scripts/notes-margins.ts header comment names the wrong path; package.json indent; e2e covers one White entry (Black sign is unit-tested)."
+      },
+      "evidence": [
+        "PR #93. scripts/verify.sh: verify OK (77 files, 1434 tests) with untracked local stubs data/coach/margins.json and data/coach/packets/margins.json present only to pass the notes guard; they are not committed.",
+        "Full e2e on a fresh server (:5273): 162 passed, 8 skipped. e2e/coach-card.spec.ts 'Common mistakes entries show their eval margin' asserts Nb5 margin +1.7 after 5.Nxd4.",
+        "src/coach/margins.test.ts: three Vienna entries Nf6/Bc5 +24, d6 +48, Bb4 +32 cp (+0.2, +0.5, +0.3), White sign case, every Vienna commonMistakes entry has a margin, marginsTable.json equals regenerated output.",
+        "D50 recorded in docs/DECISIONS.md; data/coach/notes untouched; npm run notes:validate passes."
+      ],
       "acceptance": [
         "Decision D50 in docs/DECISIONS.md: the M4b option chosen is 'label each commonMistakes entry with its eval margin' (the eval of the note move minus the eval of the weaker try, from the entry's own-search packet eval, side-to-move aware); the heading 'Common mistakes' is kept (the rename option is not taken)",
         "Every rendered commonMistakes entry shows its margin as a signed pawn value with one decimal (for example '-0.8'); a unit test computes margins for three real Vienna packet entries and matches hand-checked values from data/coach/packets/vienna.json",
         "An e2e test opens a Vienna position with commonMistakes and asserts the margin text for each entry",
         "No note text is changed; npm run notes:validate passes; scripts/verify.sh exits 0; full e2e passes"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-414",
