@@ -1,0 +1,76 @@
+.app-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.app-nav a {
+  display: inline-block;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.app-nav a[aria-current='page'] {
+  border-color: var(--accent);
+  background: #3b5a1f;
+  font-weight: 600;
+}
+
+.app-nav a:focus-visible {
+  outline: 3px solid var(--last-light);
+  outline-offset: 2px;
+}
+
+/* Desktop: the title and the navigation share one row so Explorer's dense layout keeps its height budget (T-304). */
+@media (min-width: 1024px) {
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .app-nav ul {
+    margin: 0;
+    gap: 6px;
+  }
+
+  .app-nav a {
+    min-height: 0;
+    padding: 0 10px;
+    line-height: 20px;
+    font-size: 0.85rem;
+  }
+}
+
+.settings section {
+  margin: 0 0 20px;
+}
+
+.settings .muted {
+  color: #c8c8c8;
+}
+
+.settings button,
+.settings label.file-button {
+  min-height: 44px;
+}
+
+.settings .confirm {
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.daily-streak {
+  font-weight: 600;
+}

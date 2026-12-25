@@ -38,7 +38,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
   test('Left/Right/Home/End, edges are no-ops, read-only while viewing earlier, feedback follows the viewed move', async ({
     page,
   }) => {
-    await page.goto('/?testBot=e5,Nf6')
+    await page.goto('/?testBot=e5,Nf6#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await mv(page, 'b1', 'c3')
@@ -70,7 +70,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
   })
 
   test('a bot reply arriving while viewing an earlier position does not move the view', async ({ page }) => {
-    await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1500')
+    await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1500#/explorer')
     await mv(page, 'e2', 'e4')
     await page.keyboard.press('ArrowLeft') // navigation is allowed while the bot is thinking
     await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
@@ -84,7 +84,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
   })
 
   test('arrow keys are ignored while the ELO slider is focused', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-1')).toBeVisible()
     await openGear(page)
@@ -99,7 +99,7 @@ test.describe('M2 acceptance: arrow navigation', () => {
 
 /** Black vs the scripted Averbakh KID line used by e2e/plan-tag.spec.ts, up to (not including) move 6. */
 async function playAverbakhToMove6(page: Page) {
-  await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5')
+  await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5#/explorer')
   await clickMenu(page, 'new-game-black')
   const replies: Array<[string, string, string]> = [
     ['g8', 'f6', 'c4'],
@@ -120,7 +120,7 @@ async function playAverbakhToMove6(page: Page) {
 test.describe('M2 acceptance: KID ideas', () => {
   test('Mar del Plata: the sourced kingside idea is shown in that structure and ...Nd7 is on plan', async ({ page }) => {
     const kingside = idea('kings-indian.json', 'kid-mar-del-plata-black-kingside')
-    await page.goto('/?testBot=d4,c4,Nc3,e4,Nf3,Be2,O-O,d5,Ne1')
+    await page.goto('/?testBot=d4,c4,Nc3,e4,Nf3,Be2,O-O,d5,Ne1#/explorer')
     await clickMenu(page, 'new-game-black')
     await expect(page.getByTestId('move-1')).toHaveText('d4')
     // 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6 8.d5 Ne7 9.Ne1
@@ -184,7 +184,7 @@ test.describe('M2 acceptance: KID ideas', () => {
 test.describe('M2 acceptance: Vienna, book deviation, line note, Ideas panel', () => {
   test('Vienna Gambit 3.f4 shows its sourced attacking idea', async ({ page }) => {
     const vienna = idea('vienna.json', 'vienna-gambit-nc6-f4')
-    await page.goto('/?testBot=e5,Nc6')
+    await page.goto('/?testBot=e5,Nc6#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await mv(page, 'b1', 'c3')
@@ -197,7 +197,7 @@ test.describe('M2 acceptance: Vienna, book deviation, line note, Ideas panel', (
   test('book deviation names the theory move with its masters frequency, not called a mistake by that alone', async ({
     page,
   }) => {
-    await page.goto('/?testBot=e5,Nf6')
+    await page.goto('/?testBot=e5,Nf6#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await mv(page, 'b1', 'c3')
@@ -212,7 +212,7 @@ test.describe('M2 acceptance: Vienna, book deviation, line note, Ideas panel', (
   })
 
   test('line note and Ideas panel follow the position, with sources and licence', async ({ page }) => {
-    await page.goto('/?testBot=e5,Nf6')
+    await page.goto('/?testBot=e5,Nf6#/explorer')
     await expect(page.getByTestId('line-note')).toHaveCount(0)
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')

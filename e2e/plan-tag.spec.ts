@@ -30,7 +30,7 @@ function plan(file: string, id: string): string {
 test.setTimeout(90000)
 
 test('Vienna Gambit 3.f4: the Idea slot shows the sourced attacking idea (on plan)', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')
@@ -43,7 +43,7 @@ test('Vienna Gambit 3.f4: the Idea slot shows the sourced attacking idea (on pla
 })
 
 test("King's Indian Averbakh 6...c5 (playing Black): the Idea slot shows the sourced idea (on plan)", async ({ page }) => {
-  await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5')
+  await page.goto('/?testBot=d4,c4,Nc3,e4,Be2,Bg5#/explorer')
   await clickMenu(page, 'new-game-black')
   const replies: Array<[string, string, string]> = [
     ['g8', 'f6', 'c4'],

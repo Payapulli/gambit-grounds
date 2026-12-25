@@ -9,7 +9,7 @@ async function clickMove(page: Page, from: string, to: string) {
 }
 
 test('a theory move shows its share of masters games', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMove(page, 'b1', 'c3')
@@ -20,7 +20,7 @@ test('a theory move shows its share of masters games', async ({ page }) => {
 })
 
 test('a deviation names the theory move with its frequency and is not called a mistake by that alone', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMove(page, 'b1', 'c3')

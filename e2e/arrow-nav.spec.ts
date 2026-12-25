@@ -11,7 +11,7 @@ async function clickMove(page: Page, from: string, to: string) {
 }
 
 test('Left/Right/Home/End navigate; edges are no-ops; review is read-only', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMove(page, 'b1', 'c3')
@@ -52,7 +52,7 @@ test('Left/Right/Home/End navigate; edges are no-ops; review is read-only', asyn
 })
 
 test('bot reply arriving while viewing an earlier position leaves the view alone', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1500')
+  await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1500#/explorer')
   await clickMove(page, 'e2', 'e4')
   await page.keyboard.press('ArrowLeft') // view the start while the bot is thinking
   await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
@@ -84,7 +84,7 @@ async function drag(page: Page, from: string, to: string) {
 test('drag moves are rejected at a bot-to-move earlier position; state unchanged; game continues after End', async ({
   page,
 }) => {
-  await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1000')
+  await page.goto('/?testBot=e5,Nf6&testBotDelayMs=1000#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5', { timeout: 5000 })
   await clickMove(page, 'b1', 'c3')
@@ -108,7 +108,7 @@ test('drag moves are rejected at a bot-to-move earlier position; state unchanged
 })
 
 test('a drag at a user-to-move earlier position branches (T-217)', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMove(page, 'b1', 'c3')
@@ -126,7 +126,7 @@ test('a drag at a user-to-move earlier position branches (T-217)', async ({ page
 test('an analysis result arriving while an earlier position is viewed is applied without moving the view', async ({
   page,
 }) => {
-  await page.goto('/?testBot=d5&testBotDelayMs=1500')
+  await page.goto('/?testBot=d5&testBotDelayMs=1500#/explorer')
   await clickMove(page, 'd2', 'd4') // not in the Vienna book: needs engine analysis
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByTestId('jump-start')).toHaveAttribute('aria-current', 'step')
@@ -136,7 +136,7 @@ test('an analysis result arriving while an earlier position is viewed is applied
 })
 
 test('arrow keys do not navigate from the ELO slider', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-1')).toBeVisible()
   await openGear(page)

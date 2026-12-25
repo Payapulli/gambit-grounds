@@ -90,7 +90,7 @@ async function runHarness(page: Page, targets: SanityTarget[]) {
 test('real engine: every on-plan move in every positive example is within 50 cp of the best move', async ({ page }) => {
   test.skip(!RUN, 'run with npm run ideas:sanity')
   test.setTimeout(900_000)
-  await page.goto('/?testBot=off') // board only: the page itself starts no engine
+  await page.goto('/?testBot=off#/explorer') // board only: the page itself starts no engine
   const dataFiles = existsSync(DATA_DIR) ? readdirSync(DATA_DIR).filter((f) => f.endsWith('.json')).sort() : []
   const targets = [
     ...dataFiles.flatMap((f) => loadTargets(join(DATA_DIR, f), `data/ideas/${f}`)),
@@ -107,7 +107,7 @@ test('real engine: every on-plan move in every positive example is within 50 cp 
 test('real engine: negative control (TEST-ONLY fixture with a queen-losing on-plan move) is rejected', async ({ page }) => {
   test.skip(!RUN, 'run with npm run ideas:sanity')
   test.setTimeout(300_000)
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
   const out = await runHarness(page, loadTargets(BAD, 'src/ideas/fixtures/bad-move.test-only.json (TEST-ONLY negative control)'))
   expect(out).toHaveLength(1)
   expect(out[0].v.pass, out[0].v.reason).toBe(false)

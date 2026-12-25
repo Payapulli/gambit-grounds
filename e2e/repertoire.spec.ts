@@ -120,6 +120,6 @@ for (const vp of [
 }
 
 test('Explorer mode is unchanged without ?repertoire', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await expect(page.getByTestId('repertoire')).toHaveCount(0)
 })

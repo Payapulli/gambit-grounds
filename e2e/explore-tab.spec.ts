@@ -9,7 +9,7 @@ async function mv(page: Page, from: string, to: string) {
 }
 
 test('Explore tab after 1.e4 e5 2.Nc3 lists moves; click plays; unknown position is quiet', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await page.getByRole('switch', { name: 'Bot replies' }).uncheck()
   await mv(page, 'e2', 'e4')
   await mv(page, 'e7', 'e5')

@@ -1976,8 +1976,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "App shell, navigation and settings UI.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-409-home-shell",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "45fef06fefde4d1705479926e3d705b2c18aabd1",
+        "notes": "Reviewer (Sonnet, code read; did not run tests) found all 5 criteria met; only goto URLs changed in existing specs plus layout.spec allow-list for 4 nav links. Non-blocking: unused isDailyUrl/isRepertoireUrl exports, no focus management on route change. PR #88."
+      },
       "acceptance": [
         "Opening the app shows the Daily Lines home with today's openings (names + colour), a Start button, and after completion a 'done today' state with a 'practise again' option",
         "Streak = consecutive local dates with a completed session, counting today if done, else up to yesterday; definition recorded in D47; unit tests for gap, same-day repeat and midnight",
@@ -1986,7 +1991,12 @@
         "Existing e2e suites that open the app at '/' and expect the Explorer board are updated only by navigating to Explorer first (no assertion weakened; evidence lists every changed spec); scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "Criteria 1-4: e2e/home.spec.ts (13 tests: home, done-today, streak 3/4/0, legacy URLs, click+keyboard nav at 1280x720 and 390x844, hash kept on reload, axe, export then clear then import restoring progress) and src/repertoire/streak.test.ts (gap, same-day repeat, midnight) at 45fef06; D47 addendum in docs/DECISIONS.md.",
+        "Criterion 5: scripts/verify.sh exit 0 ('verify OK', 1371 tests) at 45fef06; full e2e 156 passed / 8 skipped run via a temporary Playwright config (own dev server on 5273) because a stale dev server on :5173 is reused by the default config.",
+        "Changed existing specs (only '#/explorer' appended to goto URLs): acceptance, arrow-nav, board, book-deviation, branch, coach-card, drill, engine-panel, engine, eval-bar, explore-tab, feedback-card, figurine, game-loop, ideas-panel, ideas-sanity, layout, lines-box, m2-acceptance, m2b-acceptance, m2c-acceptance, m3-acceptance, m3-arrows-layout, manual-mode, mistake-reason, move-list, notes-packets, out-of-book-latency, plan-tag, production, record-uci, repertoire-build, repertoire, stability, top-lines-stability. layout.spec also: control allow-list permits the 4 nav links (nav-daily/repertoire/explorer/settings).",
+        "Review: independent-reviewer (Sonnet) APPROVE at 45fef06, posted on PR #88."
+      ]
     },
     {
       "id": "T-410",

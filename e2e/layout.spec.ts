@@ -19,7 +19,7 @@ async function mv(page: Page, from: string, to: string) {
 
 /** 1.e4 e5 2.Nc3 (bot scripted: e5, Nf6), so the feedback card and the ideas panel have content. */
 async function playSome(page: Page) {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')
@@ -53,7 +53,7 @@ test.describe('desktop 1280x720', () => {
   })
 
   test('player strips: You / Bot (Elo) above and below the board, swapping when flipped', async ({ page }) => {
-    await page.goto('/?testBot=e4')
+    await page.goto('/?testBot=e4#/explorer')
     const board = (await page.getByTestId('board').boundingBox())!
     const you = page.getByTestId('player-name-w')
     const bot = page.getByTestId('player-name-b')
@@ -69,14 +69,14 @@ test.describe('desktop 1280x720', () => {
   })
 
   test('manual mode names the strips White and Black', async ({ page }) => {
-    await page.goto('/?testBot=e4')
+    await page.goto('/?testBot=e4#/explorer')
     await toggle(page).uncheck()
     await expect(page.getByTestId('player-name-w')).toHaveText('White')
     await expect(page.getByTestId('player-name-b')).toHaveText('Black')
   })
 
   test('gear menu: keyboard accessible, Escape closes and returns focus, items work', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#/explorer')
     const gear = page.getByTestId('gear')
     await expect(gear).toHaveAttribute('aria-expanded', 'false')
     await expect(page.getByTestId('gear-menu')).toBeHidden()
@@ -97,7 +97,7 @@ test.describe('desktop 1280x720', () => {
   })
 
   test('gear menu: Undo and New game with colour choice', async ({ page }) => {
-    await page.goto('/?testBot=e5')
+    await page.goto('/?testBot=e5#/explorer')
     const gear = page.getByTestId('gear')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
@@ -143,6 +143,7 @@ test.describe('desktop 1280x720', () => {
       if (/^footer-/.test(c.testid) && c.tag === 'a') return true // licence / source links (legal, not game controls)
       if (/^move-\d+$/.test(c.testid)) return true
       if (/^nav-(first|prev|next|last)$/.test(c.testid)) return true
+      if (/^nav-(daily|repertoire|explorer|settings)$/.test(c.testid)) return true // T-409 main navigation
       if (c.inFeedback && (/-toggle$/.test(c.testid) || c.cls.includes('glossary-term'))) return true // card expanders and glossary terms
       if (c.inIdeas && c.tag === 'a') return true
       if (c.inIdeas && /-toggle$/.test(c.testid)) return true // T-312: the collapsed "Sources" footnote expander

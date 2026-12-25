@@ -14,7 +14,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(120000)
 
 test('navigation row: first/prev/next/last with labels, tooltips and disabled states', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   const first = page.getByTestId('nav-first')
   const prev = page.getByTestId('nav-prev')
   const next = page.getByTestId('nav-next')
@@ -72,7 +72,7 @@ test('navigation row: first/prev/next/last with labels, tooltips and disabled st
 })
 
 test('no "Back to latest" or earlier-position banner while viewing an earlier position', async ({ page }) => {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await page.keyboard.press('ArrowLeft')
@@ -90,7 +90,7 @@ test('manual mode: table layout, icons with text alternatives for both sides, au
   page,
 }) => {
   await page.setViewportSize({ width: 1100, height: 420 })
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await toggle(page).uncheck()
 
   // 12 full moves (24 plies), no repetition, castling by moving the king.

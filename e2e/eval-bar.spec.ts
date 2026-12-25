@@ -22,7 +22,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(120000)
 
 test('no evaluation yet: neutral bar labelled "-"', async ({ page }) => {
-  await page.goto('/?testBot=off') // no engine, so no evaluation ever
+  await page.goto('/?testBot=off#/explorer') // no engine, so no evaluation ever
   await expect(bar(page)).toBeVisible()
   await expect(bar(page)).toHaveAttribute('data-state', 'none')
   await expect(bar(page)).toHaveAttribute('role', 'img')
@@ -32,7 +32,7 @@ test('no evaluation yet: neutral bar labelled "-"', async ({ page }) => {
 })
 
 test('start position gets a near-centred bar once evaluated; bar sits beside the board', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await expect(bar(page)).toHaveAttribute('data-state', 'ready', { timeout: 30000 })
   const label = (await barLabel(page).textContent()) ?? ''
   expect(label).toMatch(CP_LABEL)
@@ -50,7 +50,7 @@ test('start position gets a near-centred bar once evaluated; bar sits beside the
 })
 
 test('review mode shows the viewed position evaluation, "-" when none; flip moves the white side', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await expect(bar(page)).toHaveAttribute('data-state', 'ready', { timeout: 30000 })
@@ -82,14 +82,14 @@ test('review mode shows the viewed position evaluation, "-" when none; flip move
 })
 
 test('playing Black puts Black at the bottom of the bar', async ({ page }) => {
-  await page.goto('/?testBot=e4,Nf3')
+  await page.goto('/?testBot=e4,Nf3#/explorer')
   await clickMenu(page, 'new-game-black')
   await expect(bar(page)).toHaveAttribute('data-bottom', 'b')
   await expect(page.getByTestId('eval-bar-white')).toHaveClass(/from-top/)
 })
 
 test('height changes animate, except with reduced motion', async ({ page }) => {
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
   const duration = () =>
     page.getByTestId('eval-bar-white').evaluate((el) => getComputedStyle(el).transitionDuration)
   expect(await duration()).toBe('0.4s')
@@ -98,7 +98,7 @@ test('height changes animate, except with reduced motion', async ({ page }) => {
 })
 
 test('the eval bar is always on: no toggle, and a stale "hidden" setting is ignored', async ({ page }) => {
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
   await expect(bar(page)).toBeVisible()
   await expect(page.getByText('Eval bar', { exact: true })).toHaveCount(0)
   await expect(page.getByTestId('eval-bar-toggle')).toHaveCount(0)
@@ -111,7 +111,7 @@ test('the eval bar is always on: no toggle, and a stale "hidden" setting is igno
 
 test('a forced mate renders as M<n> at the full end of the bar', async ({ page }) => {
   // 1.e4 f6 2.d4 g5: White has Qh5#, mate in 1.
-  await page.goto('/?testBot=f6,g5')
+  await page.goto('/?testBot=f6,g5#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('f6')
   await mv(page, 'd2', 'd4')

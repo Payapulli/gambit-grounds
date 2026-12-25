@@ -74,7 +74,7 @@ test('real engine, out of book: bot reply < 3 s and feedback < 2 s when the user
  */
 test('real engine, out of book, top-3 search running: bot reply < 3 s and feedback < 2 s', async ({ page }) => {
   test.setTimeout(180_000)
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const probe = page.getByTestId('top-lines-probe')
   await expect(probe).toHaveAttribute('data-state', 'ready', { timeout: 20_000 })
   const lines = (await probe.getAttribute('data-lines')) ?? ''
@@ -84,7 +84,7 @@ test('real engine, out of book, top-3 search running: bot reply < 3 s and feedba
 })
 
 async function playAndMeasure(page: Page, duringTop3: boolean): Promise<void> {
-  if (!duringTop3) await page.goto('/')
+  if (!duringTop3) await page.goto('/#/explorer')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
   const chess = new Chess()
   const results: Array<{ move: string; feedbackMs: number; replyMs: number; label: string }> = []

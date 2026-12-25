@@ -38,7 +38,7 @@ interface PageEngine {
 test('repertoire:build: record engine data and build the line tree (write, or --check against the stored files)', async ({ page }) => {
   test.skip(!RUN, 'run with npm run repertoire:build -- --opening <id>')
   test.setTimeout(7_200_000)
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
   const openings = (JSON.parse(readFileSync(join(ROOT, 'data/repertoire/openings.json'), 'utf8')) as { openings: OpeningConfig[] }).openings
   const config = openings.find((o) => o.id === OPENING)
   expect(config, `no opening "${OPENING}" in data/repertoire/openings.json`).toBeDefined()

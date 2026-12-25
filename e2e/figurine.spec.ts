@@ -9,7 +9,7 @@ async function mv(page: Page, from: string, to: string) {
 }
 
 test('2.Nf3 shows a knight icon and no bare visible N', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'g1', 'f3')

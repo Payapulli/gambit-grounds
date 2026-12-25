@@ -53,14 +53,14 @@ test.setTimeout(60000)
 
 test('npm start serves the app: board is shown', async ({ page }) => {
   // Run against `npm start` (http://localhost:5173): the same server and port as `npm run dev`.
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await expect(page.getByTestId('board')).toBeVisible()
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)
   await page.screenshot({ path: `${SHOTS}/main-screen.png`, fullPage: true })
 })
 
 test('Vienna Gambit line 1.e4 e5 2.Nc3 Nf6 3.f4 shows Book labels and the opening name', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')
@@ -73,7 +73,7 @@ test('Vienna Gambit line 1.e4 e5 2.Nc3 Nf6 3.f4 shows Book labels and the openin
 })
 
 test('Good: 1.e4 e5 2.Nf3 is the engine top move', async ({ page }) => {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'g1', 'f3')
@@ -83,7 +83,7 @@ test('Good: 1.e4 e5 2.Nf3 is the engine top move', async ({ page }) => {
 })
 
 test('Inaccuracy: 1.e4 e5 2.Qh5 (engine prefers Nf3)', async ({ page }) => {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'd1', 'h5')
@@ -93,7 +93,7 @@ test('Inaccuracy: 1.e4 e5 2.Qh5 (engine prefers Nf3)', async ({ page }) => {
 })
 
 test('Mistake: 1.d4 d5 2.c4 Nf6 3.f3', async ({ page }) => {
-  await page.goto('/?testBot=d5,Nf6')
+  await page.goto('/?testBot=d5,Nf6#/explorer')
   await mv(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toHaveText('d5')
   await mv(page, 'c2', 'c4')
@@ -105,7 +105,7 @@ test('Mistake: 1.d4 d5 2.c4 Nf6 3.f3', async ({ page }) => {
 })
 
 test('Blunder: 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? hangs the queen', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'd1', 'h5')
@@ -117,7 +117,7 @@ test('Blunder: 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? hangs the queen', async ({ page }) =>
 })
 
 test('Blunder that allows mate, then play out to checkmate (fool\'s mate)', async ({ page }) => {
-  await page.goto('/?testBot=e5,Qh4%23')
+  await page.goto('/?testBot=e5,Qh4%23#/explorer')
   await mv(page, 'f2', 'f3')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'g2', 'g4')
@@ -130,7 +130,7 @@ test('Blunder that allows mate, then play out to checkmate (fool\'s mate)', asyn
 })
 
 test('non-Vienna 1.d4: plays normally, no book data message, engine labels, no error', async ({ page }) => {
-  await page.goto('/?testBot=d5')
+  await page.goto('/?testBot=d5#/explorer')
   await mv(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toHaveText('d5')
   await mv(page, 'g1', 'f3')
@@ -141,7 +141,7 @@ test('non-Vienna 1.d4: plays normally, no book data message, engine labels, no e
 })
 
 test('undo restores the previous position and feedback', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')
@@ -156,7 +156,7 @@ test('undo restores the previous position and feedback', async ({ page }) => {
 })
 
 test('game as Black works end to end', async ({ page }) => {
-  await page.goto('/?testBot=e4,Nc3')
+  await page.goto('/?testBot=e4,Nc3#/explorer')
   await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
   await mv(page, 'e7', 'e5')
@@ -170,7 +170,7 @@ test('game as Black works end to end', async ({ page }) => {
 })
 
 test('real engine: undo / new game while the bot search is in flight applies no stale bot move', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await openGear(page)
   await page.getByTestId('elo-slider').fill('3190') // longest bot search, widens the in-flight window
   await mv(page, 'e2', 'e4')
@@ -191,7 +191,7 @@ test('real engine: undo / new game while the bot search is in flight applies no 
 })
 
 test('timing on the real engine bot: reply < 3 s and feedback < 2 s per move', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const plan: Array<[string, string]> = [['d2', 'd4'], ['g1', 'f3'], ['c1', 'f4']]
   for (const [i, [from, to]] of plan.entries()) {
     const moveNo = i * 2 + 1 // ply of the user's move; the bot replies on ply moveNo + 1
@@ -224,7 +224,7 @@ const EXAMPLES: Array<{ name: string; moves: string[]; expect: 'small' | 'large'
 
 test('engine evaluation of the example moves is consistent with their labels', async ({ page }) => {
   test.setTimeout(120000)
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const evalFen = (fen: string) =>
     page.evaluate(
       ({ url, fen }) =>

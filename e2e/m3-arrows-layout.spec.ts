@@ -14,7 +14,7 @@ const SHOTS = 'docs/screenshots'
 test.setTimeout(120000)
 
 async function openWithArrows(page: Page) {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await page.getByTestId('square-e2').click()
   await page.getByTestId('square-e4').click()
   await expect(page.getByTestId('move-2')).toHaveText('e5')
@@ -63,7 +63,7 @@ for (const vp of [
     test.use({ viewport: { width: vp.w, height: vp.h } })
 
     test('board fills the viewport height; right column fills the width', async ({ page }) => {
-      await page.goto('/?testBot=e5')
+      await page.goto('/?testBot=e5#/explorer')
       await expect(page.getByTestId('board')).toBeVisible()
       const board = (await page.getByTestId('board').boundingBox())!
       const col = (await page.locator('.board-column').boundingBox())!
@@ -90,7 +90,7 @@ test.describe('mobile 390x844', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test('columns stack with no horizontal scroll', async ({ page }) => {
-    await page.goto('/?testBot=e5')
+    await page.goto('/?testBot=e5#/explorer')
     await expect(page.getByTestId('board')).toBeVisible()
     const dims = await page.evaluate(() => ({
       sw: document.documentElement.scrollWidth,

@@ -159,7 +159,7 @@ test('Vienna drill with the real engine: auto-played replies, judged moves, stor
 })
 
 test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await expect(page.getByTestId('tab-explore')).toBeVisible()
   await expect(page.getByTestId('eval-bar')).toBeVisible()
   await expect(page.getByTestId('daily-lines')).toHaveCount(0)

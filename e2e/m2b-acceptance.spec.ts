@@ -29,7 +29,7 @@ test.setTimeout(120000)
 
 test.describe('M2b acceptance: eval bar', () => {
   test('visible, updates after a move, flips with the board', async ({ page }) => {
-    await page.goto('/?testBot=e5,Nf6')
+    await page.goto('/?testBot=e5,Nf6#/explorer')
     await expect(bar(page)).toBeVisible()
     await expect(bar(page)).toHaveAttribute('data-state', 'ready', { timeout: 30000 })
     const startShare = await bar(page).getAttribute('data-white-share')
@@ -59,7 +59,7 @@ test.describe('M2b acceptance: eval bar', () => {
 
   test('shows a forced mate as M<n>', async ({ page }) => {
     // 1.e4 f6 2.d4 g5: White has Qh5#, mate in 1.
-    await page.goto('/?testBot=f6,g5')
+    await page.goto('/?testBot=f6,g5#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('f6')
     await mv(page, 'd2', 'd4')
@@ -75,7 +75,7 @@ test.describe('M2b acceptance: branch from an earlier position', () => {
     page,
   }) => {
     // The bot's n-th entry is its n-th move in the current game, so after the branch the script follows the new line.
-    await page.goto('/?testBot=e5,Nc6,Nf6&testBotDelayMs=1500')
+    await page.goto('/?testBot=e5,Nc6,Nf6&testBotDelayMs=1500#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5', { timeout: 5000 })
     await mv(page, 'b1', 'c3')
@@ -121,7 +121,7 @@ test.describe('M2b acceptance: branch from an earlier position', () => {
   })
 
   test('Undo button takes back one full move (the bot reply and the user move)', async ({ page }) => {
-    await page.goto('/?testBot=e5,Nc6')
+    await page.goto('/?testBot=e5,Nc6#/explorer')
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await mv(page, 'b1', 'c3')
@@ -141,7 +141,7 @@ test.describe('M2b acceptance: bot toggle / manual mode', () => {
   test('OFF: both colours moved by hand with feedback each time; the setting persists after reload', async ({
     page,
   }) => {
-    await page.goto('/') // the real engine bot
+    await page.goto('/#/explorer') // the real engine bot
     await expect(toggle(page)).toBeChecked()
     await toggle(page).uncheck()
     await expect(toggle(page)).not.toBeChecked()

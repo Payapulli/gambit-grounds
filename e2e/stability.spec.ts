@@ -113,7 +113,7 @@ function inputs(): CaseInput[] {
 test('real engine: classification labels are identical across 3 runs', async ({ page }) => {
   test.skip(!RUN, 'run with npm run test:stability')
   test.setTimeout(600_000)
-  await page.goto('/?testBot=off') // board only: the page itself starts no engine
+  await page.goto('/?testBot=off#/explorer') // board only: the page itself starts no engine
   const cases = inputs()
   const runs = await page.evaluate(
     async ({ cases, runs }) => {
