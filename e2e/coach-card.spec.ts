@@ -39,6 +39,9 @@ test('a noted main-line move shows the Coach section in the card', async ({ page
   await expect(page.getByTestId('coach-line-idea')).toContainText('Bc4')
   await expect(page.getByTestId('coach-why')).toContainText('Bc4')
   await expect(page.getByTestId('coach-watch')).toBeVisible()
+  // Deviation text: the sibling notes (g3, f4, Nf3) say what 3.Bc4 means compared with their move.
+  await expect(page.getByTestId('coach-deviates')).toBeVisible()
+  await expect(page.getByTestId('coach-deviates')).toContainText('Bc4')
   await expect(page.getByTestId('coach-sources-footnote-body')).toBeHidden()
   await page.screenshot({ path: 'docs/screenshots/m3-coach-card.png', fullPage: true })
 })

@@ -74,20 +74,22 @@ export function coachCardFor(fenBefore: string, san: string, notes: readonly Not
   if (here.length === 0) return null
   const norm = (s: string) => s.replace(/[+#]$/, '')
   const own = here.find((n) => norm(n.move) === norm(san))
+  const hits: { note: NoteRecord; entry: NoteEntry }[] = []
+  for (const n of here) {
+    if (n === own) continue
+    const entry = n.ifDeviates.find((e) => norm(e.move) === norm(san))
+    if (entry) hits.push({ note: n, entry })
+  }
   if (own) {
+    // The move's own note, plus (T-312 review) what the sibling notes of this position say about choosing it instead of theirs.
     return {
       lineIdea: own.lineIdea,
       why: own.why,
       watchFor: own.watchFor,
-      ifDeviates: null,
-      deviatesFrom: [],
+      ifDeviates: hits[0]?.entry.text ?? null,
+      deviatesFrom: hits.map((h) => h.note.move),
       sources: sourcesForNotes([own]),
     }
-  }
-  const hits: { note: NoteRecord; entry: NoteEntry }[] = []
-  for (const n of here) {
-    const entry = n.ifDeviates.find((e) => norm(e.move) === norm(san))
-    if (entry) hits.push({ note: n, entry })
   }
   if (hits.length === 0) {
     return { lineIdea: here[0].lineIdea, why: null, watchFor: null, ifDeviates: null, deviatesFrom: [], sources: sourcesForNotes(here) }

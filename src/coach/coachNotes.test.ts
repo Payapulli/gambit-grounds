@@ -28,6 +28,10 @@ describe('coachCardFor (T-312)', () => {
     const c = coachCardFor(POS, 'Bc4', [note('Bc4'), note('g3')])
     expect(c).toMatchObject({ lineIdea: 'Plan text.', why: 'Why Bc4.', watchFor: 'Watch Bc4.', ifDeviates: null })
   })
+  it('adds the sibling notes\' ifDeviates text when the move has its own note too', () => {
+    const c = coachCardFor(POS, 'f4', [note('f4'), note('Bc4', { ifDeviates: [{ move: 'f4', text: 'After 3.f4 ...' }] })])
+    expect(c).toMatchObject({ why: 'Why f4.', ifDeviates: 'After 3.f4 ...', deviatesFrom: ['Bc4'] })
+  })
   it('ignores a trailing check sign when matching the move', () => {
     expect(coachCardFor(POS, 'Bc4+', [note('Bc4')])?.why).toBe('Why Bc4.')
   })

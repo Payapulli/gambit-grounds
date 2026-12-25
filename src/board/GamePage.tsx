@@ -948,7 +948,7 @@ function CoachSection({ fenBefore, san }: { fenBefore: string; san: string }) {
       )}
       {card.ifDeviates && (
         <p data-testid="coach-deviates">
-          <strong>You left the main idea:</strong> {card.ifDeviates}
+          <strong>Compared with {card.deviatesFrom.join(' or ')}:</strong> {card.ifDeviates}
         </p>
       )}
       <SourceList sources={card.sources} testId="coach-sources" />
