@@ -1479,6 +1479,7 @@
         "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, each with a lineIdea (per POSITION: the long-term plan of that line in coach voice; the same text is repeated on every note of that position and the lint checks they are identical), why, watchFor; commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from the packets following docs/COACH_VOICE.md",
         "npm run notes:validate passes on every note; the number of drafts rejected and the reasons are recorded in docs/COACH_SCOPE.md",
         "independent-reviewer (Opus) reviews EVERY note (not a sample) against its packet and the board: facts re-checked, engine lines re-checked, strategic advice sensible and not overclaiming, no copied wording; verdict per note in docs/COACH_AUDIT.md; the reviewer lists separately any strategic advice the engine cannot judge for the owner",
+        "Reviewer checklist (D46 addendum, known T-308 limits the validator does not close): the reviewer rejects any note with reply words attached to the wrong move; hedged equality phrasing such as one move from equality; number or ranking claims built from allowed words (see docs/COACH_NOTES_DESIGN.md, known limits)",
         "Notes that fail review are regenerated (not silently edited) and re-validated; the reject rate is recorded",
         "scripts/verify.sh exits 0"
       ],
