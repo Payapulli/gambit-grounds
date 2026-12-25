@@ -2217,8 +2217,20 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine lifecycle and restart races in drill judging (engine integration).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-416-drill-engine-robustness",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/97",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "b1dd4aa",
+        "notes": "independent-reviewer (opus): APPROVE at b1dd4aa, first attempt; read the full diff and ran the 3 changed unit test files (21 passed). Traced the old logic: the second waiter disposed the restarted engine. Non-blocking: the daily-action-error/daily-retry banner is not rendered in any test (covered at unit level); PREVIEW_URL env var in production.spec.ts shadows the config constant; retrying a failed start consumes another attempt number; pre-existing board inconsistency if push() throws after record (bad tree data only)."
+      },
+      "evidence": [
+        "AC1: src/coach/drillFeedback.test.ts 'two requests waiting on a failed engine dispose only that engine; the restarted one survives (T-416)': failed on the old code (AssertionError expected [1, +0] to deeply equal [+0]: restarted engine disposed, a third created), passes after the fix; `npx vitest run src/coach/drillFeedback.test.ts src/board/actionGuard.test.ts src/repertoire/drill.test.ts` 21 passed.",
+        "AC2: src/board/actionGuard.ts guards drill start and move play in DailyPage.tsx (daily-action-error alert + daily-retry button); actionGuard.test.ts (5 tests: rejection becomes visible failure, Retry re-runs the same operation, sync throw, failed retry keeps the error, dismiss); drill.test.ts 2 new tests: failed move rolls back with no attempt saved and plays once on retry; failed drill end completed by retryFinish() without duplicate attempts. Unit tests chosen because the Daily page does not honour ?testEngineFault and judge errors were already caught.",
+        "AC3: e2e/production.spec.ts '?testDate is ignored: Daily Lines shows the session of the real local date (T-416)' opens /?daily&testDate=2031-03-15 on the production preview and asserts the real local date and no 2031-03-15; passed (lead run, `npx playwright test -c .tmp-pw-416.config.ts e2e/production.spec.ts e2e/drill.spec.ts`: 7 passed).",
+        "AC4: e2e/drill.spec.ts untouched (toBeLessThan(2000) budget), passed, slowest judge 1323 ms; scripts/verify.sh OK 1463 tests (lead, b1dd4aa); full e2e 167 passed / 8 skipped (opt-in) on a fresh server (builder); `npm run test:stability -- -c .tmp-pw-416.config.ts` 3 passed, labels SAME on/off (lead)."
+      ],
       "acceptance": [
         "src/coach/drillFeedback.ts: when two judge calls wait on a failed engine, only the failed engine instance is disposed (the restarted one survives); a unit test with a fake engine fails before the fix and passes after",
         "DailyPage drill.play and start(): a rejected promise shows a visible error with a Retry action instead of an unhandled rejection; unit or e2e test (e.g. ?testEngineFault where available in dev) proves it",
