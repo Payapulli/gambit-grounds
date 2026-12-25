@@ -112,18 +112,29 @@ describe('pins', () => {
     expect(pins(START)).toEqual([])
     // 1.e4 e5 2.Nf3 Nc6 3.Bb5: from b5 the line is c6 knight then d7 pawn (pawn < knight): no pin.
     expect(pins(fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bb5')).filter((p) => p.pinner.square === 'b5')).toEqual([])
-    // In the Vienna Bc4 position the only line from c4 is f7 pawn then g8 knight (knight > pawn:
-    // a relative pin); no pin is ever reported with a king as the pinned piece.
+    // In the Vienna Bc4 position the line from c4 is f7 pawn then g8 knight. The g8 knight is
+    // defended by the h8 rook and is worth no more than the bishop (Bxg8 Rxg8 is an even trade),
+    // so this is NOT a pin (corrected in the T-305 review: an earlier version of this test
+    // wrongly called it a relative pin). No pin is ever reported with a king as the pinned piece.
     const pinsBc4 = pins(VIENNA_BC4)
     expect(pinsBc4.every((p) => p.pinned.piece !== 'k')).toBe(true)
-    expect(pinsBc4.filter((p) => p.pinner.square === 'c4')).toEqual([
+    expect(pinsBc4.filter((p) => p.pinner.square === 'c4')).toEqual([])
+  })
+  it('relative pin to an undefended piece of equal value still counts (FEN: Bb5, Nc6, undefended Rd7)', () => {
+    // White Bb5; Black Nc6, Rd7 on the line b5-c6-d7, nothing defends d7: B pins N to the undefended R.
+    const fen = '6k1/3r4/2n5/1B6/8/8/8/4K3 w - - 0 1'
+    expect(pins(fen)).toEqual([
       {
-        pinner: { piece: 'b', square: 'c4', color: 'w' },
-        pinned: { piece: 'p', square: 'f7' },
-        behind: { piece: 'n', square: 'g8' },
+        pinner: { piece: 'b', square: 'b5', color: 'w' },
+        pinned: { piece: 'n', square: 'c6' },
+        behind: { piece: 'r', square: 'd7' },
         absolute: false,
       },
     ])
+  })
+  it('negative: a queen "pinning" a knight to a defended rook is not a pin', () => {
+    // White Qb5; Black Nc6, Rd7 defended by the king on e8 (b5-c6-d7 diagonal). R (5) < Q (9), defended.
+    expect(pins('4k3/3r4/2n5/1Q6/8/8/8/4K3 w - - 0 1')).toEqual([])
   })
 })
 
@@ -142,6 +153,22 @@ describe('hanging pieces', () => {
     expect(hangingPieces(START, 'w')).toEqual([])
     expect(hangingPieces(START, 'b')).toEqual([])
     expect(hangingPieces(fenAfter('e4', 'e5', 'Nf3', 'Nc6'), 'b')).toEqual([])
+  })
+  it('negative (pinned attacker, White to move): after 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4 4.e3 Ne4 the Ne4 is not hanging', () => {
+    // Nc3 attacks e4 but is pinned to the king on e1 by Bb4 (d2 is empty), so Nxe4 is illegal.
+    expect(hangingPieces(fenAfter('d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4', 'e3', 'Ne4'), 'b')).toEqual([])
+  })
+  it('pinned attacker with the other side to move: after ... 4.e3 Ne4 5.a3 only the Bb4 hangs (attacked by a3)', () => {
+    const fen = fenAfter('d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4', 'e3', 'Ne4', 'a3')
+    expect(hangingPieces(fen, 'b')).toEqual([{ piece: 'b', square: 'b4', undefended: true, lowerValueAttackers: ['a3'] }])
+  })
+  it('a king can take an undefended piece, not a defended one (1.e4 f5 2.Ke2 f4 3.Kf3 [g5])', () => {
+    // Black to move (static rule): the f4 pawn is attacked only by the Kf3 and is undefended.
+    expect(hangingPieces(fenAfter('e4', 'f5', 'Ke2', 'f4', 'Kf3'), 'b')).toEqual([
+      { piece: 'p', square: 'f4', undefended: true, lowerValueAttackers: [] },
+    ])
+    // After 3...g5 the g5 pawn defends f4, so Kxf4 is illegal: nothing hangs.
+    expect(hangingPieces(fenAfter('e4', 'f5', 'Ke2', 'f4', 'Kf3', 'g5'), 'b')).toEqual([])
   })
 })
 
@@ -231,6 +258,16 @@ describe('threatens-capture', () => {
     expect(captureThreats(START, 'e4')).toEqual([])
     // 3.Nc3 attacks no black piece (its squares a4 b5 d5 e2 b1 d1 a2 e4 hold none).
     expect(captureThreats(fenAfter('e4', 'e5', 'Nf3', 'Nc6'), 'Nc3')).toEqual([])
+  })
+  it('negative: a knight that blocks a check lands pinned and threatens nothing off the pin line', () => {
+    // FEN: White Ke1, Nb1; Black Ke8, Bb4 (giving check), Nc4 (undefended). After Nd2 the knight
+    // attacks c4 but is pinned to e1 by Bb4, so Nxc4 would be illegal.
+    expect(captureThreats('4k3/8/8/8/1bn5/8/8/1N2K3 w - - 0 1', 'Nd2')).toEqual([])
+  })
+  it('negative: a promotion is valued as the promoted piece (a8=Q vs a defended Rb8)', () => {
+    // FEN: White Ke1, Pa7; Black Kc8, Rb8. The new queen attacks the rook, which the king defends;
+    // R (5) is not worth more than Q (9), so there is no threat (as a pawn it would wrongly count).
+    expect(captureThreats('1rk5/P7/8/8/8/8/8/4K3 w - - 0 1', 'a8=Q')).toEqual([])
   })
 })
 

@@ -13,22 +13,33 @@
  *   do not count.
  * - defends: attacks a square that holds a piece of the same colour.
  * - defenders(square): the owner's pieces that defend the piece on `square`.
+ *   Geometric: a defender pinned to its own king, or a king that could not
+ *   legally recapture, still counts. "Only defended by X" is therefore a board
+ *   fact about lines of attack, not a promise that X can recapture.
  * - only-defender: exactly one defender.
  * - pin: a bishop, rook or queen, along one of its own lines, sees first an
  *   opponent piece (the pinned piece) and directly behind it another opponent
- *   piece. Absolute when the piece behind is the king; relative when the piece
- *   behind is worth more than the pinned piece (values from facts.ts).
- * - hanging: a piece (not the king) attacked by the opponent and either not
- *   defended, or attacked by a piece of lower value.
+ *   piece. Absolute when the piece behind is the king. Relative when the piece
+ *   behind is worth more than the pinned piece AND is either undefended or
+ *   worth more than the pinner (values from facts.ts); so a bishop "pinning" a
+ *   pawn to a defended knight is not a pin.
+ * - hanging: a piece (not the king) that an opponent piece can capture (a
+ *   piece pinned to its own king cannot, except along the pin line; when the
+ *   attacker's side is to move, legality is exact) and that is either not
+ *   defended, or capturable by a piece of lower value.
  * - controls-square: the side has at least one attacker of the square.
  * - open file: no pawn of either colour; half-open for a side: no pawn of
  *   that side and at least one opponent pawn.
  * - pawn break: a legal non-capturing pawn move after which that pawn
  *   attacks an opponent pawn (same rule as detectors.ts detectPawnBreak).
  * - can-capture: a legal capture of the side to move.
- * - threatens-capture: after a legal move, the moved piece attacks an
- *   opponent piece (not the king) it did not attack from its old square, and
- *   that piece is undefended or worth more than the moved piece.
+ * - threatens-capture: after a legal move, the moved piece could capture an
+ *   opponent piece (not the king) it did not attack from its old square (not
+ *   counted if the moved piece is now pinned to its own king off that line),
+ *   and that piece is undefended or worth more than the moved piece (for a
+ *   promotion, the promoted piece). Only the moved piece counts: discovered
+ *   attacks by other pieces, and the rook's new attacks after castling, are
+ *   deliberately NOT reported (a miss is acceptable, a false claim is not).
  * - castled: board shape only (king g1 + rook f1, or king c1 + rook d1; g8/f8,
  *   c8/d8 for Black); castling rights come from the FEN.
  * - development count: the side's knights and bishops on the board that are
@@ -88,6 +99,78 @@ function boardFor(fen: string, color: Color): Chess | null {
   } catch {
     return null
   }
+}
+
+// ---- legal captures --------------------------------------------------------------
+
+/**
+ * When the piece on `from` is pinned to its own king, the squares it may still
+ * move to (the line from the king to the pinner, pinner included); null when
+ * it is not pinned to its king.
+ */
+function pinRayToKing(c: Chess, from: Square): Square[] | null {
+  const p = c.get(from)
+  if (!p || p.type === 'k') return null
+  const king = SQUARES.find((s) => {
+    const q = c.get(s)
+    return !!q && q.type === 'k' && q.color === p.color
+  })
+  if (!king) return null
+  const [kx, ky] = coords(king)
+  const [fx, fy] = coords(from)
+  const ddx = fx - kx
+  const ddy = fy - ky
+  if (!(ddx === 0 || ddy === 0 || Math.abs(ddx) === Math.abs(ddy))) return null
+  const dx = Math.sign(ddx)
+  const dy = Math.sign(ddy)
+  const diagonal = dx !== 0 && dy !== 0
+  const ray: Square[] = []
+  let x = kx + dx
+  let y = ky + dy
+  let passedFrom = false
+  for (;;) {
+    const sq = squareAt(x, y)
+    if (!sq) return null
+    ray.push(sq)
+    const q = c.get(sq)
+    if (sq === from) passedFrom = true
+    else if (q) {
+      if (!passedFrom || q.color === p.color) return null
+      const slides = q.type === 'q' || (diagonal ? q.type === 'b' : q.type === 'r')
+      return slides ? ray : null
+    }
+    x += dx
+    y += dy
+  }
+}
+
+/**
+ * The piece on `from` can capture on `to`. When its side is to move this is
+ * exact (a legal move). Otherwise it is the static rule "it could, if it were
+ * its turn": a piece pinned to its own king may only take along the pin line,
+ * and a king may not take a piece that the other side defends (counting
+ * x-rays through the king's own square).
+ */
+function canTake(c: Chess, from: Square, to: Square): boolean {
+  const p = c.get(from)
+  const t = c.get(to)
+  if (!p || !t || t.color === p.color || t.type === 'k') return false
+  if (!c.attackers(to, p.color).includes(from)) return false
+  if (c.turn() === p.color) {
+    return c.moves({ square: from, verbose: true }).some((m) => m.to === to)
+  }
+  if (p.type === 'k') {
+    const without = new Chess(c.fen())
+    without.remove(from)
+    return without.attackers(to, opposite(p.color)).length === 0
+  }
+  const ray = pinRayToKing(c, from)
+  return ray === null || ray.includes(to)
+}
+
+/** Squares of `color`'s pieces that can capture the opponent piece on `square` (see canTake). */
+function legalTakers(c: Chess, square: Square, color: Color): Square[] {
+  return sorted(c.attackers(square, color).filter((a) => canTake(c, a, square)))
 }
 
 // ---- attacks / defends -------------------------------------------------------
@@ -182,7 +265,14 @@ export function pins(fen: string): Pin[] {
       if (first.color === p.color || second.color === p.color) continue
       if (first.piece === 'k') continue
       const absolute = second.piece === 'k'
-      if (!absolute && !(PIECE_VALUE[second.piece] > PIECE_VALUE[first.piece])) continue
+      if (!absolute) {
+        // A relative pin needs a real cost behind: the piece behind is worth more
+        // than the pinned piece AND either undefended or worth more than the
+        // pinner (otherwise taking it is at best an even trade).
+        if (!(PIECE_VALUE[second.piece] > PIECE_VALUE[first.piece])) continue
+        const behindDefended = c.attackers(second.square, second.color).length > 0
+        if (behindDefended && !(PIECE_VALUE[second.piece] > PIECE_VALUE[p.type])) continue
+      }
       out.push({
         pinner: { piece: p.type, square: s, color: p.color },
         pinned: { piece: first.piece, square: first.square },
@@ -212,7 +302,10 @@ export function hangingPieces(fen: string, color: Color): Hanging[] {
   for (const s of SQUARES) {
     const p = c.get(s)
     if (!p || p.color !== color || p.type === 'k') continue
-    const attackers = c.attackers(s, opp)
+    // Only attackers that can actually capture count (a piece pinned to its own
+    // king does not). Defenders are counted geometrically, so a pinned defender
+    // still counts: that can only cause a miss, never a false "hanging".
+    const attackers = legalTakers(c, s, opp)
     if (attackers.length === 0) continue
     const undefended = c.attackers(s, color).length === 0
     const lower = sorted(attackers.filter((a) => PIECE_VALUE[c.get(a)!.type] < PIECE_VALUE[p.type]))
@@ -317,13 +410,14 @@ export function captureThreats(fen: string, move: string): CaptureThreatTarget[]
   const mover = played.color
   const opp = opposite(mover)
   const out: CaptureThreatTarget[] = []
+  const movedType = played.promotion ?? played.piece
   for (const s of SQUARES) {
     const p = after.get(s)
     if (!p || p.color !== opp || p.type === 'k') continue
-    if (!after.attackers(s, mover).includes(played.to)) continue
-    if (before.get(played.from) && before.attackers(s, mover).includes(played.from) && s !== played.to) continue
+    if (!canTake(after, played.to, s)) continue
+    if (before.attackers(s, mover).includes(played.from)) continue
     const undefended = after.attackers(s, opp).length === 0
-    const higherValue = PIECE_VALUE[p.type] > PIECE_VALUE[played.piece]
+    const higherValue = PIECE_VALUE[p.type] > PIECE_VALUE[movedType]
     if (undefended || higherValue) out.push({ piece: p.type, square: s, undefended, higherValue })
   }
   return out.sort((a, b) => PIECE_VALUE[b.piece] - PIECE_VALUE[a.piece] || a.square.localeCompare(b.square))
@@ -454,7 +548,12 @@ export interface SharpResult {
   sharp: boolean
   /** SAN of legal moves that capture or give check. */
   forcingMoves: string[]
-  /** Best minus second-best line (stmValue units), null with fewer than two lines. */
+  /**
+   * Best minus second-best line in stmValue units, null with fewer than two
+   * lines. Equal to centipawns only when both lines are cp scores: with a mate
+   * involved it is a huge sentinel-based number (about 1e6) and must never be
+   * shown to the user as centipawns. Mate in 1 vs mate in 5 gives 4 (not sharp).
+   */
   gapCp: number | null
 }
 
