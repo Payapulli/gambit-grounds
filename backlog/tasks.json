@@ -2275,8 +2275,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Review UI and its tests; explanations reuse existing engine/explorer text.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-418-review-followups",
       "acceptance": [
         "When several moves are accepted at a position, the Review lists each accepted move (not only expected[0]) with its existing explanation source; unit test on the review view model",
         "e2e covers the playable-result UI (a move that is not in the repertoire but judged playable) and asserts its text",
@@ -2284,7 +2284,17 @@
         "e2e/m4-acceptance.spec.ts waits for the explanations to finish loading before taking review screenshots; the m4-review screenshots are retaken and show no loading text",
         "No assertion weakened; scripts/verify.sh exits 0; full e2e passes"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "evidence": [
+        "2026-12-26 local at 18b6a8d: scripts/verify.sh exit 0 (1465 tests, incl. 2 new explainTargets tests)",
+        "2026-12-26 local: full e2e on a fresh dev server (port 5473; 5173 held by a stale server, production spec excluded): 165 passed / 8 skipped; review.spec (incl. new playable-result test) and m4-acceptance 7/7",
+        "m4-review screenshots retaken after explanations load; spec asserts no 'Loading the explanation' text; PR #99"
+      ],
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "18b6a8d26a0bd5a209388cc03744f78abd4deb40",
+        "notes": "independent-reviewer (Sonnet): all 5 criteria met. Non-blocking: container data-state is an aggregate (per-move data-state exists); CI to confirm full e2e on 5173. Playable e2e patches saved progress to make a playable record (test shortcut)."
+      }
     },
     {
       "id": "T-419",
