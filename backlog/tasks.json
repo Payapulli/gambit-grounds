@@ -1939,8 +1939,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Read-only UI over the tree and the strength model.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-408-repertoire-screen",
       "acceptance": [
         "Repertoire screen lists every opening in data/repertoire/openings.json with colour, strength (0-100) and rating (rounded)",
         "Clicking an opening lists its line items named by the ECO/book name of the position where one exists (src/openings/eco.ts), else by the move sequence in SAN; each row shows strength, last seen (or 'new') and next due; sorted weakest first, ties by higher reach weight",
@@ -1949,7 +1949,18 @@
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "Criteria 1-3: src/repertoire/repertoireView.test.ts (seeded InMemoryProgressStore, equality with itemStrength/openingStrength/displayRating, sort order, naming) and e2e/repertoire.spec.ts at 7206f23.",
+        "Criterion 4: e2e/repertoire.spec.ts 5 passed at 7206f23 (1280x720 and 390x844, no horizontal scroll, axe clean, keyboard Tab/Enter/Space).",
+        "Criterion 5: scripts/verify.sh exit 0 ('verify OK', 1358 tests) at 7206f23.",
+        "Review: independent-reviewer (Sonnet, read-only; first run had Bash denied, re-run judged code plus lead-run results) APPROVE at 7206f23, posted on PR #84."
+      ],
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/84",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "7206f234234d5dc4ae517017e82605b7244e3aca",
+        "notes": "All criteria met by code reading; verify and e2e run by TPM. Non-blocking: no custom focus-visible ring on opening toggles."
+      }
     },
     {
       "id": "T-409",

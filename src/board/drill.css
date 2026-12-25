@@ -132,3 +132,81 @@
   border-left: 4px solid #e06c66;
   background: #262421;
 }
+
+/* Repertoire screen (T-408). */
+.repertoire {
+  max-width: 48rem;
+}
+
+.repertoire .muted {
+  color: #c8c8c8;
+}
+
+.repertoire a {
+  color: #9cc3ff;
+}
+
+.repertoire-list,
+.repertoire-lines {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.repertoire-opening {
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.repertoire-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.repertoire-toggle::before {
+  content: '\25B8';
+}
+
+.repertoire-toggle[aria-expanded='true']::before {
+  content: '\25BE';
+}
+
+.repertoire-name {
+  font-weight: 700;
+  flex: 1 1 12rem;
+}
+
+.repertoire-lines {
+  margin: 0;
+  padding: 0 10px 10px;
+}
+
+.repertoire-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 8px;
+  border-radius: 4px;
+  background: #262421;
+  overflow-wrap: anywhere;
+}
+
+.repertoire-line-name {
+  flex: 1 1 100%;
+  font-weight: 600;
+}

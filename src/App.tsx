@@ -14,13 +14,25 @@ export function isDailyUrl(search: string): boolean {
   return new URLSearchParams(search).has('daily')
 }
 
+/** The Repertoire screen (T-408) is opened with `/?repertoire`; its own chunk too. */
+const RepertoirePage = lazy(() => import('./board/RepertoirePage').then((m) => ({ default: m.RepertoirePage })))
+
+export function isRepertoireUrl(search: string): boolean {
+  return new URLSearchParams(search).has('repertoire')
+}
+
 export function App() {
   const daily = typeof window !== 'undefined' && isDailyUrl(window.location.search)
+  const repertoire = typeof window !== 'undefined' && !daily && isRepertoireUrl(window.location.search)
   return (
     <>
       <main>
         <h1>{APP_NAME}</h1>
-        {daily ? (
+        {repertoire ? (
+          <Suspense fallback={<p>Loading the repertoire&hellip;</p>}>
+            <RepertoirePage />
+          </Suspense>
+        ) : daily ? (
           <Suspense fallback={<p>Loading Daily Lines&hellip;</p>}>
             <DailyPage />
           </Suspense>
