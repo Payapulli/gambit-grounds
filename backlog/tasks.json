@@ -1168,7 +1168,19 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Pure presentation: a SAN-to-figurine renderer plus its use in two existing views.",
-      "status": "in_progress",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "94862f036884229d5bf86c5bda656f849f2fac4a",
+        "notes": "independent-reviewer (Sonnet), read-only review (Bash denied to it). Promotion/castling/file-b correct, glyphs aria-hidden with visually hidden letter, no tests weakened, no third-party assets. Non-blocking: FigurineText token regex could be stricter."
+      },
+      "evidence": [
+        "scripts/verify.sh at 94862f0: exit 0, 43 files / 728 tests pass, includes src/board/figurine.test.tsx (13 tests: each piece, captures, checks, mates, castling, promotions e8=Q / exd8=N+ / Nxe8=Q#, file b not a bishop, data-san, hidden letter)",
+        "npm run test:e2e at 94862f0: 112 passed, 6 skipped; one m2-acceptance Averbakh test flaked once in the full run and passed 9/9 alone; e2e/figurine.spec.ts: 2.Nf3 cell text 'Nf3', data-san, ::before content U+265E, hidden letter box <=1px, pawn move has no .fig",
+        "Existing e2e unchanged: icons come from CSS ::before so element text stays plain SAN (first attempt with glyph text broke toHaveText('Nf6') in ~25 tests and was reworked before commit)",
+        "Renderer used in move list cell and engine-lines rows (src/board/GamePage.tsx); icons are Unicode glyphs, no chess.com assets",
+        "PR #56 opened, reviewer verdict posted as PR comment"
+      ],
       "acceptance": [
         "A shared renderer (e.g. src/board/figurine.tsx) turns a SAN string into text with an original inline SVG or Unicode-glyph piece icon for K, Q, R, B, N (pawn moves keep plain squares); captures, checks, mates, castling and promotions (e.g. e8=Q) render correctly; unit tests cover each of these cases",
         "Each icon has an accessible name (e.g. aria-label or visually hidden letter) so the move still reads as SAN for screen readers and for Playwright text queries; the underlying SAN is available as a data attribute",
