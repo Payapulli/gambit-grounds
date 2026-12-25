@@ -78,3 +78,13 @@ Rules used while drafting:
 - lineIdea is per position: every note of a position carries the same text (now checked in src/coach/notes/notesData.test.ts).
 - commonMistakes lists an alternative only when its own packet eval leaves the mover at least 30 cp worse off in absolute terms ("slightly better" for the opponent or more) and at least 20 cp below the note move's eval. Packet alternatives that are equal by the engine were left out, so these commonMistakes positions have no entries: P2, P5, P7, P9, P19, P22, P23, P24, P25.
 - ifDeviates lists the other note moves at the position (all are packet alternatives with at least 20 games).
+
+### Review round 1 (independent-reviewer, Opus, at 3d6f79f; verdicts in docs/COACH_AUDIT.md)
+
+| Notes reviewed | Failed review | Reject rate | Reason | Fix |
+|---|---|---|---|---|
+| 55 | 4 (P20 7...d5, P20 7...O-O, P22 8...cxd5, P22 8...O-O) | 4/55 = 7.3% | The shared lineIdea of P20 and P22 ended "The engine plays both moves in each line.", which is a claim about every line built from allowed words (D46 checklist: number or ranking claims). | The lineIdea of both positions was regenerated without that sentence, so all 4 notes changed. A first redraft ("You can castle first or play d5 first.") failed `notes:validate` on 4 notes: "can" and "first" are not in the closed vocabulary. The vocabulary was not changed; the sentence was dropped instead. |
+
+A wording fix outside the failures: the P17 6.Nxc6 commonMistakes entry for 6.f3 said "After 6...d5 7.Nxc6 bxc6, Black hits e4 again". The second attack on e4 comes with 6...d5 (reviewer, non-blocking). It was rewritten as "After 6...d5, Black's pawn on d5 and knight on f6 hit e4." All 5 changed notes have new contentHashes and pass `npm run notes:validate`, and they were sent back for re-review.
+
+Overall drafting and review rejects: 7 at drafting, 4 at review round 1, 4 at the redraft, for 55 notes.

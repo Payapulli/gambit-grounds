@@ -1,0 +1,89 @@
+# Coach note audit: Vienna pilot (T-311)
+
+Every note in `data/coach/notes/vienna.json` (55 notes over 28 positions) was reviewed one by one by `independent-reviewer` (Opus). Each note was checked against its fact packet (`data/coach/packets/vienna.json`) and against the board: the move's engine rank and eval band, the engine lines, the explorer counts, every piece, square and attack claim, and each commonMistakes entry against that alternative's own searched eval. Copying was checked against the stored sources. The D46 checklist was applied: reply words attached to the wrong move, hedged equality phrasing, and number or ranking claims built from allowed words.
+
+Eval bands are the validator bands: equal under 30 cp, slightly better 30-79, clearly better 80-199. Evals are from White's side.
+
+## Round 1 (reviewed at 3d6f79f): CHANGES_REQUESTED, 4 of 55 failed
+
+| # | Position / move | Verdict | Reason |
+|---|---|---|---|
+| 1 | P1 2...Nf6 | PASS | Rank 1 and most popular (6151/8538 games), eval 10 (equal). The Nf3 Nc6 d4 exd4 line matches. Mistakes Bc5 34, d6 58, Bb4 42 are all slightly better for White. Board claims hold. |
+| 2 | P1 2...Nc6 | PASS | 22% (common), eval 10. The Nf3 Nf6 Bb5 Nd4 line matches. |
+| 3 | P2 3.g3 | PASS | 34.6% (most popular), -7 (equal). The line matches. |
+| 4 | P2 3.Bc4 | PASS | 24.3%, eval 2. Line Nc6 d3 Na5, and Na5 does hit c4. |
+| 5 | P2 3.f4 | PASS | -19 (equal). The exf4 e5 Ng8 claim is engine line 3 and agrees with the cited source. |
+| 6 | P2 3.Nf3 | PASS | Rank 1, eval 6. The line matches. |
+| 7 | P3 3...d5 | PASS | Rank 1, -8. The line matches. |
+| 8 | P3 3...Bc5 | PASS | Eval 5. The line matches; d4 does hit c5. |
+| 9 | P3 3...Nc6 | PASS | Eval 1. The line matches; Nd5 does hit f6. |
+| 10 | P4 3...Nc6 | PASS | Rank 1, 47.2%, -5. The line matches. |
+| 11 | P4 3...Nxe4 | PASS | Own eval 17. The Ne4, Qh5 and Nd6 claims hold and match the source quote. |
+| 12 | P4 3...Bc5 | PASS | Rank 2, eval 8. The line matches. |
+| 13 | P5 4...Na5 | PASS | Rank 1, 50.4%, eval 0. The doubled c-pawns after Nxc4 dxc4 are correct. |
+| 14 | P5 4...Bb4 | PASS | Eval 30 (slightly better). The line matches. |
+| 15 | P5 4...Bc5 | PASS | Eval 18. The c5-f2 diagonal is open. |
+| 16 | P6 3...Nc6 | PASS | Rank 1, 74.7%, eval 11. The d6 mistake is 37 (26 cp worse). |
+| 17 | P6 3...Bb4 | PASS | Eval 32. The line matches. |
+| 18 | P7 4.Bb5 | PASS | Rank 1, 40.2%, eval 11. Nd4 does hit b5 and f3. |
+| 19 | P7 4.d4 | PASS | Eval 8. The line matches. |
+| 20 | P7 4.g3 | PASS | 10.6%, -5. "Black's bishop eyes your pawn on f2" is clear about whose pawn. |
+| 21 | P8 4...Bb4 | PASS | 37% (most popular), eval 23. The d6 mistake is 52 (29 cp worse). |
+| 22 | P8 4...Nd4 | PASS | Eval 16. The line matches. |
+| 23 | P8 4...Bd6 | PASS | Rank 1, eval 14. "again" means a second attacker on e5, which is true. |
+| 24 | P9 5.O-O | PASS | Rank 1, 94%, eval 23. No alternative is worse, so no mistakes are listed. |
+| 25 | P10 5...O-O | PASS | Rank 1, 95.4%, eval 17. The line matches. |
+| 26 | P11 6.d3 | PASS | Rank 1, eval 19. The line matches. |
+| 27 | P11 6.Bxc6 | PASS | Eval 6. The line matches. |
+| 28 | P12 6...d6 | PASS | 67.6%, eval 21. The line matches. |
+| 29 | P12 6...Bxc3 | PASS | Rank 1, eval 11. Both sides end up with doubled c-pawns. |
+| 30 | P13 5.Ba4 | PASS | 29.3%, -19. Ba4 does guard c2. |
+| 31 | P13 5.Bc4 | PASS | -14. The line matches. |
+| 32 | P13 5.Nxd4 | PASS | Rank 1, eval 15. The line matches. |
+| 33 | P13 5.O-O | PASS | Rank 2, eval 0. The line matches. |
+| 34 | P14 4...exd4 | PASS | Rank 1, eval 7. Mistakes Bb4 41 and d6 63 (d6 was searched as engine rank 3). |
+| 35 | P15 5.Nxd4 | PASS | Rank 1, 92.2%, eval 8. The Nb5 mistake is -158. Nd5 is left out because it is equal. |
+| 36 | P16 5...Bb4 | PASS | Rank 1, eval 3. Mistakes Bc5 49 and d6 62. |
+| 37 | P17 6.Nxc6 | PASS | Rank 1, eval 6. The f3 mistake is -32. Wording nit on "hits e4 again" (fixed after round 1). |
+| 38 | P18 6...bxc6 | PASS | Rank 1, eval 3. The Bxc3+ mistake is 66. |
+| 39 | P19 7.Bd3 | PASS | Rank 1, 99.5%, eval 5. Equal alternatives are left out. |
+| 40 | P20 7...d5 | FAIL | lineIdea "The engine plays both moves in each line." is an "in each line" claim (D46 checklist). |
+| 41 | P20 7...O-O | FAIL | Same lineIdea sentence. |
+| 42 | P21 8.exd5 | PASS | Rank 1, eval 8. The e5 mistake is -57. Bg4 does hit Qf3. |
+| 43 | P22 8...cxd5 | FAIL | lineIdea "The engine plays both moves in each line." (D46 checklist). |
+| 44 | P22 8...O-O | FAIL | Same lineIdea sentence. |
+| 45 | P23 9.O-O | PASS | Rank 1, 92.7%, eval 11. Every alternative is equal. |
+| 46 | P24 9...O-O | PASS | Rank 1, eval 7. c6 (10) is left out. |
+| 47 | P25 10.Bg5 | PASS | 65%, eval 3. The doubled f-pawns claim is correct. |
+| 48 | P25 10.h3 | PASS | Rank 1, eval 9. h3 does cover g4. |
+| 49 | P26 9...cxd5 | PASS | Rank 1, 85.7%, eval 8. The line matches. |
+| 50 | P26 9...Bg4 | PASS | Eval 15. The g4-d1 diagonal is open. |
+| 51 | P27 3.Bc4 | PASS | 37% (most popular), eval 1. The d5 fork on c4/e4 is in the engine line. |
+| 52 | P27 3.g3 | PASS | 30.8%, eval -1. The line matches. |
+| 53 | P27 3.Nf3 | PASS | Rank 1, eval 18. The line matches. |
+| 54 | P27 3.f4 | PASS | Eval -27 (equal). The gambit claim matches the source quote. |
+| 55 | P28 3...Nf6 | PASS | Rank 1, 92.5%, eval 11. Mistakes g6 100, d6 65, Bc5 65, Bb4 57. |
+
+Fix: the P20 and P22 lineIdea was regenerated without the failing sentence. The P17 f3 entry was reworded. Details and reject rate are in docs/COACH_SCOPE.md (drafting log).
+
+## Round 2
+
+The 5 changed notes (P17 6.Nxc6, P20 7...d5, P20 7...O-O, P22 8...cxd5, P22 8...O-O) are re-reviewed below.
+
+(Pending: filled in after the re-review.)
+
+## Strategic advice the engine cannot judge (for the owner)
+
+1. P2 and P27 lineIdea: "Each move here starts its own plan" and "Nf3 prepares a d4 break". d4 is in the engine lines, but calling it the plan is a judgement.
+2. P2 f4 (Bc4 entry): "you leave the f4 break for later".
+3. P3 lineIdea: "You meet it in the centre".
+4. P11 lineIdea: "guard e4 with d3 and keep the tension".
+5. P14 exd4 watchFor and P18 lineIdea: recapturing toward the centre with the b-pawn, and the b-file opening for the rook.
+6. P23 and P24 lineIdea: aim your pieces at d5 and the knight on f6; guard d5 with c6.
+7. P27 lineIdea: "f4 is a gambit: you give a pawn for the centre" (matches the cited Wikipedia sentence).
+8. Coverage: after 3.g3 d5 4.exd5 the notes teach the engine's 4...c6. The cited source calls 4...Nxd5 the main line, so it may be met more often over the board.
+
+## Other reviewer notes (non-blocking)
+
+- 9 of the top-20 positions have an empty commonMistakes list (P2, P5, P7, P9, P19, P22-P25), because every packet alternative there is equal by its own search. That is accepted, not a gap: listing one would mean inventing a mistake.
+- Some listed mistakes have a low margin, or almost no master games (P15 Nb5: 0 games; P17 f3: 2 games). The text only says "slightly better" or "clearly better", which is accurate. The UI label "Common mistakes" may overstate this; consider it in T-312.

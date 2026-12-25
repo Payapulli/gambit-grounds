@@ -668,12 +668,12 @@
       "watchFor": "After 6...bxc6 7.Bd3 d5, Black hits your pawn on e4. You answer with exd5.",
       "ifDeviates": [],
       "commonMistakes": [
-        {"move": "f3", "text": "6.f3 guards e4 with a pawn. After 6...d5 7.Nxc6 bxc6, Black hits e4 again. Black is slightly better."}
+        {"move": "f3", "text": "6.f3 guards e4 with a pawn. After 6...d5, Black's pawn on d5 and knight on f6 hit e4. Black is slightly better."}
       ],
       "sourceIds": [],
       "generator": {"model": "claude-opus-5-5", "date": "2026-12-25"},
       "packetHash": "6951acc05f36a325bf42431d2ba3244a8d0c828c6a196c0b5930d6248f16c06b",
-      "contentHash": "c6a5e541728dbe1115839b689c4306028354985b57bc134276082fb33c99a390",
+      "contentHash": "6e72f7f5d42900c2b2e876672e22e8fd686aa4992d93d066988abd3f7c403e88",
       "status": "draft"
     },
     {
@@ -712,7 +712,7 @@
       "schemaVersion": 1,
       "positionKey": "r1bqk2r/p1pp1ppp/2p2n2/8/1b2P3/2NB4/PPP2PPP/R1BQK2R b KQkq -",
       "move": "d5",
-      "lineIdea": "White's bishop on d3 guards e4. You castle and hit e4 with the d5 break. The engine plays both moves in each line.",
+      "lineIdea": "White's bishop on d3 guards e4. You castle and hit e4 with the d5 break.",
       "why": "Your pawn on d5 hits e4 and opens the diagonal for your bishop on c8. It is the engine's best move here. The engine rates the position after it as equal.",
       "watchFor": "After 8.exd5 O-O 9.O-O cxd5, White's queen goes to f3 and hits your pawn on d5. You guard it with c6.",
       "ifDeviates": [
@@ -724,14 +724,14 @@
       "sourceIds": [],
       "generator": {"model": "claude-opus-5-5", "date": "2026-12-25"},
       "packetHash": "85e9c62dbf84f2bc2a3d1ba01725916cbadfdf6083962f145ad82cbc1d36d072",
-      "contentHash": "2193f244239cce20ffddb64fe2117a0997a5e324b0403f210714cafe8a27ddbb",
+      "contentHash": "1bd7912ecb8b98a1dc2f120bed7eef8a5f6a380a52a9a69a3ae2ea12ee58cb2e",
       "status": "draft"
     },
     {
       "schemaVersion": 1,
       "positionKey": "r1bqk2r/p1pp1ppp/2p2n2/8/1b2P3/2NB4/PPP2PPP/R1BQK2R b KQkq -",
       "move": "O-O",
-      "lineIdea": "White's bishop on d3 guards e4. You castle and hit e4 with the d5 break. The engine plays both moves in each line.",
+      "lineIdea": "White's bishop on d3 guards e4. You castle and hit e4 with the d5 break.",
       "why": "O-O puts your king on g8 and your rook on f8. O-O is a common move here. The engine rates the position after it as equal.",
       "watchFor": "After 8.O-O d5 9.exd5 cxd5 10.Bg5, White's bishop hits your knight on f6.",
       "ifDeviates": [
@@ -743,7 +743,7 @@
       "sourceIds": [],
       "generator": {"model": "claude-opus-5-5", "date": "2026-12-25"},
       "packetHash": "5ca922f2fd7f75411f254564a1774ab9ab0923d100558cac74752cd35ff0fc6c",
-      "contentHash": "600d8b68ba75ce1d7da6d0b64e2d7d236a94a0ccaea7a1d95734f3a2de6c7786",
+      "contentHash": "84e2c3418f42c8216ac62ea52b439a95f92cadad99cc1eb7f54e3ba86197eac7",
       "status": "draft"
     },
     {
@@ -767,7 +767,7 @@
       "schemaVersion": 1,
       "positionKey": "r1bqk2r/p1p2ppp/2p2n2/3P4/1b6/2NB4/PPP2PPP/R1BQK2R b KQkq -",
       "move": "cxd5",
-      "lineIdea": "White's pawn on d5 hits your pawn on c6. You castle and take back on d5 with cxd5. The engine plays both moves in each line.",
+      "lineIdea": "White's pawn on d5 hits your pawn on c6. You castle and take back on d5 with cxd5.",
       "why": "cxd5 takes back the pawn and puts your pawn on d5 in the centre. It is the engine's best move here. The engine rates the position after it as equal.",
       "watchFor": "After 9.O-O O-O 10.Bg5 c6 11.Qf3, White's bishop and queen aim at your knight on f6.",
       "ifDeviates": [
@@ -777,14 +777,14 @@
       "sourceIds": [],
       "generator": {"model": "claude-opus-5-5", "date": "2026-12-25"},
       "packetHash": "89274c6bdf9c8992f217cfe829b2f0d3282c3344567052c0a8b9b3a8e7a4a7a4",
-      "contentHash": "3d826e05426ca726da5e25bdecc9d431ffd105148d471f744fb2ac0765af2afe",
+      "contentHash": "d41771943f811c73f4aae96da29acc45b2676dde91f3756845ae28f1d86374d9",
       "status": "draft"
     },
     {
       "schemaVersion": 1,
       "positionKey": "r1bqk2r/p1p2ppp/2p2n2/3P4/1b6/2NB4/PPP2PPP/R1BQK2R b KQkq -",
       "move": "O-O",
-      "lineIdea": "White's pawn on d5 hits your pawn on c6. You castle and take back on d5 with cxd5. The engine plays both moves in each line.",
+      "lineIdea": "White's pawn on d5 hits your pawn on c6. You castle and take back on d5 with cxd5.",
       "why": "O-O puts your king on g8 and your rook on f8. O-O is a common move here. The engine rates the position after it as equal.",
       "watchFor": "After 9.O-O cxd5 10.Qf3 c6, your pawn on c6 guards d5.",
       "ifDeviates": [
@@ -794,7 +794,7 @@
       "sourceIds": [],
       "generator": {"model": "claude-opus-5-5", "date": "2026-12-25"},
       "packetHash": "c4d1ac1716236a7d338ba74e4755ea380b1232e660b185d161511143d8ce14ac",
-      "contentHash": "e827754cb04ff8e9624c326af85c721bee7ae5c7ae02987df8792889ee9b9950",
+      "contentHash": "215fc8e57652efb6ffe701c2d013b0ccec8a89629ab5968fb3f0f54decc5f3d8",
       "status": "draft"
     },
     {
