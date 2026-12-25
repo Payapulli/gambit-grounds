@@ -1,3 +1,5 @@
+> UPDATE 2026-12-25: the T-307 decision below was superseded by D46 (curated line notes, structural lint, every note reviewed). The loop continues with the rewritten T-307..T-314; ignore the "blocked" and "Decisions needed" sections.
+
 # Briefing: M3 (coach voice + UI refresh), checkpoint 2026-12-25
 
 M3 is paused at a checkpoint because one product decision is needed (see "Decisions needed").
