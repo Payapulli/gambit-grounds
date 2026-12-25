@@ -35,6 +35,7 @@
  *   incoming paths. Items reached only through non-main accepted moves have w 0.
  */
 import { Chess } from 'chess.js'
+import { explorerUciToStandard } from '../chess/explorerUci'
 import type { Score } from '../engine/uci'
 import { normaliseFen } from '../openings/book'
 import type { ExplorerSnapshot, ExplorerNode } from '../openings/explorer'
@@ -69,11 +70,12 @@ export const REPERTOIRE_ENGINE_BUDGET: RepertoireEngineBudget = {
   go: 'go depth 16 nodes 1500000',
 }
 
-/** Lichess writes castling as king-takes-rook (e1h1); chess.js wants e1g1. */
-const CASTLING: Record<string, string> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }
-
-export function standardUci(raw: string): string {
-  return CASTLING[raw] ?? raw
+/**
+ * Lichess writes castling as king-takes-rook (e1h1); chess.js wants e1g1. Only
+ * a king on its start square is translated (src/chess/explorerUci.ts, T-420).
+ */
+export function standardUci(position: string | { fen(): string }, raw: string): string {
+  return explorerUciToStandard(position, raw)
 }
 
 interface Played {
@@ -84,7 +86,7 @@ interface Played {
 
 /** Play a UCI move on a copy of `fen`; throws on an illegal move. */
 function playUci(fen: string, raw: string): Played {
-  const uci = standardUci(raw)
+  const uci = standardUci(fen, raw)
   const c = new Chess(fen)
   let m
   try {
@@ -137,7 +139,18 @@ function indexSnapshot(config: OpeningConfig, snapshot: ExplorerSnapshot): Snaps
     }
     startUci.push(m.lan)
   }
-  const snapStart = snapshot.start.map(standardUci)
+  const snapStart: string[] = []
+  let startFen = new Chess().fen()
+  for (const raw of snapshot.start) {
+    let p: Played
+    try {
+      p = playUci(startFen, raw)
+    } catch {
+      throw new Error(`opening ${config.id}: illegal snapshot start move ${raw}`)
+    }
+    snapStart.push(p.uci)
+    startFen = p.fen
+  }
   if (startUci.join(' ') !== snapStart.join(' ')) {
     throw new Error(`opening ${config.id}: start ${startUci.join(' ')} does not match snapshot start ${snapStart.join(' ')}`)
   }

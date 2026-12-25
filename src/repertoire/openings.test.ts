@@ -28,7 +28,13 @@ describe('data/repertoire/openings.json', () => {
     for (const o of REPERTOIRE_OPENINGS) {
       const c = new Chess()
       const ucis = o.start.map((s) => c.move(s).lan)
-      expect(ucis).toEqual(SNAPSHOTS[o.snapshot].start.map(standardUci))
+      const s = new Chess()
+      const snapUcis = SNAPSHOTS[o.snapshot].start.map((raw) => {
+        const u = standardUci(s, raw)
+        s.move({ from: u.slice(0, 2), to: u.slice(2, 4), ...(u.length > 4 ? { promotion: u[4] } : {}) })
+        return u
+      })
+      expect(ucis).toEqual(snapUcis)
     }
   })
 
@@ -52,7 +58,10 @@ function syntheticRecord(config: OpeningConfig, snapshot: ExplorerSnapshot): Rep
   const byKey = new Map<string, ExplorerNode>()
   for (const node of snapshot.nodes) {
     const c = new Chess()
-    for (const u of node.play.map(standardUci)) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), ...(u.length > 4 ? { promotion: u[4] } : {}) })
+    for (const raw of node.play) {
+      const u = standardUci(c, raw)
+      c.move({ from: u.slice(0, 2), to: u.slice(2, 4), ...(u.length > 4 ? { promotion: u[4] } : {}) })
+    }
     const k = normaliseFen(c.fen())
     const old = byKey.get(k)
     if (!old || old.total < node.total) byKey.set(k, node)
@@ -63,7 +72,7 @@ function syntheticRecord(config: OpeningConfig, snapshot: ExplorerSnapshot): Rep
     if (need.length === 0) return rec
     for (const fen of need) {
       const node = byKey.get(normaliseFen(fen)) as ExplorerNode
-      const explorerUcis = [...node.moves].sort((a, b) => b.white + b.draws + b.black - (a.white + a.draws + a.black)).map((m) => standardUci(m.uci))
+      const explorerUcis = [...node.moves].sort((a, b) => b.white + b.draws + b.black - (a.white + a.draws + a.black)).map((m) => standardUci(fen, m.uci))
       const legal = new Chess(fen).moves({ verbose: true }).map((m) => m.lan)
       const ucis = [...new Set([...explorerUcis, ...legal])].slice(0, 3)
       rec.positions[normaliseFen(fen)] = {

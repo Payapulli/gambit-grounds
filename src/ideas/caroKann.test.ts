@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import caroKannData from '../../data/ideas/caro-kann.json'
 import kidData from '../../data/ideas/kings-indian.json'
 import viennaData from '../../data/ideas/vienna.json'
+import { matchingIdeas } from '../coach/plan'
+import { loadRepertoireTrees } from '../repertoire/trees'
+import { loadIdeas } from './load'
 import { runDetector } from './registry'
 import type { Idea } from './schema'
 
@@ -66,6 +69,24 @@ const CARO_LINES: Record<string, string> = {
   'Two Knights': 'e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 e6',
 }
 
+/**
+ * T-420: Modern Defence move orders with ...g6 and ...c6 (and ...d6) are not
+ * the Caro-Kann: Black has not prepared 2...d5 from the Caro-Kann move order.
+ * TEST INPUTS only (legal SAN); no Caro-Kann detector may fire anywhere along
+ * them. Lines avoid an early ...d5, which reaches Caro-Kann positions (the
+ * Gurgenidze, 1.e4 c6 2.d4 d5 3.Nc3 g6) by transposition.
+ */
+const MODERN_C6_LINES: Record<string, string> = {
+  'Modern, 1.e4 g6 2.d4 Bg7 3.Nc3 c6': 'e4 g6 d4 Bg7 Nc3 c6 Nf3 d6 Be2 Nf6',
+  'Modern, 1.e4 g6 2.d4 c6': 'e4 g6 d4 c6 Nc3 Bg7 Nf3 d6',
+  'Modern, 1.e4 g6 2.d4 c6 3.Nf3': 'e4 g6 d4 c6 Nf3 Bg7 Bd3 d6',
+  'Modern, 1.e4 g6 2.Nc3 c6 3.d4': 'e4 g6 Nc3 c6 d4 Bg7 f4 d6',
+  // Checked from 2...g6 on: the position after 1.e4 c6 2.d4 is the Caro-Kann (ck-black-d5 positive example).
+  'Modern, 1.e4 c6 2.d4 g6 3.Nc3 (from 2...g6)': 'e4 c6 d4 g6 Nc3 Bg7 Be3 d6',
+  'Modern, 1.e4 g6 2.d4 d6 3.Nc3 c6': 'e4 g6 d4 d6 Nc3 c6 f4 Bg7 Nf3',
+  'Modern, 1.e4 d6 2.d4 g6 3.Nc3 c6': 'e4 d6 d4 g6 Nc3 c6 Be3 Bg7',
+}
+
 function firing(ideas: Idea[], fen: string): string[] {
   return ideas.filter((i) => runDetector(i.detector, fen)).map((i) => i.id)
 }
@@ -88,6 +109,42 @@ describe('Caro-Kann ideas stay specific (T-410)', () => {
       for (const fen of positionsAlong(line)) expect(firing(CARO, fen), `${line}: ${fen}`).toEqual([])
     })
   }
+
+  for (const [name, line] of Object.entries(MODERN_C6_LINES)) {
+    it(`no Caro-Kann detector fires anywhere along (T-420): ${name}`, () => {
+      const skip = name.endsWith('(from 2...g6)') ? 3 : 0
+      for (const fen of positionsAlong(line).slice(skip)) expect(firing(CARO, fen), `${line}: ${fen}`).toEqual([])
+    })
+  }
+
+  it('ck-black-d5 still fires after 1.e4 c6 2.d4 and 1.e4 c6 2.Nc3 (T-420)', () => {
+    const d5 = CARO.filter((i) => i.id === 'ck-black-d5')
+    expect(d5).toHaveLength(1)
+    for (const line of ['e4 c6 d4', 'e4 c6 Nc3', 'e4 c6 Nf3', 'e4 c6 d3']) {
+      const fens = positionsAlong(line)
+      expect(firing(d5, fens[fens.length - 1]), line).toEqual(['ck-black-d5'])
+    }
+  })
+
+  it('no idea calls a move off-plan where the line tree accepts it (T-420: Panov 6...Nc6)', async () => {
+    const trees = await loadRepertoireTrees()
+    expect(trees.length).toBe(3)
+    const ideas = loadIdeas()
+    let checked = 0
+    for (const tree of trees) {
+      for (const node of Object.values(tree.nodes)) {
+        const accepted = node.candidates.filter((c) => c.accepted).map((c) => c.san.replace(/[+#]+$/, ''))
+        if (accepted.length === 0) continue
+        for (const idea of matchingIdeas(node.fen, ideas)) {
+          checked++
+          for (const m of idea.offPlan) {
+            expect(accepted, `${tree.opening.id} ${node.line.join(' ')}: ${idea.id} calls accepted ${m.san} off-plan`).not.toContain(m.san.replace(/[+#]+$/, ''))
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
 
   it('no Vienna or KID detector fires in any Caro-Kann example position or along the Caro-Kann lines', () => {
     const fens = [

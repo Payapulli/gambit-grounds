@@ -7,6 +7,7 @@
  * transpositions match. Each node lists the moves seen at that position with
  * game counts and the share of games (move games / position total games).
  */
+import { explorerUciToStandard } from '../chess/explorerUci'
 import { Game, START_FEN } from '../chess/game'
 import type { PromotionPiece } from '../chess/game'
 import { normaliseFen } from './book'
@@ -62,11 +63,9 @@ export interface TheoryResult {
 
 export const NO_THEORY: TheoryResult = { inTree: false, total: 0, moves: [] }
 
-/** Lichess writes castling as king-takes-rook (e1h1); chess.js wants e1g1. */
-const CASTLING: Record<string, string> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }
-
+/** Lichess writes castling as king-takes-rook (e1h1); chess.js wants e1g1 (king moves only, T-420). */
 function playUci(g: Game, raw: string): boolean {
-  const uci = CASTLING[raw] ?? raw
+  const uci = explorerUciToStandard(g, raw)
   const promotion = uci.length > 4 ? (uci[4] as PromotionPiece) : undefined
   const input = { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(promotion ? { promotion } : {}) }
   return g.move(input) !== null
