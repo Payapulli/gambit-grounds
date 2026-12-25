@@ -1,5 +1,9 @@
 # Product owner feedback
 (Newest first. The lead converts each item into tasks in backlog/tasks.json.)
+- 2026-12-25 [M2c tried; NEW MILESTONE M3 "coach voice + UI refresh", convert to tasks]: Top-3 engine moves are good, but:
+  1. The engine-lines UI "is horrendous" and the board arrows "look awful". Wants the chess.com analysis panel as in the owner's screenshot: tabs row, header with an analysis on/off switch, depth and engine name ("depth=24 | Stockfish 19 Lite") and a gear; three rows, each with a white rounded EVAL BADGE ("+0.34"), the numbered move line with piece icons (figurines) truncated with an ellipsis, and an expand chevron; a "Starting Position" strip below. Also "a lot of black space": use the screen better, like chess.com, which is "so much easier to see".
+  2. The "ideas" feature "is still no good": it just quotes Wikipedia and is neither readable nor useful. Wants a PERSONAL TRAINER / COACH voice: e.g. "this is a sharp line, preparing an attack on the f7 pawn": human, readable. Owner suggested an LLM or RAG approach; no API key for now ("if we end up with something decent we can think about an API key later"). Worried about accuracy as more lines are downloaded.
+  Agreed design (2026-12-25): coach notes are WRITTEN AHEAD OF TIME (build time) by Claude agents from verified fact packets per position, then CHECKED by a validator and shipped as static data (not RAG, no runtime LLM, no key). Pilot on the Vienna first; the owner judges the voice at the checkpoint before scaling to KID and Caro-Kann. Daily Lines becomes M4.
 - 2026-12-24 [M2b looks good; NEW SMALL MILESTONE M2c, UI cleanup, convert to tasks]: Before moving to M3 the owner wants:
   1. Explorer mode shows the TOP 3 ENGINE MOVES so it is clear which moves are actually playable.
   2. The "Bot replies" control should be an on/off TOGGLE SWITCH (the slider-style switch used in modern UIs).
