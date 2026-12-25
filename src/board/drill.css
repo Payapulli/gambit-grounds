@@ -89,3 +89,46 @@
   font-size: 1rem;
   margin: 0 0 6px;
 }
+
+/* Review screen (T-407). */
+.review {
+  max-width: 48rem;
+}
+
+.review .muted {
+  color: #c8c8c8;
+}
+
+.review-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-opening {
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.review-opening h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.review-moves li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.review-missed {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 4px solid #e06c66;
+  background: #262421;
+}

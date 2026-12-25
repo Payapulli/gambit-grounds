@@ -1,0 +1,74 @@
+import { Chess } from 'chess.js'
+import { describe, expect, it } from 'vitest'
+import type { DrillRecord } from '../progress/types'
+import { reviewOpenings, reviewPlies, signedRatingChange, uciForSan } from './review'
+
+const key = (sans: string[]) => {
+  const c = new Chess()
+  for (const s of sans) c.move(s)
+  return c.fen().split(' ').slice(0, 4).join(' ')
+}
+
+const drill = (over: Partial<DrillRecord> = {}): DrillRecord => ({
+  openingId: 'vienna',
+  attempt: 0,
+  line: ['e4', 'e5', 'Nc3', 'Nf6', 'f4', 'd5'],
+  moves: [
+    { itemKey: key(['e4', 'e5']), movePlayed: 'Nc3', expected: ['Nc3'], result: 'correct', difficulty: 1 },
+    { itemKey: key(['e4', 'e5', 'Nc3', 'Nf6']), movePlayed: 'g4', expected: ['f4'], result: 'mistake', difficulty: 1 },
+  ],
+  ratingBefore: 1000,
+  ratingAfter: 1012.4,
+  finishedAt: 0,
+  ...over,
+})
+
+describe('reviewPlies', () => {
+  it('marks your judged moves and shows the move you played there', () => {
+    const plies = reviewPlies(drill())
+    expect(plies.map((p) => p.san)).toEqual(['e4', 'e5', 'Nc3', 'Nf6', 'g4', 'd5'])
+    expect(plies.filter((p) => p.judged).map((p) => [p.ply, p.judged!.n, p.judged!.result])).toEqual([
+      [3, 1, 'correct'],
+      [5, 2, 'mistake'],
+    ])
+    const bad = plies[4].judged!
+    expect(bad.expected).toEqual(['f4'])
+    const c = new Chess()
+    for (const s of ['e4', 'e5', 'Nc3', 'Nf6']) c.move(s)
+    expect(bad.fenBefore).toBe(c.fen())
+    expect(bad.previous).toEqual({ to: 'f6', captured: null })
+  })
+
+  it('a drill without judged moves has none marked', () => {
+    expect(reviewPlies(drill({ moves: [] })).every((p) => p.judged === null)).toBe(true)
+  })
+})
+
+describe('uciForSan', () => {
+  it('derives the uci from the fen', () => {
+    expect(uciForSan(new Chess().fen(), 'Nf3')).toBe('g1f3')
+  })
+  it('returns null for an illegal move', () => {
+    expect(uciForSan(new Chess().fen(), 'Qh5')).toBeNull()
+  })
+})
+
+describe('reviewOpenings', () => {
+  it('takes the latest drill per opening in session order and counts attempts', () => {
+    const clean = drill({ attempt: 1, moves: drill().moves.map((m) => ({ ...m, result: 'correct' as const })) })
+    const kid = drill({ openingId: 'kings-indian' })
+    const rows = reviewOpenings(['kings-indian', 'vienna', 'other'], [drill(), kid, clean])
+    expect(rows.map((r) => [r.openingId, r.attempts, r.latest.attempt, r.needsPractice])).toEqual([
+      ['kings-indian', 1, 0, true],
+      ['vienna', 2, 1, false],
+    ])
+  })
+})
+
+describe('signedRatingChange', () => {
+  it('signs the displayed change', () => {
+    expect(signedRatingChange(1000, 1012.4)).toBe('+12')
+    expect(signedRatingChange(1000, 996.2)).toBe('-4')
+    expect(signedRatingChange(1000, 1000)).toBe('0')
+  })
+})
