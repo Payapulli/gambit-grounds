@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import { normaliseFen } from '../openings/book'
 import type { ItemState } from '../progress/types'
-import type { LineItem } from './types'
+import type { LineItem, LineTree } from './types'
 import {
   addDays,
   BOX_STRENGTH,
@@ -67,6 +68,31 @@ function fixtureItem(over: Partial<LineItem> = {}): LineItem {
 
 const st = (box: number, nextDue: string, lastSeen = '2026-01-01'): ItemState => ({ box, lastSeen, nextDue })
 
+/**
+ * Time zones the DST tests are pinned to (T-419): Kiritimati is UTC+14 with
+ * no DST (the earliest local date on Earth), Adak is UTC-10/-9 with US DST
+ * (2026-03-08 / 2026-11-01), Berlin has EU DST (2026-03-29 / 2026-10-25).
+ * The tests do not depend on the zone the suite is started in.
+ */
+const PINNED_ZONES = ['Pacific/Kiritimati', 'America/Adak', 'Europe/Berlin', 'UTC'] as const
+
+/**
+ * Runs `fn` with process.env.TZ set to `tz` and restores the previous value.
+ * Node re-reads TZ when process.env.TZ is assigned, so Dates created inside
+ * `fn` use that zone (checked by the offset test below; vitest runs this
+ * file in its own worker process).
+ */
+function withTimeZone(tz: string, fn: () => void): void {
+  const before = process.env.TZ
+  process.env.TZ = tz
+  try {
+    fn()
+  } finally {
+    if (before === undefined) delete process.env.TZ
+    else process.env.TZ = before
+  }
+}
+
 describe('constants (M4 section 3 and 4, D47)', () => {
   it('match the normative values', () => {
     expect(RESULT_SCORE).toEqual({ correct: 1, playable: 0.5, mistake: 0 })
@@ -94,27 +120,55 @@ describe('local dates', () => {
     expect(addDays('2027-01-01', -1)).toBe('2026-12-31')
   })
 
-  it('is not shifted by daylight-saving changes (EU 2026-03-29 / 2026-10-25, US 2026-03-08 / 2026-11-01)', () => {
-    expect(addDays('2026-03-28', 1)).toBe('2026-03-29')
-    expect(addDays('2026-03-29', 1)).toBe('2026-03-30')
-    expect(addDays('2026-10-24', 1)).toBe('2026-10-25')
-    expect(addDays('2026-10-25', 1)).toBe('2026-10-26')
-    expect(addDays('2026-03-07', 1)).toBe('2026-03-08')
-    expect(addDays('2026-10-31', 1)).toBe('2026-11-01')
-    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2)
-    expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2)
-    expect(daysBetween('2026-03-01', '2026-04-01')).toBe(31)
-    expect(daysBetween('2026-11-01', '2026-10-01')).toBe(-31)
+  it('the pinned time zones take effect at runtime (process.env.TZ set before the Dates are created)', () => {
+    // Offsets in minutes (UTC - local), as Date.getTimezoneOffset reports them.
+    withTimeZone('Pacific/Kiritimati', () => {
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(-840) // UTC+14, no DST
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(-840)
+    })
+    withTimeZone('America/Adak', () => {
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(600) // UTC-10 standard
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(540) // UTC-9 daylight
+    })
+    withTimeZone('Europe/Berlin', () => {
+      expect(new Date(2026, 0, 15).getTimezoneOffset()).toBe(-60)
+      expect(new Date(2026, 6, 15).getTimezoneOffset()).toBe(-120)
+    })
   })
 
-  it('localDateString reads the local Date fields (every local midnight of 2026 round-trips, DST days included)', () => {
-    let expected = '2026-01-01'
-    for (let i = 0; i < 365; i++) {
-      expect(localDateString(new Date(2026, 0, 1 + i))).toBe(expected)
-      expected = addDays(expected, 1)
-    }
-    expect(localDateString(new Date(2026, 2, 29, 23, 59))).toBe('2026-03-29')
-  })
+  for (const tz of PINNED_ZONES) {
+    it(`is not shifted by daylight-saving changes (EU 2026-03-29 / 2026-10-25, US 2026-03-08 / 2026-11-01) [TZ=${tz}]`, () => {
+      withTimeZone(tz, () => {
+        expect(addDays('2026-03-28', 1)).toBe('2026-03-29')
+        expect(addDays('2026-03-29', 1)).toBe('2026-03-30')
+        expect(addDays('2026-10-24', 1)).toBe('2026-10-25')
+        expect(addDays('2026-10-25', 1)).toBe('2026-10-26')
+        expect(addDays('2026-03-07', 1)).toBe('2026-03-08')
+        expect(addDays('2026-03-08', 1)).toBe('2026-03-09')
+        expect(addDays('2026-10-31', 1)).toBe('2026-11-01')
+        expect(addDays('2026-11-01', 1)).toBe('2026-11-02')
+        expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2)
+        expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2)
+        expect(daysBetween('2026-03-07', '2026-03-09')).toBe(2)
+        expect(daysBetween('2026-10-31', '2026-11-02')).toBe(2)
+        expect(daysBetween('2026-03-01', '2026-04-01')).toBe(31)
+        expect(daysBetween('2026-11-01', '2026-10-01')).toBe(-31)
+      })
+    })
+
+    it(`localDateString reads the local Date fields (every local midnight of 2026 round-trips, DST days included) [TZ=${tz}]`, () => {
+      withTimeZone(tz, () => {
+        let expected = '2026-01-01'
+        for (let i = 0; i < 365; i++) {
+          expect(localDateString(new Date(2026, 0, 1 + i))).toBe(expected)
+          expected = addDays(expected, 1)
+        }
+        expect(localDateString(new Date(2026, 2, 29, 23, 59))).toBe('2026-03-29')
+        expect(localDateString(new Date(2026, 2, 8, 23, 59))).toBe('2026-03-08')
+        expect(localDateString(new Date(2026, 10, 1, 23, 59))).toBe('2026-11-01')
+      })
+    })
+  }
 
   it('rejects malformed and impossible dates', () => {
     expect(() => addDays('2026-2-3', 1)).toThrow()
@@ -322,5 +376,69 @@ describe('ratings', () => {
   it('an empty drill throws', () => {
     expect(() => updateRating(initialRating(), [])).toThrow()
     expect(() => updateOverallRating(initialRating(), [])).toThrow()
+  })
+
+  it('E uses the MEAN difficulty: D 1000 and 1400 at R 1000 give E = 0.2403, not the mean of per-item E (0.2955)', () => {
+    const eMean = expectedScore(1000, 1200)
+    const ePerItemMean = (expectedScore(1000, 1000) + expectedScore(1000, 1400)) / 2
+    expect(eMean.toFixed(4)).toBe('0.2403')
+    expect(ePerItemMean.toFixed(4)).toBe('0.2955')
+    // S = (1 + 0) / 2 = 0.5, K = 32
+    const r = updateRating(initialRating(), [
+      { difficulty: 1000, score: 1 },
+      { difficulty: 1400, score: 0 },
+    ])
+    expect(r.attempted).toBe(2)
+    expect(r.rating).toBeCloseTo(1000 + 32 * (0.5 - 0.2402530734), 6) // 1008.3119
+    expect(r.rating).toBeCloseTo(1008.3119, 4)
+    expect(Math.abs(r.rating - (1000 + 32 * (0.5 - ePerItemMean)))).toBeGreaterThan(1) // the per-item version would be 1006.5455
+  })
+
+  it('attempted counts every judged move, repeats included (the same item twice counts 2)', () => {
+    const item = { difficulty: itemDifficulty(3, 0.5, 1), score: 1 }
+    expect(updateRating({ rating: 1000, attempted: 4 }, [item, item]).attempted).toBe(6)
+    expect(updateOverallRating({ rating: 1000, attempted: 0 }, [[item], [item]]).attempted).toBe(2)
+  })
+
+  it('updateRating rejects non-finite and out-of-range inputs (D47 addendum T-419); exactly 100 is a valid rating', () => {
+    const ok = { difficulty: 1000, score: 1 }
+    for (const rating of [NaN, Infinity, -Infinity, 99.99, 0, -5]) {
+      expect(() => updateRating({ rating, attempted: 0 }, [ok])).toThrow(/rating/)
+    }
+    for (const attempted of [NaN, Infinity, -1, 1.5]) {
+      expect(() => updateRating({ rating: 1000, attempted }, [ok])).toThrow(/attempted/)
+    }
+    for (const difficulty of [NaN, Infinity, -Infinity]) {
+      expect(() => updateRating(initialRating(), [ok, { difficulty, score: 1 }])).toThrow(/difficulty/)
+    }
+    for (const score of [NaN, Infinity, -0.5, 1.01, 2]) {
+      expect(() => updateRating(initialRating(), [{ difficulty: 1000, score }])).toThrow(/score/)
+    }
+    expect(() => updateOverallRating(initialRating(), [[ok], [{ difficulty: NaN, score: 1 }]])).toThrow(/difficulty/)
+    // the floor value itself is valid input (stored ratings may be exactly 100)
+    expect(updateRating({ rating: MIN_RATING, attempted: 0 }, [{ difficulty: 1000, score: 0 }])).toEqual({ rating: MIN_RATING, attempted: 1 })
+    expect(updateRating({ rating: MIN_RATING, attempted: 0 }, [{ difficulty: 0, score: 1 }]).rating).toBeGreaterThan(MIN_RATING)
+  })
+
+  it('itemDifficulty rejects non-finite and out-of-range inputs (D47 addendum T-419)', () => {
+    for (const moveNumber of [0, -1, 1.5, NaN, Infinity]) expect(() => itemDifficulty(moveNumber, 1, 1)).toThrow(/moveNumber/)
+    for (const wMax of [0, -1, NaN, Infinity]) expect(() => itemDifficulty(1, 0, wMax)).toThrow(/wMax/)
+    for (const w of [-0.1, 1.01, NaN, Infinity, -Infinity]) expect(() => itemDifficulty(1, w, 1)).toThrow(/^w /)
+    // boundaries are valid
+    expect(itemDifficulty(1, 0, 1)).toBe(1150)
+    expect(itemDifficulty(1, 1, 1)).toBe(850)
+  })
+
+  it('every item of every real tree is a valid itemDifficulty input (the drill caller, src/repertoire/drill.ts)', () => {
+    for (const id of ['vienna', 'kings-indian', 'caro-kann']) {
+      const tree = JSON.parse(readFileSync(new URL(`../../data/repertoire/${id}.tree.json`, import.meta.url), 'utf8')) as LineTree
+      const wMax = maxReachWeight(tree.items)
+      expect(tree.items.length).toBeGreaterThan(0)
+      for (const item of tree.items) {
+        const d = itemDifficulty(item.moveNumber, item.w, wMax)
+        expect(d).toBeGreaterThanOrEqual(DIFFICULTY_BASE + DIFFICULTY_PER_MOVE)
+        expect(d).toBeLessThanOrEqual(DIFFICULTY_BASE + DIFFICULTY_PER_MOVE * DIFFICULTY_MOVE_CAP + DIFFICULTY_RARITY)
+      }
+    }
   })
 })

@@ -38,7 +38,10 @@
  * - The rating floor (100) is applied to the stored value as well as to the
  *   displayed one, so a rating can never go below 100.
  * - An empty drill, a box outside 1..5, a malformed date, wMax <= 0 or an
- *   illegal played move THROW (never guessed).
+ *   illegal played move THROW (never guessed). T-419 adds: non-finite or
+ *   out-of-range rating inputs throw too (see updateRating and itemDifficulty).
+ * - `attempted` counts every judged move, repeats included (an item judged
+ *   twice counts 2).
  */
 import { Chess } from 'chess.js'
 import type { MoveClass } from '../coach/classify'
@@ -264,9 +267,15 @@ export function maxReachWeight(items: readonly Pick<LineItem, 'w'>[]): number {
   return items.reduce((m, it) => Math.max(m, it.w), 0)
 }
 
-/** Item difficulty D = 800 + 50 * min(moveNumber, 10) + round(300 * (1 - w / wMax)). */
+/**
+ * Item difficulty D = 800 + 50 * min(moveNumber, 10) + round(300 * (1 - w / wMax)).
+ * THROWS (D47 addendum T-419) unless moveNumber is an integer >= 1, wMax is
+ * finite and > 0, and w is finite with 0 <= w <= wMax.
+ */
 export function itemDifficulty(moveNumber: number, w: number, wMax: number): number {
-  if (!(wMax > 0)) throw new Error(`wMax must be > 0: ${wMax}`)
+  if (!Number.isInteger(moveNumber) || moveNumber < 1) throw new Error(`moveNumber must be an integer >= 1: ${moveNumber}`)
+  if (!Number.isFinite(wMax) || !(wMax > 0)) throw new Error(`wMax must be finite and > 0: ${wMax}`)
+  if (!Number.isFinite(w) || w < 0 || w > wMax) throw new Error(`w must be finite and in 0..wMax (${wMax}): ${w}`)
   return (
     DIFFICULTY_BASE +
     DIFFICULTY_PER_MOVE * Math.min(moveNumber, DIFFICULTY_MOVE_CAP) +
@@ -299,10 +308,26 @@ export function initialRating(): RatingState {
  * Rating after one drill: E from the mean difficulty of the drill's items,
  * S = mean item score, R += K * (S - E), K from the attempted count before
  * the drill; the rating never goes below MIN_RATING; attempted grows by the
- * number of items.
+ * number of items (every judged move counts, so an item judged twice counts 2).
+ *
+ * THROWS (D47 addendum T-419; the same rules as stored progress validation)
+ * on an empty drill, a rating that is not finite or below MIN_RATING
+ * (exactly MIN_RATING is valid), an attempted count that is not a
+ * non-negative integer, a difficulty that is not finite, or a score that is
+ * not finite or outside 0..1.
  */
 export function updateRating(state: RatingState, drill: readonly DrillItemResult[]): RatingState {
   if (drill.length === 0) throw new Error('a drill must have at least one item')
+  if (!Number.isFinite(state.rating) || state.rating < MIN_RATING) {
+    throw new Error(`rating must be finite and >= ${MIN_RATING}: ${state.rating}`)
+  }
+  if (!Number.isInteger(state.attempted) || state.attempted < 0) {
+    throw new Error(`attempted must be a non-negative integer: ${state.attempted}`)
+  }
+  for (const x of drill) {
+    if (!Number.isFinite(x.difficulty)) throw new Error(`difficulty must be finite: ${x.difficulty}`)
+    if (!Number.isFinite(x.score) || x.score < 0 || x.score > 1) throw new Error(`score must be in 0..1: ${x.score}`)
+  }
   const n = drill.length
   const dMean = drill.reduce((s, x) => s + x.difficulty, 0) / n
   const s = drill.reduce((acc, x) => acc + x.score, 0) / n
