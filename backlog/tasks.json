@@ -1346,7 +1346,9 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
-      "status": "todo",
+      "status": "blocked",
+      "branch": "task/T-307-note-validator",
+      "blocker": "3 review attempts used, all CHANGES_REQUESTED (Opus). Root cause: free prose is validated by a parser that guesses roles from word order; every fix closes one fail-open path and the reviewer finds another. Attempt 1 (e080e73): binding gaps. Attempt 2 (c6d3e2b): block-list vocabulary ('Bc4 stops attacking f7' passed). Attempt 3 (c4fd5b4, closed allowlist): B2 neutral 'play/plays/can' + side word assigns a move to the wrong side ('Black plays Bc4.' passes); B3 claim-licensed words (most popular, rare, equal) are licensed sentence-wide, so 'Bc4 aims at f7; g3 is the most popular move here.' passes. Recommended path: a controlled sentence grammar (each sentence must match a small pattern per claim kind, with frequency/eval words inside the clause naming that claim's move, and 'play' as a bindable move verb checked against the side to move), or owner acceptance of a template-assembled coach voice. Needs a lead/owner decision to reset attempts; work is kept on the branch (pushed).",
       "acceptance": [
         "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
         "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
@@ -1356,7 +1358,12 @@
         "Unit tests with deliberately bad notes that must be rejected: prose contradicting a true claim (wrong piece, e.g. knight vs bishop pin; wrong target, f7 vs f6), hallucinated square, wrong attacker, relational word without claim, unsupported material claim in ifDeviates, unknown claim kind; plus good notes that pass",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "c4fd5b4d48ca9c54d07337623d05dd04a22878cd",
+        "notes": "independent-reviewer (Opus), attempt 3. B1 inputs now fail; criteria 1,2,3,5,6,7 met, no test weakened. Blocking: B2 'Black plays Bc4.' / 'Later Black can play Bg5.' / 'White is on f7.' pass (side vs move/square unchecked in verbless clauses); B3 licensed words are sentence-wide ('Bc4 aims at f7; g3 is the most popular move here.' passes). Also: 'has/careful' licensed for either side; 'often' licensed by idea claims without explorer data; 'keeps the material level' not pinned to the ply. Follow-ups: time words (after/if/once) can shift a claim's moment; anchor embedded packet to data/coach/packets (T-308); header should say unknown words, not unknown meanings."
+      },
+      "attempts": 3
     },
     {
       "id": "T-308",
