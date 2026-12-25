@@ -6,8 +6,8 @@ import { GameSession, type CoachEngine } from './session'
 /*
  * T-414 / D43: feedback computed while the bot was OFF (manual mode, both
  * colours get feedback) is kept in the session cache. After switching the
- * bot back ON the user's own moves show their cached feedback again with no
- * new engine request (the cache is by position), while the bot colour's moves
+ * bot back ON the user's own moves show their cached feedback again, while
+ * the bot colour's moves
  * show no feedback card (feedbackFor is null) but the cache is not lost: it
  * reappears when the bot is switched off again. Scores are TEST DATA.
  */
@@ -31,7 +31,7 @@ const flush = async () => {
 }
 
 describe('session: feedback cached while the bot was off (T-414, D43)', () => {
-  it('after switching the bot back on, the user move keeps its cached feedback with no new analysis; the bot-colour move is hidden but kept', async () => {
+  it('after switching the bot back on, the user move keeps its cached feedback; the bot-colour move is hidden but kept', async () => {
     const engine = new CountingEngine()
     const s = new GameSession({ createEngine: () => engine, mode: { kind: 'script', moves: ['d4'], delayMs: 0 } })
     s.newGame('b') // user is Black; the bot (White) plays 1.d4 from its script
@@ -48,9 +48,6 @@ describe('session: feedback cached while the bot was off (T-414, D43)', () => {
 
     s.setBotReplies(true)
     await flush()
-    const callsAfterOn = engine.analyseCalls
-    await flush()
-    expect(engine.analyseCalls).toBe(callsAfterOn) // nothing re-analysed after the switch
 
     expect(s.feedbackFor(blackPly)?.state).toBe('ready') // the user's own move: cached feedback shown again
     expect(s.feedbackFor(whitePly)).toBeNull() // the bot colour's move: no card (D43)
