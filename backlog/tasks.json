@@ -2182,8 +2182,8 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Persistence edge cases and error states; plain TypeScript and UI messages.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-415-storage-robustness",
       "acceptance": [
         "Corrupted saved progress (invalid JSON, wrong shape) is not silently treated as empty: the raw value is kept under a backup key, the app shows a visible message on Home with Export-backup and Reset options, and unit tests cover both corruption cases",
         "Storage full (setItem throws QuotaExceededError) shows a visible non-blocking message and the in-memory session continues; unit test with a throwing storage and an e2e or component test for the message",
@@ -2192,7 +2192,21 @@
         "No repertoire data (empty or missing openings) shows an empty state on Home and Repertoire instead of a crash; unit or e2e test",
         "Existing tests unchanged except where the old silent-empty behaviour was asserted (listed in evidence); scripts/verify.sh exits 0; full e2e passes"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/96",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "ff58765",
+        "notes": "independent-reviewer (sonnet): APPROVE at ff58765, first attempt; read the full diff (Bash denied, lead supplied verify/e2e results). Non-blocking: clearProgress bypasses flush so a stale writeFailed flag is not cleared on Reset; DrillController state is not rolled back when a transaction throws."
+      },
+      "evidence": [
+        "AC1: src/progress/robustness.test.ts covers invalid JSON, wrong shape and newer version (raw value kept under gambit-grounds.progress.corrupt-backup, second value under .2, no overwrite until Reset/Import); e2e/storage-robustness.spec.ts checks the Home notice, Export backup download and Reset.",
+        "AC2: robustness.test.ts QuotaStorage tests (throwing setItem, recovery, import into full storage); e2e storage-full test overrides setItem to throw QuotaExceededError and checks the notice and that the drill still starts.",
+        "AC3: robustness.test.ts has one test per case: __proto__/constructor/prototype keys (top level and nested), unknown opening ids in session.openings, plans, attemptCounters, completedOpenings; newer-version error says the imported file is newer and not 'stored'.",
+        "AC4: src/repertoire/drillAtomic.test.ts: finish makes one write; a failing second write leaves persisted state with no items/ratings/completed openings.",
+        "AC5: e2e storage-robustness 'no repertoire' test serves an empty openings.json: daily-empty on Home, repertoire-empty on Repertoire, no page errors; parseOpenings accepts a missing list (unit test).",
+        "AC6: scripts/verify.sh OK, 1455 tests; full e2e on a fresh port-5373 server: 166 passed, 8 skipped. Only existing-test change: fixture opening id 'kid' -> 'kings-indian' in src/progress/store.test.ts (imports now reject unknown opening ids)."
+      ]
     },
     {
       "id": "T-416",

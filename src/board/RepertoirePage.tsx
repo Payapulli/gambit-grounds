@@ -40,6 +40,10 @@ export function RepertoirePage() {
   if (error) return <p role="alert" data-testid="repertoire-error">The repertoire could not load: {error}</p>
   if (!openings) return <p data-testid="repertoire-loading">Loading the repertoire&hellip;</p>
 
+  if (openings.length === 0) {
+    return <p data-testid="repertoire-empty">No openings are in the repertoire yet.</p>
+  }
+
   return (
     <section className="repertoire" aria-labelledby="repertoire-heading" data-testid="repertoire">
       <h2 id="repertoire-heading">Repertoire</h2>

@@ -161,6 +161,11 @@ T-423 UPDATE 6 (2026-12-26): the builder's Bash was denied, so the TPM applied t
 
 T-423 DONE 2026-12-26: PR #94, independent-reviewer (Opus) APPROVE at 2a6c981 after one CHANGES_REQUESTED round (attempt 2); verdict posted on PR; evidence recorded; awaiting runner merge. docs/COACH_AUDIT.md KID section written. Owner points in the audit (common-mistakes margin/label, Grunfeld note 60, lineIdea per position). Next: T-414 (M4b priority 5) from updated origin/main. Needs lead: delete untracked .tmp-* (incl. .tmp-pr423.md), src/coach/notes/tmpT422debug.test.ts; discard regenerated PNGs under docs/screenshots; logs/runs.jsonl appends are denied (add {"task":"T-423","outcome":"done","attempts":2}).
 
+T-415 in progress (2026-12-26, branch task/T-415-storage-robustness from origin/main, attempts 0 used; T-414 and T-423 done): backend-data builder (Sonnet) is implementing storage robustness. Next pass: check the builder's commit, scripts/verify.sh, full e2e, independent-reviewer, PR, evidence, mark done. Needs lead: delete untracked .tmp-* files and src/coach/notes/tmpT422debug.test.ts; add runs.jsonl line {"task":"T-415","outcome":"in_progress","attempts":0}.
+
+T-415 DONE 2026-12-26: PR #96, independent-reviewer (Sonnet) APPROVE at ff58765, first attempt; verdict posted on PR; evidence recorded; awaiting runner merge. Next: T-416 from updated origin/main. Needs lead: delete untracked .tmp-* (incl. .tmp-pr415.md, .tmp-t415.diff), src/coach/notes/tmpT422debug.test.ts; add runs.jsonl lines for T-415 (done, attempts 0).
+(History) T-415 UPDATE (2026-12-26): builder committed ff58765; verify OK (1455 tests); full e2e on a fresh port-5373 server: 166 passed, 8 skipped. independent-reviewer (Sonnet) running on ff58765. Next: on APPROVE push, gh pr create, PR comment, record review {verdict, sha, notes} + evidence, mark done. Needs lead: delete .tmp-pw-415.config.ts and other .tmp-*; stop the stale vite on 5173.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 

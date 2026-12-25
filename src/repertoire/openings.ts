@@ -8,7 +8,9 @@ import type { OpeningConfig, OpeningsFile } from './types'
 
 /** Validate an openings file; throws with the reason on bad data. */
 export function parseOpenings(data: unknown): OpeningConfig[] {
-  const f = data as OpeningsFile
+  const raw = data as OpeningsFile
+  // A missing openings list means "no openings yet": the screens show an empty state (T-415).
+  const f = raw && typeof raw === 'object' && raw.version === 1 && raw.openings === undefined ? { ...raw, openings: [] } : raw
   if (!f || typeof f !== 'object' || f.version !== 1 || !Array.isArray(f.openings)) {
     throw new Error('openings file: expected { version: 1, openings: [...] }')
   }

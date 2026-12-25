@@ -213,9 +213,46 @@ function streak(v: unknown, path: string): StreakState {
   }
 }
 
+const FORBIDDEN_KEYS: readonly string[] = ['__proto__', 'constructor', 'prototype']
+
+/** Rejects prototype-pollution keys anywhere in the value (JSON.parse creates "__proto__" as an own key). */
+function checkForbiddenKeys(v: unknown, path: string): void {
+  if (Array.isArray(v)) {
+    v.forEach((x, i) => checkForbiddenKeys(x, `${path}[${i}]`))
+  } else if (isObject(v)) {
+    for (const k of Object.keys(v)) {
+      if (FORBIDDEN_KEYS.includes(k)) fail(`${path}.${k}`, 'forbidden key')
+      checkForbiddenKeys(v[k], `${path}.${k}`)
+    }
+  }
+}
+
+/** Session ids (openings, plans, attemptCounters, completedOpenings) must all be known opening ids. */
+function checkKnownOpenings(sessionRaw: unknown, known: readonly string[]): void {
+  if (!isObject(sessionRaw)) return
+  const check = (id: unknown, path: string) => {
+    if (typeof id === 'string' && !known.includes(id)) fail(path, `${id} is not an opening of the repertoire`)
+  }
+  const list = (v: unknown, path: string) => {
+    if (Array.isArray(v)) v.forEach((id, i) => check(id, `${path}[${i}]`))
+  }
+  list(sessionRaw.openings, 'document.session.openings')
+  list(sessionRaw.completedOpenings, 'document.session.completedOpenings')
+  for (const name of ['plans', 'attemptCounters'] as const) {
+    const m = sessionRaw[name]
+    if (isObject(m)) for (const id of Object.keys(m)) check(id, `document.session.${name}.${id}`)
+  }
+}
+
+export interface ValidateOptions {
+  /** When given, the session's opening ids must all be among these (used for imports; stored data is not restricted). */
+  knownOpeningIds?: readonly string[]
+}
+
 /** Validates an already-parsed value as a current-version document; returns a clean copy. */
-export function validateDocument(value: unknown): ValidationResult {
+export function validateDocument(value: unknown, options: ValidateOptions = {}): ValidationResult {
   try {
+    checkForbiddenKeys(value, 'document')
     const o = obj(value, 'document')
     const version = field(o, 'schemaVersion', 'document')
     if (version !== CURRENT_SCHEMA_VERSION) {
@@ -235,6 +272,7 @@ export function validateDocument(value: unknown): ValidationResult {
       openings[oid] = ratingState(r, `document.ratings.openings.${oid}`)
     }
     const sessionRaw = field(o, 'session', 'document')
+    if (options.knownOpeningIds) checkKnownOpenings(sessionRaw, options.knownOpeningIds)
     return {
       ok: true,
       doc: {

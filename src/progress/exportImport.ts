@@ -1,3 +1,4 @@
+import { REPERTOIRE_OPENINGS } from '../repertoire/openings'
 import { migrateDocument } from './migrate'
 import { validateDocument } from './validation'
 import type { ProgressDocument } from './types'
@@ -17,7 +18,7 @@ export type ParseResult = { ok: true; doc: ProgressDocument } | { ok: false; err
  * schema version runs through the same migration hook as stored data first,
  * so an export made before an upgrade still imports.
  */
-export function parseProgress(json: string): ParseResult {
+export function parseProgress(json: string, knownOpeningIds: readonly string[] = REPERTOIRE_OPENINGS.map((o) => o.id)): ParseResult {
   let value: unknown
   try {
     value = JSON.parse(json)
@@ -30,5 +31,5 @@ export function parseProgress(json: string): ParseResult {
     if (!migrated.ok) return { ok: false, error: `document.schemaVersion: ${migrated.error}` }
     value = migrated.doc
   }
-  return validateDocument(value)
+  return validateDocument(value, { knownOpeningIds })
 }
