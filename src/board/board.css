@@ -269,6 +269,20 @@ h1 {
   border: 0;
 }
 
+/* T-301: figurine SAN */
+.san .fig-glyph {
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', 'Apple Symbols', sans-serif;
+  font-size: 1.1em;
+  line-height: 1;
+  margin-right: 0.05em;
+}
+/* glyphs come from CSS so the element text stays plain SAN (letter is visually hidden) */
+.san .fig[data-piece='K'] .fig-glyph::before { content: '\265A\FE0E'; }
+.san .fig[data-piece='Q'] .fig-glyph::before { content: '\265B\FE0E'; }
+.san .fig[data-piece='R'] .fig-glyph::before { content: '\265C\FE0E'; }
+.san .fig[data-piece='B'] .fig-glyph::before { content: '\265D\FE0E'; }
+.san .fig[data-piece='N'] .fig-glyph::before { content: '\265E\FE0E'; }
+
 .move-scroll {
   position: relative;
   margin: 8px 0;

@@ -1168,7 +1168,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Pure presentation: a SAN-to-figurine renderer plus its use in two existing views.",
-      "status": "todo",
+      "status": "in_progress",
       "acceptance": [
         "A shared renderer (e.g. src/board/figurine.tsx) turns a SAN string into text with an original inline SVG or Unicode-glyph piece icon for K, Q, R, B, N (pawn moves keep plain squares); captures, checks, mates, castling and promotions (e.g. e8=Q) render correctly; unit tests cover each of these cases",
         "Each icon has an accessible name (e.g. aria-label or visually hidden letter) so the move still reads as SAN for screen readers and for Playwright text queries; the underlying SAN is available as a data attribute",
