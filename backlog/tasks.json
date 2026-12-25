@@ -2377,12 +2377,23 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Dependency upgrade with no product change.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-421-vitest-upgrade",
       "acceptance": [
         "vitest and its related packages upgraded to the release that fixes the advisories; `npm audit` shows no vitest/tinypool advisory (output in evidence)",
         "All unit tests pass with the same count as before the upgrade, or every difference is a genuine API change listed in evidence; no test deleted or weakened",
         "scripts/verify.sh exits 0; full e2e passes; CI green"
+      ],
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "96cd2d6",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "npm audit 0 vulnerabilities; diff is only package.json + package-lock.json; lockfile entries all registry.npmjs.org with integrity hashes; no vitest config file so no v4 config migration. Non-blocking: whitespace-only reformat of some npm scripts."
+      },
+      "evidence": [
+        "C1: npm install -D vitest@^4.1.12 (3.2.7 -> 4.1.12); npm audit before: 3 vulnerabilities (1 moderate @vitest/mocker, 2 critical tinypool); after: 'found 0 vulnerabilities' (TPM run; reviewer re-ran: 0)",
+        "C2: scripts/verify.sh at 96cd2d6: verify OK, 83 files, 1495 tests passed under vitest v4.1.12; same count as origin/main (1495, T-420 evidence); git diff --stat shows only package.json and package-lock.json, no tests touched",
+        "C3: full e2e on a fresh vite server (npx playwright test -c .tmp-pw-421.config.ts, port 5673): 170 passed; PR #102 CI checked by the runner before merge"
       ],
       "attempts": 0
     },
