@@ -49,7 +49,7 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   private readonly budget: Budget
   private engine: CoachEngine | null = null
   private readonly cache = new Map<string, Analysis>()
-  private inflight: { fen: string; promise: Promise<Analysis> } | null = null
+  private inflight: { fen: string; promise: Promise<Analysis>; engine: CoachEngine } | null = null
   private disposed = false
 
   constructor(opts: DrillFeedbackOptions) {
@@ -105,22 +105,26 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
       const cached = this.cache.get(fen)
       if (cached) return cached
       if (this.disposed) return null
+      let p: Promise<Analysis> | null = null
+      let used: CoachEngine | null = null
       try {
-        let p: Promise<Analysis>
-        if (this.inflight && this.inflight.fen === fen) p = this.inflight.promise
-        else {
-          p = this.getEngine().analyse(fen, this.budget)
-          this.inflight = { fen, promise: p }
+        if (this.inflight && this.inflight.fen === fen) {
+          p = this.inflight.promise
+          used = this.inflight.engine
+        } else {
+          used = this.getEngine()
+          p = used.analyse(fen, this.budget)
+          this.inflight = { fen, promise: p, engine: used }
         }
         const a = await p
         if (this.inflight?.promise === p) this.inflight = null
         this.cache.set(fen, a)
         return a
       } catch (e) {
-        if (this.inflight?.fen === fen) this.inflight = null
+        // Clear only this request's search: another waiter may already have started a new one (T-416).
+        if (p && this.inflight?.promise === p) this.inflight = null
         if (isEngineFailure(e)) {
-          this.engine?.dispose()
-          this.engine = null
+          this.replaceFailed(used)
           continue
         }
         if (isCancelled(e)) continue
@@ -133,17 +137,28 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   /** The engine's top moves for the plan tag's safety rule; null when not known. */
   private async topMoves(fen: string): Promise<readonly string[] | null> {
     if (this.disposed) return null
+    let used: CoachEngine | null = null
     try {
       this.inflight = null
-      const a = await this.getEngine().analyse(fen, this.budget, { multiPv: OFF_PLAN_TOP_N })
+      used = this.getEngine()
+      const a = await used.analyse(fen, this.budget, { multiPv: OFF_PLAN_TOP_N })
       return a.topMoves ?? null
     } catch (e) {
-      if (isEngineFailure(e)) {
-        this.engine?.dispose()
-        this.engine = null
-      }
+      if (isEngineFailure(e)) this.replaceFailed(used)
       return null
     }
+  }
+
+  /**
+   * Disposes `failed` and forgets it when it is still the current engine. When
+   * several requests waited on the same failed search, the first one to see the
+   * failure replaces the engine; the others must not dispose the replacement
+   * (T-416), so a later request uses (or shares the search of) the new engine.
+   */
+  private replaceFailed(failed: CoachEngine | null): void {
+    if (!failed || this.engine !== failed) return
+    failed.dispose()
+    this.engine = null
   }
 }
 

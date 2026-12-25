@@ -81,4 +81,31 @@ describe('DrillFeedback (T-406)', () => {
     expect(b.engineClass).toBeNull()
     expect(b.detail.feedback.kind).toBe('not-evaluated')
   })
+
+  it('two requests waiting on a failed engine dispose only that engine; the restarted one survives (T-416)', async () => {
+    const engines: { e: FakeEngine; disposed: number }[] = []
+    const f = new DrillFeedback({
+      createEngine: () => {
+        // only the first engine crashes (on its first search); later ones work
+        const e = new FakeEngine(new Map(), engines.length === 0 ? 1 : 0)
+        const rec = { e, disposed: 0 }
+        e.dispose = () => {
+          rec.disposed++
+        }
+        engines.push(rec)
+        return e
+      },
+    })
+    // prefetch and judge both wait on the same search of KID_ROOT, which fails
+    f.prefetch(KID_ROOT)
+    const a = await f.judge({ fenBefore: KID_ROOT, uci: 'b1c3', san: 'Nc3' })
+    expect(a.engineClass).toBe('good')
+    expect(engines[0].disposed).toBe(1)
+    // the replacement engine was not disposed, and no third engine was needed
+    expect(engines.slice(1).map((r) => r.disposed)).toEqual([0])
+    // the KID_ROOT search is shared after the restart too: one request on the replacement
+    expect(engines[1].e.calls.filter((c) => c === KID_ROOT)).toHaveLength(1)
+    f.dispose()
+    expect(engines[1].disposed).toBe(1)
+  })
 })
