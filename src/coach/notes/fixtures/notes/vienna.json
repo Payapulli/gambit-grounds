@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "commonMistakes": [],
+      "contentHash": "a068b91a0e9d7b800c2c245ed8b1e5af6ab773da69eb9c30b4b2cfb00851a777",
+      "generator": {
+        "date": "2026-12-25",
+        "model": "claude-opus-5-5"
+      },
+      "ifDeviates": [
+        {
+          "move": "g3",
+          "text": "After 3.g3 the engine also rates the game as equal, and g3 is a common move."
+        },
+        {
+          "move": "Nge2",
+          "text": "3.Nge2 is rarely played. It keeps the game equal and blocks your bishop on f1 for now."
+        }
+      ],
+      "lineIdea": "Your bishop on c4 eyes f7, and your knight on c3 supports e4. Bc4 is the most popular move here.",
+      "move": "Bc4",
+      "packetHash": "e1348fc9bf7da0e7839f04b32a70f513556768202ceb00487ebc31d82263940f",
+      "positionKey": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq -",
+      "schemaVersion": 1,
+      "sourceIds": [
+        "vienna-quiet-bc4-g3"
+      ],
+      "status": "draft",
+      "watchFor": "After 3...Nf6 4.Nf3, Black plays Nxe4.",
+      "why": "Bc4 develops a piece and aims at f7, a square the king guards. The engine rates the position after it as equal."
+    }
+  ],
+  "schemaVersion": 1,
+  "set": "vienna"
+}

@@ -276,6 +276,23 @@ describe('bad notes are rejected', () => {
   })
 })
 
+describe('T-308 (T-307 review carry-over): has/have/had/that/which between the piece and on/at', () => {
+  it('a wrong piece behind has/that/which is rejected', () => {
+    expectRejected(lintNote(withText('why', 'Your knight has landed on c4.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', 'The knight that is on c4 eyes f7.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', 'The knight which is now on c4 eyes f7.'), P), 'why', /no knight on c4/)
+    expectRejected(lintNote(withText('why', 'Your knights have landed on c3 and f3.'), P), 'why', /no knight on f3/)
+    expectRejected(lintNote(withText('why', "Black's bishop that sits on c4 eyes f7."), P), 'why', /bishop on c4 is White's, not Black's/)
+    expectRejected(lintNote(withText('why', 'White has landed on f7.'), P), 'why', /names a side, not a piece/)
+  })
+  it('the right piece behind has/that/which passes', () => {
+    expect(msgs(lintNote(withText('why', 'Your bishop has landed on c4.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', 'The bishop that is on c4 eyes f7.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', 'The bishop which is on c4 eyes f7.'), P))).toEqual([])
+    expect(msgs(lintNote(withText('why', 'Your king had stayed on e1.'), P))).toEqual([])
+  })
+})
+
 describe('a Black-to-move packet (1.e4 e5 2.Nc3, move Nc6)', () => {
   const B = packetFor(['e4', 'e5', 'Nc3'], 'Nc6')
   const note = (why: string): NoteRecord => ({

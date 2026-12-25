@@ -1388,7 +1388,40 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-308-notes-validate-v2",
+      "pr": 71,
+      "lead_decision": "2026-12-25 LEAD (D46 addendum): accept the T-308 work as it stands at 50363a7. The reviewer keeps finding narrow free-prose phrasings that a word-level lint cannot close; every note is reviewed one by one in T-311, which is the real backstop. Do NOT write more vocabulary rules. Next pass: run the independent-reviewer (Opus) once more on the branch with this scope: APPROVE unless it finds a NEW CLASS of hole (a way to ship a false structural fact, a banned absolute, copied source text, or a stale note) or a build/test failure; the three known residual phrasings (reply words attached to the wrong move; hedged equality phrasing such as one move from equality; number or ranking claims built from allowed words) are accepted and must be added verbatim to the T-311 reviewer checklist and to docs/COACH_NOTES_DESIGN.md under known limits. Then open the PR, record the verdict and evidence, mark done.",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "ef428a94e2a4894b00da23361a53f50df50da948",
+        "notes": "independent-reviewer (Opus), final review under the D46 addendum: no blocking findings. No code changed since 50363a7 (docs/backlog only); verify.sh OK 1108 tests; notes:validate 5/5; six named rejection tests present (words.test.ts:162/:186/:254, validate.test.ts:48/:83/:86); empty set + fixture pass; no tests weakened (lint.ts removals are a tokenizer refactor); no new class of hole (non-ASCII disguise rejected, hyphen/control splits fail the closed vocabulary, copy normalisation symmetric, freshness re-hashes the stored packet). The three accepted phrasings are recorded verbatim in COACH_NOTES_DESIGN known limits, D46 addendum and T-311 acceptance. Non-blocking for T-311: stale 'hardly ever'/'many/few' paragraph; 'close' not a hedge; 'major'/'minor' listed; position words along the best line vs eval after the move. Criterion 1 is met subject to the D46 addendum. Verdict posted on PR #71."
+      },
+      "evidence": [
+        "scripts/verify.sh at ef428a9: verify OK, 56 files / 1108 tests passed (TPM run, 2026-12-25)",
+        "Criterion 1 (eval/frequency bands, absolutes): src/coach/notes/words.ts + vocabulary.ts, bands recorded in D46; words.test.ts 'unlisted evaluation words are rejected' (:162), 'winning' on a 20 cp position (:186, +18 cp real case :192), 'wrong frequency words are rejected' (:254); three residual phrasings accepted by the lead (D46 addendum) and moved to the T-311 reviewer checklist",
+        "Criterion 2 (copy detection over FULL data/raw/sources pages): validate.test.ts:48 'a copied 6-word run fails; a 5-word run passes'; notesData.test.ts 'the copy corpus is the full text of every data/raw/sources page'",
+        "Criterion 3 (freshness): validate.test.ts:83 stale packetHash, :86 stale contentHash",
+        "Criterion 4 (unit tests with the six bad notes): all six present as listed above; `npx vitest run src/coach/notes` 10 files / 312 tests passed",
+        "Criterion 5: `npm run notes:validate` -> 'notes-validate: passed (exit 0)', 5/5 tests (empty data/coach/notes/vienna.json set + fixture src/coach/notes/fixtures/notes/vienna.json); notesData.test.ts runs inside verify.sh's vitest run (verify.sh unchanged)",
+        "Criterion 6: scripts/verify.sh exit 0 (above)",
+        "independent-reviewer (Opus) APPROVE at ef428a9; PR #71 with the verdict as a PR comment"
+      ],
+      "previous_review_3": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "50363a7",
+        "notes": "independent-reviewer (Opus), attempt 3: all blocking items of reviews 1 and 2 closed (closed vocabulary, sentence-scoped hedges, opponent-side resolution, packets guard, full sources corpus); tests not weakened; fixture chess statements verified against the packet; six named rejection tests present. Blocking: B1 frequency/'best' words checked against the section move even when the sentence is about a reply or 'next' move (fix: reject move words with reply/replies/answer/response/next in the sentence); B2 'from equality' / 'has to equalise' imply not-yet-equal (fix: from, has/have/had to, half as hedges with a band word); B3 'rates/ranks' verbs, 'against', 'each', 'again' let numeric, ranking and frequency claims through (fix: drop them from the vocabulary). Non-blocking: COACH_NOTES_DESIGN paragraph on 'hardly ever'/'many/few' is stale; hyphen-split letters ('b-a-d'); 'close' as a hedge; 'major'/'minor'; position words along the best line vs eval after the move (T-311)."
+      },
+      "previous_review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "5f3060e",
+        "notes": "independent-reviewer (Opus), attempt 1 (on the old branch task/T-308-notes-validate, carried over to -v2 file by file after T-315): B1 negation window of 3 fixed words misses 'Black fails to equalise' / 'far from equal' / 'has not yet managed to equalise'; B2 unlisted frequency words pass ('Most masters play 3.Nge2', 'widely played', 'standard reply', 'main try' on a 9-game move); B3 unlisted eval words and stems pass ('favours White', 'ahead', 'fine', 'small plus', 'engine's top choice', 'prefers', 'busts', 'crushingly', 'mates'); B4 notes files outside data/coach/notes (e.g. data/coach/vienna.json, the T-311 path) are never validated. Cause: exact-word deny lists and a fixed look-back window. Non-blocking: non-ASCII/zero-width evasion, no on-disk failure test for validateNotesDir, packets JSON.parse not caught, copy detection may trip on main-line move strings, approved status not tied to a reviewed hash (T-311)."
+      },
+      "previous_review_2": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "fcb6891",
+        "notes": "independent-reviewer (Opus), attempt 2: B4 closed, bands/copy/freshness/six named tests met. Blocking: (1) negation is still a deny list: 'nowhere near equal', 'anything but equal', 'falls short of equality', 'out of reach', 'stops Black from equalising', 'only looks equal', 'isnt equal' pass on a +10 cp packet; (2) words outside every stem rule still pass: 'engine's first choice' (rank null), 'the right move', 'Black is behind', 'hopeless', 'in trouble', 'Few choose Bc4' (most-played move), 'Many choose 3.Nge2' / 'classical reply' / 'established choice' (9 games). D46 says the allowlists are closed; COACH_NOTES_DESIGN admits the gap. Cause (lead): any rule that treats an unknown word as 'no claim' leaks; the fix is a closed vocabulary. Non-blocking: 'Black's opponent' resolved relative to 'you'; passive 'White is crushed'; conditionals/seems/looks not hedges; hyphen splits; a file with a top-level packets list anywhere under data/coach skips schema checks; copy corpus *.txt only."
+      },
       "acceptance": [
         "Evaluation words only from an allowlist mapped to centipawn bands (equal, slightly better, clearly better, big advantage) recorded in D46; unlisted evaluation words and absolutes (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail unless the packet's engine score supports them (band check against the eval of the move or line the text is about); frequency words ('most popular', 'rarely played', 'common') must match the explorer share bands recorded in D46",
         "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any data/raw/sources page fail",
@@ -1462,6 +1495,7 @@
         "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, each with a lineIdea (per POSITION: the long-term plan of that line in coach voice; the same text is repeated on every note of that position and the lint checks they are identical), why, watchFor; commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from the packets following docs/COACH_VOICE.md",
         "npm run notes:validate passes on every note; the number of drafts rejected and the reasons are recorded in docs/COACH_SCOPE.md",
         "independent-reviewer (Opus) reviews EVERY note (not a sample) against its packet and the board: facts re-checked, engine lines re-checked, strategic advice sensible and not overclaiming, no copied wording; verdict per note in docs/COACH_AUDIT.md; the reviewer lists separately any strategic advice the engine cannot judge for the owner",
+        "Reviewer checklist (D46 addendum, known T-308 limits the validator does not close): the reviewer rejects any note with reply words attached to the wrong move; hedged equality phrasing such as one move from equality; number or ranking claims built from allowed words (see docs/COACH_NOTES_DESIGN.md, known limits)",
         "Notes that fail review are regenerated (not silently edited) and re-validated; the reject rate is recorded",
         "scripts/verify.sh exits 0"
       ],
