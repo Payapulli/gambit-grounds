@@ -1,6 +1,6 @@
 {
   "active_milestone": "M3",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -1425,14 +1425,15 @@
       "attempts": 0,
       "review": {
         "verdict": "APPROVE",
-        "sha": "f2061c54a1445ba01f211d0b6ef1f617a8f732cb",
-        "notes": "independent-reviewer (Opus), first attempt. jq on the snapshot reproduces 55 nodes >= 2000 / 103 node-notes; 28 transposition groups are genuine; every packet's alternatives equal the bounded rule (0 mismatches, 0 duplicates, 222 sub-entries and 128 engine records at depth 16); no test weakened; deterministic; no invented chess claims. Non-blocking: ALT_MIN_GAMES=20 narrows candidates (lead accepts: cost of full set modest but notes cannot mention unsearched moves, so no false-claim risk; revisit in T-311 if coverage is thin); top-20 ranked by position (broader than by node); engine top moves listed as candidates may be good moves, so T-311 must only call a candidate a common mistake when its own eval is worse; scope.test.ts could compare exact uci sets. Verdict posted as PR #62 comment."
+        "sha": "2493408f1346edc411722729d42e3a824abbffa1",
+        "notes": "Re-review (Opus) APPROVE at 2493408 after a CI-only fix: PR #62's CI verify failed at e36cf3b while local verify passed; cause: whole-data tests in packet.test.ts (55 packets, ~2.5 s locally) passed vitest's 5 s default on the CI runner. 2493408 adds an explicit 30 s timeout to 3 tests, with no assertion changed (reviewer checked the diff f2061c5..2493408 outside docs/backlog and ruled out other CI-only causes); CI green at 2493408. Original review at f2061c5: independent-reviewer (Opus), first attempt. jq on the snapshot reproduces 55 nodes >= 2000 / 103 node-notes; 28 transposition groups are genuine; every packet's alternatives equal the bounded rule (0 mismatches, 0 duplicates, 222 sub-entries and 128 engine records at depth 16); no test weakened; deterministic; no invented chess claims. Non-blocking: ALT_MIN_GAMES=20 narrows candidates (lead accepts: cost of full set modest but notes cannot mention unsearched moves, so no false-claim risk; revisit in T-311 if coverage is thin); top-20 ranked by position (broader than by node); engine top moves listed as candidates may be good moves, so T-311 must only call a candidate a common mistake when its own eval is worse; scope.test.ts could compare exact uci sets. Verdict posted as PR #62 comment."
       },
       "evidence": [
         "Criterion 1: `npm run notes:scope -- --check` -> '55 nodes >= 2000 (103 node-notes) -> 28 positions, 55 notes/packets, 20 commonMistakes positions, 53 commonMistakes candidates, 222 packet sub-entries, 128 engine searches'; inputs.json and docs/COACH_SCOPE.md up to date. src/coach/notes/scope.test.ts pins the counts in verify. Transpositions merged by positionKey (D45 T-310 sub-bullet); reviewer confirmed with jq.",
         "Criterion 2: data/coach/packets/vienna.json (55 packets) + vienna.engine.json committed at f2061c5; reviewer jq check: every commonMistakes/ifDeviates candidate is a searched alternative (0 mismatches).",
         "Criterion 3: TPM ran `npm run notes:packets -- --check` with real Stockfish at f2061c5 -> 'vienna: SAME (55 packets and the engine record identical to the stored files) NOTES PACKETS CHECK PASS', 1 passed (1.5m), exit 0.",
-        "Criterion 4: `scripts/verify.sh` at f2061c5 -> verify OK, 49 files, 845 tests passed."
+        "Criterion 4: `scripts/verify.sh` at f2061c5 -> verify OK, 49 files, 845 tests passed.",
+        "CI fix 2493408: TPM `scripts/verify.sh` -> verify OK, 845 tests; `gh pr checks 62` -> verify pass (57s, run 51756076508)."
       ]
     },
     {
