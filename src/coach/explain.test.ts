@@ -177,7 +177,8 @@ describe('explainMove: grounded reasons', () => {
       book: OFF,
     })
     expect(e.label).toBe('blunder')
-    expect(e.facts).toContainEqual({ kind: 'allows-mate', moves: 1, mateMove: 'Qxf7#' })
+    // T-412: the engine gave no reply, so the mate is marked as not the engine's reply.
+    expect(e.facts).toContainEqual({ kind: 'allows-mate', moves: 1, mateMove: 'Qxf7#', engineReply: false })
   })
 
   it('missed mate in 1 (Lichess MateLost)', () => {
@@ -261,7 +262,7 @@ describe('explainMove: grounded reasons', () => {
     expect(e.facts.some((f) => f.kind === 'hanging')).toBe(false)
     expect(e.text).not.toMatch(/open to capture|takes it with/)
     expect(e.text).toContain('Engine prefers Nf6 (engine line: Nf6).')
-    expect(e.text).toContain('Engine evaluation for you went from +0.3 to -0.6; the reason for the drop is not determined.')
+    expect(e.text).toContain('The engine rates your position at +0.3 before your move and at -0.6 after it. Reason for the lower evaluation not determined.')
     expectTemplatesOnly(e)
   })
 
@@ -311,7 +312,7 @@ describe('explainMove: grounded reasons', () => {
     })
     expect(e.label).toBe('inaccuracy')
     expect(e.text).toBe(
-      'No book data for this line. No simple board pattern found for this move. Engine prefers e4 (engine line: e4 e5). Engine evaluation for you went from +0.3 to -0.4; the reason for the drop is not determined.',
+      'No book data for this line. No simple board pattern found for this move. Engine prefers e4 (engine line: e4 e5). The engine rates your position at +0.3 before your move and at -0.4 after it. Reason for the lower evaluation not determined.',
     )
     expectTemplatesOnly(e)
   })
@@ -337,7 +338,7 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
     expect(e.label).toBe('inaccuracy')
     expect(e.text).not.toMatch(/Better was|Engine prefers/)
     expect(e.text).toContain("Matches the engine's top move.")
-    expect(e.text).toContain('Engine evaluation for you went from +0.3 to -0.4; the reason for the drop is not determined.')
+    expect(e.text).toContain('The engine rates your position at +0.3 before your move and at -0.4 after it. Reason for the lower evaluation not determined.')
     expectTemplatesOnly(e)
   })
 
@@ -350,7 +351,7 @@ describe('explainMove: better-move text never contradicts itself (T-104 follow-u
       book: OFF,
     })
     expect(e.text).toBe(
-      "No book data for this line. You occupy the centre square e4 and attack d5. Matches the engine's top move. Engine evaluation for you went from +0.3 to -0.4; the reason for the drop is not determined.",
+      "No book data for this line. You occupy the centre square e4 and attack d5. Matches the engine's top move. The engine rates your position at +0.3 before your move and at -0.4 after it. Reason for the lower evaluation not determined.",
     )
     expect(e.text).not.toMatch(/Engine rates this move lower/)
     expectTemplatesOnly(e)

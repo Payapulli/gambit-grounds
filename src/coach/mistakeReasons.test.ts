@@ -312,7 +312,7 @@ describe('T-313 real mistake positions: one board-confirmed reason or none', () 
         expect(e.facts.some(isReasonFact)).toBe(false)
         // Only the eval swing (no guess) and the engine's better move.
         expect(e.sentences.map((s) => s.templateId)).toContain('engine.no-tactic')
-        expect(e.text).toContain('the reason for the drop is not determined')
+        expect(e.text).toContain('Reason for the lower evaluation not determined.')
         expect(e.sentences.map((s) => s.templateId)).toContain('engine.prefers')
       } else {
         expect(tactics.map((s) => s.text)).toEqual([c.reason])
@@ -389,4 +389,171 @@ describe('T-313 coach tone: every detector and reason sentence of the new positi
     expect(coachToneErrors({ ...bad, text: 'Your queen on e5 hangs, and your opponent takes it with Nxe5.' }, ctx).length).toBeGreaterThan(0)
     expect(coachToneErrors({ ...bad, text: 'You had a mate in one with Nxe5.' }, ctx).length).toBeGreaterThan(0)
   })
+})
+
+/*
+ * T-412: fixes from the T-313 review. Engine evaluations and lines are TEST
+ * DATA (as above; no recorded Stockfish output); every board fact behind an
+ * expectation is re-checked with chess.js / the T-305 detectors in the case.
+ */
+
+const NO_REASON = MISTAKES.filter((c) => c.reason === null)
+
+function swingOf(e: ReturnType<typeof explainMove>): Sentence {
+  const s = e.sentences.find((x) => x.templateId === 'engine.no-tactic')
+  if (!s) throw new Error('no eval-swing sentence')
+  return s
+}
+
+describe('T-412 bug 1: the eval-swing sentence goes through the coach-note lint and word rules', () => {
+  for (const c of NO_REASON) {
+    it(`${c.name}: the swing sentence passes the lint`, () => {
+      const { ctx, e } = explain(c)
+      const s = swingOf(e)
+      expect(coachToneErrors(s, ctx), s.text).toEqual([])
+      expect(s.text).toMatch(/\b(you|your)\b/i) // second person
+    })
+  }
+
+  it('a swing sentence with a banned or unbacked word, or an unbacked number, is rejected', () => {
+    // 1.e4 e5 2.Na3: +0.3 before, -0.4 after for White (test data).
+    const c = NO_REASON.find((x) => x.move === 'Na3')!
+    const { ctx, e } = explain(c)
+    const s = swingOf(e)
+    expect(coachToneErrors(s, ctx)).toEqual([])
+    const bad = (text: string) => coachToneErrors({ ...s, text }, ctx)
+    // banned: a negator, a hedge, an unknown judgement word
+    expect(bad(s.text.replace(/\.$/, ', and it is not a good move.')).length).toBeGreaterThan(0)
+    expect(bad(s.text.replace(/\.$/, ', so you lose.')).length).toBeGreaterThan(0)
+    // unbacked eval word: -0.4 for White is "slightly better" for Black, not a big advantage
+    expect(bad(s.text.replace(/\.$/, ', a big advantage for your opponent.')).length).toBeGreaterThan(0)
+    // unbacked number: the engine said +0.3, not +0.5
+    expect(bad(s.text.replace('+0.3', '+0.5')).length).toBeGreaterThan(0)
+    // inputs that do not match the engine evaluations are rejected even with matching text
+    const forged = { ...s, inputs: { swing: { before: { cp: 90 }, after: { cp: -40 } } } } as unknown as Sentence
+    expect(coachToneErrors(forged, ctx).length).toBeGreaterThan(0)
+  })
+})
+
+// 1.e4 e5 2.Qh5 Nc6 3.Bc4: Black to move; after 3...Nf6?? White has Qxf7#.
+const SCHOLAR = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4']
+
+describe("T-412 bug 2: a mate in one that is not the engine's reply is worded as available, not as the reply", () => {
+  const scholarCase = (after: Case['after']): Case => ({
+    name: 'Scholar 3...Nf6??',
+    moves: SCHOLAR,
+    move: 'Nf6',
+    before: { eval: { cp: 30 }, line: ['g6'] },
+    after,
+  })
+
+  it('board check: after 3...Nf6 the only mate in one is Qxf7#', () => {
+    const after = new Chess(play(SCHOLAR).fen()).move('Nf6').after
+    const mates = new Chess(after).moves({ verbose: true }).filter((m) => m.san.endsWith('#')).map((m) => m.san)
+    expect(mates).toEqual(['Qxf7#'])
+  })
+
+  it("the mate IS the engine's best reply: the existing wording stays", () => {
+    const c = scholarCase({ eval: { mate: 1 }, line: ['Qxf7#'] })
+    const { ctx, e } = explain(c)
+    expect(e.label).toBe('blunder')
+    const t = e.sentences.filter((s) => s.templateId.startsWith('tactic.'))
+    expect(t.map((s) => s.text)).toEqual(['Your opponent answers with Qxf7#, which is mate.'])
+    expect(coachToneErrors(t[0], ctx)).toEqual([])
+  })
+
+  it("the engine's best reply is another move (test data): 'has a mate in one with', never 'answers with'", () => {
+    const c = scholarCase({ eval: { cp: 900 }, line: ['Nf3'] })
+    const { ctx, e } = explain(c)
+    expect(e.label).toBe('blunder')
+    const t = e.sentences.filter((s) => s.templateId.startsWith('tactic.'))
+    expect(t.map((s) => s.text)).toEqual(['Your opponent has a mate in one with Qxf7#.'])
+    expect(e.text).not.toContain('answers with Qxf7#')
+    expect(coachToneErrors(t[0], ctx)).toEqual([])
+  })
+
+  it("the engine gave no best reply (test data): 'has a mate in one with'", () => {
+    const c = scholarCase({ eval: { mate: 1 }, line: [] })
+    const { ctx, e } = explain(c)
+    const t = e.sentences.filter((s) => s.templateId.startsWith('tactic.'))
+    expect(t.map((s) => s.text)).toEqual(['Your opponent has a mate in one with Qxf7#.'])
+    expect(coachToneErrors(t[0], ctx)).toEqual([])
+  })
+
+  it('the lint still rejects a mate claim for a move that does not mate (self-check)', () => {
+    const c = scholarCase({ eval: { cp: 900 }, line: ['Nf3'] })
+    const { ctx, e } = explain(c)
+    const t = e.sentences.find((s) => s.templateId === 'tactic.allows-mate')!
+    expect(coachToneErrors({ ...t, text: 'Your opponent has a mate in one with Nf3.' }, ctx).length).toBeGreaterThan(0)
+    expect(coachToneErrors({ ...t, text: 'Your opponent has a mate in one with Bxf7+.' }, ctx).length).toBeGreaterThan(0)
+  })
+})
+
+describe("T-412 bug 3: no only-defender / pinned-defender reason when the engine's reply is quiet (D45 addendum T-412)", () => {
+  it('positive (existing case): the reply captures the guarded pawn (Ruy Lopez 3...d5 Nxe5): pinned-defender shown', () => {
+    const { e } = explain(MISTAKES.find((x) => x.moves.length === 5 && x.move === 'd5')!)
+    expect(e.facts.some((f) => f.kind === 'pinned-defender')).toBe(true)
+  })
+
+  it('positive (existing case): the reply lands on the empty guarded square and threatens mate in one from it (fishing pole 7...Qh4): only-defender shown', () => {
+    const c = MISTAKES.find((x) => x.move === 'Nxe5' && x.moves === FISHING)!
+    const { ctx, e } = explain(c)
+    const afterReply = new Chess(new Chess(ctx.fenBefore).move('Nxe5').after)
+    afterReply.move('Qh4')
+    const parts = afterReply.fen().split(' ')
+    parts[1] = 'b' // if White passed: Black's queen on h4 mates at once
+    const passed = new Chess(parts.join(' '))
+    const mates = passed.moves({ verbose: true }).filter((m) => m.san.endsWith('#'))
+    expect(mates.map((m) => m.san).sort()).toEqual(['Qh1#', 'Qh2#'])
+    expect(mates.every((m) => m.from === 'h4')).toBe(true)
+    expect(e.facts.some((f) => f.kind === 'only-defender')).toBe(true)
+  })
+
+  const QUIET: Case[] = [
+    {
+      name: 'Ruy Lopez 4...a5?! (the a6 pawn was the one guard of b5), quiet reply 5.Bb5: no only-defender reason',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4'],
+      move: 'a5',
+      before: { eval: { cp: 30 }, line: ['Nf6'] },
+      after: { eval: { cp: 100 }, line: ['Bb5'] },
+      label: 'inaccuracy',
+      reason: null,
+      check: (b, a) => {
+        expect(controllers(b.fen(), 'b5', 'b')).toEqual(['a6'])
+        expect(controllers(a.fen(), 'b5', 'b')).toEqual([])
+        const r = new Chess(a.fen())
+        const m = r.move('Bb5')
+        expect(m.captured).toBeUndefined()
+        expect(r.inCheck()).toBe(false)
+      },
+    },
+    {
+      name: 'Moscow Sicilian 3...Qd7?! (the pinned queen is the one guard of h3), quiet reply 4.h3: no pinned-defender reason',
+      moves: ['e4', 'c5', 'Nf3', 'd6', 'Bb5+'],
+      move: 'Qd7',
+      before: { eval: { cp: 30 }, line: ['Bd7'] },
+      after: { eval: { cp: 100 }, line: ['h3'] },
+      label: 'inaccuracy',
+      reason: null,
+      check: (_b, a) => {
+        expect(controllers(a.fen(), 'h3', 'b')).toEqual(['d7'])
+        expect(pins(a.fen())).toContainEqual(expect.objectContaining({ pinned: { piece: 'q', square: 'd7' }, absolute: true }))
+        const r = new Chess(a.fen())
+        const m = r.move('h3')
+        expect(m.captured).toBeUndefined()
+        expect(r.inCheck()).toBe(false)
+      },
+    },
+  ]
+
+  for (const c of QUIET) {
+    it(c.name, () => {
+      const { ctx, e } = explain(c)
+      c.check?.(ctx.board, new Chess(new Chess(ctx.fenBefore).move(c.move).after))
+      expect(e.label).toBe(c.label)
+      expect(e.facts.some((f) => f.kind === 'only-defender' || f.kind === 'pinned-defender')).toBe(false)
+      expect(e.sentences.filter((s) => s.templateId.startsWith('tactic.'))).toEqual([])
+      expect(e.sentences.map((s) => s.templateId)).toContain('engine.no-tactic')
+    })
+  }
 })

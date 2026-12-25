@@ -2072,6 +2072,368 @@
         "Earlier tests changed in T-411: none (diff adds only e2e/m4-acceptance.spec.ts on the test side)",
         "docs/BRIEFING.md and docs/BRIEFING-M4.md written; PR #90; reviewer APPROVE at e96632a"
       ]
+    },
+    {
+      "id": "T-412",
+      "title": "Mistake-reason fixes from T-313: lint the eval-swing sentence, 'can answer with' wording, no beside-the-point defender reasons, no 'not determined' next to 'Not evaluated'",
+      "milestone": "M4b",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Engine-grounded reason selection and tactic wording; a wrong rule here produces false chess claims.",
+      "status": "done",
+      "branch": "task/T-412-mistake-reasons",
+      "pr": 91,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "be8252fb32cd0be309770e06f48c953c222f1c11",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, no blocking findings. Reviewer hand-checked the FENs (Ruy Lopez 4...a5 / 5.Bb5 quiet; Moscow Sicilian 3...Qd7 pinned queen guarding h3 / 4.h3; Scholar Qxf7#) and found that the D45 addendum matches replyIsToThePoint. Non-blocking: the wording is 'has a mate in one with X' rather than 'can answer with', because 'can' is outside the D46 vocabulary (recorded in D45); afterLines adds a chess.js-proven mate 1 line to the lint packet; the relevance rule is a little wider than the criterion (documented); swingSlots strips eval tokens anywhere in the sentence. The reviewer could not run Bash, so the lead ran the tests. Verdict posted as a PR #91 comment."
+      },
+      "evidence": [
+        "Criterion 1 (fail first): the lead checked out the 6 pre-fix source files from origin/main (feedbackView.ts, coachTone.ts, explain.ts, feedback.ts, mistakeReasons.ts, templates.ts) with the new tests, ran `npx vitest run src/coach src/board/feedbackView.test.ts`, and got 26 failed. These include 'T-412 bug 1' x5, 'T-412 bug 2' x2, 'T-412 bug 3' x2 (Ruy Lopez 4...a5, Moscow Sicilian 3...Qd7) and 'T-412: a withheld label never comes with Reason ... not determined'. After restoring be8252f, all pass.",
+        "Criterion 2: mistakeReasons.test.ts 'T-412 bug 1'. The swing sentence 'The engine rates your position at A before your move and at B after it.' passes the coach lint on 4 real positions. A negator, a hedge, an unbacked 'big advantage', a changed number and forged inputs are each rejected (coachTone.ts swing check).",
+        "Criterion 3: 'T-412 bug 2' tests. If the mate in one is not the engine's best reply, the text is 'Your opponent has a mate in one with X'. If it is the best reply (Scholar 3...Nf6 Qxf7#), it stays 'Your opponent answers with Qxf7#, which is mate.' (feedback.test.ts). 'can' is outside the D46 vocabulary, recorded in D45.",
+        "Criterion 4: D45 addendum in docs/DECISIONS.md (replyIsToThePoint). Negative FENs: Ruy Lopez 4...a5 with quiet 5.Bb5 (no only-defender reason), Moscow Sicilian 3...Qd7 with quiet 4.h3 (no pinned-defender reason). Positive FENs still assert the reason: 3...d5 Nxe5, and fishing pole Qh4 with Qh1#/Qh2#.",
+        "Criterion 5: feedback.test.ts 'T-412: a withheld label (Not evaluated) never comes with Reason ... not determined', covering a missed mate and an engine-only allowed mate: kind not-evaluated, no 'not determined', no engine.no-tactic/status.reason-unknown.",
+        "Criterion 6, changed existing assertions (wording or rule only, from `git diff origin/main...be8252f` on the test files): feedback.test.ts:124 exact text drops the trailing 'Reason ... not determined' (label withheld). feedback.test.ts:171 and :214 'toContain(not determined)' became 'not.toContain' (the new rule). explain.test.ts swing text moved to the new 'The engine rates your position at ...' wording, plus engineReply:false in the allows-mate fact. explain.golden.test.ts adds status.reason-unknown to 2 template lists and updates the stems. feedbackView.test.ts:71-72 has the new swing text as the card reason, with status.reason-unknown in More. No test deleted, none weakened.",
+        "scripts/verify.sh at be8252f: verify OK, 75 files, 1422 unit tests.",
+        "Full e2e: `npm run test:e2e` gave 146 passed / 15 failed / 8 skipped. The 15 failures were home.spec.ts and m4-acceptance.spec.ts, 'Expected 3, Received 2' daily openings, from the stale :5173 dev server serving an old checkout. Re-run on an own server at port 5273 (untracked .tmp-pw.config.ts): `npx playwright test -c .tmp-pw.config.ts e2e/home.spec.ts e2e/m4-acceptance.spec.ts` gave 18 passed. Total 161 passed / 8 skipped (same as M4).",
+        "`npm run test:stability -- -c .tmp-pw.config.ts` (fresh server): 3 passed; analyses SAME; top-lines labels identical on and off (14/14 moves during a running search)."
+      ],
+      "acceptance": [
+        "Each of the four bugs below first gets a failing unit test (commit or evidence shows it failing before the fix), then passes",
+        "The eval-swing sentence of a mistake reason goes through the same lint as the other reason sentences; a test feeds a swing sentence with a banned or unbacked word and it is rejected or replaced by the fact template",
+        "When the mate the reason names is not the engine's best reply to the move, the text uses 'can answer with' style wording (no 'allows mate' as if it were the engine's reply); when it IS the engine's best reply the existing wording stays; tests cover both cases on real FENs",
+        "The only-defender and pinned-defender reasons are not shown when the engine's best reply to the move is a quiet move that does not capture or attack the defended piece; the rule is written in docs/DECISIONS.md (D45 addendum) and tested with at least one positive and one negative FEN",
+        "A card whose label is withheld ('Not evaluated') does not also show 'Reason ... not determined'; unit or e2e test proves it",
+        "Existing tests unchanged except wording assertions that the new rules change (each listed in evidence); scripts/verify.sh exits 0; full e2e passes; npm run test:stability unchanged"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-413",
+      "title": "Common mistakes: show each entry's eval margin (chosen option, recorded as D50)",
+      "milestone": "M4b",
+      "priority": 3,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI label plus a packet lookup; no new chess claims.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Decision D50 in docs/DECISIONS.md: the M4b option chosen is 'label each commonMistakes entry with its eval margin' (the eval of the note move minus the eval of the weaker try, from the entry's own-search packet eval, side-to-move aware); the heading 'Common mistakes' is kept (the rename option is not taken)",
+        "Every rendered commonMistakes entry shows its margin as a signed pawn value with one decimal (for example '-0.8'); a unit test computes margins for three real Vienna packet entries and matches hand-checked values from data/coach/packets/vienna.json",
+        "An e2e test opens a Vienna position with commonMistakes and asserts the margin text for each entry",
+        "No note text is changed; npm run notes:validate passes; scripts/verify.sh exits 0; full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-414",
+      "title": "M2b/M2c test gaps: topMoves() stale-result rejection, branching after game end, cached feedback after switching the bot back on",
+      "milestone": "M4b",
+      "priority": 5,
+      "depends_on": [],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Mostly tests; escalate to Opus only if a real session/epoch bug is found.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Unit test: a topMoves() result that arrives after a newer request (or after the epoch changed) is rejected and never reaches the UI state; the test fails if the stale check is removed (mutation shown in evidence)",
+        "e2e test: after a game ends (checkmate or resignation), stepping back to an earlier move and playing a different legal move starts a new branch with feedback; if this is currently broken, fix it with a failing test first",
+        "e2e or unit test: feedback cached for a move while the bot was off is shown again (or deliberately cleared, as D43 defines) after switching the bot back on; the expected behaviour is written in the test name and matches D43; a bug found here is fixed with a failing test first",
+        "No existing test changed; scripts/verify.sh exits 0; full e2e passes; npm run test:stability unchanged"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-415",
+      "title": "Progress storage robustness: corrupted data, storage full, import hardening, atomic finish",
+      "milestone": "M4b",
+      "priority": 6,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Persistence edge cases and error states; plain TypeScript and UI messages.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Corrupted saved progress (invalid JSON, wrong shape) is not silently treated as empty: the raw value is kept under a backup key, the app shows a visible message on Home with Export-backup and Reset options, and unit tests cover both corruption cases",
+        "Storage full (setItem throws QuotaExceededError) shows a visible non-blocking message and the in-memory session continues; unit test with a throwing storage and an e2e or component test for the message",
+        "Import rejects files with __proto__/constructor/prototype keys and with session/plan/attemptCounter/completedOpenings keys that are not opening ids in openings.json; the newer-version error says the FILE is newer (not 'stored progress'); unit tests for each",
+        "Finishing a drill writes session, items and rating in one store write (or rolls back on failure); a unit test with a storage that fails on the second write leaves the earlier state intact",
+        "No repertoire data (empty or missing openings) shows an empty state on Home and Repertoire instead of a crash; unit or e2e test",
+        "Existing tests unchanged except where the old silent-empty behaviour was asserted (listed in evidence); scripts/verify.sh exits 0; full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-416",
+      "title": "Drill engine robustness: dispose only the failed engine, error handling for drill play/start, ?testDate in production spec",
+      "milestone": "M4b",
+      "priority": 7,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Engine lifecycle and restart races in drill judging (engine integration).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/coach/drillFeedback.ts: when two judge calls wait on a failed engine, only the failed engine instance is disposed (the restarted one survives); a unit test with a fake engine fails before the fix and passes after",
+        "DailyPage drill.play and start(): a rejected promise shows a visible error with a Retry action instead of an unhandled rejection; unit or e2e test (e.g. ?testEngineFault where available in dev) proves it",
+        "e2e/production.spec.ts asserts that ?testDate has no effect in the production build",
+        "Drill move judging stays under the M4 budget in e2e/drill.spec.ts (unchanged assertion); scripts/verify.sh exits 0; full e2e passes; npm run test:stability unchanged"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-417",
+      "title": "Daily Lines accessibility and copy: keyboard use of drill, review and repertoire screens, focus on route change, focus ring, Home copy, 390x844 screenshots",
+      "milestone": "M4b",
+      "priority": 8,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI and accessibility work verified in the browser.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e test drives a full drill, the review and the repertoire drill-down with the keyboard only (Tab/Enter/Space/arrows; moves via the existing keyboard move entry or square focus), no mouse",
+        "On route change (#/daily, #/repertoire, #/explorer) focus moves to the page heading; e2e asserts document.activeElement",
+        "Opening toggles and nav links have a visible focus-visible ring; axe (existing helper) reports no serious/critical issues on Home, Review and Repertoire at 1280x720 and 390x844",
+        "Home copy: one-line explanation of Daily Lines, today's openings and streak, written plainly; no chess claims added",
+        "Unused exports isDailyUrl/isRepertoireUrl removed or used; screenshots docs/screenshots/m4b-home-390.png, m4b-review-390.png, m4b-repertoire-390.png at 390x844",
+        "No existing test weakened; scripts/verify.sh exits 0; full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-418",
+      "title": "Review screen follow-ups (T-407/T-411): explain every accepted move, playable-result e2e, anchored regex, screenshots after explanations load",
+      "milestone": "M4b",
+      "priority": 9,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Review UI and its tests; explanations reuse existing engine/explorer text.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "When several moves are accepted at a position, the Review lists each accepted move (not only expected[0]) with its existing explanation source; unit test on the review view model",
+        "e2e covers the playable-result UI (a move that is not in the repertoire but judged playable) and asserts its text",
+        "The signed rating-change regex in e2e/review.spec.ts is anchored (^...$) so it cannot match a substring",
+        "e2e/m4-acceptance.spec.ts waits for the explanations to finish loading before taking review screenshots; the m4-review screenshots are retaken and show no loading text",
+        "No assertion weakened; scripts/verify.sh exits 0; full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-419",
+      "title": "Strength and daily-selection follow-ups (T-404/T-405): mean-difficulty test, NaN guards, DST TZ pin, practise-again seed test, maxYourMoves guard, D47 wording",
+      "milestone": "M4b",
+      "priority": 10,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Spaced-repetition and rating logic; tests must pin the exact formulas.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Unit test: with item difficulties 1000 and 1400 the expected score E uses the mean difficulty (E = 0.2403 to 4 decimals for the test rating used in T-404, not 0.2955)",
+        "updateRating and itemDifficulty reject or clamp NaN, Infinity and out-of-range inputs (rule written in D47 addendum); unit tests for each",
+        "The DST test pins its time zone explicitly (process.env.TZ or a fixed-offset helper) and passes under TZ=Pacific/Kiritimati and America/Adak (evidence)",
+        "A practise-again test compares attempt 1 vs attempt 2 so it isolates the seed change",
+        "maxYourMoves caching cannot store a too-small value on a cycle without marked nodes (fixture with a transposition cycle); unit test",
+        "D47 says 'attempted' counts every attempt including repeats; engineDisagrees items cannot fill more than the existing cap of a session (test)",
+        "No existing assertion weakened; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-420",
+      "title": "Ideas/tree follow-ups (T-401/T-410): ck-black-d5 not in Modern ...c6 orders, Panov 6...Nc6 consistency, castling translation checks the king",
+      "milestone": "M4b",
+      "priority": 11,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Detector conditions and PGN/castling edge cases; must not add uncited chess claims.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "The ck-black-d5 detector does not fire in Modern Defence move orders with ...g6 and ...c6 (negative examples in src/ideas/caroKann.test.ts, failing before the fix); existing positive examples still fire",
+        "Panov 6...Nc6: either the tree marks it consistently with the idea or the idea text no longer calls an accepted move inferior; any changed idea text keeps verbatim quotes from data/raw/sources/Caro_Kann_Defence.txt (an isolated-pawn clause only if it is in the snapshot); npm run check:citations and npm run ideas:sanity pass",
+        "The e1h1->e1g1 style castling translation (tree builder and explorer.ts) only applies when the moving piece is a king; unit test with a rook move e1h1 is not translated",
+        "repertoire:build --check passes for all three openings (or the rebuilt tree is committed with the diff explained in evidence); scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-421",
+      "title": "Upgrade vitest (and plugins) to the patched major for the three dev-only npm audit advisories",
+      "milestone": "M4b",
+      "priority": 12,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Dependency upgrade with no product change.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "vitest and its related packages upgraded to the release that fixes the advisories; `npm audit` shows no vitest/tinypool advisory (output in evidence)",
+        "All unit tests pass with the same count as before the upgrade, or every difference is a genuine API change listed in evidence; no test deleted or weakened",
+        "scripts/verify.sh exits 0; full e2e passes; CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-422",
+      "title": "KID coach scope and fact packets (Black side, total >= 1000)",
+      "milestone": "M4b",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Extends the M3 packet pipeline (scope rules, side filter, real-engine packets); errors here propagate into every KID note.",
+      "status": "todo",
+      "branch": null,
+      "requires": [
+        "data/raw/explorer/masters-kid.json"
+      ],
+      "acceptance": [
+        "src/coach/notes/sets.ts: the kid set rule uses minTotal 1000 (other values as DEFAULT_SET_RULE) and a note-side setting so note moves are Black's moves (the owner's side) at positions where Black is to move, with White's main moves as the positions; the vienna set's scope and packets are unchanged (`npm run notes:scope -- --check` and `npm run notes:packets -- --check` for vienna pass)",
+        "`npm run notes:scope -- --set kid` writes its scope doc with counts (positions, notes, commonMistakes positions and candidates, sub-entries, engine searches); docs/COACH_SCOPE.md gets a per-opening counts table row and the KID rule (why 1000)",
+        "Packets for kid generated with the real engine and committed (data/coach/packets/kid.json and kid.engine.json); `npm run notes:packets -- --set kid --check` passes (TPM-run output in evidence)",
+        "Unit tests: the side filter (no White note moves in the kid scope), and scope.test.ts covers the kid scope doc being up to date",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-423",
+      "title": "KID coach notes: every in-scope note written, validated and reviewed one by one",
+      "milestone": "M4b",
+      "priority": 4,
+      "depends_on": [
+        "T-422"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Coach-voice chess content from fact packets; every note must survive the validator and a full review.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "data/coach/notes/kid.json holds a note for every in-scope (position, move) of the kid scope, each with lineIdea (identical per position), why, watchFor; commonMistakes for the top 20 positions where the packet has a worse alternative; ifDeviates where the packet has alternatives; generator {model, date}; written from the packets following docs/COACH_VOICE.md; sources only from the pinned snapshots under the M2 Source rules",
+        "`npm run notes:validate` passes for vienna and kid; drafts rejected and reasons recorded in the KID section of docs/COACH_SCOPE.md",
+        "independent-reviewer (Opus) reviews EVERY KID note against its packet and the board using the T-311 checklist (incl. the D46 addendum known limits); verdict per note in docs/COACH_AUDIT.md (KID section); strategic advice the engine cannot judge is listed for the owner",
+        "A note that fails review is regenerated and re-validated; a note that fails review twice is dropped (the app falls back to fact templates) and listed in COACH_AUDIT.md; no unreviewed note ships",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-424",
+      "title": "Caro-Kann coach scope and fact packets (Black side)",
+      "milestone": "M4b",
+      "priority": 13,
+      "depends_on": [
+        "T-422"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Same pipeline extension as T-422 for a new set; real-engine packets.",
+      "status": "todo",
+      "branch": null,
+      "requires": [
+        "data/raw/explorer/masters-caro-kann.json"
+      ],
+      "acceptance": [
+        "A caro-kann set in src/coach/notes/sets.ts (snapshot masters-caro-kann.json, ideas data/ideas/caro-kann.json) with the Black note side; minTotal 2000 unless that gives fewer than 10 positions, then 1000; the chosen rule and reason are recorded in docs/COACH_SCOPE.md",
+        "`npm run notes:scope -- --set caro-kann` writes its scope doc with counts; docs/COACH_SCOPE.md counts table has a Caro-Kann row",
+        "Packets generated with the real engine and committed; `npm run notes:packets -- --set caro-kann --check` passes (TPM-run output in evidence); vienna and kid --check still pass",
+        "Unit test: no White note moves in the caro-kann scope; scope doc up to date",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-425",
+      "title": "Caro-Kann coach notes: every in-scope note written, validated and reviewed one by one",
+      "milestone": "M4b",
+      "priority": 14,
+      "depends_on": [
+        "T-424"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Coach-voice chess content from fact packets; every note must survive the validator and a full review.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "data/coach/notes/caro-kann.json holds a note for every in-scope (position, move), each with lineIdea (identical per position), why, watchFor; commonMistakes for the top 20 positions where the packet has a worse alternative; ifDeviates where the packet has alternatives; generator {model, date}; sources only from the pinned snapshots",
+        "`npm run notes:validate` passes for all three sets; drafts rejected and reasons recorded in the Caro-Kann section of docs/COACH_SCOPE.md",
+        "independent-reviewer (Opus) reviews EVERY Caro-Kann note with the T-311 checklist; verdict per note in docs/COACH_AUDIT.md (Caro-Kann section); strategic advice the engine cannot judge listed for the owner",
+        "A note failing review twice is dropped and listed; no unreviewed note ships",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-426",
+      "title": "App wiring: KID and Caro-Kann notes in the Coach section and in the Daily Lines review",
+      "milestone": "M4b",
+      "priority": 15,
+      "depends_on": [
+        "T-423",
+        "T-425"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Loading static data into existing UI components.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "src/coach/coachNotes.ts loads vienna, kid and caro-kann notes; the Coach section shows the note of a KID and of a Caro-Kann in-scope move (e2e for each, asserting text from the notes file)",
+        "The Daily Lines review shows the coach note for the expected move when one exists (all three openings) and falls back to the existing explanation otherwise; unit test on the review view model plus one e2e",
+        "Vienna Coach e2e tests unchanged; bundle size change recorded in evidence; scripts/verify.sh exits 0; full e2e passes; npm run test:stability unchanged"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-427",
+      "title": "M4b acceptance: COACH_SAMPLES for KID and Caro-Kann, full suites, briefing",
+      "milestone": "M4b",
+      "priority": 16,
+      "depends_on": [
+        "T-412",
+        "T-413",
+        "T-414",
+        "T-415",
+        "T-416",
+        "T-417",
+        "T-418",
+        "T-419",
+        "T-420",
+        "T-421",
+        "T-426"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Acceptance run, samples doc and briefing; no new logic.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "docs/COACH_SAMPLES.md gains 5 KID and 5 Caro-Kann notes (generated with `npm run notes:samples`, extended for the new sets) with their audit verdicts",
+        "`npm run notes:validate` passes for all three sets; docs/COACH_AUDIT.md has a verdict per note; counts per opening in docs/COACH_SCOPE.md",
+        "Full unit and e2e suites pass (counts in evidence); npm run test:stability passes with unchanged latency budgets; evidence lists every earlier test changed during M4b and why",
+        "docs/BRIEFING.md: what is done, how to try it (exact command and URL), what was verified, known issues, strategic-advice items for the owner, decisions needed, recommended next milestone; copied to docs/BRIEFING-M4b.md",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
     }
   ]
 }

@@ -11,7 +11,8 @@
  *   only when a board check confirms it (src/coach/mistakeReasons.ts:
  *   allowed or missed mate, a piece left hanging, the only defender moved
  *   away or pinned, a capture threat allowed, a missed capture); otherwise
- *   the engine's evaluation swing with "reason not determined";
+ *   the engine's evaluation swing (coach voice, linted, T-412) and a
+ *   separate "reason not determined" status line;
  * - engine data: the top move, or at most one better alternative with a
  *   line of at most SHORT_LINE_MAX moves. A longer engine line is placed
  *   only in `engineDetails`, never in the main text.
@@ -147,7 +148,7 @@ export function reasonSentence(f: ReasonFact): Sentence {
     case 'allows-mate':
       return sentence(
         'tactic.allows-mate',
-        { moves: f.moves, mateMove: f.mateMove, firstMove: f.firstMove ?? null },
+        { moves: f.moves, mateMove: f.mateMove, firstMove: f.firstMove ?? null, ...(f.engineReply === undefined ? {} : { engineReply: f.engineReply }) },
         f.mateMove ? { kind: 'board-fact', ref: 'facts.mateInOneMoves' } : { kind: 'board-fact', ref: 'after.pv checkmate' },
       )
     case 'misses-mate':
@@ -243,7 +244,9 @@ export function composeExplanation(facts: readonly Fact[]): Composed {
         }
         break
       case 'no-tactic':
-        engine.push(sentence('engine.no-tactic', { swing: f.swing ?? null }, { kind: 'engine', ref: 'after.eval' }))
+        // T-412: the swing (coach voice, linted) and a separate status line saying no reason was found.
+        if (f.swing) engine.push(sentence('engine.no-tactic', { swing: f.swing }, { kind: 'engine', ref: 'before.eval after.eval' }))
+        status.push(sentence('status.reason-unknown', {}, { kind: 'engine', ref: 'after.eval' }))
         break
       case 'not-evaluated':
         status.push(sentence('status.not-evaluated', {}, { kind: 'engine', ref: 'score' }))
@@ -257,7 +260,7 @@ export function composeExplanation(facts: readonly Fact[]): Composed {
 }
 
 /** A mover-view evaluation as shown in the swing sentence, or null (checkmate on the board is not a swing). */
-function swingEval(p: PovEval): SwingEval | null {
+export function swingEval(p: PovEval): SwingEval | null {
   if ('cp' in p) return { cp: p.cp }
   if ('mate' in p) return { mate: p.mate }
   return null

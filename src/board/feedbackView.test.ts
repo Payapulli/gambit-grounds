@@ -68,8 +68,8 @@ describe('cardSlots (T-208): exactly one reason sentence', () => {
     ]
     const s = expectPartition(composeExplanation(facts).sentences)
     expect(s.reason?.templateId).toBe('engine.no-tactic')
-    expect(s.reason?.text).toBe('Engine evaluation for you went from +0.2 to -0.2; the reason for the drop is not determined.')
-    expect(ids(s.more)).toEqual(['detect.develops'])
+    expect(s.reason?.text).toBe('The engine rates your position at +0.2 before your move and at -0.2 after it.')
+    expect(ids(s.more)).toEqual(['detect.develops', 'status.reason-unknown'])
   })
 
   it('no detector: the engine verdict beats "no simple pattern"', () => {
