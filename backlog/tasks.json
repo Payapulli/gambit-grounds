@@ -2519,8 +2519,23 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Coach-voice chess content from fact packets; every note must survive the validator and a full review.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-425-caro-kann-notes",
+      "pr": 104,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "eeb199243b4a34372c5bba6255263157337e72f1",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "Round 1 at 3374524 CHANGES_REQUESTED (attempt 1): every note reviewed in 3 batches, 64/67 PASS; FAIL 12 (frequency word bound to 7.Nxd4), 17/18 (Qa5+ check claim false after 5.c3). Round 2 at eeb1992 APPROVE: changed notes 12, 17, 18, 27, 41, 49, 50, 67 all PASS against packets and board; lineIdea identical per position; notes:validate pass; no tests or acceptance changed. Non-blocking: P7 Ng6 omitted from ifDeviates by the cap of 3 (logged in COACH_SCOPE.md); round-2 entry added to COACH_AUDIT.md."
+      },
+      "evidence": [
+        "scripts/verify.sh at eeb1992: verify OK, 83 files, 1502 tests passed",
+        "Criterion 1: jq on data/coach/notes/caro-kann.json: 67 notes = 67 packets in data/coach/packets/caro-kann.json, 36 positions; 0 positions with differing lineIdea; 0 notes missing lineIdea/why/watchFor/generator{model,date}; 11 of the top-20 positions have commonMistakes (the other 9 justified per position in COACH_SCOPE.md); sourceIds only the 7 pinned ck-* ideas; npm run check:citations 225/225 PASS",
+        "Criterion 2: npm run notes:validate passed (exit 0; vienna, kid, caro-kann = 212 notes); 7 drafting rejects with reasons in docs/COACH_SCOPE.md Caro-Kann section",
+        "Criterion 3: independent-reviewer (Opus) reviewed all 67 notes (batches 1-23, 24-45, 46-67) with the T-311 checklist; per-note verdicts rounds 1 and 2 plus 6 owner points in docs/COACH_AUDIT.md Caro-Kann section",
+        "Criterion 4: no note failed twice (12, 17, 18 failed round 1, passed round 2 at eeb1992), none dropped; all 67 reviewed",
+        "Criterion 5: scripts/verify.sh exits 0 (see first line); PR #104 opened, verdict posted as PR comment"
+      ],
       "acceptance": [
         "data/coach/notes/caro-kann.json holds a note for every in-scope (position, move), each with lineIdea (identical per position), why, watchFor; commonMistakes for the top 20 positions where the packet has a worse alternative; ifDeviates where the packet has alternatives; generator {model, date}; sources only from the pinned snapshots",
         "`npm run notes:validate` passes for all three sets; drafts rejected and reasons recorded in the Caro-Kann section of docs/COACH_SCOPE.md",

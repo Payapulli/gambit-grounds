@@ -151,6 +151,10 @@ Per-note verdicts, round 1: PASS for notes 1-11, 13-16, 19-67; FAIL for notes 12
 
 Optional nits also applied: note 27 (P13 g6 mistake) "takes space on the kingside" -> "takes space"; note 41 (P23 gxf6) "opens the diagonal for your bishop on f8" -> "opens g7 and h6 for your bishop on f8" (e7 still blocks the long diagonal); notes 49-50 (P29 Nc6 entry) "White's pawns take space" -> "White's pawn on c5 takes space"; note 67 (P36) lineIdea "White takes back with Nxe4" -> "The engine's reply is Nxe4". Not applied: note 35 (P18) Bf5 mistake line could add that Black wins the piece back with 9...Qa5+ and 10...Qxf5 (the entry is accurate as written; its band word is the eval). Non-blocking: ifDeviates lists are capped at 3, so P4 h6, P5 Be7, P6 Ne7 and P7 Ng6 are not listed (log in COACH_SCOPE.md corrected).
 
+## Round 2 (reviewed at eeb1992): APPROVE
+
+independent-reviewer (Opus) re-checked every changed note against its packet and the board: PASS for notes 12, 17, 18, 27, 41, 49, 50, 67 (cxd4 62.3% share, eval 43 cp; 4...Qa5+ checks on the empty a5-e1 diagonal and 5.c3 blocks, 74 cp; after gxf6, g7 and h6 are empty; Nxe4 is the engine's top reply). lineIdea is identical within every position. No note failed twice, so none was dropped; all 67 notes are reviewed.
+
 Reviewer rulings on builder flags: the 49 cp (P2 g6) and 46 cp (P8 Qb6) commonMistakes are accepted (both cross from "slightly" into "clearly better" for White and are not engine rank 1). P12 cxd4 (-25 before, -46 after, same depth): the note uses the eval after the move, so the wording is correct. P35 Qb6 (MultiPV top but own search worse than Bg4): its entry makes no "best" claim, correct.
 
 ## For the owner (strategic points the engine cannot judge)
