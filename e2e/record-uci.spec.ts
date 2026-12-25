@@ -85,7 +85,7 @@ test.skip(!RECORD, 'set RECORD_UCI=1 (npm run record:uci) to record engine fixtu
 
 test('record raw UCI output from the real Stockfish worker', async ({ page }) => {
   test.setTimeout(120_000)
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const userAgent = await page.evaluate(() => navigator.userAgent)
   mkdirSync(OUT_DIR, { recursive: true })
   for (const s of SESSIONS) {

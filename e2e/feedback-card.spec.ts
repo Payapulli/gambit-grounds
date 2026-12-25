@@ -19,7 +19,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(60000)
 
 async function afterE4E5(page: Page) {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
 }
@@ -105,7 +105,7 @@ test('Engine details toggle works from the keyboard and exposes aria-expanded', 
 })
 
 test('Glossary term in an explanation shows an accessible definition tooltip', async ({ page }) => {
-  await page.goto('/?testBot=d5')
+  await page.goto('/?testBot=d5#/explorer')
   await mv(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toHaveText('d5')
   await mv(page, 'c2', 'c4') // attacks the defended d5 pawn with a pawn: "(a pawn break)"

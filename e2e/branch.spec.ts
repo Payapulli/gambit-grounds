@@ -23,7 +23,7 @@ test.setTimeout(120000)
 test('after 1.e4 e5 2.Nc3 Nc6, go back to 1...e5 and play 2.Nf3: new line, new feedback, the bot answers it', async ({
   page,
 }) => {
-  await page.goto('/?testBot=e5,Nc6,Nf6')
+  await page.goto('/?testBot=e5,Nc6,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')
@@ -92,7 +92,7 @@ test('after 1.e4 e5 2.Nc3 Nc6, go back to 1...e5 and play 2.Nf3: new line, new f
 
 test('a delayed bot reply of the discarded line never appears', async ({ page }) => {
   // The old line waits for the 3rd entry (Nf6); after the branch the bot plays its 2nd (Nc6).
-  await page.goto('/?testBot=e5,Nc6,Nf6&testBotDelayMs=1500')
+  await page.goto('/?testBot=e5,Nc6,Nf6&testBotDelayMs=1500#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5', { timeout: 5000 })
   await mv(page, 'b1', 'c3')
@@ -118,7 +118,7 @@ test('a delayed bot reply of the discarded line never appears', async ({ page })
 })
 
 test('branch at the very start replaces the whole game', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await page.keyboard.press('Home')
@@ -134,7 +134,7 @@ test('branch at the very start replaces the whole game', async ({ page }) => {
 })
 
 test('Undo while viewing an earlier position acts on the live end and shows the new end', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')

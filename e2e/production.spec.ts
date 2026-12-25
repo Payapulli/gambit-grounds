@@ -18,7 +18,7 @@ const clickMove = async (page: Page, from: string, to: string) => {
 
 test.describe('production build ignores test-only URL parameters', () => {
   test('?testBot=a6 is ignored: the real bot replies from the book, not with the scripted a6', async ({ page }) => {
-    await page.goto(`${PREVIEW}/?testBot=a6`)
+    await page.goto(`${PREVIEW}/?testBot=a6#/explorer`)
     await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32)
     await clickMove(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toBeVisible({ timeout: 10_000 })
@@ -27,7 +27,7 @@ test.describe('production build ignores test-only URL parameters', () => {
   })
 
   test('?testBot=off is ignored: the bot and the coach are present', async ({ page }) => {
-    await page.goto(`${PREVIEW}/?testBot=off`)
+    await page.goto(`${PREVIEW}/?testBot=off#/explorer`)
     await expect(page.getByTestId('bot-status')).toBeVisible()
     await expect(page.getByTestId('feedback')).toBeVisible()
     await openGear(page)
@@ -35,7 +35,7 @@ test.describe('production build ignores test-only URL parameters', () => {
   })
 
   test('?testEngineFault=crash is ignored: no injected engine error, feedback arrives', async ({ page }) => {
-    await page.goto(`${PREVIEW}/?testEngineFault=crash&testEngineFaultCount=3`)
+    await page.goto(`${PREVIEW}/?testEngineFault=crash&testEngineFaultCount=3#/explorer`)
     await clickMove(page, 'd2', 'd4') // out of book: the real engine is used for feedback and the bot
     await expect(page.getByTestId('feedback-label')).toHaveText(/^(Good|Inaccuracy|Mistake|Blunder)$/, {
       timeout: 15_000,

@@ -20,7 +20,7 @@ test.setTimeout(150000)
 test.use({ viewport: { width: 1280, height: 720 } })
 
 test('M2c acceptance: engine lines, switch, eval bar, nav row, move list, flip, screenshots', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
 
   // Bot replies is a real switch and works.
   const sw = toggle(page)

@@ -106,7 +106,7 @@ const fmt = (s: PageScore) => (s.cp !== undefined ? `${s.cp >= 0 ? '+' : ''}${(s
 test('real engine: top-3 lines are identical across 3 runs', async ({ page }) => {
   test.skip(!RUN, 'run with npm run test:stability')
   test.setTimeout(600_000)
-  await page.goto('/?testBot=off') // board only: the page itself starts no engine
+  await page.goto('/?testBot=off#/explorer') // board only: the page itself starts no engine
   const fens = POSITIONS.map((p) => ({ name: p.name, fen: fenOf(p.moves) }))
   type R = { name: string; ms: number; depth: number; lines: PageLine[] | null }
   const runs = await page.evaluate(
@@ -182,7 +182,7 @@ test('real engine: top-3 searches never change classification analyses or labels
     const mv = replay.move(m)
     cases.push({ before, after: replay.fen(), san: mv.san })
   }
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
   const result = await page.evaluate(
     async ({ moves, cases, mod }) => {
       const { createBrowserEngine } = (await import(/* @vite-ignore */ mod.browser)) as { createBrowserEngine: () => PageEngine }

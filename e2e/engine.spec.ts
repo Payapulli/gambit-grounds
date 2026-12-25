@@ -33,7 +33,7 @@ interface Timing {
 
 test('real Stockfish worker: botMove < 3 s and analyse < 2 s per position', async ({ page }) => {
   test.setTimeout(90_000)
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const out = await page.evaluate(async (positions) => {
     const modulePath = '/src/engine/browser.ts'
     const { createBrowserEngine } = await import(/* @vite-ignore */ modulePath)

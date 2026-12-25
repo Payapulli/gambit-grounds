@@ -19,7 +19,7 @@ async function clickMove(page: Page, from: string, to: string) {
 const ENGINE_LABELS = /^(Good|Inaccuracy|Mistake|Blunder|Not evaluated)$/
 
 test('Vienna as White: Book labels with opening names, scripted bot replies, annotated move list', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await expect(page.getByTestId('book-status')).toHaveText('Opening: starting position')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('feedback-label')).toHaveText('Book')
@@ -49,7 +49,7 @@ test('Vienna as White: Book labels with opening names, scripted bot replies, ann
 })
 
 test('owner feedback: 1.d4 is allowed, shows "No book data for this line" and engine-only feedback', async ({ page }) => {
-  await page.goto('/?testBot=d5')
+  await page.goto('/?testBot=d5#/explorer')
   await expect(page.locator('[data-testid^="piece-"]')).toHaveCount(32) // standard start position
   await clickMove(page, 'd2', 'd4')
   await expect(page.getByTestId('feedback-label')).toHaveText(ENGINE_LABELS, { timeout: 5000 })
@@ -68,7 +68,7 @@ test('owner feedback: 1.d4 is allowed, shows "No book data for this line" and en
 })
 
 test('non-Vienna position shows the Lichess dataset opening name (T-204): 1.d4 Nf6 2.c4 g6', async ({ page }) => {
-  await page.goto('/?testBot=Nf6,g6')
+  await page.goto('/?testBot=Nf6,g6#/explorer')
   await expect(page.getByTestId('dataset-opening')).toHaveCount(0) // start position: nothing to name
   await clickMove(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toHaveText('Nf6')
@@ -83,7 +83,7 @@ test('non-Vienna position shows the Lichess dataset opening name (T-204): 1.d4 N
 })
 
 test('Vienna positions keep the book name and show no dataset line', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await expect(page.getByTestId('book-status')).toHaveText('Opening: starting position')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
@@ -97,7 +97,7 @@ test('Vienna positions keep the book name and show no dataset line', async ({ pa
 })
 
 test('leaving book shows the book move', async ({ page }) => {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMove(page, 'g1', 'f3')
@@ -106,7 +106,7 @@ test('leaving book shows the book move', async ({ page }) => {
 })
 
 test('stale bot move: undo while the scripted reply is pending never applies it', async ({ page }) => {
-  await page.goto('/?testBot=e5&testBotDelayMs=1500')
+  await page.goto('/?testBot=e5&testBotDelayMs=1500#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'thinking')
   await clickMenu(page, 'undo')
@@ -118,7 +118,7 @@ test('stale bot move: undo while the scripted reply is pending never applies it'
 })
 
 test('stale bot move: new game while the scripted reply is pending never applies it', async ({ page }) => {
-  await page.goto('/?testBot=e5&testBotDelayMs=1500')
+  await page.goto('/?testBot=e5&testBotDelayMs=1500#/explorer')
   await clickMove(page, 'e2', 'e4')
   await clickMenu(page, 'new-game-white')
   await page.waitForTimeout(2500)
@@ -127,7 +127,7 @@ test('stale bot move: new game while the scripted reply is pending never applies
 })
 
 test('stale bot move with the real engine: undo right after 1.d4 leaves the start position', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await clickMove(page, 'd2', 'd4')
   await clickMenu(page, 'undo')
   await page.waitForTimeout(3500)
@@ -137,7 +137,7 @@ test('stale bot move with the real engine: undo right after 1.d4 leaves the star
 })
 
 test('undo takes back the user move and the bot reply', async ({ page }) => {
-  await page.goto('/?testBot=e5')
+  await page.goto('/?testBot=e5#/explorer')
   await clickMove(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await clickMenu(page, 'undo')
@@ -148,7 +148,7 @@ test('undo takes back the user move and the bot reply', async ({ page }) => {
 })
 
 test('real engine bot replies automatically as White and as Black', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await clickMove(page, 'd2', 'd4')
   await expect(page.getByTestId('move-2')).toBeVisible({ timeout: 5000 })
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')
@@ -158,7 +158,7 @@ test('real engine bot replies automatically as White and as Black', async ({ pag
 })
 
 test('resign as Black: White wins', async ({ page }) => {
-  await page.goto('/?testBot=e4')
+  await page.goto('/?testBot=e4#/explorer')
   await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
   await clickMenu(page, 'resign')
@@ -166,7 +166,7 @@ test('resign as Black: White wins', async ({ page }) => {
 })
 
 test('ELO slider is limited to 1320..3190 and labelled approximate', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await openGear(page)
   const slider = page.getByTestId('elo-slider')
   await expect(slider).toHaveAttribute('min', '1320')
@@ -179,7 +179,7 @@ test('ELO slider is limited to 1320..3190 and labelled approximate', async ({ pa
 
 test('engine load failure shows an engine error instead of thinking forever', async ({ page }) => {
   await page.route('**/engine/stockfish-19-lite-single.js', (route) => route.abort())
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await clickMove(page, 'd2', 'd4')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'error', { timeout: 5000 })
   await expect(page.getByTestId('bot-status')).toContainText('Engine error')
@@ -190,7 +190,7 @@ test('engine load failure shows an engine error instead of thinking forever', as
 // src/coach/testMode.ts). The session restarts the worker by itself; New game
 // is never clicked, and the error message goes away once a retry succeeds.
 test('injected worker crash: the engine error clears after an automatic restart, without New game', async ({ page }) => {
-  await page.goto('/?testBot=d5&testEngineFault=crash&testEngineFaultCount=2')
+  await page.goto('/?testBot=d5&testEngineFault=crash&testEngineFaultCount=2#/explorer')
   // The advance analysis of the start position crashes (twice): an error is shown ...
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'error', { timeout: 10000 })
   await expect(page.getByTestId('bot-status')).toContainText('test fault: injected worker crash')
@@ -204,7 +204,7 @@ test('injected worker crash: the engine error clears after an automatic restart,
 })
 
 test('injected watchdog timeout: the engine error clears after an automatic restart, without New game', async ({ page }) => {
-  await page.goto('/?testBot=d5&testEngineFault=hang')
+  await page.goto('/?testBot=d5&testEngineFault=hang#/explorer')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'error', { timeout: 15000 })
   await expect(page.getByTestId('bot-status')).toContainText('no bestmove within')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move', { timeout: 15000 })
@@ -214,7 +214,7 @@ test('injected watchdog timeout: the engine error clears after an automatic rest
 })
 
 test('test mode is off by default: no script, the real bot plays', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await openGear(page)
   await expect(page.getByTestId('elo-slider')).toBeVisible() // only shown for the engine bot
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'your-move')

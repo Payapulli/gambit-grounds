@@ -10,7 +10,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(60000)
 
 async function afterNc3Nf6(page: Page, bot: string) {
-  await page.goto(`/?testBot=${bot}`)
+  await page.goto(`/?testBot=${bot}#/explorer`)
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'b1', 'c3')

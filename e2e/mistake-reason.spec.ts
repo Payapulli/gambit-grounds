@@ -32,7 +32,7 @@ test('mistake without a coach note: the card shows the engine-based reason (1.e4
   expect(c.attackers('f7', 'w')).toEqual([]) // no white guard of f7
   expect(c.attackers('f7', 'b')).toEqual(['e8']) // only the king can take
 
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'f1', 'c4')

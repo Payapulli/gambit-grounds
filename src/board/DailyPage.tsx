@@ -1,7 +1,7 @@
 /**
  * Daily Lines (T-406): today's session and the drill on the existing board.
- * Minimal entry point (`/?daily`); the Home screen, navigation, streak and
- * review are later tasks (T-407, T-409).
+ * It is the home screen (`#/daily`, also `/?daily`): today's openings, Start,
+ * the streak, and the "done today" state with Practise again (T-409).
  *
  * The drill shows no free analysis tools at all: no engine arrows, no top
  * lines, no eval bar and no Explore tab (M4 section 2). The only engine
@@ -21,7 +21,8 @@ import { LocalStorageProgressStore } from '../progress/localStorage'
 import type { AttemptResult, DailySession } from '../progress/types'
 import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/dailySession'
 import { DrillController, type DrillMoveResult } from '../repertoire/drill'
-import { displayRating } from '../repertoire/strength'
+import { displayRating, localDateString } from '../repertoire/strength'
+import { displayStreakAt, recordCompletion } from '../repertoire/streak'
 import { loadRepertoireTrees } from '../repertoire/trees'
 import type { LineTree } from '../repertoire/types'
 import { Board } from './Board'
@@ -98,6 +99,7 @@ export function DailyPage() {
 
   /** A drill ended: go on with the practise-again queue, or show the review once the session is complete. */
   const drillEnded = (sessionCompleted: boolean) => {
+    if (sessionCompleted) store.setStreak(recordCompletion(store.getStreak(), localDateString(clock())))
     const next = queue.current.shift()
     if (next) {
       start(next)
@@ -126,6 +128,8 @@ export function DailyPage() {
   if (reviewing) return <ReviewScreen session={session} trees={trees} onPractise={practise} onBack={() => setReviewing(false)} />
 
   const byId = new Map(trees.map((t) => [t.opening.id, t]))
+  const streak = displayStreakAt(store.getStreak(), clock())
+  const todo = session.openings.filter((id) => !session.completedOpenings.includes(id))
   return (
     <section className="daily" aria-labelledby="daily-heading" data-testid="daily-lines">
       <h2 id="daily-heading">Daily Lines</h2>
@@ -133,6 +137,24 @@ export function DailyPage() {
         Session of {session.date}
         {session.completed ? ': done' : ''}
       </p>
+      <p className="daily-streak" data-testid="daily-streak" data-value={streak}>
+        Streak: {streak} {streak === 1 ? 'day' : 'days'}
+      </p>
+      {session.completed ? (
+        <p data-testid="daily-done-today">
+          Done for today. Well played.{' '}
+          <button type="button" data-testid="daily-practise-again" onClick={() => practise(session.openings)}>
+            Practise again
+          </button>
+        </p>
+      ) : (
+        <p>
+          <button type="button" data-testid="daily-start" onClick={() => practise(todo)}>
+            Start
+            <span className="visually-hidden"> today&apos;s lines</span>
+          </button>
+        </p>
+      )}
       <ul className="daily-list">
         {session.openings.map((id) => {
           const tree = byId.get(id)
@@ -159,11 +181,6 @@ export function DailyPage() {
           </button>
         </p>
       )}
-      <p>
-        <a href="./" data-testid="to-explorer">
-          Explorer mode
-        </a>
-      </p>
     </section>
   )
 }

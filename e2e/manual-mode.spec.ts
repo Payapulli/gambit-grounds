@@ -23,7 +23,7 @@ test.setTimeout(120000)
 test('bot off: 1.e4 e5 2.Nc3 Nc6 entirely by hand, feedback for both sides, Elo slider hidden, setting persists', async ({
   page,
 }) => {
-  await page.goto('/') // the real engine bot
+  await page.goto('/#/explorer') // the real engine bot
   await expect(toggle(page)).toBeVisible()
   await expect(toggle(page)).toBeChecked()
   await expect(page.getByTestId('bot-replies-state')).toHaveText('On')
@@ -100,7 +100,7 @@ test('bot off: 1.e4 e5 2.Nc3 Nc6 entirely by hand, feedback for both sides, Elo 
 })
 
 test('switching off while the bot is thinking: its reply never appears; Black is then moved by hand', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6&testBotDelayMs=1500')
+  await page.goto('/?testBot=e5,Nc6&testBotDelayMs=1500#/explorer')
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('bot-status')).toHaveAttribute('data-status', 'thinking')
   await toggle(page).uncheck()
@@ -116,7 +116,7 @@ test('switching off while the bot is thinking: its reply never appears; Black is
 })
 
 test("switching on on the bot's turn makes it move; on the user's turn it waits", async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6,exf4&testBotDelayMs=300')
+  await page.goto('/?testBot=e5,Nc6,exf4&testBotDelayMs=300#/explorer')
   await toggle(page).uncheck()
   await mv(page, 'e2', 'e4')
   await expect(page.getByTestId('move-1')).toHaveText('e4')
@@ -140,7 +140,7 @@ test("switching on on the bot's turn makes it move; on the user's turn it waits"
 })
 
 test('branching from an earlier position in manual mode, Black to move and White to move', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nc6')
+  await page.goto('/?testBot=e5,Nc6#/explorer')
   await toggle(page).uncheck()
   for (const [from, to] of [
     ['e2', 'e4'],
@@ -175,7 +175,7 @@ test('branching from an earlier position in manual mode, Black to move and White
 })
 
 test("with the bot on, 'Play as Black' still flips the board and the bot opens", async ({ page }) => {
-  await page.goto('/?testBot=e4')
+  await page.goto('/?testBot=e4#/explorer')
   await expect(toggle(page)).toBeChecked()
   await clickMenu(page, 'new-game-black')
   await expect(page.getByTestId('eval-bar')).toHaveAttribute('data-bottom', 'b')
@@ -187,7 +187,7 @@ test("with the bot on, 'Play as Black' still flips the board and the bot opens",
 })
 
 test('T-220: Bot replies is a keyboard-operable switch (Space and Enter) with aria-checked', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   const sw = toggle(page)
   await expect(sw).toHaveAttribute('role', 'switch')
   await expect(sw).toHaveAttribute('aria-checked', 'true')

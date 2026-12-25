@@ -9,7 +9,7 @@ async function clickMove(page: Page, from: string, to: string) {
 }
 
 test('Ideas panel and Line note follow the viewed position', async ({ page }) => {
-  await page.goto('/?testBot=e5,Nf6')
+  await page.goto('/?testBot=e5,Nf6#/explorer')
   // Start position: nothing is known; the panel says so and no line note is shown.
   await expect(page.getByTestId('ideas-empty')).toHaveText('No plan is known for this position.')
   await expect(page.getByTestId('line-note')).toHaveCount(0)

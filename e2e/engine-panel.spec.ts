@@ -20,7 +20,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(120000)
 
 test('tab row: tablist/tab roles, Analysis active, Explore placeholder, Games disabled, arrow keys move between tabs', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await expect(page.getByRole('tablist')).toBeVisible()
   const tabA = page.getByRole('tab', { name: 'Analysis' })
   const tabE = page.getByRole('tab', { name: 'Explore' })
@@ -42,7 +42,7 @@ test('tab row: tablist/tab roles, Analysis active, Explore placeholder, Games di
 })
 
 test('header shows the real depth and the engine-reported name; rows have eval badge, ellipsis line and chevron; screenshot + axe', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await botToggle(page).uncheck()
   await expect(evals(page)).toHaveCount(3, { timeout: 30000 })
   const meta = page.getByTestId('engine-meta')
@@ -69,7 +69,7 @@ test('header shows the real depth and the engine-reported name; rows have eval b
 })
 
 test('chevron toggles aria-expanded and the expanded row shows more moves', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await botToggle(page).uncheck()
   await expect(evals(page)).toHaveCount(3, { timeout: 30000 })
   const chevron = page.getByTestId('line-chevron-0')
@@ -87,7 +87,7 @@ test('chevron toggles aria-expanded and the expanded row shows more moves', asyn
 })
 
 test('opening strip names the position (ECO) and follows the shown position', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await botToggle(page).uncheck()
   await mv(page, 'e2', 'e4')
   await mv(page, 'e7', 'e5')
@@ -98,7 +98,7 @@ test('opening strip names the position (ECO) and follows the shown position', as
 })
 
 test('Analysis switch: off hides rows and arrows, starts no top-3 search, is remembered; feedback is unaffected', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await botToggle(page).uncheck()
   await expect(analysis(page)).toBeChecked()
   await expect(evals(page)).toHaveCount(3, { timeout: 30000 })

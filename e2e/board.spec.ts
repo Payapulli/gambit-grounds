@@ -24,7 +24,7 @@ async function dragMove(page: Page, from: string, to: string) {
 // person moves both sides, as before T-107), so the bot never moves pieces
 // under the test. The game loop (bot, feedback) is covered in game-loop.spec.ts.
 test.beforeEach(async ({ page }) => {
-  await page.goto('/?testBot=off')
+  await page.goto('/?testBot=off#/explorer')
 })
 
 test('start position shows all 32 pieces and coordinates', async ({ page }) => {

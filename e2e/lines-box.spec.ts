@@ -18,7 +18,7 @@ async function mv(page: Page, from: string, to: string) {
 test.setTimeout(120000)
 
 test('lines box: 3 rows with evals, dimming attribute, click plays, arrows toggle persists', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await toggle(page).uncheck()
   await expect(page.getByTestId('lines-box')).toContainText('Engine suggestions')
   await expect(evals(page)).toHaveCount(3, { timeout: 30000 })
@@ -57,7 +57,7 @@ test('lines box: 3 rows with evals, dimming attribute, click plays, arrows toggl
 })
 
 test('earlier position shows its own lines and a row click branches', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await toggle(page).uncheck()
   await mv(page, 'e2', 'e4')
   await mv(page, 'e7', 'e5')
@@ -75,7 +75,7 @@ test('earlier position shows its own lines and a row click branches', async ({ p
 })
 
 test('bot mode: nothing in the box and no arrows during the bot turn', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await mv(page, 'e2', 'e4')
   // Sample the box repeatedly until it is the player's turn again: during the bot's turn it is empty.
   const deadline = Date.now() + 25000
@@ -95,7 +95,7 @@ test('bot mode: nothing in the box and no arrows during the bot turn', async ({ 
 })
 
 test('gear button announces a dialog; a press outside closes the menu', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explorer')
   await expect(page.getByTestId('gear')).toHaveAttribute('aria-haspopup', 'dialog')
   await openGear(page)
   await expect(page.getByTestId('gear-menu')).toBeVisible()

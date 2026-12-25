@@ -52,10 +52,10 @@ export function RepertoirePage() {
         ))}
       </ul>
       <p>
-        <a href="./?daily" data-testid="to-daily">
+        <a href="#/daily" data-testid="to-daily">
           Daily Lines
         </a>{' '}
-        <a href="./" data-testid="to-explorer">
+        <a href="#/explorer" data-testid="to-explorer">
           Explorer mode
         </a>
       </p>

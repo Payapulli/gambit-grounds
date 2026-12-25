@@ -70,7 +70,7 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
   test.skip(!RUN, 'run with npm run notes:packets')
   // T-310: the Vienna pilot set (55 packets, about 200 searches) needs more than the T-306 30 minutes on slow machines.
   test.setTimeout(7_200_000)
-  await page.goto('/?testBot=off') // board only: the page itself starts no engine
+  await page.goto('/?testBot=off#/explorer') // board only: the page itself starts no engine
   const cfg = setConfig(SET)
   const allInputs = JSON.parse(readFileSync(join(DIR, 'inputs.json'), 'utf8')) as PacketInputsFile
   expect(allInputs.sets[SET], `inputs.json has no set "${SET}" (run npm run notes:scope -- --set ${SET})`).toBeDefined()
