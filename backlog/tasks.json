@@ -1,6 +1,6 @@
 {
   "active_milestone": "M3",
-  "milestone_checkpoint": true,
+  "milestone_checkpoint": false,
   "tasks": [
     {
       "id": "T-000",
@@ -1346,9 +1346,9 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
-      "status": "blocked",
+      "status": "todo",
       "branch": "task/T-307-note-validator",
-      "blocker": "3 review attempts used, all CHANGES_REQUESTED (Opus); last review at c4fd5b4. Free-prose binding keeps leaking: 'Black plays Bc4.' (side vs move unchecked) and 'Bc4 aims at f7; g3 is the most popular move here.' (licensed words sentence-wide) pass. Work kept on the pushed branch (full review notes in its tasks.json). Needs an owner/lead decision (see docs/PROGRESS.md 'Needs owner'): narrower sentence-pattern design (recommended), template-only notes, or a looser rule.",
+      "lead_decision": "2026-12-25 LEAD: approved design (a), the validator is rewritten around a CLOSED SET OF SENTENCE PATTERNS, not free-prose binding. Start from the pushed branch task/T-307-note-validator (reuse schema, claim verifiers, tests). Each sentence must match one pattern per claim kind (for example \"<Piece> on <sq> attacks <target>\", \"<SAN> develops the <piece>\", \"<piece> on <sq> is the only defender of <sq>\"); the pattern parser extracts the arguments and the claim must equal them exactly. \"plays\" is checked against the side to move of the position the move is made in. Popularity words (\"most popular\", \"rarely played\") and eval words must be adjacent to, and bound to, the one move or position they describe (their own pattern), never licensed sentence-wide. Anything outside the patterns is rejected, so a note is built from several short pattern sentences. Keep the voice natural by allowing a small set of connectives between pattern sentences, and a fixed pool of 2-3 phrasings per pattern. Add the two reviewer counter-examples (\"Black plays Bc4.\"; \"Bc4 aims at f7; g3 is the most popular move here.\") as must-reject tests.",
       "acceptance": [
         "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
         "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
@@ -1363,7 +1363,7 @@
         "sha": "c4fd5b4d48ca9c54d07337623d05dd04a22878cd",
         "notes": "independent-reviewer (Opus), attempt 3: B2 neutral play/can + side word assigns a move to the wrong side; B3 frequency/eval words licensed sentence-wide. Criteria 1,2,3,5,6,7 met; no test weakened."
       },
-      "attempts": 3
+      "attempts": 0
     },
     {
       "id": "T-308",
