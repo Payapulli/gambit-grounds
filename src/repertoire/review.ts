@@ -66,6 +66,11 @@ export function uciForSan(fen: string, san: string): string | null {
   }
 }
 
+/** Every distinct accepted move of a judged move (not only the first), in order, each with its UCI; moves illegal in the position are kept with uci null. */
+export function explainTargets(j: Pick<ReviewJudged, 'expected' | 'fenBefore'>): { san: string; uci: string | null }[] {
+  return [...new Set(j.expected)].map((san) => ({ san, uci: uciForSan(j.fenBefore, san) }))
+}
+
 export interface ReviewOpening {
   openingId: string
   /** The latest finished drill of this opening. */

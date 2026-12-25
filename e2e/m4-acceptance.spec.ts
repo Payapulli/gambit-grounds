@@ -138,7 +138,12 @@ for (const vp of [
       await expect(exp).toHaveAttribute('data-expected', mistakes[id].expected.join(' '))
       await expect(exp).toContainText(mistakes[id].main)
     }
-    await expect(page.getByTestId('review-overall-change')).toContainText(/[+-]\d+|\b0\b/)
+    await expect(page.getByTestId('review-overall-change').locator('strong')).toHaveText(/^(?:[+-]\d+|0)$/)
+    // wait for every explanation to finish loading so the screenshot shows no loading text
+    for (const id of ids) {
+      await expect(page.getByTestId(`review-opening-${id}`).getByTestId('review-explanation')).toHaveAttribute('data-state', /^(ready|unavailable)$/, { timeout: 60_000 })
+    }
+    await expect(review).not.toContainText('Loading the explanation')
     await shot('review')
 
     const saved = await stored(page)

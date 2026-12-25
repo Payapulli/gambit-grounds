@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
 import { createBrowserEngine } from '../engine/browser'
 import type { DailySession } from '../progress/types'
-import { reviewOpenings, reviewPlies, signedRatingChange, uciForSan, type ReviewJudged } from '../repertoire/review'
+import { explainTargets, reviewOpenings, reviewPlies, signedRatingChange, type ReviewJudged } from '../repertoire/review'
 import type { LineTree } from '../repertoire/types'
 import { moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
@@ -19,7 +19,7 @@ import './drill.css'
 
 type Explanation = { state: 'loading' } | { state: 'ready'; detail: DrillCardDetail } | { state: 'unavailable' }
 
-const explKey = (openingId: string, n: number) => `${openingId}:${n}`
+const explKey = (openingId: string, n: number, san: string) => `${openingId}:${n}:${san}`
 
 export interface ReviewScreenProps {
   session: DailySession
@@ -37,7 +37,7 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
   const tasks = useMemo(
     () =>
       rows.flatMap((r) =>
-        reviewPlies(r.latest).flatMap((p) => (p.judged && p.judged.result !== 'correct' ? [{ key: explKey(r.openingId, p.judged.n), j: p.judged }] : [])),
+        reviewPlies(r.latest).flatMap((p) => (p.judged && p.judged.result !== 'correct' ? [{ openingId: r.openingId, j: p.judged }] : [])),
       ),
     [rows],
   )
@@ -48,19 +48,19 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
     const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
     void (async () => {
       for (const t of tasks) {
-        const san = t.j.expected[0]
-        const uci = uciForSan(t.j.fenBefore, san)
-        let next: Explanation = { state: 'unavailable' }
-        if (uci) {
-          try {
-            const a = await judge.judge({ fenBefore: t.j.fenBefore, uci, san, previous: t.j.previous })
-            next = { state: 'ready', detail: a.detail }
-          } catch {
-            /* shown as unavailable */
+        for (const { san, uci } of explainTargets(t.j)) {
+          let next: Explanation = { state: 'unavailable' }
+          if (uci) {
+            try {
+              const a = await judge.judge({ fenBefore: t.j.fenBefore, uci, san, previous: t.j.previous })
+              next = { state: 'ready', detail: a.detail }
+            } catch {
+              /* shown as unavailable */
+            }
           }
+          if (!live) return
+          setExplained((e) => ({ ...e, [explKey(t.openingId, t.j.n, san)]: next }))
         }
-        if (!live) return
-        setExplained((e) => ({ ...e, [t.key]: next }))
       }
     })()
     return () => {
@@ -118,7 +118,7 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
                 )}
               </ol>
               {wrong.map((j) => (
-                <MissedMove key={j.n} j={j} ply={plies.find((p) => p.judged === j)!.ply} explanation={explained[explKey(r.openingId, j.n)] ?? { state: 'loading' }} />
+                <MissedMove key={j.n} j={j} ply={plies.find((p) => p.judged === j)!.ply} explained={explained} rowId={r.openingId} />
               ))}
               {r.needsPractice && (
                 <button type="button" data-testid={`review-practise-${r.openingId}`} onClick={() => onPractise([r.openingId])}>
@@ -139,17 +139,34 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
   )
 }
 
-function MissedMove({ j, ply, explanation }: { j: ReviewJudged; ply: number; explanation: Explanation }) {
+/** Overall state of a set of explanations: loading while any is loading, ready if any is ready, else unavailable. */
+function overallState(list: Explanation[]): Explanation['state'] {
+  if (list.some((e) => e.state === 'loading')) return 'loading'
+  return list.some((e) => e.state === 'ready') ? 'ready' : 'unavailable'
+}
+
+function MissedMove({ j, ply, explained, rowId }: { j: ReviewJudged; ply: number; explained: Record<string, Explanation>; rowId: string }) {
   const meta = RESULT_META[j.result]
+  const targets = explainTargets(j)
+  const list = targets.map((t) => explained[explKey(rowId, j.n, t.san)] ?? ({ state: 'loading' } as Explanation))
+  const state = overallState(list)
   return (
     <div className="review-missed" data-testid={`review-missed-${j.n}`}>
       <p data-testid="review-expected" data-expected={j.expected.join(' ')}>
         {meta.name}: you played <strong>{moveName(ply, j.played)}</strong>. Expected: <strong>{j.expected.join(' or ')}</strong>
       </p>
-      <div data-testid="review-explanation" aria-live="polite" aria-busy={explanation.state === 'loading'} data-state={explanation.state}>
-        {explanation.state === 'loading' && <p className="muted">Loading the explanation for {j.expected[0]}&hellip;</p>}
-        {explanation.state === 'unavailable' && <p className="muted">No explanation available for {j.expected[0]}.</p>}
-        {explanation.state === 'ready' && <FeedbackBody sentences={explanation.detail.feedback.sentences} engineDetails={explanation.detail.feedback.engineDetails} />}
+      <div data-testid="review-explanation" aria-live="polite" aria-busy={state === 'loading'} data-state={state}>
+        {targets.map((t, i) => {
+          const e = list[i]
+          return (
+            <div key={t.san} data-testid={`review-explanation-${t.san}`} data-state={e.state}>
+              {targets.length > 1 && <p className="muted">If you play <strong>{t.san}</strong>:</p>}
+              {e.state === 'loading' && <p className="muted">Loading the explanation for {t.san}&hellip;</p>}
+              {e.state === 'unavailable' && <p className="muted">No explanation available for {t.san}.</p>}
+              {e.state === 'ready' && <FeedbackBody sentences={e.detail.feedback.sentences} engineDetails={e.detail.feedback.engineDetails} />}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
