@@ -107,6 +107,8 @@ export interface CoachEngine {
   whenReady?(): Promise<void>
   /** UCI_Elo range reported by the engine's handshake, or null (optional). */
   eloRange?(): EloRange | null
+  /** The engine's `id name` from the handshake, or null (optional; T-302). */
+  engineName?(): string | null
 }
 
 /**
@@ -205,6 +207,8 @@ export interface SessionOptions {
   botReplies?: boolean
   /** Run top-3 engine line searches (T-222; default false, the app passes true). */
   topLines?: boolean
+  /** Analysis switch (T-302; default true): with false no top-3 search is started. */
+  analysisOn?: boolean
   /** Budget of the top-3 search (default TOP_LINES_BUDGET). */
   topLinesBudget?: Budget
 }
@@ -318,6 +322,8 @@ export class GameSession {
   private scriptFinished = false
   /** Bot replies on (T-218); off = manual mode when there is a coach. */
   private botOn: boolean
+  private analysisSwitch: boolean
+  private engineNameValue: string | null = null
   private started = false
   private version = 0
   private listeners = new Set<() => void>()
@@ -334,6 +340,7 @@ export class GameSession {
     this.retryDelaysMs = options.retryDelaysMs ?? ENGINE_RETRY_DELAYS_MS
     this.bookReplyDelayMs = Math.max(0, options.bookReplyDelayMs ?? 0)
     this.botOn = options.botReplies ?? true
+    this.analysisSwitch = options.analysisOn ?? true
     this.topLinesOn = options.topLines ?? false
     this.topLinesBudget = options.topLinesBudget ?? TOP_LINES_BUDGET
     const lane = (id: Lane['id'], create: () => CoachEngine): Lane => ({
@@ -398,6 +405,28 @@ export class GameSession {
   /** The bot-replies setting (T-218); it only has an effect when there is a coach. */
   get botReplies(): boolean {
     return this.botOn
+  }
+
+  /** The Analysis switch (T-302): whether top-3 lines are searched and shown. */
+  get analysisOn(): boolean {
+    return this.analysisSwitch
+  }
+
+  /** Name of the engine from its UCI `id name` response, once known (T-302). */
+  get engineName(): string | null {
+    return this.engineNameValue
+  }
+
+  /**
+   * Turn the top-3 lines on or off (T-302). Off: a running top-3 search is
+   * stopped and none is started. Feedback, advance analysis and the bot are
+   * untouched (no epoch change).
+   */
+  setAnalysisOn(on: boolean): void {
+    if (on === this.analysisSwitch) return
+    this.analysisSwitch = on
+    this.preemptLines()
+    this.changed()
   }
 
   /** Manual mode (T-218): coach on, bot replies off; the user moves both sides. */
@@ -739,11 +768,21 @@ export class GameSession {
       lane.engine = engine
       // Take the slider range from the engine's own handshake (T-203).
       engine.whenReady?.().then(
-        () => this.adoptEloRange(engine),
+        () => {
+          this.adoptEloRange(engine)
+          this.adoptEngineName(engine)
+        },
         () => {}, // a failed engine is handled by the request that uses it
       )
     }
     return lane.engine
+  }
+
+  private adoptEngineName(engine: CoachEngine): void {
+    const name = engine.engineName?.() ?? null
+    if (name === null || name === this.engineNameValue) return
+    this.engineNameValue = name
+    this.notify()
   }
 
   private adoptEloRange(engine: CoachEngine): void {
@@ -888,7 +927,7 @@ export class GameSession {
    * (in bot mode nothing is searched for the bot's turn or while it thinks).
    */
   private linesTarget(): string | null {
-    if (!this.topLinesOn || !this.coaching) return null
+    if (!this.topLinesOn || !this.analysisSwitch || !this.coaching) return null
     const g = this.gameRef
     if (!this.canMoveAt(g.ply)) return null
     if (this.botOn && !this.scriptFinished) {

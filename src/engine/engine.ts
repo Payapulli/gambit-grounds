@@ -31,6 +31,7 @@ import { Chess } from 'chess.js'
 import {
   parseBestMove,
   parseInfo,
+  parseIdName,
   parseOptionDecl,
   parseSpinOption,
   sideToMove,
@@ -301,6 +302,7 @@ export class Engine {
   private readonly worker: EngineWorker
   private readonly options = new Map<string, SpinOption>()
   private readonly optionNames = new Set<string>()
+  private name: string | null = null
   private readonly ready: Promise<void>
   private isReady = false
   private active: Job | null = null
@@ -377,6 +379,11 @@ export class Engine {
   /** A spin option as advertised by the engine's `uci` response. */
   spinOption(name: string): SpinOption | undefined {
     return this.options.get(name)
+  }
+
+  /** The engine's name from its `uci` response (`id name`), or null until it is known (T-302). */
+  engineName(): string | null {
+    return this.name
   }
 
   /** UCI_Elo range advertised by the engine, or null if it has no such option. */
@@ -592,6 +599,11 @@ export class Engine {
         this.disarm()
         this.pump()
       }
+      return
+    }
+    const idName = parseIdName(trimmed)
+    if (idName !== null) {
+      this.name = idName
       return
     }
     const decl = parseOptionDecl(trimmed)
