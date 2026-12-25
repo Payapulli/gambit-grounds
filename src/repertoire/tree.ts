@@ -1,0 +1,395 @@
+/**
+ * Pure line-tree builder (docs/milestones/M4-daily-lines.md section 1, D47).
+ *
+ * buildLineTree(openingConfig, snapshot, book, engineRecord) turns an explorer
+ * snapshot plus RECORDED engine data into the opening's line tree. No engine,
+ * no network: every input is a plain value, so the result is reproducible.
+ *
+ * Rules (normative in the milestone; constants below, extra choices in D47):
+ * - Share of a move = (white + draws + black games of the move) / node
+ *   `total`, tested with exact integers (games * 100 >= pct * total).
+ * - YOUR positions (side to move = opening colour): candidates = explorer
+ *   moves with share >= 5 %. A candidate is ACCEPTED when it is one of the
+ *   recorded engine top lines (MultiPV 3) and, from the side-to-move view
+ *   (`scoreStm`), within 50 cp of the best line. Mate: if the best line mates
+ *   for the side to move, only mating lines are accepted (any mate length); a
+ *   line in which the side to move gets mated is never accepted. MAIN = the
+ *   most played accepted move; if none is accepted, the most played candidate,
+ *   flagged `engineDisagrees`. The tree continues after every accepted move
+ *   and after the main move; other candidates are listed but not followed.
+ * - OPPONENT positions: replies = explorer moves with share >= 2 % AND >= 20
+ *   games; weight = games / sum of the reply games.
+ * - A move to a position that is not a snapshot node ends the line there
+ *   (the leaf is kept with `end: 'not-in-snapshot'`, it is not a line item).
+ * - Positions are keyed by the first four FEN fields, so transpositions are one
+ *   node. If several snapshot nodes have the same key, the one with the
+ *   largest `total` is used (first in snapshot order on ties), as
+ *   src/openings/explorer.ts. A move back to a position on the current line (a
+ *   cycle) is kept as an edge with `repeats: true` and never followed.
+ * - Ties in game counts are broken by SAN (ascending).
+ * - Missing engine data for a YOUR position with candidates throws an Error
+ *   naming the FEN (never a guess); `engineFensNeeded` lists what to record.
+ * - Line items = your positions in the snapshot that have candidates. Reach
+ *   weight w: root 1, an opponent node passes w * weight along each reply, your
+ *   node passes all of w along its main move only; a merged node sums its
+ *   incoming paths. Items reached only through non-main accepted moves have w 0.
+ */
+import { Chess } from 'chess.js'
+import type { Score } from '../engine/uci'
+import { normaliseFen } from '../openings/book'
+import type { ExplorerSnapshot, ExplorerNode } from '../openings/explorer'
+import type {
+  Candidate,
+  Colour,
+  LineItem,
+  LineTree,
+  NameSource,
+  OpeningConfig,
+  RepertoireEngineBudget,
+  RepertoireEnginePosition,
+  RepertoireEngineRecord,
+  TreeMove,
+  TreeNode,
+} from './types'
+
+/** Candidate threshold at your positions, percent of the node's games. */
+export const CANDIDATE_MIN_SHARE_PCT = 5
+/** Accepted: within this many centipawns of the engine's best line. */
+export const ACCEPT_MAX_CP_LOSS = 50
+/** Opponent reply thresholds. */
+export const REPLY_MIN_SHARE_PCT = 2
+export const REPLY_MIN_GAMES = 20
+
+/** The D44 top-3 budget every recorded position must use (equal to PACKET_ENGINE_BUDGET; tested). */
+export const REPERTOIRE_ENGINE_BUDGET: RepertoireEngineBudget = {
+  depth: 16,
+  nodes: 1_500_000,
+  multiPv: 3,
+  clearHash: true,
+  go: 'go depth 16 nodes 1500000',
+}
+
+/** Lichess writes castling as king-takes-rook (e1h1); chess.js wants e1g1. */
+const CASTLING: Record<string, string> = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }
+
+export function standardUci(raw: string): string {
+  return CASTLING[raw] ?? raw
+}
+
+interface Played {
+  san: string
+  uci: string
+  fen: string
+}
+
+/** Play a UCI move on a copy of `fen`; throws on an illegal move. */
+function playUci(fen: string, raw: string): Played {
+  const uci = standardUci(raw)
+  const c = new Chess(fen)
+  let m
+  try {
+    m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) })
+  } catch {
+    throw new Error(`illegal move ${raw} in ${fen}`)
+  }
+  return { san: m.san, uci: m.lan, fen: c.fen() }
+}
+
+function colourOf(fen: string): Colour {
+  return fen.split(' ')[1] === 'w' ? 'white' : 'black'
+}
+
+function gamesOf(m: { white: number; draws: number; black: number }): number {
+  return m.white + m.draws + m.black
+}
+
+/** share >= pct % of total, exact integer test. */
+function atLeastPct(games: number, total: number, pct: number): boolean {
+  return total > 0 && games * 100 >= pct * total
+}
+
+function byGamesThenSan<T extends { games: number; san: string }>(a: T, b: T): number {
+  return b.games - a.games || (a.san < b.san ? -1 : a.san > b.san ? 1 : 0)
+}
+
+function sameBudget(a: RepertoireEngineBudget, b: RepertoireEngineBudget): boolean {
+  return a.depth === b.depth && a.nodes === b.nodes && a.multiPv === b.multiPv && a.clearHash === b.clearHash && a.go === b.go
+}
+
+// ---- snapshot index -----------------------------------------------------------------
+
+interface SnapshotIndex {
+  rootFen: string
+  rootLine: string[]
+  nodes: Map<string, ExplorerNode>
+}
+
+function indexSnapshot(config: OpeningConfig, snapshot: ExplorerSnapshot): SnapshotIndex {
+  // The config's SAN start must be the snapshot's UCI start.
+  const c = new Chess()
+  const startUci: string[] = []
+  for (const san of config.start) {
+    let m
+    try {
+      m = c.move(san)
+    } catch {
+      throw new Error(`opening ${config.id}: illegal start move ${san}`)
+    }
+    startUci.push(m.lan)
+  }
+  const snapStart = snapshot.start.map(standardUci)
+  if (startUci.join(' ') !== snapStart.join(' ')) {
+    throw new Error(`opening ${config.id}: start ${startUci.join(' ')} does not match snapshot start ${snapStart.join(' ')}`)
+  }
+  const nodes = new Map<string, ExplorerNode>()
+  for (const node of snapshot.nodes) {
+    let fen = new Chess().fen()
+    for (const uci of node.play) fen = playUci(fen, uci).fen
+    const key = normaliseFen(fen)
+    const existing = nodes.get(key)
+    if (!existing || existing.total < node.total) nodes.set(key, node)
+  }
+  return { rootFen: c.fen(), rootLine: [...config.start], nodes }
+}
+
+// ---- engine rule -------------------------------------------------------------------
+
+/** The recorded search of `fen`, checked; null when missing. Throws when present but inconsistent. */
+function recordedPosition(fen: string, record: RepertoireEngineRecord): RepertoireEnginePosition | null {
+  const key = normaliseFen(fen)
+  if (!Object.prototype.hasOwnProperty.call(record.positions, key)) return null
+  const r = record.positions[key]
+  if (normaliseFen(r.fen) !== key) throw new Error(`engine record entry ${key} holds the FEN ${r.fen}`)
+  const legal = new Chess(fen).moves().length
+  const want = Math.min(record.budget.multiPv, legal)
+  if (r.lines.length !== want) throw new Error(`expected ${want} engine lines for ${fen}, got ${r.lines.length}`)
+  for (const l of r.lines) {
+    const p = playUci(fen, l.uci)
+    if (p.san !== l.san) throw new Error(`recorded line ${l.uci} is ${p.san}, not ${l.san}, in ${fen}`)
+  }
+  return r
+}
+
+function isMate(s: Score): s is { mate: number } {
+  return 'mate' in s
+}
+
+/**
+ * Whether a move with side-to-move score `s` is accepted against the best
+ * line's score `best` (both side-to-move view). See the header rule.
+ */
+export function acceptedScore(s: Score, best: Score): boolean {
+  if (isMate(s) && s.mate <= 0) return false // the side to move gets mated
+  if (isMate(best) && best.mate > 0) return isMate(s) && s.mate > 0
+  if (isMate(best)) return false // best line loses by mate: nothing is acceptable
+  if (isMate(s)) return true // mate for the side to move beats any cp (cannot happen below a cp best)
+  return s.cp >= best.cp - ACCEPT_MAX_CP_LOSS
+}
+
+/** Candidates of your position with their engine verdicts, most games first. */
+export function judgeCandidates(fen: string, node: ExplorerNode, engine: RepertoireEnginePosition): Candidate[] {
+  const best = engine.lines[0].scoreStm
+  const out: Candidate[] = []
+  for (const m of node.moves) {
+    const games = gamesOf(m)
+    if (!atLeastPct(games, node.total, CANDIDATE_MIN_SHARE_PCT)) continue
+    const p = playUci(fen, m.uci)
+    const rank = engine.lines.findIndex((l) => l.uci === p.uci)
+    const scoreStm = rank >= 0 ? engine.lines[rank].scoreStm : null
+    out.push({
+      san: p.san,
+      uci: p.uci,
+      games,
+      share: games / node.total,
+      engineRank: rank >= 0 ? rank + 1 : null,
+      scoreStm,
+      accepted: scoreStm !== null && acceptedScore(scoreStm, best),
+    })
+  }
+  return out.sort(byGamesThenSan)
+}
+
+// ---- builder -----------------------------------------------------------------------
+
+interface Walk {
+  tree: LineTree
+  missing: string[]
+}
+
+function walk(
+  config: OpeningConfig,
+  snapshot: ExplorerSnapshot,
+  book: NameSource | null,
+  record: RepertoireEngineRecord,
+  collectMissing: boolean,
+): Walk {
+  if (!sameBudget(record.budget, REPERTOIRE_ENGINE_BUDGET)) {
+    throw new Error(`engine record budget ${JSON.stringify(record.budget)} is not the D44 budget ${JSON.stringify(REPERTOIRE_ENGINE_BUDGET)}`)
+  }
+  const idx = indexSnapshot(config, snapshot)
+  const rootKey = normaliseFen(idx.rootFen)
+  if (!idx.nodes.has(rootKey)) throw new Error(`opening ${config.id}: the root position is not in the snapshot`)
+
+  const nodes: Record<string, TreeNode> = {}
+  const order: string[] = []
+  const onPath = new Set<string>()
+  const missing: string[] = []
+
+  const visit = (fen: string, line: string[]): void => {
+    const key = normaliseFen(fen)
+    const snap = idx.nodes.get(key)
+    const sideToMove = colourOf(fen)
+    const looked = book ? book.lookup(fen) : null
+    const node: TreeNode = {
+      key,
+      fen,
+      line,
+      sideToMove,
+      yours: sideToMove === config.colour,
+      inSnapshot: snap !== undefined,
+      total: snap ? snap.total : 0,
+      name: looked?.name ?? snap?.opening ?? null,
+      eco: looked?.name ? looked.eco : null,
+      end: null,
+      moves: [],
+      candidates: [],
+      main: null,
+      engineDisagrees: false,
+      w: 0,
+    }
+    nodes[key] = node
+    order.push(key)
+    if (!snap) {
+      node.end = 'not-in-snapshot'
+      return
+    }
+
+    const outgoing: { m: TreeMove; fen: string }[] = []
+    if (node.yours) {
+      const hasCandidate = snap.moves.some((m) => atLeastPct(gamesOf(m), snap.total, CANDIDATE_MIN_SHARE_PCT))
+      if (hasCandidate) {
+        const engine = recordedPosition(fen, record)
+        if (!engine) {
+          if (!collectMissing) throw new Error(`no recorded engine data for ${fen} (opening ${config.id})`)
+          missing.push(fen)
+          node.end = 'no-moves'
+          return
+        }
+        node.candidates = judgeCandidates(fen, snap, engine)
+        const accepted = node.candidates.filter((c) => c.accepted)
+        const main = accepted[0] ?? node.candidates[0]
+        node.main = main.san
+        node.engineDisagrees = accepted.length === 0
+        const follow = [main, ...accepted.filter((c) => c !== main)]
+        for (const c of follow) {
+          const p = playUci(fen, c.uci)
+          outgoing.push({
+            m: { san: c.san, uci: c.uci, games: c.games, share: c.share, weight: null, accepted: c.accepted, main: c === main, to: normaliseFen(p.fen), repeats: false },
+            fen: p.fen,
+          })
+        }
+      }
+    } else {
+      const replies = snap.moves
+        .filter((m) => gamesOf(m) >= REPLY_MIN_GAMES && atLeastPct(gamesOf(m), snap.total, REPLY_MIN_SHARE_PCT))
+        .map((m) => ({ ...playUci(fen, m.uci), games: gamesOf(m) }))
+        .sort(byGamesThenSan)
+      const sum = replies.reduce((s, r) => s + r.games, 0)
+      for (const r of replies) {
+        outgoing.push({
+          m: { san: r.san, uci: r.uci, games: r.games, share: r.games / snap.total, weight: r.games / sum, accepted: null, main: false, to: normaliseFen(r.fen), repeats: false },
+          fen: r.fen,
+        })
+      }
+    }
+    if (outgoing.length === 0) {
+      node.end = 'no-moves'
+      return
+    }
+    node.moves = outgoing.map((o) => o.m)
+    onPath.add(key)
+    for (const o of outgoing) {
+      if (onPath.has(o.m.to)) {
+        o.m.repeats = true
+        continue
+      }
+      if (nodes[o.m.to]) continue // transposition: already built
+      visit(o.fen, [...line, o.m.san])
+    }
+    onPath.delete(key)
+  }
+
+  visit(idx.rootFen, idx.rootLine)
+  computeReach(nodes, rootKey)
+
+  const items: LineItem[] = []
+  for (const key of order) {
+    const n = nodes[key]
+    if (!n.yours || n.main === null) continue
+    items.push({
+      key,
+      fen: n.fen,
+      line: n.line,
+      moveNumber: Number(n.fen.split(' ')[5]),
+      main: n.main,
+      accepted: n.candidates.filter((c) => c.accepted).map((c) => c.san),
+      engineDisagrees: n.engineDisagrees,
+      w: n.w,
+      name: n.name,
+      eco: n.eco,
+    })
+  }
+  return { tree: { opening: config, rootKey, nodes, items }, missing }
+}
+
+/**
+ * Reach weights over the DAG (repeat edges excluded): root 1; opponent nodes
+ * pass w * weight per reply, your nodes pass w along the main move only.
+ */
+function computeReach(nodes: Record<string, TreeNode>, rootKey: string): void {
+  const indeg = new Map<string, number>()
+  for (const n of Object.values(nodes)) indeg.set(n.key, indeg.get(n.key) ?? 0)
+  for (const n of Object.values(nodes)) {
+    for (const m of n.moves) if (!m.repeats) indeg.set(m.to, (indeg.get(m.to) ?? 0) + 1)
+  }
+  nodes[rootKey].w = 1
+  const queue = [...indeg].filter(([, d]) => d === 0).map(([k]) => k)
+  let done = 0
+  while (queue.length > 0) {
+    const n = nodes[queue.shift() as string]
+    done++
+    for (const m of n.moves) {
+      if (m.repeats) continue
+      const share = n.yours ? (m.main ? 1 : 0) : (m.weight as number)
+      nodes[m.to].w += n.w * share
+      const d = (indeg.get(m.to) as number) - 1
+      indeg.set(m.to, d)
+      if (d === 0) queue.push(m.to)
+    }
+  }
+  if (done !== Object.keys(nodes).length) throw new Error('line tree is not acyclic (internal error)')
+}
+
+/** Build the opening's line tree. Throws on missing engine data (with the FEN) or inconsistent input. */
+export function buildLineTree(
+  openingConfig: OpeningConfig,
+  snapshot: ExplorerSnapshot,
+  book: NameSource | null,
+  engineRecord: RepertoireEngineRecord,
+): LineTree {
+  return walk(openingConfig, snapshot, book, engineRecord, false).tree
+}
+
+/**
+ * Full FENs of your positions the tree reaches with the current record but
+ * that have no recorded engine data yet (sorted). A generator records them and
+ * calls this again until it returns [] (which positions are reached depends on
+ * the engine's verdicts).
+ */
+export function engineFensNeeded(
+  openingConfig: OpeningConfig,
+  snapshot: ExplorerSnapshot,
+  engineRecord: RepertoireEngineRecord,
+): string[] {
+  return [...new Set(walk(openingConfig, snapshot, null, engineRecord, true).missing)].sort()
+}

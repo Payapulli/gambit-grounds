@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "openings": [
+    {
+      "id": "vienna",
+      "name": "Vienna Game",
+      "colour": "white",
+      "start": ["e4", "e5", "Nc3"],
+      "snapshot": "data/raw/explorer/masters-vienna.json"
+    },
+    {
+      "id": "kings-indian",
+      "name": "King's Indian Defence",
+      "colour": "black",
+      "start": ["d4", "Nf6", "c4", "g6"],
+      "snapshot": "data/raw/explorer/masters-kid.json"
+    }
+  ]
+}
