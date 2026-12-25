@@ -129,6 +129,10 @@ describe('engine-only alternatives (rule part 2)', () => {
   })
 })
 
+// The whole-data tests below rebuild all 55 pilot packets; slower CI runners
+// can exceed vitest's 5 s default, so they get an explicit budget.
+const DATA_TEST_TIMEOUT_MS = 30_000
+
 describe('engineFens', () => {
   it('without engine data: before, after and after each explorer alternative (sorted, unique)', () => {
     const pure = buildPurePart(BC4)
@@ -137,7 +141,7 @@ describe('engineFens', () => {
   })
   it('every FEN needed by every stored input is in the recorded engine output', () => {
     for (const i of inputs) for (const f of engineFens(i, record)) expect(Object.prototype.hasOwnProperty.call(record.positions, f)).toBe(true)
-  })
+  }, DATA_TEST_TIMEOUT_MS)
 })
 
 describe('determinism and the stored packets', () => {
@@ -147,11 +151,11 @@ describe('determinism and the stored packets', () => {
       expect(canonicalJson(buildPurePart(i))).toBe(a)
       expect(canonicalJson(buildPacket(i, record))).not.toMatch(/\d{4}-\d{2}-\d{2}/)
     }
-  })
+  }, DATA_TEST_TIMEOUT_MS)
   it('rebuilding from the inputs and the recorded engine output reproduces data/coach/packets/vienna.json exactly', () => {
     const fresh = packetsFile('vienna', inputs.map((i) => buildPacket(i, record)))
     expect(canonicalJson(fresh)).toBe(canonicalJson(stored))
-  })
+  }, DATA_TEST_TIMEOUT_MS)
 })
 
 describe('errors instead of guesses', () => {
