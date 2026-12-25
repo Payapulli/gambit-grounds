@@ -77,3 +77,8 @@ Plain code keyed by id; board facts only, no theory; each detector checks its pa
 
 ## M3 note: coach notes (D45)
 Per-position coach notes live in `data/coach/<opening>.json` (static, versioned). A fact packet builder and a validator (`src/coach/notes/`) are the only way a note can ship; the app looks notes up by position key and falls back to the fact-template explanations for positions without a note. No LLM runs in the app.
+
+### Fact packets (`npm run notes:packets`, T-306)
+- `src/coach/notes/packet.ts`: pure builder (`buildPurePart`: board, T-305 + existing detectors, explorer, ECO name, ideas) plus `buildPacket(input, engineRecord)`, which takes RECORDED engine output (per FEN: depth and top 3 lines at the D44 budget). Alternatives rule and budget: D45 sub-bullet in DECISIONS.md. `src/coach/notes/hash.ts`: canonical JSON and `packetHash` (sha256, node only). Build-time only; not used by the UI.
+- Inputs: `data/coach/packets/inputs.json` (named sets of `{positionKey, line, move}`; `line` = SAN from the start, must reach `positionKey`). Outputs per set: `data/coach/packets/<set>.json` (packets + packetHash) and `<set>.engine.json` (the engine record they were built from). Vitest (`src/coach/notes/packet.test.ts`) rebuilds the stored packets from the record without an engine.
+- `npm run notes:packets` writes; `npm run notes:packets -- --check` regenerates and exits non-zero, printing each differing packet/path. `scripts/notes-packets.ts` only starts Playwright (`e2e/notes-packets.spec.ts`, skipped unless `NOTES_PACKETS=1`); the spec runs the real Stockfish worker AND the builder in the page (Vite serves the app modules and their JSON data), then hashes, writes or compares on the Node side. Run by the lead with the real engine, not in CI.

@@ -264,10 +264,12 @@ describe('threatens-capture', () => {
     // attacks c4 but is pinned to e1 by Bb4, so Nxc4 would be illegal.
     expect(captureThreats('4k3/8/8/8/1bn5/8/8/1N2K3 w - - 0 1', 'Nd2')).toEqual([])
   })
-  it('negative: a promotion is valued as the promoted piece (a8=Q vs a defended Rb8)', () => {
-    // FEN: White Ke1, Pa7; Black Kc8, Rb8. The new queen attacks the rook, which the king defends;
-    // R (5) is not worth more than Q (9), so there is no threat (as a pawn it would wrongly count).
-    expect(captureThreats('1rk5/P7/8/8/8/8/8/4K3 w - - 0 1', 'a8=Q')).toEqual([])
+  it('negative: a promotion is valued as the promoted piece (a8=Q vs a defended Re8)', () => {
+    // FEN: White Kg1, Pa7; Black Kf8, Re8. The a7 pawn did not attack e8 (only b8), so the new
+    // queen's attack on e8 is new; the rook is defended by the king and R (5) is not worth more
+    // than Q (9), so there is no threat. Valued as the pawn (1) it would wrongly count.
+    // (White king on g1, not e1: with Ke1 the rook would give check and a8=Q would be illegal.)
+    expect(captureThreats('4rk2/P7/8/8/8/8/8/6K1 w - - 0 1', 'a8=Q')).toEqual([])
   })
 })
 

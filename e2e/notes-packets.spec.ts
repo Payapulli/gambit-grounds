@@ -1,0 +1,138 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect, test } from '@playwright/test'
+import type { EngineRecord, Packet, PacketEngineBudget, PacketInput } from '../src/coach/notes/packet'
+import type { Score } from '../src/engine/uci'
+import {
+  compareEngineRecords,
+  comparePacketsFiles,
+  packetsFile,
+  serialise,
+  type PacketInputsFile,
+  type PacketsFile,
+} from '../src/coach/notes/packetsFile'
+
+/*
+ * T-306 notes:packets generator with the REAL Stockfish worker (stockfish@19.0.2
+ * lite single-threaded WASM served by the vite plugin). As in
+ * e2e/ideas-sanity.spec.ts and e2e/top-lines-stability.spec.ts, the page
+ * imports the app's own modules from the dev server (the engine AND the pure
+ * packet builder src/coach/notes/packet.ts, whose data imports Vite resolves);
+ * no test hook is added to the app. The Node side only hashes, writes and
+ * compares (src/coach/notes/packetsFile.ts).
+ *
+ * Off by default; run through `npm run notes:packets` (scripts/notes-packets.ts),
+ * which sets NOTES_PACKETS=1 and, for `-- --check`, NOTES_PACKETS_CHECK=1.
+ *
+ * For each set in data/coach/packets/inputs.json:
+ *   1. ask the builder which FENs it needs (engineFens), analyse the missing
+ *      ones with a fresh engine at the packet budget (TOP_LINES_BUDGET, MultiPV
+ *      3, Clear Hash before each search: D44), and repeat until nothing is
+ *      missing (engine-only alternatives are known only once the position
+ *      before the move has been analysed);
+ *   2. build every packet with buildPacket from that recorded engine output;
+ *   3. write data/coach/packets/<set>.json and <set>.engine.json, or with
+ *      --check compare them with the stored files and fail on any difference.
+ */
+const RUN = process.env.NOTES_PACKETS === '1'
+const CHECK = process.env.NOTES_PACKETS_CHECK === '1'
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const DIR = join(ROOT, 'data/coach/packets')
+const MODULES = { browser: '/src/engine/browser.ts', packet: '/src/coach/notes/packet.ts' }
+
+interface PageEngine {
+  whenReady(): Promise<void>
+  analyse(
+    fen: string,
+    budget: unknown,
+    options: { multiPv: number },
+  ): Promise<{ topLines?: { depth: number; lines: Array<{ move: { uci: string; san: string }; scoreStm: Score; score: Score; pv: string[] }> } | null }>
+  engineName(): string | null
+  dispose(): void
+}
+interface PacketModule {
+  PACKET_ENGINE_BUDGET: PacketEngineBudget
+  engineFens(input: PacketInput, record: Pick<EngineRecord, 'positions'>): string[]
+  buildPacket(input: PacketInput, record: EngineRecord): Packet
+}
+
+test('notes:packets: build fact packets with the real engine (write, or --check against the stored files)', async ({ page }) => {
+  test.skip(!RUN, 'run with npm run notes:packets')
+  test.setTimeout(1_800_000)
+  await page.goto('/?testBot=off') // board only: the page itself starts no engine
+  const inputs = JSON.parse(readFileSync(join(DIR, 'inputs.json'), 'utf8')) as PacketInputsFile
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
+  const stockfish = pkg.dependencies.stockfish
+  expect(stockfish, 'package.json pins an exact stockfish version').toMatch(/^\d+\.\d+\.\d+$/)
+
+  const result = await page.evaluate(
+    async ({ inputs, stockfish, m }) => {
+      const { createBrowserEngine } = (await import(/* @vite-ignore */ m.browser)) as { createBrowserEngine: () => PageEngine }
+      const P = (await import(/* @vite-ignore */ m.packet)) as PacketModule
+      const B = P.PACKET_ENGINE_BUDGET
+      const sets: Record<string, { record: EngineRecord; packets: Packet[]; log: string[] }> = {}
+      for (const set of Object.keys(inputs.sets).sort()) {
+        const pairs = inputs.sets[set]
+        const record: EngineRecord = { engine: { name: '', package: `stockfish@${stockfish}` }, budget: { ...B }, positions: {} }
+        const log: string[] = []
+        for (let round = 1; ; round++) {
+          const missing = [...new Set(pairs.flatMap((p) => P.engineFens(p, record)))]
+            .filter((f) => !Object.prototype.hasOwnProperty.call(record.positions, f))
+            .sort()
+          if (missing.length === 0) break
+          if (round > 4) throw new Error(`${set}: engine FENs still missing after 4 rounds`)
+          const engine = createBrowserEngine()
+          await engine.whenReady()
+          for (const fen of missing) {
+            const a = await engine.analyse(fen, { depth: B.depth, nodes: B.nodes }, { multiPv: B.multiPv })
+            const t = a.topLines
+            record.positions[fen] = t
+              ? { depth: t.depth, lines: t.lines.map((l) => ({ uci: l.move.uci, san: l.move.san, scoreStm: l.scoreStm, score: l.score, pv: l.pv })) }
+              : null
+          }
+          const name = engine.engineName()
+          engine.dispose()
+          if (!name) throw new Error('engine sent no id name')
+          if (record.engine.name && record.engine.name !== name) throw new Error(`engine name changed: ${record.engine.name} vs ${name}`)
+          record.engine.name = name
+          log.push(`round ${round}: analysed ${missing.length} position(s)`)
+        }
+        sets[set] = { record, packets: pairs.map((p) => P.buildPacket(p, record)), log }
+      }
+      return { budget: B, sets }
+    },
+    { inputs, stockfish, m: MODULES },
+  )
+
+  console.log(`NOTES PACKETS mode: ${CHECK ? 'check' : 'write'}; budget ${JSON.stringify(result.budget)}`)
+  const failures: string[] = []
+  for (const set of Object.keys(result.sets).sort()) {
+    const { record, packets, log } = result.sets[set]
+    for (const l of log) console.log(`  ${set}: ${l}`)
+    const fresh = packetsFile(set, packets)
+    const packetsPath = join(DIR, `${set}.json`)
+    const enginePath = join(DIR, `${set}.engine.json`)
+    console.log(`  ${set}: engine "${record.engine.name}" (${record.engine.package}), ${Object.keys(record.positions).length} positions, ${fresh.packets.length} packets`)
+    for (const p of fresh.packets) console.log(`    ${p.positionKey} | ${p.move}  sha256 ${p.packetHash}`)
+    if (CHECK) {
+      if (!existsSync(packetsPath) || !existsSync(enginePath)) {
+        failures.push(`${set}: stored files missing (run npm run notes:packets first)`)
+        continue
+      }
+      const stored = JSON.parse(readFileSync(packetsPath, 'utf8')) as PacketsFile
+      const storedRecord = JSON.parse(readFileSync(enginePath, 'utf8')) as EngineRecord
+      const diffs = [...comparePacketsFiles(stored, fresh), ...compareEngineRecords(storedRecord, record)]
+      for (const d of diffs) console.log(`    DIFFERENT ${set}: ${d}`)
+      if (diffs.length === 0) console.log(`  ${set}: SAME (${fresh.packets.length} packets and the engine record identical to the stored files)`)
+      failures.push(...diffs.map((d) => `${set}: ${d}`))
+    } else {
+      mkdirSync(DIR, { recursive: true })
+      writeFileSync(packetsPath, serialise(fresh))
+      writeFileSync(enginePath, serialise(record))
+      console.log(`  ${set}: wrote data/coach/packets/${set}.json and ${set}.engine.json`)
+    }
+  }
+  console.log(`NOTES PACKETS ${CHECK ? (failures.length === 0 ? 'CHECK PASS' : `CHECK FAIL (${failures.length} difference(s))`) : 'WRITE DONE'}`)
+  expect(failures).toEqual([])
+})
