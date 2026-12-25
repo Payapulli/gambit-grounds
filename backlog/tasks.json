@@ -1715,8 +1715,8 @@
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Generator plumbing that follows the existing notes:packets pattern (Playwright page runs the real Stockfish worker); the chess rules live in T-401.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-402-engine-data",
       "acceptance": [
         "`npm run repertoire:build -- --opening <id>` runs the real engine (same Playwright-gated pattern as scripts/notes-packets.ts + e2e/notes-packets.spec.ts, gated by an env var so the normal e2e run skips it) and writes data/repertoire/<id>.engine.json (recorded top-3 lines per needed FEN with the D44 budget) and data/repertoire/<id>.tree.json (the T-401 builder output)",
         "`npm run repertoire:build -- --opening <id> --check` rebuilds and exits non-zero on any difference; the TPM runs it for vienna and kid and both report SAME",
@@ -1724,8 +1724,21 @@
         "The T-401 legality-replay and snapshot-totals tests run over the committed Vienna and KID trees; evidence records per opening: number of nodes, line items, engineDisagrees count, max depth in your moves, and file sizes (each tree file under 1 MB)",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0,
-      "evidence": []
+      "attempts": 1,
+      "pr": 80,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "f777d1114b0ee1f76f380b3e52a4b5fbe510bfbd",
+        "reviewer": "independent-reviewer",
+        "notes": "All criteria met by reading code/diff; D44 budget confirmed; no tests weakened; no invented chess content. Reviewer could not run commands and relied on lead's results. Non-blocking: evidence to be recorded (done), possible sub-16 completed depth is allowed by D44."
+      },
+      "evidence": [
+        "Criterion 1: scripts/repertoire-build.ts + e2e/repertoire-build.spec.ts (gated REPERTOIRE_BUILD=1, real Stockfish 19 Lite WASM, D44 budget depth 16 / 1.5M nodes / MultiPV 3); `npm run repertoire:build -- --opening vienna` (94 positions, 8 rounds) and `-- --opening kings-indian` (73 positions, 6 rounds) wrote data/repertoire/<id>.engine.json and .tree.json.",
+        "Criterion 2: `npm run repertoire:build -- --opening vienna --check` and `-- --opening kings-indian --check` both printed SAME and exit 0.",
+        "Criterion 3: src/repertoire/build.test.ts rebuilds both trees from committed snapshot + ECO names + engine record (no engine) and toEqual's the committed trees; passes.",
+        "Criterion 4: legality replay and snapshot-totals checks run over committed trees. Vienna: 332 nodes, 94 line items, 0 engineDisagrees, max move number 10, tree 349,692 B, engine 69,739 B. KID: 324 nodes, 73 items, 0 engineDisagrees, max move number 8, tree 335,143 B, engine 54,418 B (all < 1 MB).",
+        "Criterion 5: scripts/verify.sh exit 0 (66 files, 1298 tests) on f777d11."
+      ]
     },
     {
       "id": "T-403",
