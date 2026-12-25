@@ -3,6 +3,8 @@
  * written at build time and checked by `npm run notes:validate`; nothing is
  * generated here. Rejected notes are never shown (draft and approved are).
  */
+import caroKann from '../../data/coach/notes/caro-kann.json'
+import kid from '../../data/coach/notes/kid.json'
 import vienna from '../../data/coach/notes/vienna.json'
 import { loadIdeas, loadLineNotes } from '../ideas/load'
 import type { Source } from '../ideas/schema'
@@ -12,7 +14,7 @@ import type { NoteEntry, NoteRecord } from './notes/schema'
 /** FEN without the move counters (position, side, castling, en passant). */
 const key = (fen: string): string => fen.split(' ').slice(0, 4).join(' ')
 
-const FILES: readonly { notes: unknown }[] = [vienna]
+const FILES: readonly { notes: unknown }[] = [vienna, kid, caroKann]
 
 let cache: readonly NoteRecord[] | null = null
 
@@ -76,6 +78,13 @@ export function sourcesForNotes(notes: readonly NoteRecord[]): Source[] {
 
 export function sourcesForPosition(fen: string, notes: readonly NoteRecord[] = loadCoachNotes()): Source[] {
   return sourcesForNotes(notesAt(fen, notes))
+}
+
+/** The move's own note text (why, watchFor) for `san` from `fenBefore`, or null when that move has no note (T-426, Review). */
+export function moveNoteText(fenBefore: string, san: string, notes: readonly NoteRecord[] = loadCoachNotes()): { why: string; watchFor: string } | null {
+  const norm = (s: string) => s.replace(/[+#]$/, '')
+  const own = notesAt(fenBefore, notes).find((n) => norm(n.move) === norm(san))
+  return own ? { why: own.why, watchFor: own.watchFor } : null
 }
 
 /** The card for `san` played from `fenBefore`, or null when the position has no coach note. */
