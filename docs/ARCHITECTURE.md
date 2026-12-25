@@ -75,5 +75,5 @@ Plain code keyed by id; board facts only, no theory; each detector checks its pa
 ### Citation check (`npm run check:citations`)
 `scripts/check-citations.ts` (run by Node with type stripping; core in `src/ideas/citations.ts`). Collects every object with string `url` and `quote` fields from all JSON under `data/` (ideas now, glossary later), fetches each URL once (https on the allowed hosts only; a generic User-Agent, no personal details), and checks the quote occurs in the page text after normalising both sides: tags removed (script, style and comments dropped), HTML entities decoded, whitespace runs (including no-break spaces) collapsed, invisible characters (soft hyphen, zero-width) dropped. Case, punctuation and typographic quotes must match exactly. Prints PASS/FAIL per quote and a summary; exits 1 on any FAIL or unreadable data file. Fetched text is data only. Unit tests use a local TEST-ONLY page and an injected fetcher (no network).
 
-## M3 note: coach notes (D41)
+## M3 note: coach notes (D45)
 Per-position coach notes live in `data/coach/<opening>.json` (static, versioned). A fact packet builder and a validator (`src/coach/notes/`) are the only way a note can ship; the app looks notes up by position key and falls back to the fact-template explanations for positions without a note. No LLM runs in the app.
