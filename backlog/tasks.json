@@ -1,6 +1,6 @@
 {
   "active_milestone": "M3",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "auto_continue_to": "M4",
   "tasks": [
     {
