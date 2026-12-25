@@ -6,7 +6,17 @@ import { describe, expect, it } from 'vitest'
 import { reportMove } from '../openings/book'
 import { bookInfoFromReport, type BookInfo, type EngineView, type Eval, type MoveClass } from './classify'
 import type { PreviousMove } from './detectors'
-import { composeExplanation, explainMove, type Fact, type MoveExplanation } from './explain'
+import { coachToneErrors, isCoachToneTemplate } from './coachTone'
+import {
+  composeExplanation,
+  detectorSentence,
+  explainMove,
+  isDetectorFact,
+  isReasonFact,
+  reasonSentence,
+  type Fact,
+  type MoveExplanation,
+} from './explain'
 import { renderTemplate, SHORT_LINE_MAX, TEMPLATE_IDS, type Sentence, type TemplateId } from './templates'
 
 /*
@@ -556,6 +566,28 @@ describe('no detector fires', () => {
   })
 })
 
+describe('coach tone (T-313): every detector and reason sentence of every golden position passes the coach-note lint and word rules', () => {
+  for (const c of CASES) {
+    it(c.name, () => {
+      const { e } = run(c)
+      const fenBefore = play(c.moves).fen()
+      const ctx = {
+        line: c.moves,
+        fenBefore,
+        san: c.move,
+        before: view(fenBefore, c.before.eval, c.before.line),
+        after: view(new Chess(fenBefore).move(c.move).after, c.after.eval, c.after.line),
+      }
+      const sentences = [
+        ...e.facts.filter(isDetectorFact).map(detectorSentence),
+        ...e.facts.filter(isReasonFact).map(reasonSentence),
+      ]
+      for (const s of e.sentences) if (isCoachToneTemplate(s.templateId)) expect(sentences.map((x) => x.text)).toContain(s.text)
+      for (const s of sentences) expect(coachToneErrors(s, ctx), s.text).toEqual([])
+    })
+  }
+})
+
 // ---- source grep ------------------------------------------------------------
 
 const SRC = fileURLToPath(new URL('../', import.meta.url))
@@ -589,30 +621,37 @@ const TEMPLATE_STEMS = [
   'Book move',
   'Out of book (book moves here',
   'No book data for this line.',
-  'Gives checkmate',
-  'Gives check',
-  'Castles kingside',
-  'Castles queenside',
-  'Recaptures the',
-  'Captures the',
-  'Captures a pawn en passant',
-  'Threatens ',
-  'with a pawn (a pawn break)',
-  'Develops the',
-  'Defends the',
-  'Occupies the centre square',
-  'Attacks the centre',
-  'Opens the ',
+  'You give checkmate',
+  'You give check',
+  'You castle kingside',
+  'You castle queenside',
+  "You recapture your opponent's",
+  "You capture your opponent's",
+  'You capture a pawn en passant',
+  "You threaten to take your opponent's",
+  'Your pawn break hits',
+  'You develop your',
+  "You attack your opponent's",
+  'You defend your',
+  'You occupy the centre square',
+  'You attack the centre',
+  'You open the ',
   'No simple board pattern',
-  'Allows mate in',
-  'Misses mate in',
-  'undefended and it can be captured',
-  'attacked by a lower-value piece',
-  'Misses winning',
+  ', which is mate.',
+  'Your opponent has a mat',
+  'You had a mat',
+  'is open to capture, and your opponent takes it with',
+  'and your opponent takes it with',
+  'was the one guard of',
+  'is pinned to your king, and your opponent plays',
+  ', which threatens your',
+  "which takes your opponent's",
   "Matches the engine's top move",
   'Engine prefers',
   'engine line:',
   'Reason for the lower evaluation',
+  'Engine evaluation for you went from',
+  'the reason for the drop is not determined',
   'Engine line:',
   'Not evaluated: the engine returned',
   'On plan: ',
@@ -651,18 +690,24 @@ describe('source grep (T-207 acceptance)', () => {
       renderTemplate('detect.pawn-break', { targets: ['e5'] }),
       renderTemplate('detect.develops', { piece: 'n', square: 'c3' }),
       renderTemplate('detect.defends', { targets: [{ piece: 'p', square: 'e5' }] }),
+      renderTemplate('detect.attacks', { targets: [{ piece: 'p', square: 'e5', undefended: false }] }),
       renderTemplate('detect.centre', { occupies: 'e4', attacks: [] }),
       renderTemplate('detect.centre', { occupies: null, attacks: ['d5'] }),
       renderTemplate('detect.opens-line', { lines: [{ piece: 'b', square: 'f1', line: 'diagonal' }] }),
       renderTemplate('reason.none', {}),
-      renderTemplate('tactic.allows-mate', { moves: 1, mateMove: null }),
-      renderTemplate('tactic.misses-mate', { moves: 1 }),
+      renderTemplate('tactic.allows-mate', { moves: 1, mateMove: 'Qh4#' }),
+      renderTemplate('tactic.allows-mate', { moves: 2, mateMove: null, firstMove: 'Bxf7+' }),
+      renderTemplate('tactic.misses-mate', { moves: 1, firstMove: 'Qxf7#' }),
       renderTemplate('tactic.hanging', { piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6' }),
-      renderTemplate('tactic.hanging', { piece: 'q', square: 'a6', undefended: false, captureSan: 'bxa6' }),
+      renderTemplate('tactic.hanging', { piece: 'q', square: 'a6', undefended: false, captureSan: 'bxa6', by: 'p' }),
+      renderTemplate('tactic.only-defender', { piece: 'n', from: 'f3', square: 'h4', target: null, captureSan: 'Qh4' }),
+      renderTemplate('tactic.pinned-defender', { piece: 'n', from: 'c6', square: 'e5', target: 'p', captureSan: 'Nxe5' }),
+      renderTemplate('tactic.capture-threat', { reply: 'Nc6+', targets: [{ piece: 'q', square: 'd8' }] }),
       renderTemplate('tactic.missed-capture', { piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6' }),
       renderTemplate('engine.top', {}),
       renderTemplate('engine.prefers', { san: 'e4', line: ['e4', 'e5'] }),
       renderTemplate('engine.no-tactic', {}),
+      renderTemplate('engine.no-tactic', { swing: { before: { cp: 40 }, after: { cp: -110 } } }),
       renderTemplate('engine.details', { line: ['e4', 'e5', 'Nf3', 'Nc6'] }),
       renderTemplate('status.not-evaluated', {}),
       renderTemplate('plan.on', { plan: 'X.' }),

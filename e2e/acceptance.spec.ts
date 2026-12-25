@@ -20,7 +20,7 @@ import { Chess } from 'chess.js'
  *   1.e4 e5 2.Qh5 Nc6 3.Qxe5+ -> Blunder: queen on e5 can be captured (Nxe5);
  *       engine prefers Bc4. FEN before 3.Qxe5+:
  *       r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3
- *   1.f3 e5 2.g4?? -> Blunder: "Allows mate in 1 (Qh4#)"; engine prefers Nc3.
+ *   1.f3 e5 2.g4?? -> Blunder: allows mate in 1 (Qh4#) (T-313 wording: "Your opponent answers with Qh4#, which is mate."); engine prefers Nc3.
  *       FEN before 2.g4: rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2
  *   1.d4 d5 2.Nf3 -> Good; 2.h4 -> Inaccuracy (engine prefers c4), no book data.
  *
@@ -112,8 +112,7 @@ test('Blunder: 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? hangs the queen', async ({ page }) =>
   await expect(page.getByTestId('move-4')).toHaveText('Nc6')
   await mv(page, 'h5', 'e5')
   await expect(label(page)).toHaveText('Blunder', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('queen on e5 undefended')
-  await expect(page.getByTestId('feedback-text')).toContainText('Nxe5')
+  await expect(page.getByTestId('feedback-reason')).toHaveText('Your queen on e5 is open to capture, and your opponent takes it with Nxe5.')
   await page.screenshot({ path: `${SHOTS}/feedback-blunder.png`, fullPage: true })
 })
 
@@ -127,7 +126,7 @@ test('Blunder that allows mate, then play out to checkmate (fool\'s mate)', asyn
   await expect(page.getByTestId('game-over-reason')).toContainText(/checkmate/i)
   await page.getByTestId('move-3').click()
   await expect(label(page)).toHaveText('Blunder', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('Allows mate in 1 (Qh4#)')
+  await expect(page.getByTestId('feedback-text')).toContainText('Your opponent answers with Qh4#, which is mate.')
 })
 
 test('non-Vienna 1.d4: plays normally, no book data message, engine labels, no error', async ({ page }) => {

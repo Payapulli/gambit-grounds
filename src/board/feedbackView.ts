@@ -39,18 +39,22 @@ export interface CardSlots {
 /**
  * Reason priority, highest first. The first group that has a sentence gives
  * the reason; within a group the composer's order decides.
- * 1. tactic.*: why the move lost value (a verified board fact or engine mate).
+ * 1. tactic.*: why the move lost value (one board-confirmed reason, T-313).
  * 2. status.not-evaluated: why the badge is "Not evaluated".
- * 3. detect.*: what the move does (a verified detector fact).
- * 4. engine.top / engine.no-tactic: the engine verdict.
- * 5. reason.none: no simple pattern found.
- * 6. book.*: only when nothing else exists (the book line is then not repeated).
+ * 3. engine.no-tactic: an Inaccuracy or worse with no board-confirmed reason
+ *    shows the engine's evaluation swing (T-313: "only the eval swing and the
+ *    engine's better move, no guess"); what the move does goes to "More".
+ * 4. detect.*: what the move does (a verified detector fact).
+ * 5. engine.top: the engine verdict.
+ * 6. reason.none: no simple pattern found.
+ * 7. book.*: only when nothing else exists (the book line is then not repeated).
  */
 export const REASON_PRIORITY: readonly ((s: Sentence) => boolean)[] = [
   (s) => s.templateId.startsWith('tactic.'),
   (s) => s.templateId === 'status.not-evaluated',
+  (s) => s.templateId === 'engine.no-tactic',
   (s) => s.templateId.startsWith('detect.'),
-  (s) => s.templateId === 'engine.top' || s.templateId === 'engine.no-tactic',
+  (s) => s.templateId === 'engine.top',
   (s) => s.templateId === 'reason.none',
   (s) => s.templateId.startsWith('book.'),
 ]

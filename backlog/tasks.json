@@ -1569,7 +1569,22 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner wants mistakes explained from engine plus board facts even without a hand-written note (e.g. this move removes the only defender of f7).",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-313-mistake-reasons",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/75",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "45432bfda16116ca570bdbde04b7b633ccd2eb99",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, no blocking findings. Every reason rule needs a chess.js/T-305 board fact plus the engine reply or line replayed on the board; no false-claim path found. Non-blocking for T-314/briefing: the eval-swing sentence is not linted (D46 scope is detect.*/tactic.*); tactic.allows-mate may name a mate in one that is not the engine reply (suggest 'can answer with'); only-defender/pinned-defender reasons are true but may be beside the point when the reply is quiet; withheld-label card shows 'Reason ... not determined' next to 'Not evaluated'; unit-test engine data is synthetic (board facts checked). Verdict posted as PR #75 comment."
+      },
+      "evidence": [
+        "Criterion 1: src/coach/mistakeReasons.ts (order allows-mate > misses-mate > hanging > only-defender > pinned-defender > capture-threat > missed-capture, D46 addendum T-313); explain.ts shows at most one tactic sentence, else the eval swing + 'Engine prefers'. Negative tests: engine mate score whose line does not mate on the board -> no reason; capture threat not cashed in by the engine line -> no reason. npx vitest run on mistakeReasons/explain.golden/explain/feedback/feedbackView: 171 passed.",
+        "Criterion 2: coachTone.ts runs coachToneErrors (T-307 lintNote + T-308 wordRuleErrors, lint.ts/words.ts/vocabulary.ts unchanged) over every golden case (explain.golden.test.ts 'coach tone (T-313)' block) and over 25 new positions in mistakeReasons.test.ts (asserts >= 20 and that every detect.*/tactic.* template is linted); self-check rejects a wrong piece, the unknown word 'hangs' and a wrong mate claim.",
+        "Criterion 3: no label or classification line changed (git diff origin/main...HEAD of explain.golden.test.ts has no label/classification lines). Changed cases: explain.golden.test.ts adds the coach-tone block and updates source-grep stems/render samples to the new wording (no golden expectation changed); explain.test.ts wording: book Nc3, two off-book centre cases, Qxf7# allows mate (now exact text), misses mate in one, Bxf7 hanging, two not-hanging negatives, a6 hanging, missed bxa6, reason-not-determined (now with swing text), two top-move cases; allows-mate N>1 render test expanded; the exf3 case now shows the hanging e4 pawn (both facts still asserted, one-reason rule); feedback.test.ts mate-3 input replaced by a board-checked mate-2 and the old input kept as a new negative test; feedbackView.test.ts REASON_PRIORITY: one tactic shown, swing text exact; engine.test.ts two wording swaps; e2e/acceptance.spec.ts Qxe5 check is now an exact-text match (stricter) and fool's mate wording; e2e/feedback-card.spec.ts ONE_SENTENCE allows a decimal point between digits (eval swing).",
+        "Criterion 4: mistakeReasons.test.ts 'T-313 real mistake positions': 15 opening positions (11 with a reason: Legal's trap x2, Caro-Kann Nd6# x2, Qxe5+, Be7, Petrov Nc6+ discovery, Fishing pole Qh4, Ruy Lopez 3...d5 pinned Nc6, fork trick d3, Elephant trap; 4 with no reason: Noah's Ark, Two Knights Nxd5, Na3, Kf2); asserts >= 8 and >= 3 negatives; reviewer checked board facts by hand.",
+        "Criterion 5: e2e/mistake-reason.spec.ts 1.e4 e5 2.Bc4 Nf6 3.Bxf7+ (no coach note) shows the hanging-bishop reason, screenshot docs/screenshots/m3-mistake-reason.png; scripts/verify.sh OK (1205 tests) at 45432bf; npm run test:e2e 127 passed, 7 skipped (opt-in suites), exit 0."
+      ],
       "acceptance": [
         "For an inaccuracy, mistake or blunder (engine-classified, unchanged), the card adds ONE reason sentence only when a T-305 detector confirms it on the board after the move: a piece left hanging, the only defender of a piece or square removed or pinned, a capture threat allowed, a capture or mate in the engine line missed; otherwise it shows only the eval swing and the engine's better move (no guess)",
         "Positions without a note get coach-tone fallback sentences (second person, concrete pieces and squares) built from detector output; every template sentence is run through the T-307/T-308 lint and word rules in a unit test over the existing golden positions plus at least 20 new positions",
