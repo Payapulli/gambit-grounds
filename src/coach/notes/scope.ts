@@ -24,16 +24,18 @@
  * positions are ranked by total (most first), ties by first appearance in the
  * snapshot. Both node-level and position-level counts are reported.
  *
- * Candidate sub-entries (bounded rule, D45 T-310 sub-bullet): an alternative
- * move at a position gets its own fixed-budget engine search inside a packet
- * only when it is
- *   (1) an explorer move with at least ALT_MIN_GAMES (20) games, or
- *   (2) the first move of one of the engine's top lines (MultiPV 3) at the
- *       position, whatever its game count.
- * commonMistakes candidates of a position = its explorer moves below the 10 %
- * note threshold that pass (1), plus the engine top moves that are not
- * in-scope note moves and not already in that list. ifDeviates candidates of a
- * note = the packet's alternatives (every other sub-entry at the position).
+ * Sub-entries (bounded rule, D45 T-310; capped and restricted in T-315): only
+ * positions that can carry commonMistakes (the top positions by total) or
+ * ifDeviates (at least two note moves) get per-alternative engine searches in
+ * their packets, at most `maxAlternatives` (4) per packet, chosen by
+ * `pickAlternativeUcis`: explorer moves with at least `altMinGames` games by
+ * games, plus the engine's best other move. Other positions keep only the
+ * parent top-3 lines and explorer counts. commonMistakes candidates of a
+ * position = the searched alternatives of its packets that are not note
+ * moves; ifDeviates candidates of a note = its packet's alternatives.
+ *
+ * The thresholds are a parameter (`ScopeRule`, per-set values in ./sets.ts);
+ * the defaults are the Vienna pilot's.
  *
  * Node-loadable (scripts/notes-scope.ts runs it with type stripping): the only
  * import is chess.js; no JSON imports, no relative imports.
@@ -45,6 +47,26 @@ export const SCOPE_MIN_SHARE_PERCENT = 10
 export const SCOPE_COMMON_MISTAKES_POSITIONS = 20
 /** Minimum master games for an explorer alternative to get its own engine search (D45, T-310). */
 export const ALT_MIN_GAMES = 20
+/** At most this many alternatives (sub-entries) per packet (T-315). */
+export const MAX_ALTERNATIVES = 4
+
+/** The thresholds of one set (src/coach/notes/sets.ts holds the per-set values). */
+export interface ScopeRule {
+  minTotal: number
+  minSharePercent: number
+  commonMistakesPositions: number
+  altMinGames: number
+  maxAlternatives: number
+}
+
+/** The Vienna pilot rule; sets.ts DEFAULT_SET_RULE is equal (tested). */
+export const DEFAULT_SCOPE_RULE: ScopeRule = {
+  minTotal: SCOPE_MIN_TOTAL,
+  minSharePercent: SCOPE_MIN_SHARE_PERCENT,
+  commonMistakesPositions: SCOPE_COMMON_MISTAKES_POSITIONS,
+  altMinGames: ALT_MIN_GAMES,
+  maxAlternatives: MAX_ALTERNATIVES,
+}
 
 // ---- snapshot shape (data/raw/explorer/masters-*.json) -------------------------------
 
@@ -99,16 +121,20 @@ export interface ScopePosition {
   /** 1-based rank by total among the in-scope positions (ties: first appearance). */
   rank: number
   commonMistakes: boolean
-  /** Moves with share >= 10 %: one note each. Most games first, ties by SAN. */
+  /** Notes here may carry ifDeviates: at least two moves have a note (a real choice between main moves). */
+  ifDeviates: boolean
+  /** commonMistakes || ifDeviates: only these positions get per-alternative engine searches in their packets. */
+  subEntries: boolean
+  /** Moves with share >= minSharePercent: one note each. Most games first, ties by SAN. */
   notes: ScopeMove[]
-  /** Explorer moves below 10 % with >= ALT_MIN_GAMES games (sub-entries; commonMistakes candidates when commonMistakes). */
+  /** Explorer moves below the note share with >= altMinGames games (sub-entries; commonMistakes candidates when commonMistakes). */
   lesser: ScopeMove[]
-  /** Explorer moves below ALT_MIN_GAMES games: no sub-entry of their own (unless an engine top move). */
+  /** Explorer moves below altMinGames games: no sub-entry of their own (unless an engine top move). */
   belowMin: ScopeMove[]
 }
 
 export interface Scope {
-  rule: { minTotal: number; minSharePercent: number; commonMistakesPositions: number; altMinGames: number }
+  rule: ScopeRule
   /** Snapshot nodes with total >= minTotal (move orders, transpositions counted separately). */
   nodes: number
   /** Notes counted per node (what the planning estimate counted). */
@@ -157,7 +183,7 @@ function replayUci(play: string[]): { chess: Chess; line: string[] } {
 
 // ---- computation -------------------------------------------------------------------
 
-export function computeScope(snapshot: Snapshot): Scope {
+export function computeScope(snapshot: Snapshot, rule: ScopeRule = DEFAULT_SCOPE_RULE): Scope {
   interface Acc {
     node: SnapshotNode
     fen: string
@@ -169,9 +195,9 @@ export function computeScope(snapshot: Snapshot): Scope {
   let nodes = 0
   let nodeNotes = 0
   snapshot.nodes.forEach((node, i) => {
-    if (node.total < SCOPE_MIN_TOTAL) return
+    if (node.total < rule.minTotal) return
     nodes++
-    nodeNotes += node.moves.filter((m) => meetsShare(gamesOf(m), node.total)).length
+    nodeNotes += node.moves.filter((m) => meetsShare(gamesOf(m), node.total, rule.minSharePercent)).length
     const { chess, line } = replayUci(node.play)
     const fen = chess.fen()
     const key = positionKeyOf(fen)
@@ -204,6 +230,10 @@ export function computeScope(snapshot: Snapshot): Scope {
         })
         .sort((a, b) => b.games - a.games || cmp(a.san, b.san))
       const rank = rankOf.get(positionKey)!
+      const share = (m: ScopeMove) => meetsShare(m.games, total, rule.minSharePercent)
+      const notes = moves.filter(share)
+      const commonMistakes = rank <= rule.commonMistakesPositions
+      const ifDeviates = notes.length >= 2
       return {
         positionKey,
         fen: acc.fen,
@@ -211,20 +241,17 @@ export function computeScope(snapshot: Snapshot): Scope {
         total,
         nodes: acc.nodes,
         rank,
-        commonMistakes: rank <= SCOPE_COMMON_MISTAKES_POSITIONS,
-        notes: moves.filter((m) => meetsShare(m.games, total)),
-        lesser: moves.filter((m) => !meetsShare(m.games, total) && m.games >= ALT_MIN_GAMES),
-        belowMin: moves.filter((m) => !meetsShare(m.games, total) && m.games < ALT_MIN_GAMES),
+        commonMistakes,
+        ifDeviates,
+        subEntries: commonMistakes || ifDeviates,
+        notes,
+        lesser: moves.filter((m) => !share(m) && m.games >= rule.altMinGames),
+        belowMin: moves.filter((m) => !share(m) && m.games < rule.altMinGames),
       }
     })
 
   return {
-    rule: {
-      minTotal: SCOPE_MIN_TOTAL,
-      minSharePercent: SCOPE_MIN_SHARE_PERCENT,
-      commonMistakesPositions: SCOPE_COMMON_MISTAKES_POSITIONS,
-      altMinGames: ALT_MIN_GAMES,
-    },
+    rule: { ...rule },
     nodes,
     nodeNotes,
     positions,
@@ -234,6 +261,11 @@ export function computeScope(snapshot: Snapshot): Scope {
 /** Packet inputs: one per (position, note move), positions in snapshot order, moves most games first. */
 export function scopeInputs(scope: Scope): ScopeInput[] {
   return scope.positions.flatMap((p) => p.notes.map((m) => ({ positionKey: p.positionKey, line: [...p.line], move: m.san })))
+}
+
+/** positionKeys whose packets get per-alternative engine searches (commonMistakes or ifDeviates positions). */
+export function subEntryPositionKeys(scope: Scope): string[] {
+  return scope.positions.filter((p) => p.subEntries).map((p) => p.positionKey)
 }
 
 // ---- counts with the engine record -------------------------------------------------
@@ -247,23 +279,42 @@ export interface EngineCandidates {
   alternativesPerNote: number[] | null
 }
 
+/**
+ * The alternatives (UCI) a packet searches for the played move `playedUci`
+ * (T-315 cap rule; packet.ts uses this same function):
+ *   - `explorer`: the other explorer moves with >= altMinGames games, most games
+ *     first; `engineTop`: the first moves of the engine top lines, rank order;
+ *   - take the first cap - 1 explorer moves, plus the best-ranked engine move
+ *     that is not the played move and not already taken (the engine's best
+ *     move); when there is no such engine move, the next explorer move fills
+ *     the last slot;
+ *   - order: explorer moves by games, then engine-only moves by rank.
+ * At most `cap` alternatives.
+ */
+export function pickAlternativeUcis(explorer: readonly string[], engineTop: readonly string[], playedUci: string, cap: number): string[] {
+  if (cap <= 0) return []
+  const ex = explorer.filter((u) => u !== playedUci)
+  const base = ex.slice(0, cap - 1)
+  const extra = engineTop.find((u) => u !== playedUci && !base.includes(u))
+  const taken = extra ? [...base, extra] : ex.slice(0, cap)
+  return [...ex.filter((u) => taken.includes(u)), ...taken.filter((u) => !ex.includes(u))]
+}
+
 /** Mirrors packet.ts's alternatives rule from the scope and the recorded top lines. */
-export function engineCandidates(p: ScopePosition, record: ScopeEngineRecord | null): EngineCandidates {
+export function engineCandidates(p: ScopePosition, record: ScopeEngineRecord | null, rule: ScopeRule = DEFAULT_SCOPE_RULE): EngineCandidates {
   const rec = record && Object.prototype.hasOwnProperty.call(record.positions, p.fen) ? record.positions[p.fen] : undefined
   if (!rec) return { top: null, commonMistakes: null, alternativesPerNote: null }
   const top = rec.lines.map((l) => l.san)
   const topUci = rec.lines.map((l) => l.uci)
+  const explorerUci = [...p.notes, ...p.lesser].filter((m) => m.games >= rule.altMinGames).map((m) => m.uci)
   const noteUci = new Set(p.notes.map((m) => m.uci))
-  const lesserUci = new Set(p.lesser.map((m) => m.uci))
-  const commonMistakes = [...p.lesser.map((m) => m.san)]
-  rec.lines.forEach((l) => {
-    if (!noteUci.has(l.uci) && !lesserUci.has(l.uci) && !commonMistakes.includes(l.san)) commonMistakes.push(l.san)
-  })
-  const explorerSub = [...p.notes, ...p.lesser].filter((m) => m.games >= ALT_MIN_GAMES).map((m) => m.uci)
+  const sanOf = new Map<string, string>([...[...p.notes, ...p.lesser, ...p.belowMin].map((m) => [m.uci, m.san] as [string, string]), ...rec.lines.map((l) => [l.uci, l.san] as [string, string])])
+  const commonMistakes: string[] = []
   const alternativesPerNote = p.notes.map((n) => {
-    const subs = new Set(explorerSub.filter((u) => u !== n.uci))
-    for (const u of topUci) if (u !== n.uci) subs.add(u)
-    return subs.size
+    if (!p.subEntries) return 0
+    const picked = pickAlternativeUcis(explorerUci, topUci, n.uci, rule.maxAlternatives)
+    if (p.commonMistakes) for (const u of picked) if (!noteUci.has(u) && !commonMistakes.includes(sanOf.get(u)!)) commonMistakes.push(sanOf.get(u)!)
+    return picked.length
   })
   return { top, commonMistakes, alternativesPerNote }
 }
@@ -283,7 +334,7 @@ export interface ScopeTotals {
 }
 
 export function scopeTotals(scope: Scope, record: ScopeEngineRecord | null): ScopeTotals {
-  const c = scope.positions.map((p) => ({ p, e: engineCandidates(p, record) }))
+  const c = scope.positions.map((p) => ({ p, e: engineCandidates(p, record, scope.rule) }))
   const complete = c.every((x) => x.e.top !== null)
   return {
     nodes: scope.nodes,
@@ -318,8 +369,9 @@ export function renderScopeMarkdown(set: string, snapshotPath: string, snapshot:
   out.push('')
   out.push(`- Positions: every snapshot node with \`total\` >= ${scope.rule.minTotal}. Nodes that are the same position reached by another move order (same positionKey) are merged; the position keeps the line of the first node in snapshot order with the highest total.`)
   out.push(`- Notes: for each position, every move with share >= ${scope.rule.minSharePercent}%, share = (white + draws + black) of the move / the node's \`total\` (exact integer comparison).`)
-  out.push(`- commonMistakes: the ${scope.rule.commonMistakesPositions} positions with the highest \`total\` (ties: first appearance in the snapshot). Candidates = the position's explorer moves below ${scope.rule.minSharePercent}% with at least ${scope.rule.altMinGames} games, plus the engine's top-line moves (MultiPV 3, D44 budget) that are not note moves and not already listed.`)
-  out.push(`- Sub-entries (bounded, D45 T-310): inside each packet an alternative move gets its own fixed-budget search only if it is an explorer move with at least ${scope.rule.altMinGames} games or the first move of an engine top line. Explorer moves below ${scope.rule.altMinGames} games keep their counts in \`explorer.moves\` but get no search. ifDeviates candidates of a note = its packet's alternatives.`)
+  out.push(`- commonMistakes: the ${scope.rule.commonMistakesPositions} positions with the highest \`total\` (ties: first appearance in the snapshot). Candidates = the searched alternatives of the position's packets (below) that are not note moves.`)
+  out.push(`- ifDeviates: positions with at least two note moves (a real choice between main moves). ifDeviates candidates of a note = its packet's alternatives.`)
+  out.push(`- Sub-entries (bounded, D45 T-310, capped in T-315): only commonMistakes and ifDeviates positions get per-alternative engine searches; every other position keeps the parent top-3 lines and explorer counts only. In such a packet the alternatives are at most ${scope.rule.maxAlternatives}: the explorer moves with at least ${scope.rule.altMinGames} games, most games first (the first ${scope.rule.maxAlternatives - 1}), plus the engine's best move that is not the note's move and not already taken (when there is none, the next explorer move). Moves below ${scope.rule.altMinGames} games keep their counts in \`explorer.moves\` but get no search unless they are that engine move.`)
   out.push('')
   out.push('## Counts')
   out.push('')
@@ -338,14 +390,15 @@ export function renderScopeMarkdown(set: string, snapshotPath: string, snapshot:
   out.push('')
   out.push('Moves are listed as SAN, master games and share of the position total. "Below min" moves have no sub-entry of their own.')
   out.push('')
-  out.push('| # | Line | Total | Nodes | Rank | Notes (>= 10%) | Lesser (>= min games) | Below min | Engine top 3 | commonMistakes candidates |')
-  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+  out.push(`| # | Line | Total | Nodes | Rank | Notes (>= ${scope.rule.minSharePercent}%) | Lesser (>= min games) | Below min | Sub-entries | Engine top 3 | commonMistakes candidates |`)
+  out.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
   scope.positions.forEach((p, i) => {
-    const e = engineCandidates(p, record)
+    const e = engineCandidates(p, record, scope.rule)
+    const subs = [p.commonMistakes ? 'commonMistakes' : '', p.ifDeviates ? 'ifDeviates' : ''].filter(Boolean).join(' + ') || '-'
     const below = p.belowMin.length === 0 ? '-' : p.belowMin.map((m) => `${m.san} ${m.games}`).join(', ')
     const top = e.top === null ? 'pending' : e.top.join(', ')
     const cm = !p.commonMistakes ? '-' : e.commonMistakes === null ? 'pending' : e.commonMistakes.length === 0 ? 'none' : e.commonMistakes.join(', ')
-    out.push(`| ${i + 1} | ${numbered(p.line)} | ${p.total} | ${p.nodes} | ${p.rank} | ${fmtMoves(p.notes)} | ${fmtMoves(p.lesser)} | ${below} | ${top} | ${cm} |`)
+    out.push(`| ${i + 1} | ${numbered(p.line)} | ${p.total} | ${p.nodes} | ${p.rank} | ${fmtMoves(p.notes)} | ${fmtMoves(p.lesser)} | ${below} | ${subs} | ${top} | ${cm} |`)
   })
   out.push('')
   return out.join('\n')

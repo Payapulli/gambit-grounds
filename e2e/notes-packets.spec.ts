@@ -12,6 +12,8 @@ import {
   type PacketInputsFile,
   type PacketsFile,
 } from '../src/coach/notes/packetsFile'
+import { DEFAULT_SET, setConfig, setPaths, type SetRule } from '../src/coach/notes/sets'
+import type { SetDeps } from '../src/coach/notes/setDeps'
 
 /*
  * T-306 notes:packets generator with the REAL Stockfish worker (stockfish@19.0.2
@@ -25,7 +27,10 @@ import {
  * Off by default; run through `npm run notes:packets` (scripts/notes-packets.ts),
  * which sets NOTES_PACKETS=1 and, for `-- --check`, NOTES_PACKETS_CHECK=1.
  *
- * For each set in data/coach/packets/inputs.json:
+ * For the one set named by NOTES_PACKETS_SET (default vienna; src/coach/notes/sets.ts
+ * lists the sets; `npm run notes:packets -- --set <name>`), whose inputs are in
+ * data/coach/packets/inputs.json and whose explorer snapshot and ideas file
+ * are read here and passed to the page (src/coach/notes/setDeps.ts):
  *   1. ask the builder which FENs it needs (engineFens), analyse the missing
  *      ones with a fresh engine at the packet budget (TOP_LINES_BUDGET, MultiPV
  *      3, Clear Hash before each search: D44), and repeat until nothing is
@@ -39,7 +44,8 @@ const RUN = process.env.NOTES_PACKETS === '1'
 const CHECK = process.env.NOTES_PACKETS_CHECK === '1'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DIR = join(ROOT, 'data/coach/packets')
-const MODULES = { browser: '/src/engine/browser.ts', packet: '/src/coach/notes/packet.ts' }
+const MODULES = { browser: '/src/engine/browser.ts', packet: '/src/coach/notes/packet.ts', setDeps: '/src/coach/notes/setDeps.ts' }
+const SET = process.env.NOTES_PACKETS_SET || DEFAULT_SET
 
 interface PageEngine {
   whenReady(): Promise<void>
@@ -53,8 +59,11 @@ interface PageEngine {
 }
 interface PacketModule {
   PACKET_ENGINE_BUDGET: PacketEngineBudget
-  engineFens(input: PacketInput, record: Pick<EngineRecord, 'positions'>): string[]
-  buildPacket(input: PacketInput, record: EngineRecord): Packet
+  engineFens(input: PacketInput, record: Pick<EngineRecord, 'positions'>, deps: SetDeps['deps']): string[]
+  buildPacket(input: PacketInput, record: EngineRecord, deps: SetDeps['deps']): Packet
+}
+interface SetDepsModule {
+  setDeps(snapshot: unknown, ideasData: unknown, rule: SetRule): SetDeps
 }
 
 test('notes:packets: build fact packets with the real engine (write, or --check against the stored files)', async ({ page }) => {
@@ -62,15 +71,25 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
   // T-310: the Vienna pilot set (55 packets, about 200 searches) needs more than the T-306 30 minutes on slow machines.
   test.setTimeout(7_200_000)
   await page.goto('/?testBot=off') // board only: the page itself starts no engine
-  const inputs = JSON.parse(readFileSync(join(DIR, 'inputs.json'), 'utf8')) as PacketInputsFile
+  const cfg = setConfig(SET)
+  const allInputs = JSON.parse(readFileSync(join(DIR, 'inputs.json'), 'utf8')) as PacketInputsFile
+  expect(allInputs.sets[SET], `inputs.json has no set "${SET}" (run npm run notes:scope -- --set ${SET})`).toBeDefined()
+  const inputs: PacketInputsFile = { sets: { [SET]: allInputs.sets[SET] } }
+  const data = {
+    snapshot: JSON.parse(readFileSync(join(ROOT, cfg.snapshot), 'utf8')) as unknown,
+    ideas: JSON.parse(readFileSync(join(ROOT, cfg.ideas), 'utf8')) as unknown,
+    rule: cfg.rule,
+  }
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
   const stockfish = pkg.dependencies.stockfish
   expect(stockfish, 'package.json pins an exact stockfish version').toMatch(/^\d+\.\d+\.\d+$/)
 
   const result = await page.evaluate(
-    async ({ inputs, stockfish, m }) => {
+    async ({ inputs, data, stockfish, m }) => {
       const { createBrowserEngine } = (await import(/* @vite-ignore */ m.browser)) as { createBrowserEngine: () => PageEngine }
       const P = (await import(/* @vite-ignore */ m.packet)) as PacketModule
+      const D = (await import(/* @vite-ignore */ m.setDeps)) as SetDepsModule
+      const { deps } = D.setDeps(data.snapshot, data.ideas, data.rule)
       const B = P.PACKET_ENGINE_BUDGET
       const sets: Record<string, { record: EngineRecord; packets: Packet[]; log: string[] }> = {}
       for (const set of Object.keys(inputs.sets).sort()) {
@@ -78,7 +97,7 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
         const record: EngineRecord = { engine: { name: '', package: `stockfish@${stockfish}` }, budget: { ...B }, positions: {} }
         const log: string[] = []
         for (let round = 1; ; round++) {
-          const missing = [...new Set(pairs.flatMap((p) => P.engineFens(p, record)))]
+          const missing = [...new Set(pairs.flatMap((p) => P.engineFens(p, record, deps)))]
             .filter((f) => !Object.prototype.hasOwnProperty.call(record.positions, f))
             .sort()
           if (missing.length === 0) break
@@ -99,11 +118,11 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
           record.engine.name = name
           log.push(`round ${round}: analysed ${missing.length} position(s)`)
         }
-        sets[set] = { record, packets: pairs.map((p) => P.buildPacket(p, record)), log }
+        sets[set] = { record, packets: pairs.map((p) => P.buildPacket(p, record, deps)), log }
       }
       return { budget: B, sets }
     },
-    { inputs, stockfish, m: MODULES },
+    { inputs, data, stockfish, m: MODULES },
   )
 
   console.log(`NOTES PACKETS mode: ${CHECK ? 'check' : 'write'}; budget ${JSON.stringify(result.budget)}`)
@@ -112,8 +131,8 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
     const { record, packets, log } = result.sets[set]
     for (const l of log) console.log(`  ${set}: ${l}`)
     const fresh = packetsFile(set, packets)
-    const packetsPath = join(DIR, `${set}.json`)
-    const enginePath = join(DIR, `${set}.engine.json`)
+    const packetsPath = join(ROOT, setPaths(set).packets)
+    const enginePath = join(ROOT, setPaths(set).engine)
     console.log(`  ${set}: engine "${record.engine.name}" (${record.engine.package}), ${Object.keys(record.positions).length} positions, ${fresh.packets.length} packets`)
     for (const p of fresh.packets) console.log(`    ${p.positionKey} | ${p.move}  sha256 ${p.packetHash}`)
     if (CHECK) {

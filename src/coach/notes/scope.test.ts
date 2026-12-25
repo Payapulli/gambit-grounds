@@ -7,6 +7,9 @@ import { explorerBook } from '../../openings/explorer'
 import type { PacketInputsFile, PacketsFile } from './packetsFile'
 import {
   ALT_MIN_GAMES,
+  DEFAULT_SCOPE_RULE,
+  pickAlternativeUcis,
+  subEntryPositionKeys,
   computeScope,
   engineCandidates,
   meetsShare,
@@ -130,13 +133,33 @@ describe('scope rule on a synthetic tree', () => {
     }
     const e = engineCandidates(a, record)
     expect(e.top).toEqual(['Nf3', 'd4', 'a3'])
-    // lesser d4, h3; then engine a3 (below min, not a note) ; Nf3 is a note move.
-    expect(e.commonMistakes).toEqual(['d4', 'h3', 'a3'])
-    // Per note: the 4 other explorer moves with >= 20 games plus engine-only a3.
-    expect(e.alternativesPerNote).toEqual([5, 5, 5])
+    // T-315 cap 4: per note, the first 3 other explorer moves (>= 20 games) plus the engine's best other move not taken (a3);
+    // the searched non-note moves are d4 and a3 (h3 is cut by the cap).
+    expect(e.commonMistakes).toEqual(['d4', 'a3'])
+    expect(e.alternativesPerNote).toEqual([4, 4, 4])
     expect(engineCandidates(at('e4 e5 Bc4'), record)).toEqual({ top: null, commonMistakes: null, alternativesPerNote: null })
     expect(scopeTotals(s, record).subEntries).toBeNull()
     expect(scopeTotals(s, null)).toMatchObject({ positions: 6, notes: 10, commonMistakesPositions: 6, engineSearches: null })
+  })
+
+  it('pickAlternativeUcis: cap-1 explorer moves by games plus the engine best other move; the next explorer move when there is none', () => {
+    expect(pickAlternativeUcis(['a', 'b', 'c', 'd', 'e'], ['x', 'a'], 'p', 4)).toEqual(['a', 'b', 'c', 'x'])
+    expect(pickAlternativeUcis(['a', 'b', 'c', 'd', 'e'], ['p', 'b', 'c'], 'p', 4)).toEqual(['a', 'b', 'c', 'd'])
+    expect(pickAlternativeUcis(['a', 'b', 'c', 'd'], ['d'], 'p', 4)).toEqual(['a', 'b', 'c', 'd'])
+    expect(pickAlternativeUcis(['a', 'p'], [], 'p', 4)).toEqual(['a'])
+    expect(pickAlternativeUcis([], ['p', 'y', 'z'], 'p', 4)).toEqual(['y'])
+    expect(pickAlternativeUcis(['a'], ['a'], 'p', 0)).toEqual([])
+  })
+
+  it('subEntries = commonMistakes or at least two note moves (ifDeviates)', () => {
+    expect(at('e4 e5').ifDeviates).toBe(true)
+    expect(at('e4 e5 Bc4').ifDeviates).toBe(false)
+    expect(at('e4 e5 Bc4').subEntries).toBe(true) // fewer than 20 positions: all commonMistakes
+    const tight = computeScope(SYNTH, { ...DEFAULT_SCOPE_RULE, commonMistakesPositions: 1 })
+    const one = tight.positions.find((p) => p.line.join(' ') === 'e4 e5 Bc4')!
+    expect(one.commonMistakes).toBe(false)
+    expect(one.subEntries).toBe(false)
+    expect(subEntryPositionKeys(tight)).toEqual(tight.positions.filter((p) => p.commonMistakes || p.notes.length >= 2).map((p) => p.positionKey))
   })
 
   it('renders the markdown deterministically, with pending engine columns without a record', () => {
@@ -219,9 +242,11 @@ describe('Vienna pilot scope (data/raw/explorer/masters-vienna.json)', () => {
         const sp = stored.packets.find((x) => x.positionKey === p.positionKey && x.move === n.san)!
         expect(sp).toBeDefined()
         expect(sp.packet.alternatives).toHaveLength(e.alternativesPerNote![i])
+        expect(sp.packet.alternatives.length).toBeLessThanOrEqual(s.rule.maxAlternatives)
         for (const a of sp.packet.alternatives) {
           // Either an explorer move with enough games, or an engine top move.
-          expect((a.explorer !== null && a.explorer.games >= ALT_MIN_GAMES) || a.engineRank !== null).toBe(true)
+          const ex = sp.packet.explorer.moves.find((m) => m.san === a.san)
+          expect((ex !== undefined && ex.games >= ALT_MIN_GAMES) || a.engineRank !== null).toBe(true)
         }
         sum += sp.packet.alternatives.length
       })

@@ -1,13 +1,15 @@
 /**
- * scripts/notes-scope (T-310): `npm run notes:scope [-- --check]`.
+ * scripts/notes-scope (T-310): `npm run notes:scope [-- --set <name>] [-- --check]`
+ * (set defaults to vienna; sets, snapshots and thresholds: src/coach/notes/sets.ts).
  *
- * Computes the coach-note pilot scope (src/coach/notes/scope.ts) from
- * data/raw/explorer/masters-vienna.json and writes
- *   - set "vienna" of data/coach/packets/inputs.json (the notes:packets inputs;
+ * Computes the coach-note scope of the set (src/coach/notes/scope.ts) from its
+ * explorer snapshot (vienna: data/raw/explorer/masters-vienna.json) and writes
+ *   - the set's entry in data/coach/packets/inputs.json (the notes:packets inputs;
  *     other sets are kept), and
- *   - docs/COACH_SCOPE.md (rule, counts, per-position table). Engine-derived
- *     columns (top moves, commonMistakes candidates, sub-entry counts) come from
- *     data/coach/packets/vienna.engine.json when it covers the positions.
+ *   - the set's scope doc (vienna: docs/COACH_SCOPE.md; rule, counts, per-position
+ *     table). Engine-derived columns (top moves, commonMistakes candidates,
+ *     sub-entry counts) come from data/coach/packets/<set>.engine.json when it
+ *     covers the positions.
  * Workflow: notes:scope, then notes:packets, then notes:scope again (fills the
  * engine columns). With `--check` nothing is written; exit 1 if either file
  * is stale. Pure function of the files: re-running gives identical bytes.
@@ -17,28 +19,28 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { computeScope, renderInputs, renderScopeMarkdown, scopeInputs, scopeTotals, type ScopeEngineRecord, type Snapshot } from '../src/coach/notes/scope.ts'
+import { parseSetArgs, setConfig, setPaths } from '../src/coach/notes/sets.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const SET = 'vienna'
-const SNAPSHOT = 'data/raw/explorer/masters-vienna.json'
-const ENGINE = `data/coach/packets/${SET}.engine.json`
-const INPUTS = 'data/coach/packets/inputs.json'
-const DOC = 'docs/COACH_SCOPE.md'
 
-const args = process.argv.slice(2)
-const unknown = args.filter((a) => a !== '--check')
-if (unknown.length > 0) {
-  console.error(`notes-scope: unknown argument(s) ${unknown.join(' ')} (only --check is supported)`)
+const parsed = parseSetArgs(process.argv.slice(2))
+if ('error' in parsed) {
+  console.error(`notes-scope: ${parsed.error}`)
   process.exit(2)
 }
-const check = args.includes('--check')
+const { set: SET, check } = parsed
+const cfg = setConfig(SET)
+const SNAPSHOT = cfg.snapshot
+const ENGINE = setPaths(SET).engine
+const INPUTS = setPaths(SET).inputs
+const DOC = cfg.scopeDoc
 
 const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8')
 const snapshot = JSON.parse(read(SNAPSHOT)) as Snapshot
 const record = existsSync(join(ROOT, ENGINE)) ? (JSON.parse(read(ENGINE)) as ScopeEngineRecord) : null
 const existingInputs = existsSync(join(ROOT, INPUTS)) ? JSON.parse(read(INPUTS)) : null
 
-const scope = computeScope(snapshot)
+const scope = computeScope(snapshot, cfg.rule)
 const files: Array<[string, string]> = [
   [INPUTS, renderInputs(existingInputs, SET, scopeInputs(scope))],
   [DOC, renderScopeMarkdown(SET, SNAPSHOT, snapshot, scope, record, ENGINE)],
