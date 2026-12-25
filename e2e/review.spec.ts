@@ -119,12 +119,12 @@ test('Review after the session: the deliberate mistake, the expected move, its e
   await expect(expectedEl).toContainText(mistake.main)
   // the explanation of the expected move arrives from the existing pipeline
   await expect(op.getByTestId('review-explanation')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
-  await expect(op.getByTestId('review-explanation').getByTestId('feedback-text')).not.toBeEmpty()
+  await expect(op.getByTestId('review-explanation').getByTestId('feedback-text').first()).not.toBeEmpty()
   expect((await op.getByTestId('review-explanation').innerText()).trim().length).toBeGreaterThan(20)
   // signed changes
-  await expect(op.getByTestId('review-opening-change')).toContainText(/[+-]\d+|\b0\b/)
+  await expect(op.getByTestId('review-opening-change').locator('strong')).toHaveText(/^(?:[+-]\d+|0)$/)
   const overall = page.getByTestId('review-overall-change')
-  await expect(overall).toContainText(/[+-]\d+|\b0\b/)
+  await expect(overall.locator('strong')).toHaveText(/^(?:[+-]\d+|0)$/)
   await page.screenshot({ path: 'docs/screenshots/m4-review.png', fullPage: true })
   const axe = await new AxeBuilder({ page }).include('[data-testid="review"]').analyze()
   expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -161,4 +161,56 @@ test('Review after the session: the deliberate mistake, the expected move, its e
   await page.getByTestId('review-back').click()
   await page.getByTestId('open-review').click()
   await expect(page.getByTestId('review')).toBeVisible()
+})
+
+test('Review shows a playable result (a move outside the repertoire judged playable) with its text', async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/?daily&testDate=${DATE}`)
+  await expect(page.getByTestId('daily-date')).toContainText(DATE)
+  const ids = await page.locator('[data-testid^="daily-opening-"]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').replace('daily-opening-', '')))
+  expect(ids.length).toBeGreaterThanOrEqual(1)
+  for (const [i, id] of ids.entries()) {
+    if (i > 0) await page.getByTestId('drill-back').click()
+    await page.getByTestId(`start-${id}`).click()
+    await playDrill(page, null)
+  }
+  await expect(page.getByTestId('review')).toBeVisible({ timeout: 20_000 })
+
+  // Recorded results come from the engine judge; to test the playable UI deterministically,
+  // turn the second judged move of the first opening into a playable move that is not the repertoire move.
+  const first = ids[0]
+  const patched = await page.evaluate((openingId) => {
+    const raw = JSON.parse(localStorage.getItem('gambit-grounds.progress') ?? 'null')
+    const rec = raw.session.drills.find((d: { openingId: string }) => d.openingId === openingId)
+    const m = rec.moves[1] ?? rec.moves[0]
+    rec.moves[rec.moves.indexOf(m)] = { ...m, result: 'playable', movePlayed: '__PLAYED__' }
+    localStorage.setItem('gambit-grounds.progress', JSON.stringify(raw))
+    return { itemKey: m.itemKey as string, expected: m.expected as string[] }
+  }, first)
+  // a legal move that is not the repertoire move, from the item's position
+  const c = new Chess(`${patched.itemKey} 0 1`)
+  const alt = c.moves().find((s) => !patched.expected.includes(s))!
+  await page.evaluate(
+    ([openingId, san]) => {
+      const raw = JSON.parse(localStorage.getItem('gambit-grounds.progress') ?? 'null')
+      const rec = raw.session.drills.find((d: { openingId: string }) => d.openingId === openingId)
+      for (const m of rec.moves) if (m.result === 'playable') m.movePlayed = san
+      localStorage.setItem('gambit-grounds.progress', JSON.stringify(raw))
+    },
+    [first, alt],
+  )
+  await page.reload()
+  await page.getByTestId('open-review').click()
+  const op = page.getByTestId(`review-opening-${first}`)
+  const row = op.locator('[data-result="playable"]')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('Playable, not your line')
+  await expect(row).toContainText(alt)
+  await expect(row.locator('.label-badge.drill-playable')).toHaveCount(1)
+  const expectedEl = op.getByTestId('review-expected')
+  await expect(expectedEl).toHaveCount(1)
+  await expect(expectedEl).toContainText(/^Playable, not your line: you played .+\. Expected: /)
+  await expect(expectedEl).toHaveAttribute('data-expected', patched.expected.join(' '))
+  await expect(op.getByTestId('review-explanation')).toHaveAttribute('data-state', 'ready', { timeout: 30_000 })
 })

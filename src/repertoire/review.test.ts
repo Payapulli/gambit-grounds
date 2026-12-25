@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import type { DrillRecord } from '../progress/types'
-import { reviewOpenings, reviewPlies, signedRatingChange, uciForSan } from './review'
+import { explainTargets, reviewOpenings, reviewPlies, signedRatingChange, uciForSan } from './review'
 
 const key = (sans: string[]) => {
   const c = new Chess()
@@ -70,5 +70,23 @@ describe('signedRatingChange', () => {
     expect(signedRatingChange(1000, 1012.4)).toBe('+12')
     expect(signedRatingChange(1000, 996.2)).toBe('-4')
     expect(signedRatingChange(1000, 1000)).toBe('0')
+  })
+})
+
+describe('explainTargets', () => {
+  const fenBefore = (() => {
+    const c = new Chess()
+    c.move('e4')
+    c.move('e5')
+    return c.fen()
+  })()
+  it('lists every accepted move, not only the first, with its UCI', () => {
+    expect(explainTargets({ expected: ['Nc3', 'Nf3', 'Nc3'], fenBefore })).toEqual([
+      { san: 'Nc3', uci: 'b1c3' },
+      { san: 'Nf3', uci: 'g1f3' },
+    ])
+  })
+  it('keeps an illegal move with a null UCI', () => {
+    expect(explainTargets({ expected: ['Nc3', 'Qh5x'], fenBefore })[1]).toEqual({ san: 'Qh5x', uci: null })
   })
 })
