@@ -61,7 +61,9 @@ test('bot off: 1.e4 e5 2.Nc3 Nc6 entirely by hand, feedback for both sides, Elo 
   await mv(page, 'b1', 'c3')
   await expect(page.getByTestId('move-3')).toHaveText('Nc3')
   await expect(page.getByTestId('feedback-move')).toHaveText('White: 2. Nc3')
-  await expect(page.getByTestId('line-note')).toHaveCount(0)
+  // T-312: the position after 2.Nc3 now has coach notes, so the strip shows the coach's line idea (not the 2.Nc3 text).
+  await expect(page.getByTestId('line-note')).toHaveAttribute('data-note-id', 'coach')
+  await expect(page.getByTestId('line-note-text')).not.toContainText('2.Nc3')
 
   await mv(page, 'b8', 'c6')
   await expect(page.getByTestId('move-4')).toHaveText('Nc6')

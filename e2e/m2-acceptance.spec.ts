@@ -162,7 +162,7 @@ test.describe('M2 acceptance: KID ideas', () => {
     expect(note).toBeTruthy()
     await playAverbakhToMove6(page)
     await mv(page, 'e7', 'e5')
-    await expect(page.getByTestId('feedback-move')).toHaveText('6... e5')
+    await expect(page.getByTestId('feedback-move')).toHaveText('6... e5', { timeout: 25000 }) // engine analysis can take over 5 s here
     await expect(page.getByTestId('feedback-idea')).toHaveText(`Idea: Against the plan: ${averbakh.plan} ${note}`, {
       timeout: 25000,
     })
@@ -217,7 +217,7 @@ test.describe('M2 acceptance: Vienna, book deviation, line note, Ideas panel', (
     await mv(page, 'e2', 'e4')
     await expect(page.getByTestId('move-2')).toHaveText('e5')
     await expect(page.getByTestId('line-note-text')).toContainText('2.Nc3')
-    await expect(page.getByTestId('line-note-sources')).toContainText('CC BY-SA')
+    await expect(page.getByTestId('line-note-sources')).toContainText('CC BY-SA') // collapsed footnote since T-312; text is still present
     await page.screenshot({ path: `${SHOTS}/m2-line-note.png`, fullPage: true })
 
     await mv(page, 'b1', 'c3')
