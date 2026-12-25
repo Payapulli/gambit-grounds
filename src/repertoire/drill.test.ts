@@ -1,0 +1,262 @@
+import { readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
+import { describe, expect, it } from 'vitest'
+import type { MoveClass } from '../coach/classify'
+import { normaliseFen } from '../openings/book'
+import { InMemoryProgressStore } from '../progress/memory'
+import { getOrCreateDailySession } from './dailySession'
+import { DrillController, expectedMoves, type DrillJudge, type JudgeAnswer, type JudgeRequest } from './drill'
+import { addDays, initialRating, scheduleAttempt, updateOverallRating, updateRating } from './strength'
+import type { LineTree } from './types'
+
+const loadTree = (id: string): LineTree =>
+  JSON.parse(readFileSync(new URL(`../../data/repertoire/${id}.tree.json`, import.meta.url), 'utf8')) as LineTree
+const VIENNA = loadTree('vienna')
+const KID = loadTree('kings-indian')
+const TREES = [VIENNA, KID]
+const NOW = new Date(2026, 11, 25, 10, 0, 0) // local 2026-12-25
+const TODAY = '2026-12-25'
+const clock = () => NOW
+
+/** Fake engine judge: class per UCI (default 'good'), records requests and prefetches. */
+class FakeJudge implements DrillJudge<string> {
+  requests: JudgeRequest[] = []
+  prefetched: string[] = []
+  classes = new Map<string, MoveClass | null>()
+  hold: ((a: JudgeAnswer<string>) => void) | null = null
+  holdNext = false
+  fail = false
+  judge(req: JudgeRequest): Promise<JudgeAnswer<string>> {
+    this.requests.push(req)
+    if (this.fail) return Promise.reject(new Error('engine down'))
+    const cls = this.classes.has(req.uci) ? (this.classes.get(req.uci) as MoveClass | null) : 'good'
+    const answer = { engineClass: cls, detail: `explanation of ${req.san}` }
+    if (this.holdNext) {
+      this.holdNext = false
+      return new Promise((r) => (this.hold = r))
+    }
+    return Promise.resolve(answer)
+  }
+  prefetch(fen: string): void {
+    this.prefetched.push(fen)
+  }
+}
+
+function setup() {
+  const store = new InMemoryProgressStore()
+  const session = getOrCreateDailySession(store, TREES, clock)
+  const judge = new FakeJudge()
+  const begin = (tree: LineTree) => DrillController.begin(tree.opening.id, { store, tree, judge, clock })
+  return { store, session, judge, begin }
+}
+
+const itemAt = (tree: LineTree, fen: string) => tree.items.find((i) => i.key === normaliseFen(fen))!
+
+function uciOfSan(fen: string, san: string): string {
+  const m = new Chess(fen).move(san)
+  return `${m.from}${m.to}${m.promotion ?? ''}`
+}
+
+/** A legal move that is not accepted at the position (not a capture, to keep it quiet). */
+function nonAccepted(tree: LineTree, fen: string): string {
+  const item = itemAt(tree, fen)
+  const m = new Chess(fen).moves({ verbose: true }).find((x) => !item.accepted.includes(x.san) && x.san !== item.main)
+  if (!m) throw new Error('no non-accepted move')
+  return `${m.from}${m.to}${m.promotion ?? ''}`
+}
+
+async function playMainToEnd(d: DrillController<string>, tree: LineTree): Promise<void> {
+  while (d.phase === 'your-turn') {
+    const item = itemAt(tree, d.fen)
+    expect(await d.play(uciOfSan(d.fen, item.main))).not.toBeNull()
+  }
+}
+
+describe('DrillController (T-406)', () => {
+  it('starts at the initial position, auto-plays the start moves and the planned replies, oriented to your colour', () => {
+    const { session, judge, begin } = setup()
+    for (const tree of TREES) {
+      const d = begin(tree)
+      expect(d.colour).toBe(tree.opening.colour)
+      expect(d.attempt).toBe(0)
+      const start = tree.opening.start
+      expect(d.line.slice(0, start.length).map((p) => [p.san, p.by])).toEqual(start.map((s) => [s, 'start']))
+      expect(d.line[0].before).toBe(new Chess().fen())
+      // after the start moves, only opponent replies until your turn, and they follow the plan
+      const after = d.line.slice(start.length)
+      expect(after.every((p) => p.by === 'opponent')).toBe(true)
+      expect(after.map((p) => p.san)).toEqual(session.plans[tree.opening.id].moves.slice(0, after.length))
+      expect(d.phase).toBe('your-turn')
+      expect(new Chess(d.fen).turn()).toBe(tree.opening.colour === 'white' ? 'w' : 'b')
+      expect(judge.prefetched).toContain(d.fen)
+    }
+  })
+
+  it('a drill of main moves: all correct, ends at N or the tree end, saves attempts, schedules items and updates the opening rating once', async () => {
+    const { store, session, judge, begin } = setup()
+    const d = begin(VIENNA)
+    await playMainToEnd(d, VIENNA)
+    expect(d.phase).toBe('done')
+    const plan = session.plans.vienna
+    expect(d.yourMoves).toBe(plan.itemKeys.length)
+    expect(d.yourMoves).toBeLessThanOrEqual(plan.targetLength)
+    expect(d.line.map((p) => p.san)).toEqual([...VIENNA.opening.start, ...plan.moves])
+    expect(d.results.every((r) => r.result === 'correct' && r.detail === `explanation of ${r.playedSan}`)).toBe(true)
+    expect(judge.requests).toHaveLength(d.yourMoves)
+    const attempts = store.getAttempts('vienna')
+    expect(attempts).toHaveLength(d.yourMoves)
+    attempts.forEach((a, i) => {
+      expect(a).toEqual({
+        openingId: 'vienna',
+        itemKey: plan.itemKeys[i],
+        movePlayed: d.results[i].playedSan,
+        expected: expectedMoves(d.results[i].item),
+        result: 'correct',
+        timestamp: NOW.getTime(),
+      })
+    })
+    for (const k of plan.itemKeys) expect(store.getItemState('vienna', k)).toEqual(scheduleAttempt(null, 'correct', TODAY))
+    expect(store.getItemState('vienna', plan.itemKeys[0])).toEqual({ box: 1, lastSeen: TODAY, nextDue: addDays(TODAY, 1) })
+    const want = updateRating(initialRating(), d.results.map((r) => ({ difficulty: r.difficulty, score: 1 })))
+    expect(store.getRatings().openings.vienna).toEqual(want)
+    const s = store.getSession()!
+    expect(s.completedOpenings).toEqual(['vienna'])
+    expect(s.completed).toBe(false)
+    expect(s.drills).toHaveLength(1)
+    expect(s.drills![0]).toMatchObject({ openingId: 'vienna', attempt: 0, ratingBefore: 1000, ratingAfter: want.rating })
+    expect(s.drills![0].moves.map((m) => m.itemKey)).toEqual(plan.itemKeys)
+    // overall is updated only when the session completes
+    expect(store.getRatings().overall).toEqual(initialRating())
+    expect(d.summary?.overallChange).toBeNull()
+  })
+
+  it('scheduling and ratings change only at drill end; attempts are saved at once', async () => {
+    const { store, begin } = setup()
+    const d = begin(VIENNA)
+    const item = itemAt(VIENNA, d.fen)
+    await d.play(uciOfSan(d.fen, item.main))
+    expect(store.getAttempts()).toHaveLength(1)
+    expect(store.getItemStates('vienna')).toEqual({})
+    expect(store.getRatings().openings.vienna).toBeUndefined()
+  })
+
+  it('a mistake shows the expected moves and continues along the main (expected) line', async () => {
+    const { store, judge, begin } = setup()
+    const d = begin(VIENNA)
+    const fen = d.fen
+    const item = itemAt(VIENNA, fen)
+    const bad = nonAccepted(VIENNA, fen)
+    judge.classes.set(bad, 'mistake')
+    const r = (await d.play(bad))!
+    expect(r.result).toBe('mistake')
+    expect(r.score).toBe(0)
+    expect(r.expected).toEqual(item.accepted)
+    expect(r.continuedWith).toBe(item.main)
+    const mine = d.line.find((p) => p.before === fen)!
+    expect(mine).toMatchObject({ san: item.main, by: 'expected' })
+    expect(store.getAttempts()[0]).toMatchObject({ result: 'mistake', expected: item.accepted, movePlayed: r.playedSan })
+    expect(d.phase === 'your-turn' || d.phase === 'done').toBe(true)
+  })
+
+  it('a non-accepted move the engine rates good or book is playable; blunder/inaccuracy are mistakes; unevaluated is playable', async () => {
+    const cases: [MoveClass | null, string][] = [
+      ['good', 'playable'],
+      ['book', 'playable'],
+      [null, 'playable'],
+      ['inaccuracy', 'mistake'],
+      ['blunder', 'mistake'],
+    ]
+    for (const [cls, want] of cases) {
+      const { judge, begin } = setup()
+      const d = begin(VIENNA)
+      const bad = nonAccepted(VIENNA, d.fen)
+      judge.classes.set(bad, cls)
+      expect((await d.play(bad))?.result, String(cls)).toBe(want)
+    }
+  })
+
+  it('an accepted move is correct whatever the engine class, and an accepted non-main move continues in its branch', async () => {
+    const { judge, begin } = setup()
+    const d = begin(VIENNA)
+    const item = itemAt(VIENNA, d.fen)
+    const other = item.accepted.find((s) => s !== item.main)
+    expect(other).toBeDefined()
+    const uci = uciOfSan(d.fen, other!)
+    judge.classes.set(uci, 'inaccuracy')
+    const r = (await d.play(uci))!
+    expect(r.result).toBe('correct')
+    expect(r.continuedWith).toBe(other)
+    expect(d.line.find((p) => p.by === 'you')?.san).toBe(other)
+  })
+
+  it('a judge failure counts as not evaluated (playable unless accepted)', async () => {
+    const { judge, begin } = setup()
+    judge.fail = true
+    const d = begin(VIENNA)
+    const r = (await d.play(nonAccepted(VIENNA, d.fen)))!
+    expect(r.engineClass).toBeNull()
+    expect(r.result).toBe('playable')
+  })
+
+  it('ignores illegal moves and moves while judging; shows the pending move on the board', async () => {
+    const { judge, begin } = setup()
+    const d = begin(VIENNA)
+    const fen = d.fen
+    expect(await d.play('e2e5')).toBeNull()
+    expect(d.phase).toBe('your-turn')
+    judge.holdNext = true
+    const item = itemAt(VIENNA, fen)
+    const uci = uciOfSan(fen, item.main)
+    const p = d.play(uci)
+    expect(d.phase).toBe('judging')
+    expect(d.pending?.uci).toBe(uci)
+    expect(d.fen).not.toBe(fen)
+    expect(await d.play(uci)).toBeNull()
+    judge.hold!({ engineClass: 'good', detail: 'x' })
+    expect((await p)?.result).toBe('correct')
+    expect(d.pending).toBeNull()
+  })
+
+  it('a verdict arriving after the drill was left is ignored: nothing saved', async () => {
+    const { store, judge, begin } = setup()
+    const d = begin(VIENNA)
+    judge.holdNext = true
+    const p = d.play(uciOfSan(d.fen, itemAt(VIENNA, d.fen).main))
+    d.dispose()
+    judge.hold!({ engineClass: 'good', detail: 'x' })
+    expect(await p).toBeNull()
+    expect(store.getAttempts()).toEqual([])
+  })
+
+  it('the drill completing the session updates the overall rating once with every drill pooled; practise again does not', async () => {
+    const { store, judge, begin } = setup()
+    const v = begin(VIENNA)
+    // one mistake in the Vienna drill
+    const bad = nonAccepted(VIENNA, v.fen)
+    judge.classes.set(bad, 'mistake')
+    await v.play(bad)
+    await playMainToEnd(v, VIENNA)
+    const k = begin(KID)
+    await playMainToEnd(k, KID)
+    const s = store.getSession()!
+    expect(s.completed).toBe(true)
+    const pooled = [v, k].map((d) => d.results.map((r) => ({ difficulty: r.difficulty, score: r.score })))
+    const want = updateOverallRating(initialRating(), pooled)
+    expect(store.getRatings().overall).toEqual(want)
+    expect(s.overallChange).toEqual({ before: 1000, after: want.rating })
+    expect(k.summary?.overallChange).toEqual({ before: 1000, after: want.rating })
+    expect(k.summary?.sessionCompleted).toBe(true)
+    // the mistake item is in box 1, due tomorrow
+    expect(store.getItemState('vienna', v.results[0].item.key)).toMatchObject({ box: 1, nextDue: addDays(TODAY, 1) })
+
+    // practise again: attempt 1, opening rating changes, overall does not
+    const again = begin(VIENNA)
+    expect(again.attempt).toBe(1)
+    const viennaBefore = store.getRatings().openings.vienna
+    await playMainToEnd(again, VIENNA)
+    expect(store.getRatings().overall).toEqual(want)
+    expect(store.getRatings().openings.vienna).not.toEqual(viennaBefore)
+    expect(store.getSession()!.drills).toHaveLength(3)
+    expect(store.getSession()!.attemptCounters.vienna).toBe(2)
+  })
+})

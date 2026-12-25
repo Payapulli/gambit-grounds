@@ -42,6 +42,21 @@ export function parseEngineFault(search: string, enabled: boolean = TEST_PARAMS_
   return { kind: raw, count }
 }
 
+/**
+ * `?testDate=YYYY-MM-DD` (T-406): Daily Lines uses this local date (at noon)
+ * as "now", so an e2e test gets a known, deterministic day's session. Null
+ * (the real clock) by default, for a malformed or impossible date, and in a
+ * production build.
+ */
+export function parseTestDate(search: string, enabled: boolean = TEST_PARAMS_ENABLED): Date | null {
+  if (!enabled) return null
+  const raw = new URLSearchParams(search).get('testDate')
+  const m = raw ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw) : null
+  if (!m) return null
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0)
+  return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3]) ? d : null
+}
+
 export type BotMode =
   | { kind: 'engine' }
   | { kind: 'off' }

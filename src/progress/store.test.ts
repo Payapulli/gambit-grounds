@@ -3,7 +3,7 @@ import { InMemoryProgressStore } from './memory'
 import { LocalStorageProgressStore, STORAGE_KEY } from './localStorage'
 import type { ProgressStore } from './store'
 import { FakeStorage } from './testSupport'
-import { CURRENT_SCHEMA_VERSION, emptyDocument, type Attempt, type DailySession } from './types'
+import { CURRENT_SCHEMA_VERSION, emptyDocument, type Attempt, type DailySession, type DrillRecord } from './types'
 
 const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   openingId: 'vienna',
@@ -25,6 +25,16 @@ const session: DailySession = {
   attemptCounters: { vienna: 1 },
   completedOpenings: ['vienna'],
   completed: false,
+}
+
+const drill: DrillRecord = {
+  openingId: 'vienna',
+  attempt: 0,
+  line: ['e4', 'e5', 'Nc3', 'Nf6', 'Bc4'],
+  moves: [{ itemKey: 'a', movePlayed: 'f4', expected: ['Bc4', 'Nf3'], result: 'playable', difficulty: 1000 }],
+  ratingBefore: 1000,
+  ratingAfter: 990.5,
+  finishedAt: 1_700_000_000_000,
 }
 
 const implementations: [string, () => ProgressStore][] = [
@@ -96,6 +106,21 @@ describe.each(implementations)('ProgressStore contract: %s', (_name, make) => {
     }
   })
 
+  it('keeps the optional drill records and overall change through export, import and reload (T-406)', () => {
+    fill(store)
+    store.setSession({ ...session, drills: [drill], overallChange: { before: 1000, after: 1012.25 } })
+    const json = store.exportProgress()
+    for (const [, other] of implementations) {
+      const target = other()
+      expect(target.importProgress(json)).toEqual({ ok: true })
+      expect(target.getSession()).toEqual({ ...session, drills: [drill], overallChange: { before: 1000, after: 1012.25 } })
+      expect(target.exportProgress()).toBe(json)
+    }
+    // a session without the optional fields round-trips without them
+    store.setSession(session)
+    expect(JSON.parse(store.exportProgress()).session).not.toHaveProperty('drills')
+  })
+
   it('rejects invalid imports with a readable error and keeps stored data', () => {
     fill(store)
     const before = store.exportProgress()
@@ -117,6 +142,21 @@ describe.each(implementations)('ProgressStore contract: %s', (_name, make) => {
       }),
       'session opening without a plan': JSON.stringify({ ...good, session: { ...session, openings: ['vienna', 'kid', 'x'] } }),
       'negative attempt counter': JSON.stringify({ ...good, session: { ...session, attemptCounters: { vienna: -1 } } }),
+      'plan of an opening outside the session': JSON.stringify({
+        ...good,
+        session: { ...session, plans: { ...session.plans, caro: { targetLength: 5, moves: [], itemKeys: [] } } },
+      }),
+      'attempt counter of an opening outside the session': JSON.stringify({
+        ...good,
+        session: { ...session, attemptCounters: { vienna: 1, caro: 2 } },
+      }),
+      'completed opening outside the session': JSON.stringify({ ...good, session: { ...session, completedOpenings: ['vienna', 'caro'] } }),
+      'drill record of an opening outside the session': JSON.stringify({ ...good, session: { ...session, drills: [{ ...drill, openingId: 'caro' }] } }),
+      'drill record with a bad result': JSON.stringify({
+        ...good,
+        session: { ...session, drills: [{ ...drill, moves: [{ ...drill.moves[0], result: 'great' }] }] },
+      }),
+      'overall change below the rating floor': JSON.stringify({ ...good, session: { ...session, overallChange: { before: 1000, after: 50 } } }),
       'not an object': '[1,2]',
     }
     for (const [label, json] of Object.entries(bad)) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseBotMode, parseEngineFault, TEST_PARAMS_ENABLED } from './testMode'
+import { parseBotMode, parseEngineFault, parseTestDate, TEST_PARAMS_ENABLED } from './testMode'
 
 /*
  * T-203: the test-only URL parameters work in dev/unit tests (import.meta.env.DEV
@@ -17,6 +17,15 @@ describe('test-only URL parameters gating', () => {
     expect(parseBotMode('?testBot=e5,Nc6', false)).toEqual({ kind: 'engine' })
     expect(parseBotMode('?testBot=off', false)).toEqual({ kind: 'engine' })
     expect(parseBotMode('?testBot=e5&testBotDelayMs=500', false)).toEqual({ kind: 'engine' })
+  })
+
+  it('?testDate gives a local noon of that date in dev, and is ignored when disabled or malformed (T-406)', () => {
+    const d = parseTestDate('?daily&testDate=2026-12-25')
+    expect(d && [d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([2026, 11, 25, 12])
+    expect(parseTestDate('?testDate=2026-12-25', false)).toBeNull()
+    expect(parseTestDate('?testDate=2026-02-31')).toBeNull()
+    expect(parseTestDate('?testDate=tomorrow')).toBeNull()
+    expect(parseTestDate('')).toBeNull()
   })
 
   it('?testEngineFault is ignored when disabled: no injection', () => {

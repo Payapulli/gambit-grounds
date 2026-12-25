@@ -1,0 +1,167 @@
+import { readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { Chess } from 'chess.js'
+
+/*
+ * T-406: one Vienna drill of Daily Lines with the REAL engine (no test bot,
+ * no fake judge). The day is fixed with the dev-only ?testDate, so the day's
+ * session (and the planned path) is deterministic; localStorage starts empty.
+ *
+ * The test plays the tree's main move at every one of its moves except the
+ * second, where it plays a deliberate move that is not accepted. Before every
+ * move it checks that no engine arrows, top lines, eval bar (numbers) or
+ * Explore tab exist; after every move it checks the judgement (colour class,
+ * label, expected moves) and that it arrived within the 2 s feedback budget.
+ * At the end it reads the stored progress document.
+ */
+interface Item {
+  key: string
+  main: string
+  accepted: string[]
+}
+interface Tree {
+  items: Item[]
+  opening: { start: string[] }
+}
+const VIENNA = JSON.parse(readFileSync('data/repertoire/vienna.tree.json', 'utf8')) as Tree
+const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
+const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
+const DATE = '2026-12-25'
+const NEXT_DAY = '2026-12-26'
+/** Candidate deliberate moves (quiet pawn pushes the repertoire does not play); the first legal, non-accepted one is used. */
+const DELIBERATE = ['g2g4', 'b2b4', 'h2h4', 'a2a3', 'h2h3']
+const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'eval-bar', 'eval-bar-label', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
+
+const RESULT_CLASS: Record<string, string> = { correct: 'drill-correct', playable: 'drill-playable', mistake: 'drill-mistake' }
+const RESULT_LABEL: Record<string, string> = { correct: 'Correct', playable: 'Playable, not your line', mistake: 'Mistake' }
+
+async function boardFen(page: Page): Promise<string> {
+  const sans = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
+  const c = new Chess()
+  for (const s of sans) c.move(s)
+  return c.fen()
+}
+
+async function expectNoAnalysisTools(page: Page): Promise<void> {
+  for (const id of ANALYSIS_TOOLS) await expect(page.getByTestId(id), `${id} hidden during the drill`).toHaveCount(0)
+  await expect(page.getByRole('tab')).toHaveCount(0)
+}
+
+test('Vienna drill with the real engine: auto-played replies, judged moves, stored attempts, scheduling and ratings', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`/?daily&testDate=${DATE}`)
+  await expect(page.getByTestId('daily-date')).toContainText(DATE)
+  await page.getByTestId('start-vienna').click()
+
+  // Criterion 1: start position, oriented to White, start moves played automatically (no bot).
+  await expect(page.getByTestId('board')).toHaveAttribute('data-orientation', 'white')
+  const start = VIENNA.opening.start
+  for (let i = 0; i < start.length; i++) {
+    await expect(page.getByTestId(`drill-ply-${i + 1}`)).toHaveAttribute('data-san', start[i])
+    await expect(page.getByTestId(`drill-ply-${i + 1}`)).toHaveAttribute('data-by', 'start')
+  }
+  await expect(page.getByTestId(`drill-ply-${start.length + 1}`)).toHaveAttribute('data-by', 'opponent')
+  await expect(page.getByText(/Bot is thinking/)).toHaveCount(0)
+
+  const played: { itemKey: string; san: string; result: string; expected: string[] }[] = []
+  for (let k = 0; ; k++) {
+    const status = page.getByTestId('drill-status')
+    await expect(status).toHaveAttribute('data-phase', /your-turn|done/, { timeout: 15_000 })
+    if ((await status.getAttribute('data-phase')) === 'done') break
+    // Criterion 4: nothing from the engine before the move is judged.
+    await expectNoAnalysisTools(page)
+
+    const fen = await boardFen(page)
+    const item = ITEMS.get(key(fen))
+    expect(item, `position ${fen} is a line item`).toBeDefined()
+    const chess = new Chess(fen)
+    let uci: string
+    if (k === 1) {
+      const legal = chess.moves({ verbose: true })
+      const pick = DELIBERATE.map((u) => legal.find((m) => `${m.from}${m.to}` === u)).find((m) => m && !item!.accepted.includes(m.san) && m.san !== item!.main)
+      expect(pick, 'a deliberate non-accepted move').toBeDefined()
+      uci = `${pick!.from}${pick!.to}`
+    } else {
+      const m = chess.move(item!.main)
+      uci = `${m.from}${m.to}`
+    }
+    const san = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4) }).san
+
+    await page.getByTestId(`square-${uci.slice(0, 2)}`).click()
+    const t0 = Date.now()
+    await page.getByTestId(`square-${uci.slice(2, 4)}`).click()
+    await expect(page.getByTestId('drill-progress')).toContainText(`Your moves: ${k + 1} of`, { timeout: 15_000 })
+    const ms = Date.now() - t0
+    console.log(`DRILL move ${k + 1} ${san}: judged in ${ms} ms`)
+    expect(ms, `feedback for ${san}`).toBeLessThan(2000)
+
+    // Criterion 2: the judgement on the card.
+    const card = page.getByTestId('drill-feedback')
+    const result = (await card.getAttribute('data-state')) as string
+    if (k === 1) expect(['playable', 'mistake']).toContain(result)
+    else expect(result).toBe('correct')
+    await expect(page.getByTestId('drill-result-label')).toHaveText(RESULT_LABEL[result])
+    await expect(card.locator(`.label-badge.${RESULT_CLASS[result]}`)).toHaveCount(1)
+    await expect(page.getByTestId('feedback-text')).not.toBeEmpty()
+    const expected = item!.accepted.length ? item!.accepted : [item!.main]
+    if (result === 'correct') {
+      await expect(page.getByTestId('drill-expected')).toHaveCount(0)
+    } else {
+      // Criterion 3: the expected move is shown and the drill continues with the main move.
+      await expect(page.getByTestId('drill-expected')).toHaveAttribute('data-expected', expected.join(' '))
+      await expect(page.getByTestId('drill-expected')).toContainText(`continues with ${item!.main}`)
+      const ply = page.locator(`[data-testid^="drill-ply-"][data-by="expected"]`)
+      await expect(ply).toHaveAttribute('data-san', item!.main)
+      await page.screenshot({ path: 'docs/screenshots/m4-drill.png' })
+      // The drill's own UI (judged card with its amber or red badge, status, moves) has no axe violations.
+      // The shared Board is excluded: its squares (Explorer code, unchanged here) trip label-content-name-mismatch.
+      const axe = await new AxeBuilder({ page }).include('[data-testid="drill"] .side-panel').analyze()
+      expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+    }
+    played.push({ itemKey: item!.key, san, result, expected })
+  }
+
+  // The drill ended after N of your moves or at the end of the tree (3..10 here).
+  await expect(page.getByTestId('drill-summary')).toBeVisible()
+  expect(played.length).toBeGreaterThanOrEqual(3)
+  expect(played.length).toBeLessThanOrEqual(10)
+  await expectNoAnalysisTools(page)
+
+  // Criterion 5: the stored progress document.
+  const doc = await page.evaluate(() => JSON.parse(localStorage.getItem('gambit-grounds.progress') ?? 'null'))
+  expect(doc).not.toBeNull()
+  expect(doc.attempts).toHaveLength(played.length)
+  doc.attempts.forEach((a: Record<string, unknown>, i: number) => {
+    expect(a).toMatchObject({ openingId: 'vienna', itemKey: played[i].itemKey, movePlayed: played[i].san, expected: played[i].expected, result: played[i].result })
+    expect(typeof a.timestamp).toBe('number')
+  })
+  for (const p of played) {
+    // every item was new: box 1 after its first attempt, due the next day
+    expect(doc.items.vienna[p.itemKey]).toEqual({ box: 1, lastSeen: DATE, nextDue: NEXT_DAY })
+  }
+  expect(doc.ratings.openings.vienna.attempted).toBe(played.length)
+  expect(doc.ratings.openings.vienna.rating).not.toBe(1000)
+  expect(doc.session.date).toBe(DATE)
+  expect(doc.session.completedOpenings).toEqual(['vienna'])
+  expect(doc.session.attemptCounters).toEqual({ vienna: 1 })
+  expect(doc.session.drills).toHaveLength(1)
+  expect(doc.session.drills[0].moves.map((m: { result: string }) => m.result)).toEqual(played.map((p) => p.result))
+  // the overall rating changes only when the whole session is done (KID not played)
+  expect(doc.ratings.overall).toEqual({ rating: 1000, attempted: 0 })
+
+  // Back on the list the opening is done and offers practise again.
+  await page.getByTestId('drill-back').click()
+  await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
+  await expect(page.getByTestId('start-vienna')).toContainText('Practise again')
+})
+
+test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('tab-explore')).toBeVisible()
+  await expect(page.getByTestId('eval-bar')).toBeVisible()
+  await expect(page.getByTestId('daily-lines')).toHaveCount(0)
+  await expect(page.getByTestId('drill')).toHaveCount(0)
+})

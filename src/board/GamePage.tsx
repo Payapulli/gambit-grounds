@@ -1156,7 +1156,7 @@ function FeedbackPanel({ session }: { session: GameSession }) {
  * sentence (so nothing is lost), and the long engine line only inside a
  * collapsed "Engine details" section.
  */
-function FeedbackBody(props: { sentences: Sentence[]; engineDetails: Sentence | null }) {
+export function FeedbackBody(props: { sentences: Sentence[]; engineDetails: Sentence | null }) {
   const slots = cardSlots(props.sentences)
   return (
     <>

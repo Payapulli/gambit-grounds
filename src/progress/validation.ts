@@ -8,6 +8,8 @@ import {
   MIN_TARGET_LENGTH,
   type Attempt,
   type DailySession,
+  type DrillMoveRecord,
+  type DrillRecord,
   type ItemState,
   type ProgressDocument,
   type RatingState,
@@ -120,24 +122,85 @@ function sessionPlan(v: unknown, path: string): SessionPlan {
   return { targetLength, moves: strArr(field(o, 'moves', path), `${path}.moves`), itemKeys }
 }
 
+function num(v: unknown, path: string, min = -Infinity): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) fail(path, 'expected a number')
+  if ((v as number) < min) fail(path, `out of range (>= ${min}), got ${v}`)
+  return v as number
+}
+
+function result(v: unknown, path: string): Attempt['result'] {
+  const r = str(v, path)
+  if (!(ATTEMPT_RESULTS as readonly string[]).includes(r)) fail(path, 'expected correct, playable or mistake')
+  return r as Attempt['result']
+}
+
+function drillMove(v: unknown, path: string): DrillMoveRecord {
+  const o = obj(v, path)
+  return {
+    itemKey: str(field(o, 'itemKey', path), `${path}.itemKey`),
+    movePlayed: str(field(o, 'movePlayed', path), `${path}.movePlayed`),
+    expected: strArr(field(o, 'expected', path), `${path}.expected`),
+    result: result(field(o, 'result', path), `${path}.result`),
+    difficulty: num(field(o, 'difficulty', path), `${path}.difficulty`),
+  }
+}
+
+function drillRecord(v: unknown, path: string, openings: readonly string[]): DrillRecord {
+  const o = obj(v, path)
+  const openingId = str(field(o, 'openingId', path), `${path}.openingId`)
+  if (!openings.includes(openingId)) fail(`${path}.openingId`, `${openingId} is not an opening of the session`)
+  return {
+    openingId,
+    attempt: int(field(o, 'attempt', path), `${path}.attempt`, 0),
+    line: strArr(field(o, 'line', path), `${path}.line`),
+    moves: arr(field(o, 'moves', path), `${path}.moves`).map((m, i) => drillMove(m, `${path}.moves[${i}]`)),
+    ratingBefore: num(field(o, 'ratingBefore', path), `${path}.ratingBefore`, MIN_RATING),
+    ratingAfter: num(field(o, 'ratingAfter', path), `${path}.ratingAfter`, MIN_RATING),
+    finishedAt: num(field(o, 'finishedAt', path), `${path}.finishedAt`, 0),
+  }
+}
+
+/** Every key of a per-opening map (plans, attemptCounters) must be an opening of the session. */
+function checkSessionKeys(keys: readonly string[], openings: readonly string[], path: string): void {
+  for (const k of keys) if (!openings.includes(k)) fail(`${path}.${k}`, 'not an opening of the session')
+}
+
 function session(v: unknown, path: string): DailySession {
   const o = obj(v, path)
   const openings = strArr(field(o, 'openings', path), `${path}.openings`)
   const plansRaw = obj(field(o, 'plans', path), `${path}.plans`)
+  checkSessionKeys(Object.keys(plansRaw), openings, `${path}.plans`)
   const plans: Record<string, SessionPlan> = {}
   for (const [k, p] of Object.entries(plansRaw)) plans[k] = sessionPlan(p, `${path}.plans.${k}`)
   for (const id of openings) if (!(id in plans)) fail(`${path}.plans.${id}`, 'missing (every session opening needs a plan)')
   const countersRaw = obj(field(o, 'attemptCounters', path), `${path}.attemptCounters`)
+  checkSessionKeys(Object.keys(countersRaw), openings, `${path}.attemptCounters`)
   const attemptCounters: Record<string, number> = {}
   for (const [k, n] of Object.entries(countersRaw)) attemptCounters[k] = int(n, `${path}.attemptCounters.${k}`, 0)
-  return {
+  const completedOpenings = strArr(field(o, 'completedOpenings', path), `${path}.completedOpenings`)
+  completedOpenings.forEach((id, i) => {
+    if (!openings.includes(id)) fail(`${path}.completedOpenings[${i}]`, `${id} is not an opening of the session`)
+  })
+  const out: DailySession = {
     date: date(field(o, 'date', path), `${path}.date`),
     openings,
     plans,
     attemptCounters,
-    completedOpenings: strArr(field(o, 'completedOpenings', path), `${path}.completedOpenings`),
+    completedOpenings,
     completed: bool(field(o, 'completed', path), `${path}.completed`),
   }
+  // Optional fields (T-406): kept only when present, so older documents stay byte-identical.
+  if (o.drills !== undefined) {
+    out.drills = arr(o.drills, `${path}.drills`).map((d, i) => drillRecord(d, `${path}.drills[${i}]`, openings))
+  }
+  if (o.overallChange !== undefined) {
+    const c = obj(o.overallChange, `${path}.overallChange`)
+    out.overallChange = {
+      before: num(field(c, 'before', `${path}.overallChange`), `${path}.overallChange.before`, MIN_RATING),
+      after: num(field(c, 'after', `${path}.overallChange`), `${path}.overallChange.after`, MIN_RATING),
+    }
+  }
+  return out
 }
 
 function streak(v: unknown, path: string): StreakState {

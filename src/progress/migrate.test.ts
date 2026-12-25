@@ -74,6 +74,19 @@ describe('migration hook', () => {
     expect(migrateDocument({ schemaVersion: -1 }).ok).toBe(false)
   })
 
+  it('names the document in its errors: stored data says "stored progress", an import says "the imported file"', () => {
+    const stored = migrateDocument({ schemaVersion: 99 })
+    expect(stored.ok).toBe(false)
+    if (!stored.ok) expect(stored.error).toMatch(/^stored progress is from a newer version of the app \(schema 99/)
+    const other = new LocalStorageProgressStore(new FakeStorage())
+    const r = other.importProgress(JSON.stringify({ schemaVersion: 99 }))
+    expect(r.ok).toBe(false)
+    if (!r.ok) {
+      expect(r.error).toContain('the imported file is from a newer version of the app (schema 99')
+      expect(r.error).not.toContain('stored')
+    }
+  })
+
   it('runs a multi-step chain in order', () => {
     const chain = [
       { from: 0, to: 1, migrate: (d: Record<string, unknown>) => ({ ...d, log: 'a' }) },

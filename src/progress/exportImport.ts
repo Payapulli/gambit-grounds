@@ -7,6 +7,9 @@ export function serializeProgress(doc: ProgressDocument): string {
   return JSON.stringify(doc, null, 2)
 }
 
+/** How import errors name the document (never "stored progress": nothing stored is involved). */
+export const IMPORT_SUBJECT = 'the imported file'
+
 export type ParseResult = { ok: true; doc: ProgressDocument } | { ok: false; error: string }
 
 /**
@@ -23,7 +26,7 @@ export function parseProgress(json: string): ParseResult {
   }
   const isObj = typeof value === 'object' && value !== null && !Array.isArray(value)
   if (isObj && typeof (value as Record<string, unknown>).schemaVersion === 'number') {
-    const migrated = migrateDocument(value)
+    const migrated = migrateDocument(value, undefined, undefined, IMPORT_SUBJECT)
     if (!migrated.ok) return { ok: false, error: `document.schemaVersion: ${migrated.error}` }
     value = migrated.doc
   }

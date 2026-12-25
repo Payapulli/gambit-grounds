@@ -429,6 +429,32 @@ describe('drill walker', () => {
     expect(changed).toBeGreaterThanOrEqual(1)
   })
 
+  it('the attempt counter alone changes the drawn replies: attempt 1 vs 2, and attempt 1 vs the attempt-0 stream drawn without a plan', () => {
+    // Isolates the seed (T-405 review carry-in): every run below draws each
+    // reply by the game-count weights (no plan), playing the main move, so
+    // the only difference between runs is the attempt part of the seed.
+    let diff12 = 0
+    let diff01 = 0
+    for (let i = 0; i < 20; i++) {
+      const date = addDays(TODAY, 7 * i)
+      const session = planSession([VIENNA, KID], {}, date)
+      for (const tree of [VIENNA, KID]) {
+        const id = tree.opening.id
+        const n = session.plans[id].targetLength
+        const drawOnly0 = playMain(new DrillWalker({ tree, targetLength: n, rng: replyRng(date, id, 0) }))
+        const a1 = playMain(createDrillWalker(tree, session, id, 1))
+        const a2 = playMain(createDrillWalker(tree, session, id, 2))
+        // the same attempt is reproducible
+        expect(playMain(createDrillWalker(tree, session, id, 1))).toEqual(a1)
+        if (a1.join(' ') !== a2.join(' ')) diff12++
+        if (a1.join(' ') !== drawOnly0.join(' ')) diff01++
+      }
+    }
+    // 40 runs (20 dates x 2 openings); the real trees branch at the first reply, so different seeds must differ often.
+    expect(diff12).toBeGreaterThanOrEqual(10)
+    expect(diff01).toBeGreaterThanOrEqual(10)
+  })
+
   it('an accepted non-main move continues in its branch (real Vienna tree); a move outside the tree does not advance', () => {
     // find an item whose non-main accepted move leads to an opponent position with replies
     let found: { item: string; edge: TreeMove } | null = null
