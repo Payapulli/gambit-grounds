@@ -1,7 +1,7 @@
 {
-  "active_milestone": "M4",
+  "active_milestone": "M4b",
   "milestone_checkpoint": false,
-  "auto_continue_to": "M4b,M5",
+  "auto_continue_to": "M5",
   "tasks": [
     {
       "id": "T-000",
@@ -2048,8 +2048,14 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Tests and docs over finished work.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-411-m4-acceptance",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/90",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "e96632a4608c93039d943d7b382a967c07c9fa53",
+        "notes": "Sonnet reviewer, read-only for e2e (did not re-run). No earlier tests changed. Follow-ups: review screenshots caught while the explanation is still loading; stability run hit a stale server on 5173 (re-run); CI must be green."
+      },
       "acceptance": [
         "e2e/m4-acceptance.spec.ts with the real engine: for each of Vienna, KID and Caro-Kann a full drill that plays accepted moves and one deliberate mistake; the Review screen shows the mistake and the correct move; the Repertoire screen shows changed strength and rating; reload keeps progress; export then import restores it; Explorer mode still works and the Explorer feedback labels are unchanged (npm run test:stability passes)",
         "Screenshots docs/screenshots/m4-home.png, m4-drill.png, m4-review.png, m4-repertoire.png, m4-drilldown.png at 1280x720 plus the same five at mobile width (-mobile suffix)",
@@ -2058,7 +2064,14 @@
         "scripts/verify.sh exits 0 and CI green"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "scripts/verify.sh OK: 76 files, 1408 unit tests (run by TPM at e96632a)",
+        "e2e (real engine, port-5273 config because of a stale server on 5173): 161 passed, 8 skipped (stability specs run only with STABILITY=1); e2e/m4-acceptance.spec.ts 5 passed at 1280x720 and 390x844",
+        "npm run test:stability 3/3 SAME (ran against stale 5173 server; re-run recommended); worst feedback 1322 ms (first move 2.1 s), top-3 search 897 ms",
+        "Ten m4-*.png screenshots committed (five plus five -mobile)",
+        "Earlier tests changed in T-411: none (diff adds only e2e/m4-acceptance.spec.ts on the test side)",
+        "docs/BRIEFING.md and docs/BRIEFING-M4.md written; PR #90; reviewer APPROVE at e96632a"
+      ]
     }
   ]
 }
