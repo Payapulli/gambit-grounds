@@ -22,6 +22,7 @@
     "notes:packets":"node scripts/notes-packets.ts",
     "notes:scope": "node scripts/notes-scope.ts",
     "notes:validate": "node scripts/notes-validate.ts",
+    "notes:rehash": "node scripts/notes-rehash.ts",
   "notes:margins":"node scripts/notes-margins.ts",
     "notes:samples": "node scripts/gen-coach-samples.cjs",
     "ideas:sanity":"IDEAS_SANITY=1 playwright test e2e/ideas-sanity.spec.ts --reporter=list",
