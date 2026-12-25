@@ -32,7 +32,7 @@ M3 is complete: every task T-301..T-315 is done, none blocked. The loop continue
 - The "Common mistakes" label may overstate low-margin entries; "Weaker tries" may fit better.
 
 ## Decisions needed
-None blocking.
+None blocking. Optional: all 55 Vienna notes are still marked `draft` although each passed the T-311 review. The app shows them either way. Say if you want them marked `approved`.
 
 ## Recommended next
 M4 (daily lines), starting automatically.
