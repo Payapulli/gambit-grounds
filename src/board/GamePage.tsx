@@ -95,11 +95,11 @@ function LineArrows({ rows, bottom }: { rows: LineRow[]; bottom: Color }) {
   return (
     <svg className="line-arrows" viewBox="0 0 8 8" aria-hidden="true" data-testid="line-arrows" focusable="false">
       <defs>
-        <marker id="arrowhead-best" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="1.1" markerHeight="1.1" orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill="#2fa84f" />
+        <marker id="arrowhead-best" viewBox="0 0 4 4" refX="2.4" refY="2" markerWidth="0.9" markerHeight="0.9" orient="auto">
+          <path d="M0.3,0.3 L3.8,2 L0.3,3.7 z" fill="#2fa84f" fillOpacity="0.85" stroke="#2fa84f" strokeOpacity="0.85" strokeWidth="0.5" strokeLinejoin="round" />
         </marker>
-        <marker id="arrowhead-alt" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="1.1" markerHeight="1.1" orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill="#d4a017" />
+        <marker id="arrowhead-alt" viewBox="0 0 4 4" refX="2.4" refY="2" markerWidth="0.7" markerHeight="0.7" orient="auto">
+          <path d="M0.3,0.3 L3.8,2 L0.3,3.7 z" fill="#e6c35c" fillOpacity="0.55" stroke="#e6c35c" strokeOpacity="0.55" strokeWidth="0.5" strokeLinejoin="round" />
         </marker>
       </defs>
       {[...arrows].reverse().map((a) => (
@@ -111,9 +111,9 @@ function LineArrows({ rows, bottom }: { rows: LineRow[]; bottom: Color }) {
           y1={a.y1}
           x2={a.x2}
           y2={a.y2}
-          stroke={a.best ? '#2fa84f' : '#d4a017'}
-          strokeOpacity={a.best ? 0.85 : 0.45}
-          strokeWidth={a.best ? 0.2 : 0.12}
+          stroke={a.best ? '#2fa84f' : '#e6c35c'}
+          strokeOpacity={a.best ? 0.85 : 0.55}
+          strokeWidth={a.best ? 0.14 : 0.09}
           strokeLinecap="round"
           markerEnd={`url(#arrowhead-${a.best ? 'best' : 'alt'})`}
         />
