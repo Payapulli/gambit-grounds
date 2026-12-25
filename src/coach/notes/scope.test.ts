@@ -28,6 +28,7 @@ import {
   type Snapshot,
   type SnapshotMove,
 } from './scope'
+import { setConfig, setPaths } from './sets'
 
 const mv = (uci: string, san: string, games: number): SnapshotMove => ({ uci, san, white: games, draws: 0, black: 0 })
 
@@ -110,6 +111,25 @@ describe('scope rule on a synthetic tree', () => {
       expect(p.positionKey).toBe(positionKeyOf(c.fen()))
       expect(p.commonMistakes).toBe(true) // fewer than 20 positions
     }
+  })
+
+  it('T-422 note side: noteSide b keeps only Black-to-move nodes (all note moves Black), noteSide w only White-to-move; unset keeps both', () => {
+    const black = computeScope(SYNTH, { ...DEFAULT_SCOPE_RULE, noteSide: 'b' })
+    expect(black.nodes).toBe(4)
+    expect(black.nodeNotes).toBe(4)
+    expect(black.positions.map((p) => p.line.join(' '))).toEqual(['e4 e5 Nf3 Nc6 Nc3', 'e4 e5 Bc4', 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O'])
+    expect(black.positions.map((p) => p.rank)).toEqual([2, 1, 3])
+    for (const p of black.positions) {
+      expect(new Chess(p.fen).turn()).toBe('b')
+      expect(p.notes.map((m) => m.san)).toEqual(['Nf6'])
+    }
+    const white = computeScope(SYNTH, { ...DEFAULT_SCOPE_RULE, noteSide: 'w' })
+    expect(white.positions.map((p) => p.line.join(' '))).toEqual(['e4 e5', 'e4 e5 Nf3 Nc6', 'e4 e5 Nf3 Nc6 Bc4 Bc5'])
+    for (const p of white.positions) expect(new Chess(p.fen).turn()).toBe('w')
+    expect(black.positions.length + white.positions.length).toBe(s.positions.length)
+    // The rendered rule names the note side only when one is set.
+    expect(renderScopeMarkdown('synth', 'x.json', SYNTH, black, null, 'y.json')).toContain('- Note side: Black')
+    expect(renderScopeMarkdown('synth', 'x.json', SYNTH, s, null, 'y.json')).not.toContain('Note side')
   })
 
   it('inputs: one per (position, note move) in position order', () => {
@@ -302,6 +322,72 @@ describe('Vienna pilot scope (data/raw/explorer/masters-vienna.json)', () => {
           const ex = sp.packet.explorer.moves.find((m) => m.san === a.san)
           expect((ex !== undefined && ex.games >= ALT_MIN_GAMES) || a.engineRank !== null).toBe(true)
         }
+        sum += sp.packet.alternatives.length
+      })
+    }
+    expect(sum).toBe(t.subEntries)
+  })
+})
+
+// ---- the real KID snapshot and the committed files (T-422) ----------------------------
+
+describe('KID scope (data/raw/explorer/masters-kid.json, set kid: total >= 1000, Black note side)', () => {
+  const cfg = setConfig('kid')
+  const KID_ENGINE = setPaths('kid').engine
+  const kidSnapshot = readJson<Snapshot>(cfg.snapshot)
+  const kidRecord = existsSync(join(ROOT, KID_ENGINE)) ? readJson<ScopeEngineRecord>(KID_ENGINE) : null
+  const s = computeScope(kidSnapshot, cfg.rule)
+
+  it('counts: 63 Black-to-move nodes (108 node-notes) -> 50 positions, 90 notes, 20 commonMistakes positions', () => {
+    expect(s.rule.minTotal).toBe(1000)
+    expect(s.nodes).toBe(63)
+    expect(s.nodeNotes).toBe(108)
+    expect(s.positions).toHaveLength(50)
+    expect(scopeInputs(s)).toHaveLength(90)
+    expect(s.positions.filter((p) => p.commonMistakes)).toHaveLength(20)
+  })
+
+  it('side filter: no White note moves; every Black-to-move node with total >= 1000 is a position', () => {
+    for (const p of s.positions) {
+      expect(new Chess(p.fen).turn()).toBe('b')
+      for (const m of p.notes) expect(new Chess(p.fen).move(m.san).color).toBe('b')
+    }
+    const keys = new Set(s.positions.map((p) => p.positionKey))
+    for (const n of kidSnapshot.nodes.filter((x) => x.total >= 1000)) {
+      const c = new Chess()
+      for (const u of n.play) c.move({ from: u.slice(0, 2), to: ({ e1h1: 'g1', e8h8: 'g8', e1a1: 'c1', e8a8: 'c8' } as Record<string, string>)[u] ?? u.slice(2, 4) })
+      expect(keys.has(positionKeyOf(c.fen()))).toBe(c.turn() === 'b')
+    }
+  })
+
+  it('data/coach/packets/inputs.json (set kid) is the scope', () => {
+    const inputs = readJson<PacketInputsFile>('data/coach/packets/inputs.json')
+    expect(inputs.sets.kid).toEqual(scopeInputs(s))
+  })
+
+  it('docs/COACH_SCOPE_KID.md is up to date with the snapshot and the recorded engine output (generated part, byte-exact up to the marker)', () => {
+    const md = readFileSync(join(ROOT, cfg.scopeDoc), 'utf8')
+    const generated = renderScopeMarkdown('kid', cfg.snapshot, kidSnapshot, s, kidRecord, KID_ENGINE)
+    expect(scopeDocGeneratedPart(md)).toBe(generated)
+    expect(md).toContain('- Note side: Black')
+  })
+
+  it('the committed KID packets cover every scope position with Black to move, and their sub-entries match the bounded rule', () => {
+    expect(kidRecord).not.toBeNull()
+    const t = scopeTotals(s, kidRecord)
+    expect(t).toMatchObject({ commonMistakesCandidates: 48, subEntries: 265, engineSearches: 216 })
+    const stored = readJson<PacketsFile>(setPaths('kid').packets)
+    expect(stored.set).toBe('kid')
+    expect(stored.packets).toHaveLength(90)
+    let sum = 0
+    for (const p of s.positions) {
+      const e = engineCandidates(p, kidRecord, s.rule)
+      p.notes.forEach((n, i) => {
+        const sp = stored.packets.find((x) => x.positionKey === p.positionKey && x.move === n.san)!
+        expect(sp).toBeDefined()
+        expect(new Chess(sp.packet.move.fenBefore).turn()).toBe('b')
+        expect(sp.packet.alternatives.length, `${numbered(p.line)} ${n.san} (rank ${p.rank}, subEntries ${p.subEntries})`).toBe(e.alternativesPerNote![i])
+        expect(sp.packet.alternatives.length).toBeLessThanOrEqual(s.rule.maxAlternatives)
         sum += sp.packet.alternatives.length
       })
     }

@@ -25,6 +25,12 @@ export interface SetRule {
   altMinGames: number
   /** At most this many alternatives (sub-entries) per packet. */
   maxAlternatives: number
+  /**
+   * T-422: the side whose moves get notes ('w' or 'b'; the side the owner plays
+   * in the repertoire). Only positions with this side to move are in scope; the
+   * opponent's main moves are the positions. Unset: both sides (Vienna pilot).
+   */
+  noteSide?: 'w' | 'b'
 }
 
 export interface SetConfig {
@@ -55,13 +61,16 @@ export const SETS: Readonly<Record<string, SetConfig>> = {
     scopeDoc: 'docs/COACH_SCOPE.md',
     rule: { ...DEFAULT_SET_RULE },
   },
-  // Same scope rule as Vienna until the KID scope is decided (its own task). No KID packets exist yet.
+  // T-422: the KID snapshot was fetched with min 300 games per node (not Vienna's 100); its scope
+  // uses total >= 1000 as the M4b brief sets (docs/COACH_SCOPE.md, KID rule); the other values
+  // are the default rule. The owner plays the KID as Black: notes for Black's moves only, at the
+  // positions White's main moves lead to.
   kid: {
     name: 'kid',
     snapshot: 'data/raw/explorer/masters-kid.json',
     ideas: 'data/ideas/kings-indian.json',
     scopeDoc: 'docs/COACH_SCOPE_KID.md',
-    rule: { ...DEFAULT_SET_RULE },
+    rule: { ...DEFAULT_SET_RULE, minTotal: 1000, noteSide: 'b' },
   },
 }
 

@@ -14,6 +14,7 @@ import {
 } from '../src/coach/notes/packetsFile'
 import { DEFAULT_SET, setConfig, setPaths, type SetRule } from '../src/coach/notes/sets'
 import type { SetDeps } from '../src/coach/notes/setDeps'
+import { computeScope, subEntryPositionKeys, type Snapshot } from '../src/coach/notes/scope'
 
 /*
  * T-306 notes:packets generator with the REAL Stockfish worker (stockfish@19.0.2
@@ -79,7 +80,10 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
     snapshot: JSON.parse(readFileSync(join(ROOT, cfg.snapshot), 'utf8')) as unknown,
     ideas: JSON.parse(readFileSync(join(ROOT, cfg.ideas), 'utf8')) as unknown,
     rule: cfg.rule,
+    subEntryKeys: [] as string[],
   }
+  // The scope as this checkout computes it (scope.ts imports only chess.js, so Node loads it here).
+  data.subEntryKeys = subEntryPositionKeys(computeScope(data.snapshot as Snapshot, cfg.rule)).sort()
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> }
   const stockfish = pkg.dependencies.stockfish
   expect(stockfish, 'package.json pins an exact stockfish version').toMatch(/^\d+\.\d+\.\d+$/)
@@ -90,6 +94,14 @@ test('notes:packets: build fact packets with the real engine (write, or --check 
       const P = (await import(/* @vite-ignore */ m.packet)) as PacketModule
       const D = (await import(/* @vite-ignore */ m.setDeps)) as SetDepsModule
       const { deps } = D.setDeps(data.snapshot, data.ideas, data.rule)
+      // T-422: playwright.config.ts reuses a running dev server on port 5173. If that server serves other
+      // src/coach/notes code (another checkout, or modules it did not reload), the page's scope differs from
+      // this checkout's and the packets would be built silently wrong. Fail loud instead.
+      const pageKeys = [...(deps.alternativesAt ?? [])].sort()
+      if (JSON.stringify(pageKeys) !== JSON.stringify(data.subEntryKeys))
+        throw new Error(
+          `the dev server's src/coach/notes scope differs from this checkout's (sub-entry positions: page ${pageKeys.length}, checkout ${data.subEntryKeys.length}); stop the server on port 5173 and rerun`,
+        )
       const B = P.PACKET_ENGINE_BUDGET
       const sets: Record<string, { record: EngineRecord; packets: Packet[]; log: string[] }> = {}
       for (const set of Object.keys(inputs.sets).sort()) {
