@@ -168,6 +168,16 @@ function canTake(c: Chess, from: Square, to: Square): boolean {
   return ray === null || ray.includes(to)
 }
 
+/**
+ * The piece on `from` can capture the opponent piece (not the king) on `to`
+ * in `fen` (canTake: exact legality when its side is to move, otherwise the
+ * static pin-aware rule). Attack geometry alone is not enough. Used by the
+ * coach-note validator (T-307) for `can-capture`.
+ */
+export function canCaptureOn(fen: string, from: Square, to: Square): boolean {
+  return canTake(new Chess(fen), from, to)
+}
+
 /** Squares of `color`'s pieces that can capture the opponent piece on `square` (see canTake). */
 function legalTakers(c: Chess, square: Square, color: Color): Square[] {
   return sorted(c.attackers(square, color).filter((a) => canTake(c, a, square)))

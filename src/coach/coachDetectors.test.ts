@@ -357,7 +357,7 @@ describe('sharp (synthetic engine scores; thresholds from D45)', () => {
     expect(at80.sharp).toBe(true)
     expect(sharp(RUY_A6, [{ scoreStm: { cp: 30 } }, { scoreStm: { cp: -49 } }]).sharp).toBe(false)
   })
-  it('a forced mate in the best line against a cp second line counts as a large gap', () => {
+  it('a forced mate listed as line 2 ranks as the best line (sorted by stmValue); its gap to the cp line counts as large', () => {
     expect(sharp(RUY_A6, [{ scoreStm: { cp: 0 } }, { scoreStm: { mate: 3 } }]).sharp).toBe(true)
   })
   it('negative: big gap but fewer than 2 forcing moves (start position); or fewer than two lines', () => {

@@ -58,6 +58,25 @@ describe('canonicalJson', () => {
     expect(() => canonicalJson({ a: Number.NaN })).toThrow(/non-finite/)
     expect(() => canonicalJson({ a: Infinity })).toThrow(/non-finite/)
   })
+  it('rejects non-plain objects (Date, Map, Set, class instances), also nested', () => {
+    class Box {
+      v = 1
+    }
+    expect(() => canonicalJson(new Date(0))).toThrow(/non-plain object at \$/)
+    expect(() => canonicalJson({ a: new Map([['k', 1]]) })).toThrow(/non-plain object at \$\.a/)
+    expect(() => canonicalJson({ a: [new Set([1])] })).toThrow(/non-plain object at \$\.a\[0\]/)
+    expect(() => canonicalJson({ a: new Box() })).toThrow(/non-plain object/)
+    // Null-prototype objects are plain data.
+    const bare = Object.create(null) as Record<string, unknown>
+    bare.b = 2
+    bare.a = 1
+    expect(canonicalJson(bare)).toBe('{"a":1,"b":2}')
+  })
+  it('keeps a "__proto__" key as data (null-prototype output objects)', () => {
+    const parsed = JSON.parse('{"b":1,"__proto__":{"x":1}}') as unknown
+    expect(canonicalJson(parsed)).toBe('{"__proto__":{"x":1},"b":1}')
+    expect(packetHash(parsed)).not.toBe(packetHash({ b: 1 }))
+  })
 })
 
 describe('comparing stored and regenerated packets', () => {

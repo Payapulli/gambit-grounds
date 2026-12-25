@@ -8,7 +8,12 @@
  * code-unit order); array order is kept (arrays are ordered data). Values that
  * JSON cannot represent exactly are rejected instead of silently changed:
  * undefined (as a value or array item), non-finite numbers, functions,
- * symbols and bigints throw.
+ * symbols, bigints and non-plain objects (Date, Map, class instances; only
+ * Object.prototype or null prototypes are plain) throw. Output objects have a
+ * null prototype, so a "__proto__" key stays data.
+ *
+ * contentHash (note text freshness, D45) = sha256 of canonicalJson of the
+ * note's user-visible content (schema.ts noteContent).
  *
  * packetHash = sha256 (hex) of canonicalJson(packet).
  */
@@ -25,7 +30,12 @@ function canonical(value: unknown, path: string): unknown {
       return value
     case 'object': {
       if (Array.isArray(value)) return value.map((v, i) => canonical(v, `${path}[${i}]`))
-      const out: Record<string, unknown> = {}
+      // Only plain data objects: a Date, Map, Set, class instance etc. would be
+      // silently turned into something else by JSON.stringify.
+      const proto = Object.getPrototypeOf(value)
+      if (proto !== Object.prototype && proto !== null) throw new Error(`canonicalJson: non-plain object at ${path}`)
+      // A null-prototype output keeps a "__proto__" key as ordinary data.
+      const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>
       for (const k of Object.keys(value as Record<string, unknown>).sort()) {
         const v = (value as Record<string, unknown>)[k]
         if (v === undefined) throw new Error(`canonicalJson: undefined at ${path}.${k}`)
@@ -46,4 +56,9 @@ export function canonicalJson(value: unknown): string {
 /** sha256 (lowercase hex) of the canonical JSON of `packet`. */
 export function packetHash(packet: unknown): string {
   return createHash('sha256').update(canonicalJson(packet), 'utf8').digest('hex')
+}
+
+/** sha256 (lowercase hex) of the canonical JSON of a note's user-visible content (schema.ts noteContent). */
+export function contentHash(content: unknown): string {
+  return createHash('sha256').update(canonicalJson(content), 'utf8').digest('hex')
 }

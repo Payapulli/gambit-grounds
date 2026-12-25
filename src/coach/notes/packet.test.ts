@@ -96,7 +96,23 @@ describe('real position: 1.e4 e5 2.Nc3 Nc6 3.Bc4', () => {
     for (const s of p.internal.sources) expect(owners.has(s.ownerId)).toBe(true)
     const rest: Record<string, unknown> = { ...p }
     delete rest.internal
-    expect(JSON.stringify(rest)).not.toContain('"quote"')
+    const outside = JSON.stringify(rest)
+    expect(outside).not.toContain('"quote"')
+    // The quote TEXTS themselves never appear outside `internal` (T-306 review).
+    expect(p.internal.sources.length).toBeGreaterThan(0)
+    for (const s of p.internal.sources) {
+      expect(s.quote.trim().length).toBeGreaterThan(0)
+      expect(outside).not.toContain(JSON.stringify(s.quote).slice(1, -1))
+      expect(outside.toLowerCase()).not.toContain(s.quote.toLowerCase())
+    }
+  })
+  it('no stored packet carries a source quote text outside `internal`', () => {
+    for (const sp of stored.packets) {
+      const rest: Record<string, unknown> = { ...sp.packet }
+      delete rest.internal
+      const outside = JSON.stringify(rest).toLowerCase()
+      for (const s of sp.packet.internal.sources) expect(outside).not.toContain(JSON.stringify(s.quote).slice(1, -1).toLowerCase())
+    }
   })
 })
 
