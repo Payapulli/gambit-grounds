@@ -7,6 +7,7 @@ import {
   COACH_DIR,
   coachJsonKind,
   formatErrors,
+  lineIdeaConsistencyErrors,
   listJsonFiles,
   loadSourceCorpus,
   NOTES_DIR,
@@ -35,6 +36,16 @@ describe('notes:validate', () => {
     console.log(`notes:validate: ${COACH_DIR}: ${r.files.length} notes file(s) [${r.files.join(', ')}], ${r.notes} note(s), ${r.errors.length} error(s)`)
     expect(formatErrors(r.errors)).toEqual([])
     expect(r.files).toContain(`${NOTES_DIR.slice(COACH_DIR.length + 1)}/vienna.json`)
+  }, TIMEOUT_MS)
+
+  it(`T-311: in every notes file under ${COACH_DIR}, each position has one lineIdea, identical on all its notes`, () => {
+    const r = validateNotesDir(join(ROOT, COACH_DIR), join(ROOT, PACKETS_DIR), corpus)
+    expect(r.files.length).toBeGreaterThan(0)
+    const errors = r.files.flatMap((f) => {
+      const x = JSON.parse(readFileSync(join(ROOT, COACH_DIR, f), 'utf8')) as { notes: unknown[] }
+      return lineIdeaConsistencyErrors(x.notes, f)
+    })
+    expect(formatErrors(errors)).toEqual([])
   }, TIMEOUT_MS)
 
   it(`guard: every JSON file under ${COACH_DIR} outside ${PACKETS_DIR} is a notes file, and ${PACKETS_DIR} holds no notes`, () => {

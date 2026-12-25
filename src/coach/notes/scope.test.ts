@@ -15,8 +15,13 @@ import {
   meetsShare,
   numbered,
   positionKeyOf,
+  mergeScopeDoc,
   renderInputs,
   renderScopeMarkdown,
+  SCOPE_GENERATED_END,
+  scopeDocGeneratedPart,
+  scopeDocIsFresh,
+  scopeDocTail,
   scopeInputs,
   scopeTotals,
   type ScopeEngineRecord,
@@ -168,6 +173,51 @@ describe('scope rule on a synthetic tree', () => {
     expect(md).toContain('| Positions (distinct positionKey) | 6 |')
     expect(md).toContain('pending')
     expect(numbered(['e4', 'e5', 'Nc3'])).toBe('1.e4 e5 2.Nc3')
+    // T-311: the generated part ends with the marker line; nothing follows it.
+    expect(md.endsWith(`\n${SCOPE_GENERATED_END}\n`)).toBe(true)
+    expect(scopeDocGeneratedPart(md)).toBe(md)
+    expect(scopeDocTail(md)).toBe('')
+  })
+
+  // T-311: generated part + hand-written tail. The check compares exactly the generated part up to and including the
+  // marker line; regeneration (mergeScopeDoc) keeps the tail.
+  describe('scope doc: generated part and hand-written tail', () => {
+    const generated = renderScopeMarkdown('synth', 'x.json', SYNTH, s, null, 'x.engine.json')
+    const tail = '\n## Note drafting log (T-311)\n\nBatch 1: 10 drafts.\n'
+
+    it('a doc with the current generated part and any tail is fresh; the tail is read back exactly', () => {
+      const doc = generated + tail
+      expect(scopeDocIsFresh(doc, generated)).toBe(true)
+      expect(scopeDocIsFresh(generated, generated)).toBe(true)
+      expect(scopeDocGeneratedPart(doc)).toBe(generated)
+      expect(scopeDocTail(doc)).toBe(tail)
+    })
+
+    it('a stale generated part still fails, whatever the tail', () => {
+      const stale = generated.replace('| Positions (distinct positionKey) | 6 |', '| Positions (distinct positionKey) | 7 |')
+      expect(stale).not.toBe(generated)
+      expect(scopeDocIsFresh(stale + tail, generated)).toBe(false)
+      // One extra character before the marker is stale too.
+      const extra = generated.replace(`\n${SCOPE_GENERATED_END}\n`, `\nx\n${SCOPE_GENERATED_END}\n`)
+      expect(scopeDocIsFresh(extra + tail, generated)).toBe(false)
+      // A doc without the marker line (for example the pre-T-311 layout) is stale.
+      const noMarker = generated.replace(`${SCOPE_GENERATED_END}\n`, '')
+      expect(scopeDocGeneratedPart(noMarker)).toBeNull()
+      expect(scopeDocIsFresh(noMarker, generated)).toBe(false)
+      // The marker must be a whole line: inline text does not count.
+      expect(scopeDocGeneratedPart(`text ${SCOPE_GENERATED_END}\nrest`)).toBeNull()
+    })
+
+    it('regeneration keeps the tail after the marker and replaces only the generated part', () => {
+      const old = generated.replace('| Positions (distinct positionKey) | 6 |', '| Positions (distinct positionKey) | 7 |') + tail
+      const merged = mergeScopeDoc(generated, old)
+      expect(merged).toBe(generated + tail)
+      expect(scopeDocTail(merged)).toBe(tail)
+      expect(mergeScopeDoc(generated, null)).toBe(generated)
+      expect(mergeScopeDoc(generated, generated + tail)).toBe(generated + tail)
+      // An existing doc without the marker has no tail to keep.
+      expect(mergeScopeDoc(generated, 'old doc without a marker\n')).toBe(generated)
+    })
   })
 })
 
@@ -224,9 +274,13 @@ describe('Vienna pilot scope (data/raw/explorer/masters-vienna.json)', () => {
     expect(readFileSync(join(ROOT, 'data/coach/packets/inputs.json'), 'utf8')).toBe(renderInputs(inputs, 'vienna', scopeInputs(s)))
   })
 
-  it('docs/COACH_SCOPE.md is up to date with the snapshot and the recorded engine output', () => {
+  it('docs/COACH_SCOPE.md is up to date with the snapshot and the recorded engine output (generated part, byte-exact up to the marker)', () => {
     const md = readFileSync(join(ROOT, 'docs/COACH_SCOPE.md'), 'utf8')
-    expect(md).toBe(renderScopeMarkdown('vienna', SNAPSHOT_PATH, snapshot, s, record, ENGINE_PATH))
+    const generated = renderScopeMarkdown('vienna', SNAPSHOT_PATH, snapshot, s, record, ENGINE_PATH)
+    expect(scopeDocGeneratedPart(md)).toBe(generated)
+    expect(md.startsWith(generated)).toBe(true)
+    // T-311: the hand-written tail after the marker holds the note drafting log.
+    expect(scopeDocTail(md)).toContain('## Note drafting log (T-311)')
   })
 
   it('the committed packets cover every scope position, and their sub-entries match the bounded rule', () => {
