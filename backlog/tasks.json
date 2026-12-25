@@ -1438,7 +1438,7 @@
       "title": "Vienna pilot notes: lineIdea + move notes for the key lines, every note reviewed one by one",
       "milestone": "M3",
       "priority": 11,
-      "depends_on": ["T-308", "T-309", "T-310"],
+      "depends_on": ["T-308", "T-309", "T-310", "T-315"],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Build-time note writing from packets plus the 10% audit; quality of the coach voice is the milestone's value.",
@@ -1507,6 +1507,27 @@
         "Evidence lists every earlier test changed during M3 and why",
         "Reviewer follow-ups from T-301..T-313 are fixed or listed for the owner in docs/BRIEFING.md",
         "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-315",
+      "title": "Slim the fact packets (target under 0.8 MB for Vienna) and make the packet and scope pipeline opening-generic",
+      "milestone": "M3",
+      "priority": 2,
+      "depends_on": [
+        "T-307"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Owner wants KID and Caro-Kann next. D46 notes need far less engine data than the claim validator did; packets are 2 MB mostly from per-alternative searches. Slim them and make the pipeline reusable per opening.",
+      "status": "todo",
+      "acceptance": [
+        "Per-alternative engine searches (sub-entries) only where a note can use them: the commonMistakes positions (top 20 by games, as in docs/COACH_SCOPE.md) and the positions whose notes may carry ifDeviates; cap alternatives at 4 per position (explorer moves by games, plus the engine's best move if not among them); other positions keep only the parent top-3 lines and explorer counts",
+        "Remove duplicated or unused fields from packets (for example data repeated in before/after blocks, or fields no lint, writer or reviewer step reads); a short list of what was dropped and why is in docs/COACH_NOTES_DESIGN.md",
+        "data/coach/packets/vienna.json is under 0.8 MB, still rebuilds identically (`npm run notes:packets -- --check` with the real engine), packetHash recomputed, vitest rebuild-from-recorded-engine test still passes; the T-307 lint and T-308 freshness checks still pass and their tests are updated only for removed fields",
+        "The packet builder, the scope rule and the generator scripts take the opening as a parameter (a set name plus its explorer snapshot, e.g. vienna, kid, caro-kann) instead of Vienna-only constants; adding an opening needs only its explorer snapshot, its ideas file and a set config entry; a unit test builds a small packet set for the KID snapshot (data/raw/explorer/masters-kid.json) from recorded engine output or a tiny fixture without touching vienna",
+        "No change to the app runtime or to labels and classification; scripts/verify.sh exits 0"
       ],
       "attempts": 0
     }
