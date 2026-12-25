@@ -1029,3 +1029,51 @@ button {
     max-width: none;
   }
 }
+
+/* T-304: dense desktop layout. The board takes the viewport height that is
+   left after the header, the two player strips and the footer; the right
+   column takes all the remaining width. */
+@media (min-width: 1024px) {
+  main {
+    max-width: none;
+    padding: 8px 16px;
+  }
+
+  main h1 {
+    font-size: 1.1rem;
+    margin: 0 0 2px;
+  }
+
+  .player-strip {
+    min-height: 1.9rem;
+    padding: 0;
+  }
+
+  .game {
+    gap: 16px;
+  }
+
+  .board-column {
+    width: min(calc(100vh - var(--chrome-h, 124px)), 60vw);
+    flex: 0 0 auto;
+  }
+
+  .side-panel {
+    flex: 1 1 0;
+    max-width: none;
+    /* keeps the page itself from scrolling; the column scrolls inside */
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  main {
+    padding: 8px 8px;
+    overflow-x: hidden;
+  }
+
+  .board-column {
+    width: 100%;
+  }
+}

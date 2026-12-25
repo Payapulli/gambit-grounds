@@ -1252,7 +1252,13 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "CSS/SVG and layout work with screenshot evidence.",
-      "status": "todo",
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "48b6b75dc7404a16a7732cefc321dfaf4dd010ae",
+        "notes": "Sonnet independent-reviewer; first review APPROVE at e9a0fe4 with a note on a conditional toggle check, fixed in 48b6b75 and re-reviewed APPROVE. PR #59."
+      },
+      "evidence": "scripts/verify.sh OK (742 tests); npm run test:e2e 122 passed / 6 skipped / 1 failed (known-flaky Averbakh, passes on targeted re-run); e2e/m3-arrows-layout.spec.ts 4 passed (arrows, toggle, 1280x720, 1440x900, 390x844, axe contrast); screenshots docs/screenshots/m3-arrows-before.png, m3-arrows-after.png, m3-layout-1280.png, m3-layout-1440.png, m3-layout-mobile.png; PR https://github.com/Payapulli/gambit-grounds/pull/59",
       "acceptance": [
         "Arrows are original SVG: thin shaft, rounded caps/head, semi-transparent; the best move in one colour and the other two lighter/thinner; knight moves may stay straight; the existing Arrows toggle still works (e2e)",
         "Screenshot comparison: docs/screenshots/m3-arrows-before.png (current main styling, captured before the change) and m3-arrows-after.png of the same position",
