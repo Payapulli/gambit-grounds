@@ -3,7 +3,7 @@ import { InMemoryProgressStore } from './memory'
 import { LocalStorageProgressStore, STORAGE_KEY } from './localStorage'
 import type { ProgressStore } from './store'
 import { FakeStorage } from './testSupport'
-import { emptyDocument, type Attempt, type DailySession } from './types'
+import { CURRENT_SCHEMA_VERSION, emptyDocument, type Attempt, type DailySession } from './types'
 
 const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   openingId: 'vienna',
@@ -18,8 +18,11 @@ const attempt = (over: Partial<Attempt> = {}): Attempt => ({
 const session: DailySession = {
   date: '2026-12-25',
   openings: ['vienna', 'kid'],
-  paths: { vienna: ['a', 'b'], kid: ['c'] },
-  attemptCounter: 1,
+  plans: {
+    vienna: { targetLength: 5, moves: ['m1', 'm2', 'm3'], itemKeys: ['a', 'b'] },
+    kid: { targetLength: 7, moves: ['m4'], itemKeys: ['c'] },
+  },
+  attemptCounters: { vienna: 1 },
   completedOpenings: ['vienna'],
   completed: false,
 }
@@ -108,6 +111,12 @@ describe.each(implementations)('ProgressStore contract: %s', (_name, make) => {
       'bad result value': JSON.stringify({ ...good, attempts: [attempt({ result: 'great' as never })] }),
       'bad date': JSON.stringify({ ...good, streak: { current: 1, longest: 1, lastCompletedDate: '2026-02-31' } }),
       'rating below minimum': JSON.stringify({ ...good, ratings: { overall: { rating: 5, attempted: 0 }, openings: {} } }),
+      'target length out of range': JSON.stringify({
+        ...good,
+        session: { ...session, plans: { ...session.plans, vienna: { targetLength: 11, moves: [], itemKeys: [] } } },
+      }),
+      'session opening without a plan': JSON.stringify({ ...good, session: { ...session, openings: ['vienna', 'kid', 'x'] } }),
+      'negative attempt counter': JSON.stringify({ ...good, session: { ...session, attemptCounters: { vienna: -1 } } }),
       'not an object': '[1,2]',
     }
     for (const [label, json] of Object.entries(bad)) {
@@ -136,7 +145,7 @@ describe('LocalStorageProgressStore persistence', () => {
     const a = new LocalStorageProgressStore(storage)
     fill(a)
     expect([...storage.data.keys()]).toEqual([STORAGE_KEY])
-    expect(JSON.parse(storage.data.get(STORAGE_KEY)!).schemaVersion).toBe(1)
+    expect(JSON.parse(storage.data.get(STORAGE_KEY)!).schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
     const b = new LocalStorageProgressStore(storage)
     expect(b.exportProgress()).toBe(a.exportProgress())
   })

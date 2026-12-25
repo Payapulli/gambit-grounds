@@ -36,6 +36,37 @@ describe('migration hook', () => {
     expect(JSON.parse(storage.getItem(STORAGE_KEY)!).schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
   })
 
+  it('v1 -> v2 drops the old-shape session and keeps everything else (load and import)', () => {
+    const v1 = {
+      schemaVersion: 1,
+      attempts: [],
+      items: { vienna: { k1: { box: 3, lastSeen: '2026-12-24', nextDue: '2026-12-31' } } },
+      ratings: { overall: { rating: 1010, attempted: 2 }, openings: {} },
+      session: {
+        date: '2026-12-25',
+        openings: ['vienna'],
+        paths: { vienna: ['k1'] },
+        attemptCounter: 1,
+        completedOpenings: [],
+        completed: false,
+      },
+      streak: { current: 1, longest: 1, lastCompletedDate: '2026-12-24' },
+    }
+    const storage = new FakeStorage()
+    storage.setItem(STORAGE_KEY, JSON.stringify(v1))
+    const store = new LocalStorageProgressStore(storage)
+    expect(store.getSession()).toBeNull()
+    expect(store.getItemState('vienna', 'k1')?.box).toBe(3)
+    expect(store.getRatings().overall.rating).toBe(1010)
+    expect(store.getStreak().current).toBe(1)
+    // an export file made under v1 still imports through the same hook
+    const other = new LocalStorageProgressStore(new FakeStorage())
+    expect(other.importProgress(JSON.stringify(v1))).toEqual({ ok: true })
+    expect(other.getItemState('vienna', 'k1')?.box).toBe(3)
+    expect(other.getSession()).toBeNull()
+    expect(JSON.parse(other.exportProgress()).schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
+  })
+
   it('refuses newer or unmigratable documents', () => {
     expect(migrateDocument({ schemaVersion: 99 }).ok).toBe(false)
     expect(migrateDocument({ schemaVersion: 'x' }).ok).toBe(false)

@@ -2,13 +2,16 @@ import {
   ATTEMPT_RESULTS,
   CURRENT_SCHEMA_VERSION,
   MAX_BOX,
+  MAX_TARGET_LENGTH,
   MIN_BOX,
   MIN_RATING,
+  MIN_TARGET_LENGTH,
   type Attempt,
   type DailySession,
   type ItemState,
   type ProgressDocument,
   type RatingState,
+  type SessionPlan,
   type StreakState,
 } from './types'
 
@@ -109,16 +112,29 @@ function ratingState(v: unknown, path: string): RatingState {
   return { rating: rating as number, attempted: int(field(o, 'attempted', path), `${path}.attempted`, 0) }
 }
 
+function sessionPlan(v: unknown, path: string): SessionPlan {
+  const o = obj(v, path)
+  const targetLength = int(field(o, 'targetLength', path), `${path}.targetLength`, MIN_TARGET_LENGTH, MAX_TARGET_LENGTH)
+  const itemKeys = strArr(field(o, 'itemKeys', path), `${path}.itemKeys`)
+  if (itemKeys.length > targetLength) fail(`${path}.itemKeys`, `more items (${itemKeys.length}) than the target length ${targetLength}`)
+  return { targetLength, moves: strArr(field(o, 'moves', path), `${path}.moves`), itemKeys }
+}
+
 function session(v: unknown, path: string): DailySession {
   const o = obj(v, path)
-  const pathsRaw = obj(field(o, 'paths', path), `${path}.paths`)
-  const paths: Record<string, string[]> = {}
-  for (const [k, p] of Object.entries(pathsRaw)) paths[k] = strArr(p, `${path}.paths.${k}`)
+  const openings = strArr(field(o, 'openings', path), `${path}.openings`)
+  const plansRaw = obj(field(o, 'plans', path), `${path}.plans`)
+  const plans: Record<string, SessionPlan> = {}
+  for (const [k, p] of Object.entries(plansRaw)) plans[k] = sessionPlan(p, `${path}.plans.${k}`)
+  for (const id of openings) if (!(id in plans)) fail(`${path}.plans.${id}`, 'missing (every session opening needs a plan)')
+  const countersRaw = obj(field(o, 'attemptCounters', path), `${path}.attemptCounters`)
+  const attemptCounters: Record<string, number> = {}
+  for (const [k, n] of Object.entries(countersRaw)) attemptCounters[k] = int(n, `${path}.attemptCounters.${k}`, 0)
   return {
     date: date(field(o, 'date', path), `${path}.date`),
-    openings: strArr(field(o, 'openings', path), `${path}.openings`),
-    paths,
-    attemptCounter: int(field(o, 'attemptCounter', path), `${path}.attemptCounter`, 0),
+    openings,
+    plans,
+    attemptCounters,
     completedOpenings: strArr(field(o, 'completedOpenings', path), `${path}.completedOpenings`),
     completed: bool(field(o, 'completed', path), `${path}.completed`),
   }

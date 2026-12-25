@@ -39,8 +39,22 @@ function v0ToV1(doc: Record<string, unknown>): Record<string, unknown> {
   }
 }
 
+/**
+ * v1 -> v2 (T-405): the daily session changed shape (per-opening planned paths
+ * with a target length, per-opening attempt counters). A v1 session holds
+ * neither the planned moves nor the target lengths, so it cannot be converted
+ * faithfully: it is dropped (`session: null`) and today's session is planned
+ * again at the next open. Everything else is unchanged.
+ */
+function v1ToV2(doc: Record<string, unknown>): Record<string, unknown> {
+  return { ...doc, session: null }
+}
+
 /** Ordered by `from`; each step must lead to the next one's `from`. */
-export const MIGRATIONS: readonly Migration[] = [{ from: 0, to: 1, migrate: v0ToV1 }]
+export const MIGRATIONS: readonly Migration[] = [
+  { from: 0, to: 1, migrate: v0ToV1 },
+  { from: 1, to: 2, migrate: v1ToV2 },
+]
 
 export type MigrationResult = { ok: true; doc: Record<string, unknown> } | { ok: false; error: string }
 

@@ -1825,8 +1825,15 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Seeded randomness, scheduling and tree walk interact (due-ness, branch weights, midnight rollover); easy to get subtly wrong.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-405-daily-session",
+      "pr": 81,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "895e892ab63ea905115132e2313124f9d4eb3a3f",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "All 6 criteria met; no blocking items. Reviewer ran daily/progress tests under TZ Pacific/Kiritimati and America/Adak (pass) and verify.sh (OK). Non-blocking, carry to T-406: practise-again test compares attempt 0 (plan) vs attempt 1 (game-count draws), attempt 1 vs 2 would isolate the seed; maxYourMoves cache + loop guard could store too-small values if unmarked cycles exist; validation does not check completedOpenings/attemptCounters/plans keys belong to openings; import error for newer-version file says 'stored progress'. Verdict posted on PR #81."
+      },
       "acceptance": [
         "src/repertoire/daily.ts: FNV-1a 32-bit hash and mulberry32 PRNG with known-answer tests; seed from the LOCAL date string YYYY-MM-DD (local Date fields) plus opening id",
         "Session = first min(3, number of openings) of a seeded weighted shuffle with weight = 1 + (100 - strength)/50 + min(days since last seen, 14)/7; works with 2 openings (Vienna, KID) and 3; tests: same date + same progress -> same session; different date -> different session for at least 9 of 10 sampled date pairs",
@@ -1836,7 +1843,15 @@
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "Criterion 1: `npx vitest run src/repertoire/daily.test.ts --reporter=verbose` (TPM, 895e892): 'FNV-1a 32 matches the published test vectors' ('', 'a'=0xe40c292c, 'foobar'=0xbf9cf968), 'mulberry32 equals the reference algorithm for 1000 outputs of several seeds', 'mulberry32 known answers', 'seeds come from the local date string plus the opening id (and the attempt)' all pass; reviewer also passed them under TZ UTC+14 and UTC-10.",
+        "Criterion 2: same run: 'opening weight formula and days since last seen (never seen = 14)', 'weighted shuffle puts the heavier opening first in proportion to its weight', 'same date and same progress give the same session (real Vienna and KID trees)', 'a different date gives a different session for at least 9 of 10 date pairs' (with 2 openings it compares order, N and planned paths; stated in the test), 'uses min(3, number of openings): 1, 2, 3 and 4 openings' pass.",
+        "Criterion 3: 'target length is a seeded integer 5..10 and takes every value', 'paths shorter than 3 of your moves are not chosen while a longer one exists', 'ends at N of your moves or where the tree ends', 'due-ness: new 2, due and weak high, not due and strong 0', 'first items = the items at the first two decision positions of a branch', 'a due item's branch is picked more often over 1000 seeded draws' (>750/1000 vs ~50% control) pass; definitions recorded in docs/DECISIONS.md 'D47 addendum (T-405)'.",
+        "Criterion 4: 'reply frequencies over 5000 draws are within 3 percentage points of the game-count weights' (fixed 0.5/0.3/0.2 from 50/30/20 games), 'the PRNG is injectable', 'the first try follows the planned path; practise again (attempt + 1) changes at least one reply over 20 dates', 'an accepted non-main move continues in its branch (real Vienna tree)' pass.",
+        "Criterion 5: `npx vitest run src/repertoire/dailySession.test.ts src/progress`: 'plans and persists the session at the first open of the local day', 'a reload on the same date returns the stored session even when progress changed', 'a new local date creates a new session', 'a session started before midnight keeps its stored date until finished' (injected clock), plus v1->v2 migration and import tests in src/progress: 50 passed (5 files).",
+        "Criterion 6: `scripts/verify.sh` (TPM, 895e892): verify OK, 68 test files, 1327 tests passed.",
+        "Review: independent-reviewer (Opus) APPROVE at 895e892, posted on PR #81."
+      ]
     },
     {
       "id": "T-406",

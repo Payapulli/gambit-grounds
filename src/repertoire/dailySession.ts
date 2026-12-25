@@ -1,0 +1,80 @@
+/**
+ * Today's daily session through a ProgressStore (M4 section 2, D47 T-405
+ * addendum). The clock is injectable; "today" is the LOCAL date of the clock
+ * (strength.ts `localDateString`).
+ *
+ * - The session is planned and persisted at the first open of the local day;
+ *   later opens that day return the STORED session, even when progress changed.
+ * - A new local date gets a new session, EXCEPT a session that was started
+ *   (some drill begun) but not finished and whose date is the day before
+ *   today: it keeps its stored date until finished (midnight during a
+ *   session). An unstarted session of an earlier date, or an unfinished one
+ *   two or more days old, is replaced by today's.
+ */
+import type { ProgressStore } from '../progress/store'
+import type { DailySession, ItemState } from '../progress/types'
+import { planSession, type ProgressSnapshot } from './daily'
+import { daysBetween, localDateString } from './strength'
+import type { LineTree } from './types'
+
+/** Returns "now"; inject a fixed one in tests. */
+export type Clock = () => Date
+
+export const systemClock: Clock = () => new Date()
+
+/** Item states of every opening of `trees`, read from the store. */
+export function progressSnapshot(store: ProgressStore, trees: readonly LineTree[]): ProgressSnapshot {
+  const out: Record<string, Record<string, ItemState>> = {}
+  for (const t of trees) out[t.opening.id] = store.getItemStates(t.opening.id)
+  return out
+}
+
+/** True when any drill of the session has been started. */
+export function sessionStarted(s: DailySession): boolean {
+  return Object.values(s.attemptCounters).some((n) => n > 0)
+}
+
+/** The session to use now: the stored one when it still applies (see header), else a new persisted one. */
+export function getOrCreateDailySession(
+  store: ProgressStore,
+  trees: readonly LineTree[],
+  clock: Clock = systemClock,
+): DailySession {
+  const today = localDateString(clock())
+  const stored = store.getSession()
+  if (stored) {
+    if (stored.date === today) return stored
+    if (!stored.completed && sessionStarted(stored) && daysBetween(stored.date, today) === 1) return stored
+  }
+  const fresh = planSession(trees, progressSnapshot(store, trees), today)
+  store.setSession(fresh)
+  return fresh
+}
+
+function storedSession(store: ProgressStore, openingId: string): DailySession {
+  const s = store.getSession()
+  if (!s) throw new Error('no daily session stored')
+  if (!s.openings.includes(openingId)) throw new Error(`opening ${openingId} is not in the session of ${s.date}`)
+  return s
+}
+
+/**
+ * Starts a drill of `openingId`: returns its attempt index (0 = first try,
+ * then 1, 2, ... for "practise again") and persists the incremented counter.
+ */
+export function startDrill(store: ProgressStore, openingId: string): number {
+  const s = storedSession(store, openingId)
+  const attempt = s.attemptCounters[openingId] ?? 0
+  s.attemptCounters[openingId] = attempt + 1
+  store.setSession(s)
+  return attempt
+}
+
+/** Marks the opening's drill finished; the session is completed when every opening is. */
+export function finishDrill(store: ProgressStore, openingId: string): DailySession {
+  const s = storedSession(store, openingId)
+  if (!s.completedOpenings.includes(openingId)) s.completedOpenings.push(openingId)
+  s.completed = s.openings.every((id) => s.completedOpenings.includes(id))
+  store.setSession(s)
+  return s
+}
