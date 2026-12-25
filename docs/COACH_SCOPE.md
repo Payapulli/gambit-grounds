@@ -60,6 +60,22 @@ Moves are listed as SAN, master games and share of the position total. "Below mi
 
 <!-- end of generated part; hand-written notes below -->
 
+## Counts per opening (M4b)
+
+The generated part above is the Vienna set. Every other set has its own generated scope doc; this table copies their counts (each doc is checked by `npm run notes:scope -- --set <name> --check` and src/coach/notes/scope.test.ts).
+
+| Set | Scope doc | Rule | Note side | Positions | Notes = packets | commonMistakes positions | commonMistakes candidates | Packet sub-entries | Engine searches |
+|---|---|---|---|---|---|---|---|---|---|
+| vienna | docs/COACH_SCOPE.md (above) | total >= 2000, share >= 10% | both sides | 28 | 55 | 20 | 41 | 174 | 108 |
+| kid | docs/COACH_SCOPE_KID.md | total >= 1000, share >= 10% | Black | 50 | 90 | 20 | 48 | 265 | 216 |
+
+### KID rule (T-422)
+
+- Note side: Black. The owner plays the KID as Black, so only positions with Black to move are in scope and every note is about a Black move. White's main moves are the positions (the lines that lead to them); they get no notes. Set in src/coach/notes/sets.ts (`noteSide: 'b'`).
+- Total >= 1000 (not 2000): the M4b brief sets it for the KID. The KID snapshot (data/raw/explorer/masters-kid.json) was fetched with looser node limits than the Vienna one (at least 300 games and 12% share per node, to ply 16; Vienna: 100 games, 8%, ply 18). In that snapshot, 48 Black-to-move nodes have total >= 2000 and 63 have total >= 1000; 1000 keeps the deeper lines of the snapshot (for example the 7.Be3 exd4 8.Nxd4 and 6.Bg5 h6 7.Be3 positions) in scope.
+- All other values are the default rule: share >= 10%, commonMistakes for the 20 positions with the highest total, sub-entries for explorer moves with at least 20 games, at most 4 per packet.
+- The KID snapshot also holds the 3...d5 lines (35% of Black's moves after 3.Nc3), so they are in scope by the same rule.
+
 ## Note drafting log (T-311)
 
 Vienna pilot: 55 notes over 28 positions, written by claude-opus-5-5 on 2026-12-25 from the fact packets in data/coach/packets/vienna.json, then checked with `npm run notes:validate`. A "rejection" is one note that failed a validator rule on a draft and had to be rewritten. Errors from the placeholder contentHash (freshness) are not counted; the hashes were set once the text was final.

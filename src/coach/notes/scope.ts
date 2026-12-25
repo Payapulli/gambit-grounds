@@ -35,7 +35,8 @@
  * moves; ifDeviates candidates of a note = its packet's alternatives.
  *
  * The thresholds are a parameter (`ScopeRule`, per-set values in ./sets.ts);
- * the defaults are the Vienna pilot's.
+ * the defaults are the Vienna pilot's. A set may also fix the note side
+ * (`noteSide`, T-422): then only nodes with that side to move are in scope.
  *
  * Node-loadable (scripts/notes-scope.ts runs it with type stripping): the only
  * import is chess.js; no JSON imports, no relative imports.
@@ -50,6 +51,9 @@ export const ALT_MIN_GAMES = 20
 /** At most this many alternatives (sub-entries) per packet (T-315). */
 export const MAX_ALTERNATIVES = 4
 
+/** Side to move, as chess.js reports it. */
+export type NoteSide = 'w' | 'b'
+
 /** The thresholds of one set (src/coach/notes/sets.ts holds the per-set values). */
 export interface ScopeRule {
   minTotal: number
@@ -57,7 +61,16 @@ export interface ScopeRule {
   commonMistakesPositions: number
   altMinGames: number
   maxAlternatives: number
+  /**
+   * T-422: when set, only snapshot nodes where this side is to move are in
+   * scope, so every note move is a move of this side (the side the owner plays;
+   * the opponent's main moves only lead to the positions). Unset (the Vienna
+   * pilot): nodes of both sides are in scope.
+   */
+  noteSide?: NoteSide
 }
+
+const SIDE_NAME: Record<NoteSide, string> = { w: 'White', b: 'Black' }
 
 /** The Vienna pilot rule; sets.ts DEFAULT_SET_RULE is equal (tested). */
 export const DEFAULT_SCOPE_RULE: ScopeRule = {
@@ -196,9 +209,10 @@ export function computeScope(snapshot: Snapshot, rule: ScopeRule = DEFAULT_SCOPE
   let nodeNotes = 0
   snapshot.nodes.forEach((node, i) => {
     if (node.total < rule.minTotal) return
+    const { chess, line } = replayUci(node.play)
+    if (rule.noteSide !== undefined && chess.turn() !== rule.noteSide) return
     nodes++
     nodeNotes += node.moves.filter((m) => meetsShare(gamesOf(m), node.total, rule.minSharePercent)).length
-    const { chess, line } = replayUci(node.play)
     const fen = chess.fen()
     const key = positionKeyOf(fen)
     const acc = byKey.get(key)
@@ -367,7 +381,12 @@ export function renderScopeMarkdown(set: string, snapshotPath: string, snapshot:
   out.push('')
   out.push(`## Rule (set \`${set}\`, M3 Part B item 5, D45)`)
   out.push('')
-  out.push(`- Positions: every snapshot node with \`total\` >= ${scope.rule.minTotal}. Nodes that are the same position reached by another move order (same positionKey) are merged; the position keeps the line of the first node in snapshot order with the highest total.`)
+  const side = scope.rule.noteSide
+  if (side !== undefined)
+    out.push(
+      `- Note side: ${SIDE_NAME[side]} (the side the owner plays). Only snapshot nodes with ${SIDE_NAME[side]} to move are in scope, so every note move is a ${SIDE_NAME[side]} move; ${SIDE_NAME[side === 'w' ? 'b' : 'w']}'s main moves only lead to the positions and get no notes.`,
+    )
+  out.push(`- Positions: every snapshot node with ${side !== undefined ? `${SIDE_NAME[side]} to move and ` : ''}\`total\` >= ${scope.rule.minTotal}. Nodes that are the same position reached by another move order (same positionKey) are merged; the position keeps the line of the first node in snapshot order with the highest total.`)
   out.push(`- Notes: for each position, every move with share >= ${scope.rule.minSharePercent}%, share = (white + draws + black) of the move / the node's \`total\` (exact integer comparison).`)
   out.push(`- commonMistakes: the ${scope.rule.commonMistakesPositions} positions with the highest \`total\` (ties: first appearance in the snapshot). Candidates = the searched alternatives of the position's packets (below) that are not note moves.`)
   out.push(`- ifDeviates: positions with at least two note moves (a real choice between main moves). ifDeviates candidates of a note = its packet's alternatives.`)
@@ -377,7 +396,7 @@ export function renderScopeMarkdown(set: string, snapshotPath: string, snapshot:
   out.push('')
   out.push('| Measure | Count |')
   out.push('| --- | --- |')
-  out.push(`| Snapshot nodes with total >= ${scope.rule.minTotal} | ${t.nodes} |`)
+  out.push(`| Snapshot nodes with total >= ${scope.rule.minTotal}${side !== undefined ? ` (${SIDE_NAME[side]} to move)` : ''} | ${t.nodes} |`)
   out.push(`| Notes counted per node (transpositions double-counted) | ${t.nodeNotes} |`)
   out.push(`| Positions (distinct positionKey) | ${t.positions} |`)
   out.push(`| Notes = packets (distinct position + move) | ${t.notes} |`)

@@ -2299,8 +2299,21 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Extends the M3 packet pipeline (scope rules, side filter, real-engine packets); errors here propagate into every KID note.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-422-kid-packets",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/92",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "407164acfb47466bb96e02851a5bce8921c54fee",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "First attempt, no blocking findings. Reviewer verified the kid rule (minTotal 1000, noteSide b), Vienna files untouched, scope doc and counts table, committed packets (90, none with White to move) and engine record (216 positions), side-filter tests, and that the e2e guard only adds a failure path. Non-blocking: the guard compares only sub-entry positions (partial freshness check); scratch untracked files must not be committed."
+      },
+      "evidence": [
+        "Rule: sets.ts kid = DEFAULT_SET_RULE + minTotal 1000 + noteSide 'b'; vienna unchanged (npm run notes:scope -- --check: 28 positions, 55 notes, up to date).",
+        "npm run notes:scope -- --set kid --check: 63 nodes >= 1000 (108 node-notes) -> 50 positions, 90 notes/packets, 20 commonMistakes positions, 48 candidates, 265 sub-entries, 216 engine searches; docs/COACH_SCOPE_KID.md and inputs.json up to date; docs/COACH_SCOPE.md has the counts row and the KID rule.",
+        "Real-engine packets generated on a fresh dev server (own vite on :5273 via an untracked temp config, because a stale server on :5173 produced wrong packets first; e2e guard added). TPM-run check: 'kid: SAME (90 packets and the engine record identical to the stored files)', NOTES PACKETS CHECK PASS.",
+        "Tests: scope.test.ts (side filter synthetic b/w/unset, real KID snapshot has no White note moves, kid doc up to date, packets match the bounded rule) and sets.test.ts pass; scripts/verify.sh OK, 1430 tests."
+      ],
       "requires": [
         "data/raw/explorer/masters-kid.json"
       ],

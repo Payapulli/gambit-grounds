@@ -1,0 +1,1776 @@
+{
+  "budget": {"clearHash":true,"depth":16,"go":"go depth 16 nodes 1500000","multiPv":3,"nodes":1500000},
+  "engine": {"name":"Stockfish 19 Lite WASM","package":"stockfish@19.0.2"},
+  "positions": {
+    "1rbq1rk1/1pp1ppbp/p1np1np1/8/2PPP3/2N1BP2/PP1QN1PP/R3KB1R w KQ - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Rc1","Qe8","h4","h5","Nd5","e6","Nxf6+","Bxf6"],"san":"Rc1","score":{"cp":81},"scoreStm":{"cp":81},"uci":"a1c1"},
+        {"pv":["Nc1","e5","d5","Nd4","Nb3","Nxb3","axb3","Nh5","O-O-O","f5","c5","Qe7","Kb1","fxe4","Nxe4","Nf6","cxd6"],"san":"Nc1","score":{"cp":58},"scoreStm":{"cp":58},"uci":"e2c1"},
+        {"pv":["h4","b5","Ng3","e5","d5","Nd4","h5","Nxh5","Nxh5","gxh5","Rxh5","f5","O-O-O","Qe8","Rh4","Bf6","Rh2","b4","Ne2"],"san":"h4","score":{"cp":52},"scoreStm":{"cp":52},"uci":"h2h4"}
+      ]
+    },
+    "r1bq1rk1/1pp1ppbp/p1np1np1/8/2PPP3/2N1BP2/PP1QN1PP/R3KB1R b KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bd7","g4","b5","Bh6","Na5","Ng3","c5","Bxg7","Kxg7","g5"],"san":"Bd7","score":{"cp":56},"scoreStm":{"cp":-56},"uci":"c8d7"},
+        {"pv":["Na5","Nc1","Nd7","Bh6","Bxh6","Qxh6","c5","dxc5","dxc5","Nd3","b5","O-O-O","b4","Nd5"],"san":"Na5","score":{"cp":56},"scoreStm":{"cp":-56},"uci":"c6a5"},
+        {"pv":["Rb8","Nc1","e5","d5","Nd4","Nb3","Nxb3","axb3","Nh5","g4","Nf4","O-O-O","Qh4"],"san":"Rb8","score":{"cp":66},"scoreStm":{"cp":-66},"uci":"a8b8"}
+      ]
+    },
+    "r1bq1rk1/1pp1ppbp/p1np1np1/8/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","Na5","Nc1","Nd7","h4","c5","h5","cxd4","Bxd4","Bxd4","Qxd4","g5","h6","Ne5","Nb3","Be6","Nd5","Nac6"],"san":"Qd2","score":{"cp":44},"scoreStm":{"cp":44},"uci":"d1d2"},
+        {"pv":["Nc1","Na5","Qd2","Nd7","h4","c5","h5","cxd4","Bxd4","Bxd4","Qxd4","g5","h6","Ne5","Nb3","Be6"],"san":"Nc1","score":{"cp":44},"scoreStm":{"cp":44},"uci":"e2c1"},
+        {"pv":["h4","b5","cxb5","axb5","Nxb5","Ba6","Nbc3","Rb8","Rb1","Nb4","Nc1"],"san":"h4","score":{"cp":37},"scoreStm":{"cp":37},"uci":"h2h4"}
+      ]
+    },
+    "r1bq1rk1/pp1nppbp/3p1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","a6","dxc5","Nxc5","Nd4","Bd7","Be2","b5","b4","Ne6","Nxe6","Bxe6","cxb5","axb5","Bxb5"],"san":"Qd2","score":{"cp":60},"scoreStm":{"cp":60},"uci":"d1d2"},
+        {"pv":["g4","a6","a4","cxd4","Nxd4","Ne5","Be2","Nc6","Qd2","Nd7","O-O-O","Rb8"],"san":"g4","score":{"cp":46},"scoreStm":{"cp":46},"uci":"g2g4"},
+        {"pv":["Qc2","b6","O-O-O","Ba6","b3","e6","h4","cxd4","Nxd4","Rc8","Kb1","Nh5","Qf2","Qe7"],"san":"Qc2","score":{"cp":42},"scoreStm":{"cp":42},"uci":"d1c2"}
+      ]
+    },
+    "r1bq1rk1/pp2ppbp/2np1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Ne5","Ng3","e6","Be2","exd5","cxd5","a6","O-O","b5","Qd2","b4","Nd1","a5","Bg5","Qb6","Bh6","Ba6","Bxg7","Kxg7","Bxa6","Qxa6"],"san":"d5","score":{"cp":28},"scoreStm":{"cp":28},"uci":"d4d5"},
+        {"pv":["Qd2","h5","Rd1","Qa5","h3","a6","d5","Ne5","Nc1","b5","cxb5","axb5","Bxb5","Ba6","Bxa6","Qxa6","b3","Nfd7"],"san":"Qd2","score":{"cp":25},"scoreStm":{"cp":25},"uci":"d1d2"},
+        {"pv":["dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nd7","Be3","Nde5","Nf4","Na5","Nfd5","Nexc4","Nxe7+","Kh8","Bg5","Nxb2","Ned5","Rd6","Rb1","Be6","Rxb2"],"san":"dxc5","score":{"cp":21},"scoreStm":{"cp":21},"uci":"d4c5"}
+      ]
+    },
+    "r1bq1rk1/pp2ppbp/2np1np1/2pP4/2P1P3/2N1BP2/PP2N1PP/R2QKB1R b KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ne5","Ng3","h5","Be2","h4","Nf1","b5","cxb5","a6","a4","h3","g4","axb5","axb5","Rxa1","Qxa1","Nexg4"],"san":"Ne5","score":{"cp":29},"scoreStm":{"cp":-29},"uci":"c6e5"},
+        {"pv":["Na5","b3","a6","Rc1","e6","Nf4","exd5","cxd5","b5","Be2","c4","bxc4","Nxc4","Bxc4","bxc4","O-O"],"san":"Na5","score":{"cp":65},"scoreStm":{"cp":-65},"uci":"c6a5"},
+        {"pv":["Nb8","Qd2","Nbd7","Ng3","a6","h4","b5","h5","Ne5","cxb5","axb5","Bxb5","Ba6","Bxa6","Rxa6","Bh6","Bxh6","Qxh6"],"san":"Nb8","score":{"cp":91},"scoreStm":{"cp":-91},"uci":"c6b8"}
+      ]
+    },
+    "r1bq1rk1/pp2ppbp/3p1np1/2pPn3/2P1P3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ng3","h5","Be2","h4","Nf1","b5","Nxb5","e6","Nd2","Rb8","f4"],"san":"Ng3","score":{"cp":23},"scoreStm":{"cp":23},"uci":"e2g3"},
+        {"pv":["Nf4","g5","Nfe2","Nxc4","Bxg5","Nxb2","Qc2","Nc4","Ng3","Na3","Qa4","b5","Qxa3","b4","Qc1","bxc3","Bc4","Rb8","Bh6","Bxh6","Qxh6","Rb4","Bd3","Kh8","O-O"],"san":"Nf4","score":{"cp":-16},"scoreStm":{"cp":-16},"uci":"e2f4"},
+        {"pv":["Nc1","e6","Be2","exd5","cxd5","Ne8","O-O","f5","a4","fxe4","Nxe4","Nf6","Bg5","c4","Bh4"],"san":"Nc1","score":{"cp":-21},"scoreStm":{"cp":-21},"uci":"e2c1"}
+      ]
+    },
+    "r1bq1rk1/pp2ppbp/n2p1np1/2pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","Nc7","h4","b5","cxb5","a6","bxa6","e6","Bc4","Bxa6","Bxa6","Rxa6","dxe6","Nxe6","Nge2","Qb6"],"san":"Qd2","score":{"cp":62},"scoreStm":{"cp":62},"uci":"d1d2"},
+        {"pv":["Bd3","h6","Be3","e6","Nge2","exd5","cxd5","Nd7","O-O","Ne5","Ng3","Nxd3","Qxd3","b6","Qd2"],"san":"Bd3","score":{"cp":56},"scoreStm":{"cp":56},"uci":"f1d3"},
+        {"pv":["h4","Nc7","Qd2","b5","cxb5","a6","bxa6","Nh5","Nge2","Bxa6","g4","Nf6","Bh6","Bxh6","Qxh6","Qb8","O-O-O"],"san":"h4","score":{"cp":55},"scoreStm":{"cp":55},"uci":"h2h4"}
+      ]
+    },
+    "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["b4","a5","bxa5","Nd7","Nd2","Rxa5","a4","f5","Nb3","Ra8","a5","fxe4","Nxe4","Nf6","Nxf6+","Bxf6","Nd2","Nf5"],"san":"b4","score":{"cp":55},"scoreStm":{"cp":55},"uci":"b2b4"},
+        {"pv":["Qc2","a5","Be3","b6","Rae1","Ne8","a3","f5","Bd2","f4","b4","h6","c5","axb4","axb4"],"san":"Qc2","score":{"cp":43},"scoreStm":{"cp":43},"uci":"d1c2"},
+        {"pv":["h3","a5","Be3","b6","a3","Nh5","g4","Nf4","Bxf4","exf4","Re1","Bxc3","bxc3","Bd7"],"san":"h3","score":{"cp":43},"scoreStm":{"cp":43},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppb1/n2p1npp/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","e5","d5","Nc5","f3","Nh5","O-O-O","Kh7","g4","Nf4","h4","Ng2","Bf2"],"san":"Qd2","score":{"cp":62},"scoreStm":{"cp":62},"uci":"d1d2"},
+        {"pv":["h3","e5","d5","Nc5","Qc2","a5","Nf3","Nh5","g3","b6","O-O-O","Bd7","Nd2"],"san":"h3","score":{"cp":58},"scoreStm":{"cp":58},"uci":"h2h3"},
+        {"pv":["Qc1","Kh7","h3","e5","d5","Ng8","Nf3","f5","exf5","gxf5","Qc2","Nb4"],"san":"Qc1","score":{"cp":43},"scoreStm":{"cp":43},"uci":"d1c1"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2n2np1/8/2QPP3/2N2N2/PP3PPP/R1B1KB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","Bg4","d5","Na5","Qb4","Bxf3","Bxf3","b6","Bf4","c5","Qa4","a6","Rd1","b5","Qc2","Nd7"],"san":"Be2","score":{"cp":40},"scoreStm":{"cp":40},"uci":"f1e2"},
+        {"pv":["h3","e5","dxe5","Nd7","e6","fxe6","Be3","Nde5","Nxe5","Nxe5","Qa4","Nd3+","Bxd3","Qxd3","Rd1","Bxc3+","bxc3","Qxc3+","Bd2"],"san":"h3","score":{"cp":30},"scoreStm":{"cp":30},"uci":"h2h3"},
+        {"pv":["Qa4","Bd7","Qd1","Bg4","Be3","Bxf3","gxf3","e6","Be2","a6","h4"],"san":"Qa4","score":{"cp":9},"scoreStm":{"cp":9},"uci":"c4a4"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2n3p1/8/2BPP3/2P5/P3NPPP/R1BQK2R w KQ - 5 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Na5","Bd3","c5","Be3","b6","Rb1","Qc7","d5","e6","c4","exd5","cxd5","f5","Bf4"],"san":"O-O","score":{"cp":36},"scoreStm":{"cp":36},"uci":"e1g1"},
+        {"pv":["Bd3","e5","d5","Na5","Ba3","Re8","Bb4","b6","Bxa5","bxa5","Rb1","Bd7","Bb5","Bxb5","Rxb5","Rb8","Rxb8","Qxb8","O-O","Qb5"],"san":"Bd3","score":{"cp":23},"scoreStm":{"cp":23},"uci":"c4d3"},
+        {"pv":["Be3","e5","O-O","Qe7","Qc2","Na5","Bd3","c5","dxc5","Rd8","c4","Nc6","Rab1","Nd4","Nxd4"],"san":"Be3","score":{"cp":22},"scoreStm":{"cp":22},"uci":"c1e3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/6B1/2PPP3/2N2P2/PP4PP/R2QKBNR w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","a5","Qd2","a4","Rd1","Na5","Nxa4","Nxc4","Bxc4","Rxa4","Bb3","Ra8","Ne2","c6","Nc3","b5"],"san":"Be3","score":{"cp":32},"scoreStm":{"cp":32},"uci":"g5e3"},
+        {"pv":["Nge2","a6","Rc1","Na5","b3","c6","Ng3","b5","Be2","bxc4","bxc4","Rb8"],"san":"Nge2","score":{"cp":29},"scoreStm":{"cp":29},"uci":"g1e2"},
+        {"pv":["Qd2","e5","d5","Nd4","Bd3","h6","Be3","c5","Nge2","Bd7","Rb1","a5","O-O","Kh7","Kh1","a4"],"san":"Qd2","score":{"cp":18},"scoreStm":{"cp":18},"uci":"d1d2"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","h6","Be3","Ng4","Bc1","e5","d5","Nd4","h3","Nxe2","Qxe2","Nf6","g4","c6","Be3","cxd5","cxd5","Bd7"],"san":"Nf3","score":{"cp":43},"scoreStm":{"cp":43},"uci":"g1f3"},
+        {"pv":["d5","Ne5","Nf3","h6","Be3","Nfg4","Bd2","Nxf3+","Bxf3","f5","exf5","Ne5","Be2","Bxf5","Be3","c6"],"san":"d5","score":{"cp":38},"scoreStm":{"cp":38},"uci":"d4d5"},
+        {"pv":["h3","h6","Be3","e5","d5","Nd4","Nf3","Nxe2","Qxe2","Nh5","g3","a6","Nh4"],"san":"h3","score":{"cp":26},"scoreStm":{"cp":26},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nb8","Nf3","e6","O-O","exd5","cxd5","a6","Nd2","b5","Qc2","Re8","h3","b4","Na4","Bd7","Rac1"],"san":"d5","score":{"cp":70},"scoreStm":{"cp":70},"uci":"d4d5"},
+        {"pv":["Nf3","Ng4","Bg5","h6","Bc1","e5","d5","Nd4","h3","Nxe2","Qxe2","Nf6","g4","a6","a4","c6"],"san":"Nf3","score":{"cp":43},"scoreStm":{"cp":43},"uci":"g1f3"},
+        {"pv":["h3","e5","dxe5","dxe5","Nf3","Be6","O-O","h6","b3","Qxd1","Raxd1","Rad8","Rfe1","Rxd1","Rxd1"],"san":"h3","score":{"cp":31},"scoreStm":{"cp":31},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/8/2PPP3/2N1BP2/PP2N1PP/R2QKB1R b KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a6","Qd2","Na5","Nc1","b6","Be2","c5","d5","e6","Bg5","b5"],"san":"a6","score":{"cp":44},"scoreStm":{"cp":-44},"uci":"a7a6"},
+        {"pv":["h5","Qd2","a6","Nc1","e6","Nb3","a5","a4","Nd7","Be2"],"san":"h5","score":{"cp":57},"scoreStm":{"cp":-57},"uci":"h7h5"},
+        {"pv":["Rb8","Qd2","a6","Nc1","e5","d5","Nd4","Nb3","Nxb3","axb3","Nh5","c5","dxc5","Bxc5","Re8","O-O-O","Bf8","Bxf8"],"san":"Rb8","score":{"cp":66},"scoreStm":{"cp":-66},"uci":"a8b8"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","a5","Nge2","Nd7","h4","Nb6","b3","a4","Rd1","axb3","axb3","h5","Bg5","f6","Be3","Nb4","Kf2","e5","d5"],"san":"Qd2","score":{"cp":60},"scoreStm":{"cp":60},"uci":"d1d2"},
+        {"pv":["Nge2","Na5","Nf4","Nd7","Qd2","c5","d5","a6","b3","b5","cxb5","axb5","Bxb5"],"san":"Nge2","score":{"cp":60},"scoreStm":{"cp":60},"uci":"g1e2"},
+        {"pv":["Rc1","e5","d5","Nd4","Nge2","c5","dxc6","Nxc6","Qd2","Be6","b3","Ne8","Nd5","f5","Nec3","f4","Bf2","Rf7","Be2","h5","O-O"],"san":"Rc1","score":{"cp":50},"scoreStm":{"cp":50},"uci":"a1c1"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/2np1np1/8/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","Na5","Ng3","c5","d5","Nd7","Bd2","a6","h5","b5","Qc1","Nxc4","Bh6","Bf6","Bxf8","Qxf8","Bxc4","bxc4"],"san":"h4","score":{"cp":46},"scoreStm":{"cp":46},"uci":"h2h4"},
+        {"pv":["Be3","a6","Qd2","Rb8","Nc1","e5","d5","Nd4","Nb3","Nxb3","axb3","Nh5","b4","f5","Bd3","Bd7","Bc2","Rf7","exf5"],"san":"Be3","score":{"cp":45},"scoreStm":{"cp":45},"uci":"c1e3"},
+        {"pv":["Bg5","a6","Rc1","Bd7","Qd2","b5","Ng3","Ne8","Nd5","f6","cxb5","axb5","Bxb5","fxg5","Bxc6","Bxc6","Rxc6","Rxa2","Nb4"],"san":"Bg5","score":{"cp":26},"scoreStm":{"cp":26},"uci":"c1g5"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n2p1np1/6B1/2PPP3/2N5/PP1QBPPP/R3K1NR b KQ - 5 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e5","d5","Qe8","h4","Nc5","Qc2","a5","Be3","b6","h5","Nxh5","Bxh5","gxh5","Nb5","Qd7","Rxh5","f5","exf5"],"san":"e5","score":{"cp":31},"scoreStm":{"cp":-31},"uci":"e7e5"},
+        {"pv":["Qe8","Bh6","e5","Bxg7","Kxg7","O-O-O","exd4","Qxd4","Qe5","Qe3","Nc5","f3","Bd7","g4","Rae8","h4"],"san":"Qe8","score":{"cp":50},"scoreStm":{"cp":-50},"uci":"d8e8"},
+        {"pv":["c6","Nf3","e5","d5","Nc5","Qc2","a5","h3","Bd7","Nd2","Rc8"],"san":"c6","score":{"cp":54},"scoreStm":{"cp":-54},"uci":"c7c6"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n2p1np1/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","h6","Be3","e5","d5","Nc5","Qc2","Ne8","g4","f5","exf5","gxf5","O-O-O","Qe7","b4","f4","bxc5","fxe3","fxe3","dxc5"],"san":"h3","score":{"cp":49},"scoreStm":{"cp":49},"uci":"h2h3"},
+        {"pv":["Nf3","Qe8","O-O","e5","Re1","exd4","Qxd4","Ng4","Qd2","Nc5","h3","Bxc3","Qxc3","Nxe4","Qa3","Nxg5","Nxg5"],"san":"Nf3","score":{"cp":44},"scoreStm":{"cp":44},"uci":"g1f3"},
+        {"pv":["h4","h6","Be3","e5","d5","Nc5","Qc2","a5","Nf3","h5","Ng5","Ng4","Bxg4","Bxg4","Bxc5","dxc5","f3"],"san":"h4","score":{"cp":43},"scoreStm":{"cp":43},"uci":"h2h4"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n2p1np1/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","h5","Qd2","e5","d5","Ng4","Bxg4","hxg4","f3","f5","Bg5","Qe8","fxg4","Nc5","h5","fxe4","h6"],"san":"h4","score":{"cp":58},"scoreStm":{"cp":58},"uci":"h2h4"},
+        {"pv":["Nf3","e5","O-O","Qe7","dxe5","dxe5","Nd5","Qd8","Qc2","Ng4","Bg5","f6","Bd2","c6","Ne3","Nc5","b4","Nxe3","Bxe3","Ne6"],"san":"Nf3","score":{"cp":53},"scoreStm":{"cp":53},"uci":"g1f3"},
+        {"pv":["h3","e5","d5","Ne8","h4","f5","h5","f4","Bd2","Nf6","hxg6","hxg6","Qc2","Nb4","Qb1","Na6"],"san":"h3","score":{"cp":50},"scoreStm":{"cp":50},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n2p1np1/8/2PPP3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["g4","c6","Be3","Nc7"],"san":"g4","score":{"cp":68},"scoreStm":{"cp":68},"uci":"g2g4"},
+        {"pv":["Be3","e5","g4","exd4","Nxd4","Re8","Bg2","Nc5","f3","Ne6","Qd2","Nxd4","Bxd4","Be6","b3","Nd7","Bxg7","Qh4+","Kd1","Kxg7"],"san":"Be3","score":{"cp":61},"scoreStm":{"cp":61},"uci":"c1e3"},
+        {"pv":["Bg5","c6","a3","e5","d5","h6","Be3","Nxe4","Nxe4","f5","Nc3","f4","Bc1","Nc5","Nd2","e4","Ndxe4","Re8"],"san":"Bg5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"c1g5"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n2p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bf4","e5","dxe5","dxe5","Bxe5","Bg4","Nd2","Re8","f4","Nb4","O-O","Nd3","Bxg4","Nxe5","Be2","Neg4","Bxg4","Nxg4","Qe2","Qd4+","Kh1","Qe3","Qxg4"],"san":"Bf4","score":{"cp":54},"scoreStm":{"cp":54},"uci":"c1f4"},
+        {"pv":["O-O","e5","Be3","Qe7","c5","exd4","cxd6","cxd6","Nxd4","Nc5","f3","d5","b4","Ncd7","Ndb5","dxe4","fxe4","Qxb4","Rc1","Qa5","Nd5","Nxd5"],"san":"O-O","score":{"cp":47},"scoreStm":{"cp":47},"uci":"e1g1"},
+        {"pv":["Be3","e5","O-O","Qe7","Qc2","Nb4","Qd2","exd4","Nxd4","Nxe4","Nxe4","Qxe4","Nb5","Na6","Nxa7","Nc5","Nxc8"],"san":"Be3","score":{"cp":46},"scoreStm":{"cp":46},"uci":"c1e3"}
+      ]
+    },
+    "r1bq1rk1/ppp1ppbp/n4np1/8/2QPP3/2N2N2/PP3PPP/R1B1KB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","c5","d5","e6","O-O","exd5","exd5","b5","Qxb5","Nxd5","Nxd5","Qxd5","Rd1","Qb7","Qxb7","Bxb7","Be3","Rfd8","Rab1","Nb4"],"san":"Be2","score":{"cp":55},"scoreStm":{"cp":55},"uci":"f1e2"},
+        {"pv":["e5","Nd7","e6","fxe6","Be3","Nb6","Qb3","Qd6","Bxa6","bxa6","O-O","Rb8"],"san":"e5","score":{"cp":30},"scoreStm":{"cp":30},"uci":"e4e5"},
+        {"pv":["Bf4","c5","d5","Nb4","Rc1","b6","Qb3","e6","a3","Nbxd5","exd5","exd5","Be2","d4","Nb5","a6","Nc7","Ra7","Qxb6","Rb7","Qxc5"],"san":"Bf4","score":{"cp":22},"scoreStm":{"cp":22},"uci":"c1f4"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ne7","Be3","Ng4","Bd2","f5","a4","Nf6","a5","a6","Ng5","h6","Ne6","Bxe6","dxe6","fxe4"],"san":"Ne7","score":{"cp":50},"scoreStm":{"cp":-50},"uci":"c6e7"},
+        {"pv":["Nb8","Be3","b6","b4","Nbd7","Qc2","Kh8","Rfe1","a6","c5","bxc5","bxc5","Ng4","cxd6"],"san":"Nb8","score":{"cp":90},"scoreStm":{"cp":-90},"uci":"c6b8"},
+        {
+          "pv": ["Nd4","Nxd4","exd4","Qxd4","Nd7","Qd1","Nc5","Be3","Bxc3","bxc3","Nxe4","Qd4","Re8","Rae1","Qf6","Bd3","Qxd4","Bxd4","Bf5","g4","Nc5","Bxf5","gxf5","gxf5","Kf8"],
+          "san": "Nd4",
+          "score": {"cp":94},
+          "scoreStm": {"cp":-94},
+          "uci": "c6d4"
+        }
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/2np1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Ne7","Rb1","a5","a3","Nh5","Re1","h6","Bf1","f5","c5","fxe4","Nxe4","Nf6","Nxf6+","Rxf6"],"san":"d5","score":{"cp":56},"scoreStm":{"cp":56},"uci":"d4d5"},
+        {"pv":["Be3","Ng4","Bg5","f6","Bh4","g5","Bg3","f5","exf5","exd4","Nxd4","Nxd4","Bxg4","Bxf5","Bxf5","Nxf5","Qd2"],"san":"Be3","score":{"cp":28},"scoreStm":{"cp":28},"uci":"c1e3"},
+        {"pv":["Qd3","exd4","Nxd4","Nxd4","Qxd4","Nd7","Qd5","Nc5","Be3","Qe8","f3","Na4","Nxa4","Qxa4"],"san":"Qd3","score":{"cp":1},"scoreStm":{"cp":1},"uci":"d1d3"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p1np1/3Pp3/2P1P3/2N1BP2/PP4PP/R2QKBNR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["g4","Nd7","Nge2","f5","exf5","gxf5","gxf5","Ndc5","Ng3","Bxf5","h4","Kh8","Nxf5","Rxf5","Qd2","Qe7","O-O-O"],"san":"g4","score":{"cp":87},"scoreStm":{"cp":87},"uci":"g2g4"},
+        {"pv":["Qd2","c6","Nge2","Nc7","a4","h5","Nc1","Nd7","Nb3","f5","dxc6","bxc6","Qxd6"],"san":"Qd2","score":{"cp":83},"scoreStm":{"cp":83},"uci":"d1d2"},
+        {"pv":["Nge2","h5","Qd2","Nd7","O-O-O","f5","h3","f4","Bf2","Nb6","b3","Nd7","Kb1","Bf6","h4"],"san":"Nge2","score":{"cp":68},"scoreStm":{"cp":68},"uci":"g1e2"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p1np1/3Pp3/2P1P3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bg5","Nc5","b4","Ncd7","g4","a5","b5","Nc5","Nd2","h6","Be3","Nh7","Qc2","b6","O-O-O","f5","f3"],"san":"Bg5","score":{"cp":57},"scoreStm":{"cp":57},"uci":"c1g5"},
+        {"pv":["g4","Nc5","Qc2","c6","Be3","Bd7","Nd2","Rc8","O-O-O","cxd5","exd5","Qa5","Kb1","Na4","Rc1","Nxc3+","Qxc3","Qxc3","Rxc3","b5","f3"],"san":"g4","score":{"cp":39},"scoreStm":{"cp":39},"uci":"g2g4"},
+        {"pv":["Be3","Nh5","g3","f5","exf5","gxf5","Rg1","Nf6","Nh4","c6","Be2","Kh8"],"san":"Be3","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c1e3"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p1np1/4p1B1/2PPP3/2N5/PP1QBPPP/R3K1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Qe8","h3","Nd7","g4","f5","exf5","gxf5","gxf5","Ndc5","Nf3","Bxf5"],"san":"d5","score":{"cp":30},"scoreStm":{"cp":30},"uci":"d4d5"},
+        {"pv":["Nf3","Qe8","d5","Nc5","Qc2","a5","Nb5","Na6","O-O","Bd7","a3","Nh5","Rfe1","f5","exf5","gxf5"],"san":"Nf3","score":{"cp":23},"scoreStm":{"cp":23},"uci":"g1f3"},
+        {"pv":["dxe5","dxe5","O-O-O","Qxd2+","Bxd2","Nc5","f3","Ne6","Be3","c6","Bd3","Nd7"],"san":"dxe5","score":{"cp":-9},"scoreStm":{"cp":-9},"uci":"d4e5"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p1np1/4p3/2PPP3/2N1BN2/PP2BPPP/R2QK2R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Qe7","c5","exd4","cxd6","cxd6","Nxd4","Nxe4","Nxe4","Qxe4","Re1","Be5","Qd2"],"san":"O-O","score":{"cp":62},"scoreStm":{"cp":62},"uci":"e1g1"},
+        {"pv":["dxe5","dxe5","O-O","Qe7","h3","c6","Qc2","Nh5","Rfd1","f5"],"san":"dxe5","score":{"cp":40},"scoreStm":{"cp":40},"uci":"d4e5"},
+        {"pv":["Rc1","Ng4","Bg5","f6","Bh4","Nh6","O-O","Kh8","Bg3","c6","h3"],"san":"Rc1","score":{"cp":35},"scoreStm":{"cp":35},"uci":"a1c1"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Re1","Bg4","Be3","Bxf3","Bxf3","exd4","Bxd4","c6","g3","Re8","Qc2","Nd7","Bxg7","Kxg7","Rad1","Qf6","Bg2","Ne5","b3"],"san":"Re1","score":{"cp":50},"scoreStm":{"cp":50},"uci":"f1e1"},
+        {"pv":["Be3","Qe7","c5","exd4","cxd6","cxd6","Qxd4","Re8","Rad1","Ng4","Qxd6","Qxd6","Rxd6","Nxe3","fxe3","Bxc3","bxc3"],"san":"Be3","score":{"cp":44},"scoreStm":{"cp":44},"uci":"c1e3"},
+        {"pv":["Bg5","h6","Be3","Ng4","Bc1","Nf6","Re1","Qe7","a3","c6","d5","Nc5","Bf1","a5","h3"],"san":"Bg5","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c1g5"}
+      ]
+    },
+    "r1bq1rk1/ppp2pbp/n2p2p1/3Pp2n/2P1P3/2N2NPP/PP3P2/R1BQKB1R w KQ - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","f5","exf5","gxf5","Nh4","Nf4","Qd2","Ng6","Nxg6","hxg6","O-O-O","f4","gxf4","exf4","Bxf4","Qh4","Be3","Bf5","Bd3","Nc5","Bxf5","Rxf5"],"san":"Be3","score":{"cp":64},"scoreStm":{"cp":64},"uci":"c1e3"},
+        {"pv":["Nd2","Qe8","Rb1","f5","b4","Kh8","Bg2","c6","O-O","Nc7","a4","cxd5","cxd5","f4"],"san":"Nd2","score":{"cp":58},"scoreStm":{"cp":58},"uci":"f3d2"},
+        {"pv":["Be2","f5","exf5","gxf5","Bg5","Nf6","Nh4","Qe8","Qc2","Nb4","Qd2","a5","g4","f4","Rg1","e4","Bxf4","Nd3+","Bxd3","exd3+","Kd1"],"san":"Be2","score":{"cp":43},"scoreStm":{"cp":43},"uci":"f1e2"}
+      ]
+    },
+    "r1bq1rk1/pppn1pbp/3p1np1/3Pp3/2P1P3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Nc5","Nd2","a5","g4","Bd7","Be2","Ne8","Qc2","f5","gxf5","gxf5","O-O-O","Qf6","Rhg1","Kh8"],"san":"Be3","score":{"cp":78},"scoreStm":{"cp":78},"uci":"c1e3"},
+        {"pv":["g4","Nc5","Qc2","c6","Be3","cxd5","cxd5","Bd7","Nd2","Rc8","a4","Ne8","Bb5","f5","Bxd7","Qxd7","exf5","gxf5","gxf5","Qxf5","Qxf5","Rxf5","Ke2","e4","Rag1"],"san":"g4","score":{"cp":56},"scoreStm":{"cp":56},"uci":"g2g4"},
+        {"pv":["Bg5","a5","Nd2","Nc5","Be2","Bd7","Qc2","Qe7","a3","h6","Be3","a4","O-O-O","c6","Bxc5","dxc5","g4","Ne8","h4","Nd6","dxc6","bxc6","Nxa4"],"san":"Bg5","score":{"cp":53},"scoreStm":{"cp":53},"uci":"c1g5"}
+      ]
+    },
+    "r1bq1rk1/pppn1pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Re8","Qc2","exd4","Nxd4","Ne5","Rad1","Nc6","c5","Ng4","Nxc6","bxc6"],"san":"Be3","score":{"cp":79},"scoreStm":{"cp":79},"uci":"c1e3"},
+        {"pv":["Qc2","exd4","Nxd4","Re8","Be3","Ne5","Rad1","Nc6","c5","Ng4","Bxg4","Bxg4","f3","Be6","Nxe6","Rxe6"],"san":"Qc2","score":{"cp":78},"scoreStm":{"cp":78},"uci":"d1c2"},
+        {"pv":["Bg5","h6","Be3","Ng4","Bc1","a5","h3","exd4","Nxd4","Ngf6","Be3","Nc5","f3","Nh5","Qd2","Ng3","Rfe1","Qh4","Bf2"],"san":"Bg5","score":{"cp":52},"scoreStm":{"cp":52},"uci":"c1g5"}
+      ]
+    },
+    "r1bq1rk1/pppnppb1/3p1npp/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","Kh7","Rd1","e5","f3","exd4","Bxd4","b6","g4","Bb7","h4","Qe7"],"san":"Qd2","score":{"cp":64},"scoreStm":{"cp":64},"uci":"d1d2"},
+        {"pv":["Qc2","e5","d5","Nc5","h3","a5","Nf3","Nh5","Bxc5","dxc5","g3","Nf6","O-O-O","Ne8","Rdg1","a4","a3","Bd7","g4","Nd6"],"san":"Qc2","score":{"cp":55},"scoreStm":{"cp":55},"uci":"d1c2"},
+        {"pv":["h3","e5","d5","Nc5","Qc2","a5","Nf3","Nh5","g3","b6","O-O-O","a4","Nh4","Nf6","Rhg1","Qe7"],"san":"h3","score":{"cp":55},"scoreStm":{"cp":55},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/6B1/2PPP3/2N2P2/PP4PP/R2QKBNR w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nh3","a6","Nf2","c5","d5","b5","cxb5","Ne8","a4","Nc7","Be2","h6","Bd2"],"san":"Nh3","score":{"cp":72},"scoreStm":{"cp":72},"uci":"g1h3"},
+        {"pv":["Qd2","c5","d5","a6","a4","Qa5","Nh3","b5","cxb5","axb5","Bxb5","Ba6","O-O","Qb4","Qc2","Bxb5","Nxb5"],"san":"Qd2","score":{"cp":44},"scoreStm":{"cp":44},"uci":"d1d2"},
+        {"pv":["a4","e5","Nge2","a5","Qd2","exd4","Nxd4","Nc5","g4","Re8","O-O-O","Bd7","Qc2","Re5","h4","Qe8","Ndb5"],"san":"a4","score":{"cp":35},"scoreStm":{"cp":35},"uci":"a2a4"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","e5","d5","Nc5","f3","c6","Rc1","cxd5","cxd5","a5","g4","Bd7"],"san":"Qd2","score":{"cp":64},"scoreStm":{"cp":64},"uci":"d1d2"},
+        {"pv":["Qc2","a6","Nf3","h6","Bd2","e5","O-O","exd4","Nxd4","Re8","Be3","c5","Nb3","b6","Rad1","Bb7"],"san":"Qc2","score":{"cp":55},"scoreStm":{"cp":55},"uci":"d1c2"},
+        {"pv":["h3","e5","d5","a5","g4","Nc5","Qc2","c6","Nf3","h6","Be3","a4","Nd2","Bd7","a3","Ne8"],"san":"h3","score":{"cp":53},"scoreStm":{"cp":53},"uci":"h2h3"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nh3","a6","Nf2","c5","d5","b5","cxb5","Ne8","a4","axb5","Bxb5","Nc7","O-O","Nxb5","axb5","Rxa1","Qxa1","Nb6","Qc1"],"san":"Nh3","score":{"cp":72},"scoreStm":{"cp":72},"uci":"g1h3"},
+        {"pv":["Qd2","c5","Nge2","a6","dxc5","dxc5","Rd1","Qc7","Nf4","e6","Nd3","b5","cxb5","axb5","Nxb5","Qc6","Na3"],"san":"Qd2","score":{"cp":59},"scoreStm":{"cp":59},"uci":"d1d2"},
+        {"pv":["Nge2","a6","a4","c5","Qd2","h5","Rd1","Qa5","h3","h4","Bg5","b5","axb5","axb5","cxb5","Qb4","Bxh4"],"san":"Nge2","score":{"cp":50},"scoreStm":{"cp":50},"uci":"g1e2"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/8/2PPP3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","e5","d5","Nc5","Qc2","Nh5","b4","Nd7","c5","f5","Bc4","Ndf6","Ng5","Nxe4","Ncxe4","fxe4","O-O","Nf4","Nxe4","Bf5"],"san":"Be3","score":{"cp":62},"scoreStm":{"cp":62},"uci":"c1e3"},
+        {"pv":["Bg5","e5","d5","a5","Nd2","Nc5","Be2","Bd7","g4","c6","Be3","a4","b4","axb3","axb3","h6"],"san":"Bg5","score":{"cp":59},"scoreStm":{"cp":59},"uci":"c1g5"},
+        {"pv":["Qc2","e5","d5","Nh5","Bg5","f6","Be3","a5","O-O-O","Nc5","g3","f5","Bxc5","dxc5","Bd3","a4","a3","Bd7","Kb1"],"san":"Qc2","score":{"cp":57},"scoreStm":{"cp":57},"uci":"d1c2"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qc2","e5","O-O","exd4","Nxd4","Ne5","h3","Nc6","Nxc6","bxc6","Bg5","Qe7","Rad1","Re8","f4","h6"],"san":"Qc2","score":{"cp":68},"scoreStm":{"cp":68},"uci":"d1c2"},
+        {"pv":["O-O","e5","Qc2","exd4","Nxd4","Ne5","h3","Nc6","Nxc6","bxc6","Bg5","Qe7","Rad1","Re8","f4","h6"],"san":"O-O","score":{"cp":68},"scoreStm":{"cp":68},"uci":"e1g1"},
+        {"pv":["Be3","Ng4","Bc1","e5","O-O","exd4","Nxd4","Nc5","f3","Ne5","Be3","Nc6","Qd2","f5","Rad1","Bxd4","Bxd4","Nxd4","Qxd4","f4","b4","Ne6","Qd2"],"san":"Be3","score":{"cp":58},"scoreStm":{"cp":58},"uci":"c1e3"}
+      ]
+    },
+    "r1bq1rk1/pppnppbp/3p1np1/8/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 3 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","c5","g4","a6","a4","b5","axb5","Bb7","bxa6","Rxa6","Rxa6","Bxa6","b3","Qa5","Bg2","cxd4"],"san":"Be3","score":{"cp":46},"scoreStm":{"cp":46},"uci":"c1e3"},
+        {"pv":["g4","c5","Be3","a6","a4","Rb8","Qd2","cxd4","Nxd4","Nc5","b4","e5","bxc5","exd4","Bxd4","Be6","Rd1","dxc5","Bxc5","Qxd2+","Rxd2"],"san":"g4","score":{"cp":46},"scoreStm":{"cp":46},"uci":"g2g4"},
+        {"pv":["a4","a6","g4","c5","Be3","h5","h3","Rb8","Qd2","cxd4","Nxd4","Nc5","Be2"],"san":"a4","score":{"cp":45},"scoreStm":{"cp":45},"uci":"a2a4"}
+      ]
+    },
+    "r1bqk2r/pp2ppbp/2n3p1/2p5/2BPP3/2P5/P3NPPP/R1BQK2R w KQkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","O-O","O-O","Qc7","Rc1","a6","d5"],"san":"Be3","score":{"cp":42},"scoreStm":{"cp":42},"uci":"c1e3"},
+        {"pv":["d5","Na5","Bd3","e6","Be3","O-O","Bxc5","Re8","dxe6","Bxe6","O-O","Bc4","Bd4","Qc7","Bxg7","Kxg7","Nd4","a6","Re1","Bxd3","Qxd3","Rad8","Rad1"],"san":"d5","score":{"cp":8},"scoreStm":{"cp":8},"uci":"d4d5"},
+        {"pv":["Rb1","O-O","Be3","cxd4","cxd4","Qa5+","Qd2","Rd8","Bd5","Qxd2+","Kxd2","Nxd4","Nxd4","e6","Bxb7","Bxb7","Rxb7","Bxd4","h4"],"san":"Rb1","score":{"cp":-3},"scoreStm":{"cp":-3},"uci":"a1b1"}
+      ]
+    },
+    "r1bqk2r/pp2ppbp/2n3p1/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R w KQkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Rc1","cxd4","cxd4","O-O","Qd2","Qa5","Qxa5","Nxa5","d5","Bd7","Be2","e6","O-O","exd5","exd5","Rfd8","Rc7","Rac8"],"san":"Rc1","score":{"cp":39},"scoreStm":{"cp":39},"uci":"a1c1"},
+        {"pv":["Qd2","cxd4","cxd4","Bg4","Rd1","Bxf3","gxf3","O-O","h4","h5","f4","e6","d5","exd5","exd5","Ne7","d6","Nf5","d7","Qc7","Qd5","Ne7","Qe4"],"san":"Qd2","score":{"cp":37},"scoreStm":{"cp":37},"uci":"d1d2"},
+        {"pv":["h3","O-O","Be2","f5","e5","Be6","O-O","cxd4","Nxd4","Nxd4","cxd4","Bd5","Rc1","f4"],"san":"h3","score":{"cp":26},"scoreStm":{"cp":26},"uci":"h2h3"}
+      ]
+    },
+    "r1bqk2r/pp2ppbp/2n3p1/2p5/3PP3/2P2N2/P4PPP/1RBQKB1R w Kkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Bxc3+","Bd2","Bxd2+","Qxd2","Nd4","Nxd4","cxd4","Qxd4","O-O","Be2","Qa5+","Qd2","Qc7","Bd3"],"san":"d5","score":{"cp":63},"scoreStm":{"cp":63},"uci":"d4d5"},
+        {"pv":["Bb5","O-O","d5","Ne5","O-O","Qd6","Nxe5","Bxe5","Bh6","Bxc3","Bxf8","Kxf8","f4","a6"],"san":"Bb5","score":{"cp":31},"scoreStm":{"cp":31},"uci":"f1b5"},
+        {"pv":["h3","cxd4","cxd4","Bxd4","Nxd4","Qxd4","Qxd4","Nxd4","Bc4","Be6","Bxe6","Nxe6","Rxb7","Nc5","Rc7","Ne6"],"san":"h3","score":{"cp":0},"scoreStm":{"cp":0},"uci":"h2h3"}
+      ]
+    },
+    "r1bqk2r/ppp1ppbp/2n3p1/8/2BPP3/2P5/P4PPP/R1BQK1NR w KQkq - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","Na5","Qa4+","c6","Be2","h5","Bf4","b5","Qc2","O-O","Nf3"],"san":"h4","score":{"cp":55},"scoreStm":{"cp":55},"uci":"h2h4"},
+        {"pv":["Nf3","O-O","Be2","Na5","O-O","c5","Be3","Bg4","Rc1","Qd7","d5","b6","c4","Bxf3","Bxf3"],"san":"Nf3","score":{"cp":52},"scoreStm":{"cp":52},"uci":"g1f3"},
+        {"pv":["Be2","Na5","Be3","c5","Nf3","O-O","Rc1","Bg4","O-O","Qc7","Qa4","b6","h3","Bd7","Qa3","e5","Nxe5","Bxe5","dxe5","Qxe5"],"san":"Be2","score":{"cp":51},"scoreStm":{"cp":51},"uci":"c4e2"}
+      ]
+    },
+    "r1bqk2r/pppnppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","O-O","O-O","e5","Be3","Qe7","Qc2","exd4","Nxd4","Nc5","f3","Ne6","Qd2","Nxd4","Bxd4","a5"],"san":"Be2","score":{"cp":72},"scoreStm":{"cp":72},"uci":"f1e2"},
+        {"pv":["Qc2","O-O","Be2","e5","O-O","exd4","Nxd4","Nc5","Be3","Qe7","f3","Ne6","Rae1","c6"],"san":"Qc2","score":{"cp":68},"scoreStm":{"cp":68},"uci":"d1c2"},
+        {"pv":["Be3","Ng4","Bd2","e5","d5","O-O","h3","Ngf6","Be3","Nh5","g3","f5"],"san":"Be3","score":{"cp":48},"scoreStm":{"cp":48},"uci":"c1e3"}
+      ]
+    },
+    "r1bqk2r/pppnppbp/3p1np1/8/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQkq - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","O-O","O-O","e5","Be3","Qe7","Qc2","exd4","Nxd4","Nc5","f3","Ne6","Nxe6","fxe6","Qd2","b6","Rad1","Bb7","Bg5","a5"],"san":"Nf3","score":{"cp":69},"scoreStm":{"cp":69},"uci":"g1f3"},
+        {"pv":["Qc2","O-O","Nf3","e5","O-O","exd4","Nxd4","Nc5","Be3","Qe7","f3","Ne6","Nxe6","fxe6"],"san":"Qc2","score":{"cp":69},"scoreStm":{"cp":69},"uci":"d1c2"},
+        {"pv":["Be3","O-O","Nf3","Ng4","Bg5","h6","Bh4","Ngf6","Qd2","g5","Bg3","Nh5","Rd1","Nxg3","hxg3"],"san":"Be3","score":{"cp":68},"scoreStm":{"cp":68},"uci":"c1e3"}
+      ]
+    },
+    "r1bqk2r/pppnppbp/6p1/8/2BPP3/2P5/P4PPP/R1BQK1NR w KQkq - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","O-O","O-O","c5","h3","Qa5","Bg5","e6","a4","Qxc3","Rc1","Qa5","Bd2"],"san":"Nf3","score":{"cp":76},"scoreStm":{"cp":76},"uci":"g1f3"},
+        {"pv":["h4","c5","Nf3","cxd4","cxd4","Nb6","Bb3","Bg4","h5","gxh5","Bf4","O-O","Qd3","Bxf3","gxf3","Qxd4","Qxd4","Bxd4","Rb1","Bg7"],"san":"h4","score":{"cp":63},"scoreStm":{"cp":63},"uci":"h2h4"},
+        {"pv":["e5","c5","Qb3","e6","Nf3","O-O","a4","b6"],"san":"e5","score":{"cp":53},"scoreStm":{"cp":53},"uci":"e4e5"}
+      ]
+    },
+    "rn1q1rk1/ppp1ppbp/3p1np1/8/2PPP1b1/2N2N2/PP2BPPP/R1BQK2R w KQ - 4 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","e6","Qb3","Nbd7","O-O-O","Rb8","h3","Bxf3","Bxf3","c6","Kb1"],"san":"Be3","score":{"cp":75},"scoreStm":{"cp":75},"uci":"c1e3"},
+        {"pv":["O-O","e5","d5","Nbd7","Be3","Ne8","Qc2","Bxf3","Bxf3","f5","Bd2","f4"],"san":"O-O","score":{"cp":63},"scoreStm":{"cp":63},"uci":"e1g1"},
+        {"pv":["Bg5","Nfd7","h4","h6","Be3","e5","Qd2","Bxf3","Bxf3","exd4","Bxd4","Bxd4","Qxd4","h5","Be2","Nc6"],"san":"Bg5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"c1g5"}
+      ]
+    },
+    "rn1q1rk1/ppp1ppbp/4bnp1/8/2QPP3/2N2N2/PP3PPP/R1B1KB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qb5","Bd7","Qg5","h6","Qe3","c5","dxc5","Qc7","Be2","Ng4","Qf4"],"san":"Qb5","score":{"cp":39},"scoreStm":{"cp":39},"uci":"c4b5"},
+        {"pv":["d5","Bc8","Be3","e6","Rd1","exd5","exd5","Nbd7","Be2","Ne8","Bg5","Nd6","Qh4","Bxc3+","bxc3","f6","Be3"],"san":"d5","score":{"cp":38},"scoreStm":{"cp":38},"uci":"d4d5"},
+        {"pv":["Qd3","c5","d5","Bg4","Be3","Nbd7","Nd2","e6","d6","Ne5","Qc2","Qxd6","h3","Bh5","f4","Neg4","hxg4","Nxg4","Nc4"],"san":"Qd3","score":{"cp":37},"scoreStm":{"cp":37},"uci":"c4d3"}
+      ]
+    },
+    "rn1q1rk1/ppp1ppbp/5np1/8/2QPP1b1/2N2N2/PP3PPP/R1B1KB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Nfd7","Qb3","Nc6","Qxb7","Na5","Qa6","c5","Rd1","Rb8","Bb5","Qb6","Qxb6","Nxb6","b3","cxd4","Bxd4","Bxd4","Rxd4","Rfc8","Ne5","Rxc3","Nxg4"],"san":"Be3","score":{"cp":54},"scoreStm":{"cp":54},"uci":"c1e3"},
+        {"pv":["Be2","Nfd7","Be3","Nb6","Qd3","Bxf3","gxf3","Nc6","e5","Nd5","Qe4"],"san":"Be2","score":{"cp":32},"scoreStm":{"cp":32},"uci":"f1e2"},
+        {"pv":["Bf4","Bxf3","gxf3","c6","Be3","Nbd7","f4","Qa5","Bg2","e6","h4","Nh5","O-O-O","b5","Qb3"],"san":"Bf4","score":{"cp":31},"scoreStm":{"cp":31},"uci":"c1f4"}
+      ]
+    },
+    "rn1q1rk1/ppp2pbp/3p1np1/4p3/2PPP1b1/2N2N2/PP2BPPP/R1BQ1RK1 w - - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nbd7","Qc2","Ne8","Rb1","a5","Bg5","Qc8","h3","Bxf3","Bxf3","f5"],"san":"d5","score":{"cp":64},"scoreStm":{"cp":64},"uci":"d4d5"},
+        {"pv":["dxe5","Bxf3","Bxf3","dxe5","Qb3","Nc6","Qxb7","Nd4","Be3","a5","Rad1","Rb8","Qa7","Rxb2","Nb5","Nxf3+","gxf3","Qc8","Qxc7"],"san":"dxe5","score":{"cp":42},"scoreStm":{"cp":42},"uci":"d4e5"},
+        {"pv":["Bg5","Bxf3","Bxf3","exd4","Qxd4","h6","Bh4","Nc6","Qd1","g5","Bg3","Re8","Rb1","Nd7","Bg4","Bxc3","bxc3"],"san":"Bg5","score":{"cp":17},"scoreStm":{"cp":17},"uci":"c1g5"}
+      ]
+    },
+    "rn1qk2r/pp2ppbp/6p1/2p5/3PP1b1/2P1BN2/P4PPP/R2QKB1R w KQkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Rc1","cxd4","cxd4","O-O","Be2","Qa5+","Qd2","Qxd2+","Nxd2","Bxe2","Kxe2","e6","Rc7","Nc6","d5","exd5","exd5","Nd4+","Kd3"],"san":"Rc1","score":{"cp":54},"scoreStm":{"cp":54},"uci":"a1c1"},
+        {"pv":["Qd2","cxd4","cxd4","Nc6","Rd1","O-O","Be2","Rc8","O-O","e6","h3","Bxf3","Bxf3","Qa5"],"san":"Qd2","score":{"cp":33},"scoreStm":{"cp":33},"uci":"d1d2"},
+        {"pv":["Bb5+","Nc6","O-O","O-O","d5","Ne5","Be2","Nxf3+","Bxf3","Bxf3","Qxf3","Bxc3","Rac1"],"san":"Bb5+","score":{"cp":29},"scoreStm":{"cp":29},"uci":"f1b5"}
+      ]
+    },
+    "rn1qk2r/pp2ppbp/6p1/2p5/3PP1b1/2P2N2/P4PPP/1RBQKB1R w Kkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bb5+","Nd7","O-O","O-O","Be3","Bxf3","Qxf3","a6","Be2","b5","e5","e6","Qc6","cxd4","cxd4","Nb6","Bf3","Rc8","Qb7","Nd5","Bxd5","Qxd5","Qxa6"],"san":"Bb5+","score":{"cp":50},"scoreStm":{"cp":50},"uci":"f1b5"},
+        {"pv":["Qa4+","Nd7","Ne5","Bxe5","dxe5","O-O","Bh6","Nxe5","Qc2","Re8","f4","Nc6","h3","Be6","Be2","Na5","f5","Bc4","O-O","Qc7","h4","Qg3","h5","Rad8"],"san":"Qa4+","score":{"cp":46},"scoreStm":{"cp":46},"uci":"d1a4"},
+        {"pv":["Be2","O-O","O-O","cxd4","cxd4","Bxf3","Bxf3","Bxd4","Qa4","Qd7","Qxd7","Nxd7","Rxb7","Rfd8","Rd1","e5","Bg5"],"san":"Be2","score":{"cp":28},"scoreStm":{"cp":28},"uci":"f1e2"}
+      ]
+    },
+    "rn1qk2r/ppp1ppbp/3p1np1/8/2PPP1b1/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","O-O","Be3","Nfd7","h4","h5","Qd2","e5"],"san":"Be2","score":{"cp":67},"scoreStm":{"cp":67},"uci":"f1e2"},
+        {"pv":["Be3","Nc6","Be2","Bxf3","Bxf3","e5","d5","Nd4","Bxd4","exd4","Qxd4","O-O","Qd2","a5","O-O","Nd7","Rae1","a4"],"san":"Be3","score":{"cp":54},"scoreStm":{"cp":54},"uci":"c1e3"},
+        {"pv":["Bg5","Nc6","Be2","h6","Be3","Bxf3","Bxf3","e5","d5","Nd4","Bxd4","exd4","Qxd4","O-O","O-O","a5","Qd2","Nd7","Be2","a4"],"san":"Bg5","score":{"cp":48},"scoreStm":{"cp":48},"uci":"c1g5"}
+      ]
+    },
+    "rn1qk2r/ppp1ppbp/6p1/8/3PP1b1/2P2N2/P4PPP/R1BQKB1R w KQkq - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qb3","O-O","Qxb7","Nd7","Qc6","Rb8","Be2","Rb6","Qc4","e5","Be3","exd4","cxd4","c5","dxc5","Rc6","Rc1","Qa5+","Nd2"],"san":"Qb3","score":{"cp":71},"scoreStm":{"cp":71},"uci":"d1b3"},
+        {"pv":["Qa4+","Nd7","Be2","O-O","Be3","c5","Rd1","Nb6","Qb3","Rc8","O-O","Qc7","Rfe1","Rfd8"],"san":"Qa4+","score":{"cp":37},"scoreStm":{"cp":37},"uci":"d1a4"},
+        {"pv":["Rb1","O-O","Qc2","c5","d5","Nd7","Be2","e6","dxe6","Bxe6","Rxb7","Qa5","O-O","Qxc3","Qxc3"],"san":"Rb1","score":{"cp":24},"scoreStm":{"cp":24},"uci":"a1b1"}
+      ]
+    },
+    "rnb1k2r/pp2ppbp/6p1/q1p5/3PP3/2P1B3/P2Q1PPP/R3KBNR w KQkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","O-O","Rc1","Rd8","Be2","cxd4","cxd4","Qxd2+","Bxd2","Bg4","d5","e6","h3","Bxf3","Bxf3","exd5","exd5","Nd7","Be3","Nb6"],"san":"Nf3","score":{"cp":28},"scoreStm":{"cp":28},"uci":"g1f3"},
+        {"pv":["Rb1","b6","Bb5+","Bd7","Bd3","O-O","Ne2","Nc6","h4","Rfc8","f3"],"san":"Rb1","score":{"cp":9},"scoreStm":{"cp":9},"uci":"a1b1"},
+        {"pv":["Rc1","cxd4","cxd4","Qxd2+","Bxd2","O-O","Nf3","Bg4","d5","Nd7","Be2","Rfc8","O-O","Nc5","h3","Bd7","e5","Ne4"],"san":"Rc1","score":{"cp":3},"scoreStm":{"cp":3},"uci":"a1c1"}
+      ]
+    },
+    "rnb1k2r/pp2ppbp/6p1/q1p5/3PP3/2P1BN2/P4PPP/R2QKB1R w KQkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","O-O","Rb1","b6","h4","Rd8","h5","cxd4","cxd4","Qxd2+","Kxd2","Nc6","d5","e6","Bg5","f6","h6","exd5","hxg7","dxe4+","Ke3","exf3"],"san":"Qd2","score":{"cp":23},"scoreStm":{"cp":23},"uci":"d1d2"},
+        {"pv":["Nd2","O-O","Be2","b6","O-O","Ba6","Nc4","Qxc3","Rc1","Qb4","Bd2","Qb5","d5"],"san":"Nd2","score":{"cp":10},"scoreStm":{"cp":10},"uci":"f3d2"},
+        {"pv":["Bd2","Bg4","Be2","O-O","O-O","Rd8","Qc2","cxd4","cxd4","Qa3","Bc1","Qa5"],"san":"Bd2","score":{"cp":0},"scoreStm":{"cp":0},"uci":"e3d2"}
+      ]
+    },
+    "rnb1k2r/pp2ppbp/6p1/q1p5/3PP3/2P2N2/P4PPP/1RBQKB1R w Kkq - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Rb5","Qxa2","Rxc5","Nd7","Rb5","O-O","Rb3","Nb6","Bd3","Bg4","O-O","Rfc8","Ra3","Qe6","Ng5","Qd7","Qb3","e5","d5","Bf8"],"san":"Rb5","score":{"cp":91},"scoreStm":{"cp":91},"uci":"b1b5"},
+        {"pv":["Bb5+","Bd7","Bxd7+","Nxd7","O-O","Nb6","Qb3","Rc8","Bf4","O-O","Rfc1","Qa6","h4","Rfd8","h5","gxh5","d5","Qd3"],"san":"Bb5+","score":{"cp":49},"scoreStm":{"cp":49},"uci":"f1b5"},
+        {"pv":["Bd2","Qxa2","Be2","O-O","O-O","Qe6","Ng5","Qd7","Be3","h6"],"san":"Bd2","score":{"cp":31},"scoreStm":{"cp":31},"uci":"c1d2"}
+      ]
+    },
+    "rnb1qrk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BN2/PP2BPPP/R2QK2R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {
+          "pv": ["d5","Ng4","Bd2","f5","h3","Nf6","exf5","gxf5","g4","f4","Ng5","Qg6","h4","h6","Ne6","Bxe6","dxe6","Nc6","g5","hxg5","hxg5","Qxg5","Nd5","Nxd5","cxd5","Nd4","Bd3"],
+          "san": "d5",
+          "score": {"cp":41},
+          "scoreStm": {"cp":41},
+          "uci": "d4d5"
+        },
+        {"pv":["dxe5","Ng4","Bg5","h6","Bf4","Nxe5","Qd2","Nxf3+","Bxf3","Kh7","O-O","Nc6","Be3","f5","exf5","Bxf5","Nd5"],"san":"dxe5","score":{"cp":39},"scoreStm":{"cp":39},"uci":"d4e5"},
+        {"pv":["Nd2","exd4","Bxd4","c5","Be3","Nc6","O-O","b6","Bf4","Qe7","Bg5","Qd7","Nb3","a5","a4","Bb7","Qd2","Rae8","f3"],"san":"Nd2","score":{"cp":-5},"scoreStm":{"cp":-5},"uci":"f3d2"}
+      ]
+    },
+    "rnb1qrk1/ppp2pbp/3p2p1/3Pp2n/2P1P3/2N2NPP/PP3P2/R1BQKB1R w KQ - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a3","a5","Be2","f5","exf5","gxf5","Nh4","Nf6","Qc2","Kh8","Be3","Na6","O-O-O","Bd7","Kb1"],"san":"a3","score":{"cp":71},"scoreStm":{"cp":71},"uci":"a2a3"},
+        {"pv":["Nh4","Nf6","Be3","a5","Be2","Nfd7","a3","Na6","O-O","Nac5","b4","axb4","axb4","Rxa1","Qxa1"],"san":"Nh4","score":{"cp":71},"scoreStm":{"cp":71},"uci":"f3h4"},
+        {"pv":["Be2","f5","exf5","gxf5","Nh4","Nf6","Qc2","Na6","a3","c6","dxc6","bxc6","Nxf5","Bxf5","Qxf5","e4","Be3"],"san":"Be2","score":{"cp":67},"scoreStm":{"cp":67},"uci":"f1e2"}
+      ]
+    },
+    "rnb2rk1/pp2ppbp/3p1np1/q1p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nc1","cxd4","Nb3","Qb6","Bxd4","Qd8","Be3","Nc6","Qd2","Be6","Nd4","Nxd4","Bxd4","Rc8","b3","Qa5"],"san":"Nc1","score":{"cp":45},"scoreStm":{"cp":45},"uci":"e2c1"},
+        {"pv":["Qd2","Nc6","d5","Ne5","Nc1","Nfd7","a3","a6","Nb3","Qd8","f4"],"san":"Qd2","score":{"cp":25},"scoreStm":{"cp":25},"uci":"d1d2"},
+        {
+          "pv": ["Qc2","Nfd7","Qd2","Nc6","h4","h5","O-O-O","Nb6","b3","Bd7","Kb1","Rfb8","Nb5","Qxd2","Rxd2","a6","Nc7","cxd4","Nxd4","Ra7","Be2","Nxd4","Bxd4","Bxd4","Rxd4","Bc6"],
+          "san": "Qc2",
+          "score": {"cp":17},
+          "scoreStm": {"cp":17},
+          "uci": "d1c2"
+        }
+      ]
+    },
+    "rnb2rk1/pp2ppbp/3p1np1/q1pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a4","Na6","Bd3","Nb4","Nge2","h6","Be3","Nd7","f4","b5","cxb5","a6","O-O","Nxd3","Qxd3"],"san":"a4","score":{"cp":45},"scoreStm":{"cp":45},"uci":"a2a4"},
+        {"pv":["Bd3","b5","cxb5","Nbd7","Ne2","a6","a4","Ne5","O-O","Bd7","bxa6","Nxd3","Qxd3","Qxa6","Qxa6","Rxa6","Ra2","Rb8","Rb1","h6","Bd2","g5"],"san":"Bd3","score":{"cp":38},"scoreStm":{"cp":38},"uci":"f1d3"},
+        {"pv":["Be2","e6","Qd2","exd5","cxd5","Nbd7","Nb5","Qb6","Nh3","c4","Nc3","Nc5"],"san":"Be2","score":{"cp":35},"scoreStm":{"cp":35},"uci":"f1e2"}
+      ]
+    },
+    "rnb2rk1/pp2ppbp/3p1np1/q1pP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bd2","e6","h3","exd5","exd5","Qd8","Nf3","Nbd7","O-O","Ne8","Bg5","f6","Bf4","Ne5","Re1","Bd7","a4","f5","a5","Nxf3+","Bxf3"],"san":"Bd2","score":{"cp":78},"scoreStm":{"cp":78},"uci":"g5d2"},
+        {"pv":["f3","a6","Qd2","Nbd7","Nh3","b5","cxb5","axb5","Nxb5","c4","Qxa5","Rxa5","a4","Nc5","b4","Rxa4","Rxa4","Nxa4","Bxc4"],"san":"f3","score":{"cp":33},"scoreStm":{"cp":33},"uci":"f2f3"},
+        {"pv":["Qd2","a6","f3","Nbd7","Nh3","b5","cxb5","axb5","Nxb5","c4","Qxa5","Rxa5","Nc3","Nb6","Nf2","e6","Bd2","Ra8","dxe6","Bxe6","a4","Rfb8","a5","Nbd7","Ra2"],"san":"Qd2","score":{"cp":28},"scoreStm":{"cp":28},"uci":"d1d2"}
+      ]
+    },
+    "rnb2rk1/pppqppbp/6p1/8/2BPP3/2P5/P3NPPP/R1BQK2R w KQ - 5 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","c5","Rb1","cxd4","cxd4","b6","Qd3","Bb7","Rd1","Nc6","Be3","e6","Bb5","Qd8"],"san":"O-O","score":{"cp":62},"scoreStm":{"cp":62},"uci":"e1g1"},
+        {"pv":["Rb1","Qg4","Nf4","Qxd1+","Kxd1","c6","e5","b5","Bd3","Rd8","Kc2","a5","h4","b4","Be4","Ra7","h5","c5","h6","Bf8","dxc5"],"san":"Rb1","score":{"cp":59},"scoreStm":{"cp":59},"uci":"a1b1"},
+        {"pv":["h4","Qg4","Qd3","Nc6","Kf1","e5","Rb1","Re8","f3","Qd7","Be3","Na5","h5","Nxc4","Qxc4","b6","Kf2","Bb7"],"san":"h4","score":{"cp":50},"scoreStm":{"cp":50},"uci":"h2h4"}
+      ]
+    },
+    "rnbq1rk1/1p2ppbp/p2p1np1/2pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a4","e6","Qd2","Qa5","Nge2","exd5","cxd5","Nbd7","Ng3","Re8","Be2","h5","h3","b5"],"san":"a4","score":{"cp":37},"scoreStm":{"cp":37},"uci":"a2a4"},
+        {"pv":["Qd2","b5","cxb5","Qa5","a4","Nbd7","Nge2","Nb6","Nc1","axb5","Bxb5","Ba6","Bxa6","Rxa6"],"san":"Qd2","score":{"cp":24},"scoreStm":{"cp":24},"uci":"d1d2"},
+        {
+          "pv": ["Qc1","b5","cxb5","e6","a4","exd5","Nxd5","Bb7","Nxf6+","Bxf6","Bxf6","Qxf6","Bc4","d5","exd5","axb5","Bxb5","Ba6","Ne2","Bxb5","axb5","Rxa1","Qxa1","Re8","Kf2","Nd7","Re1"],
+          "san": "Qc1",
+          "score": {"cp":22},
+          "scoreStm": {"cp":22},
+          "uci": "d1c1"
+        }
+      ]
+    },
+    "rnbq1rk1/1p2ppbp/p2p1np1/2pP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a4","h6","Be3","e6","Nf3","Ng4","Bd2","exd5","cxd5","Nf6","O-O","Re8","Qc2","Bg4","a5","Qe7"],"san":"a4","score":{"cp":52},"scoreStm":{"cp":52},"uci":"a2a4"},
+        {"pv":["Qd2","Qa5","f3","b5","cxb5","Bd7","bxa6","Rc8","Bd3","c4","Bc2","Nxa6","Nge2","Nb4","O-O"],"san":"Qd2","score":{"cp":25},"scoreStm":{"cp":25},"uci":"d1d2"},
+        {"pv":["Qc2","h6","Bf4","b5","cxb5","Bd7","bxa6","Qa5","Qd2"],"san":"Qc2","score":{"cp":12},"scoreStm":{"cp":12},"uci":"d1c2"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppb1/3p1npp/p7/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","e5","d5","Na6","Bxh6","Nc5","Bxg7","Kxg7","Qe3","Ng4","Bxg4","Bxg4","h3"],"san":"Qd2","score":{"cp":80},"scoreStm":{"cp":80},"uci":"d1d2"},
+        {"pv":["h3","e5","d5","Na6","Nf3","Nd7","Qd2","Kh7","g4","c6","O-O-O","Ndc5","Kb1","cxd5","cxd5","Bd7"],"san":"h3","score":{"cp":67},"scoreStm":{"cp":67},"uci":"h2h3"},
+        {"pv":["Qc1","Kh7","Nf3","e5","dxe5","dxe5","O-O","Bg4","Rd1","Qc8","h3","Bxf3","Bxf3","Nc6","Be2","Nd4","Bxd4","exd4","Rxd4","Re8","Qc2"],"san":"Qc1","score":{"cp":53},"scoreStm":{"cp":53},"uci":"d1c1"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/3p1np1/p7/2PPP3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qc2","Na6","Be3","Nb4","Qb3","e5","dxe5","dxe5","a3","Na6","Rd1"],"san":"Qc2","score":{"cp":79},"scoreStm":{"cp":79},"uci":"d1c2"},
+        {"pv":["Be3","Na6","a3","e5","dxe5","dxe5","Qc2","b6","Rd1","Qe7","Nd5","Nxd5","cxd5","Nc5","Bc4","Nb7","Bb5","f5","Bg5","Qf7","O-O"],"san":"Be3","score":{"cp":69},"scoreStm":{"cp":69},"uci":"c1e3"},
+        {"pv":["Bg5","Na6","Qd2","e5","Bd3","exd4","Nxd4","Nc5","O-O","Re8","Rad1","h6","Bxh6","Ncxe4","Nxe4","Nxe4"],"san":"Bg5","score":{"cp":64},"scoreStm":{"cp":64},"uci":"c1g5"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/3p1np1/p7/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","e5","Be3","Bg4","dxe5","dxe5","Nxe5","Qxd1","Bxd1","Bxd1","Raxd1","Nxe4","Nxg6","hxg6","Nxe4","a4","Nc3","a3","Bc5","Re8"],"san":"O-O","score":{"cp":56},"scoreStm":{"cp":56},"uci":"e1g1"},
+        {"pv":["Be3","Ng4","Bg5","h6","Bh4","Nf6","h3","g5","Bg3","Nh5","Bh2","Nf4","Bxf4","gxf4","Qd2","e5","O-O-O","Nd7","dxe5","dxe5","g4","c6"],"san":"Be3","score":{"cp":54},"scoreStm":{"cp":54},"uci":"c1e3"},
+        {"pv":["a3","e5","Be3","Ng4","Bg5","f6","Bh4","g5","Bg3","Nh6","c5","Nc6","cxd6","cxd6","h3","Kh8"],"san":"a3","score":{"cp":49},"scoreStm":{"cp":49},"uci":"a2a3"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p2p1np1/6B1/2PPP3/2N2P2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","c5","d5","Qa5","h4","Nbd7","h5","b5","h6","Bh8","cxb5","Ne5","Be2","axb5","Nxb5","Bd7","a4","Rfb8","Qxa5","Rxa5","Bd2"],"san":"Qd2","score":{"cp":35},"scoreStm":{"cp":35},"uci":"d1d2"},
+        {"pv":["Be3","b6","Qd2","c5","d5","e6","a4","exd5","cxd5","Nbd7","Nh3","Ne5","Nf2","Nh5","a5"],"san":"Be3","score":{"cp":18},"scoreStm":{"cp":18},"uci":"g5e3"},
+        {"pv":["Qc1","Nfd7","Qd2","b5","Bh6","b4","Nd5","c5","Bxg7","Kxg7","dxc5","dxc5"],"san":"Qc1","score":{"cp":14},"scoreStm":{"cp":14},"uci":"d1c1"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p2p1np1/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","b6","O-O","c5","d5","e6","dxe6","fxe6","e5","dxe5","Nxe5","Bb7","Qc2","Nc6","Nxc6","Bxc6","Rad1"],"san":"Nf3","score":{"cp":84},"scoreStm":{"cp":84},"uci":"g1f3"},
+        {"pv":["f4","e5","dxe5","dxe5","Qxd8","Rxd8","fxe5","Ng4","Bg5","Rf8","Nf3","Nxe5","Nd5","Nxf3+","Bxf3","Nc6","O-O-O"],"san":"f4","score":{"cp":68},"scoreStm":{"cp":68},"uci":"f2f4"},
+        {"pv":["h3","e5","d5","Ne8","g4","f5","Nf3","f4","Bd2","a5","g5","Nd7","h4","Nc5","Qc2","Bd7","O-O-O"],"san":"h3","score":{"cp":64},"scoreStm":{"cp":64},"uci":"h2h3"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p2p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","c5","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nc6","Nge2","b5","Bb6","Rd7","Nf4","Rb7"],"san":"h4","score":{"cp":48},"scoreStm":{"cp":48},"uci":"h2h4"},
+        {"pv":["Qd2","c5","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nc6","Bb6","Rd6","c5","Rd4","Nge2","Rb4","O-O-O","Nd7","a3","Rc4","Kb1","Nxb6"],"san":"Qd2","score":{"cp":41},"scoreStm":{"cp":41},"uci":"d1d2"},
+        {"pv":["g4","b5","Qd2","b4","Nd5","c5","dxc5","dxc5","Bxc5","Nxd5","cxd5","a5","Nh3","Nd7","Be3","e6"],"san":"g4","score":{"cp":33},"scoreStm":{"cp":33},"uci":"g2g4"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p2p1np1/8/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf4","Nc6","Be3","e5","dxe5","dxe5","Qxd8","Rxd8","Nfd5","Ne8","O-O-O","Nd4","Ne7+","Kh8","h4"],"san":"Nf4","score":{"cp":27},"scoreStm":{"cp":27},"uci":"e2f4"},
+        {"pv":["Be3","b5","cxb5","axb5","Nxb5","c6","Nbc3","Nbd7","h4","e5","d5","cxd5","Nxd5","Nxd5","Qxd5","Nb6","Qb3"],"san":"Be3","score":{"cp":19},"scoreStm":{"cp":19},"uci":"c1e3"},
+        {"pv":["Ng3","h5","Bg5","Nbd7","Qd2","c5","d5","b5","cxb5","Nh7","Bh6","Bxh6","Qxh6","Ne5","Be2","axb5"],"san":"Ng3","score":{"cp":17},"scoreStm":{"cp":17},"uci":"e2g3"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p4np1/8/2QPP3/2N2N2/PP2BPPP/R1B1K2R b KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["b5","Qb3","c5","dxc5","Nbd7","Be3","Ng4","c6","Nxe3","fxe3","Ne5","Nxe5","Bxe5","Rd1","Qa5","O-O","Bxc3","Qxc3","Qxc3","bxc3","Be6"],"san":"b5","score":{"cp":14},"scoreStm":{"cp":-14},"uci":"b7b5"},
+        {"pv":["e5","dxe5","Ng4","O-O","Be6","Qb4","Nc6","Qxb7","Ncxe5","Ng5","Bc4","Bxc4","Nxc4","Qb3"],"san":"e5","score":{"cp":71},"scoreStm":{"cp":-71},"uci":"e7e5"},
+        {"pv":["Nc6","O-O","Bg4","Rd1","Bxf3","gxf3","e6","Bg5","h6","Be3","Ne8","d5","Ne5","Qb3","Qh4","Qxb7","Nd6","Qxc7"],"san":"Nc6","score":{"cp":83},"scoreStm":{"cp":-83},"uci":"b8c6"}
+      ]
+    },
+    "rnbq1rk1/1pp1ppbp/p4np1/8/2QPP3/2N2N2/PP3PPP/R1B1KB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qb3","b5","e5","Nfd7","e6","fxe6","Ng5","Nb6","Nxe6","Bxe6","Qxe6+","Kh8","Be2","Qd6","Qxd6","cxd6"],"san":"Qb3","score":{"cp":26},"scoreStm":{"cp":26},"uci":"c4b3"},
+        {"pv":["Bf4","b5","Qxc7","Qxc7","Bxc7","Bb7","Bd3","b4","Na4","Nxe4","O-O","Nd6","Ne5","Nb5","Bb6","Nc6"],"san":"Bf4","score":{"cp":25},"scoreStm":{"cp":25},"uci":"c1f4"},
+        {"pv":["Qa4","Bg4","Be3","Nc6","Rd1","Nd7","d5","b5","Qc2","Nce5","Nxe5"],"san":"Qa4","score":{"cp":18},"scoreStm":{"cp":18},"uci":"c4a4"}
+      ]
+    },
+    "rnbq1rk1/1pp2pbp/3p1np1/p2Pp3/2P1P3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Nh5","Nd2","Na6","g3","Qe7","a3","Bd7","Be2","Nf6","g4","Ne8","g5"],"san":"Be3","score":{"cp":80},"scoreStm":{"cp":80},"uci":"c1e3"},
+        {"pv":["g4","Na6","Be3","Nc5","Nd2","Bd7","Qc2","a4","a3","c6","O-O-O","cxd5","exd5","Qc7","Kb1","Ne8","Nde4"],"san":"g4","score":{"cp":73},"scoreStm":{"cp":73},"uci":"g2g4"},
+        {"pv":["Bg5","Na6","g4","Nc5","Nd2","a4","b4","axb3","axb3","Rxa1","Qxa1","h6","Be3","Na6","Be2","Ne8","h4","f5","exf5","gxf5","gxf5","Bxf5"],"san":"Bg5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"c1g5"}
+      ]
+    },
+    "rnbq1rk1/1pp2pbp/3p2p1/p2Pp2n/2P1P3/2N2NPP/PP3P2/R1BQKB1R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bg5","f6","Be3","f5","exf5","gxf5","Nh4","Nf6","Bd3","e4","Be2","Na6","Qd2","Nd7","Ng2","Ne5","Nf4","Nc5","Nb5"],"san":"Bg5","score":{"cp":63},"scoreStm":{"cp":63},"uci":"c1g5"},
+        {"pv":["Be3","f5","exf5","gxf5","Nh4","Nf6","Bd3","e4","Be2","Nfd7","Ng2","Na6","Nf4","Ne5","O-O","Ng6","Kh2","Nc5","Rg1","Qe7","Nb5"],"san":"Be3","score":{"cp":59},"scoreStm":{"cp":59},"uci":"c1e3"},
+        {"pv":["Rg1","a4","Nxa4","f5","Nc3","fxe4","Ng5","Nf6","Be3","Na6","Qd2","Nc5","Bxc5","dxc5","Ngxe4","Nxe4","Nxe4","Bf5","Bd3","Bxe4","Bxe4"],"san":"Rg1","score":{"cp":58},"scoreStm":{"cp":58},"uci":"h1g1"}
+      ]
+    },
+    "rnbq1rk1/2p1ppbp/p4np1/1p6/2QPP3/2N2N2/PP2BPPP/R1B1K2R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qb3","c5","dxc5","Nbd7","e5","Nxc5","Qb4","Nfd7","O-O","Bb7","Be3","Rc8","Rad1"],"san":"Qb3","score":{"cp":33},"scoreStm":{"cp":33},"uci":"c4b3"},
+        {"pv":["Qd3","c5","dxc5","Qxd3","Bxd3","Rd8","Bc2","Bb7","O-O","b4","Na4","Bxe4","Bxe4","Nxe4","Re1","f5","Ng5","Nc6"],"san":"Qd3","score":{"cp":-1},"scoreStm":{"cp":-1},"uci":"c4d3"},
+        {"pv":["Qc5","Bb7","a4","Nxe4","Nxe4","Bxe4","axb5","Nd7","Qb4","axb5","Rxa8","Qxa8","O-O","Re8","Qxb5","Nf8","Rd1","Rb8","Qc4"],"san":"Qc5","score":{"cp":-59},"scoreStm":{"cp":-59},"uci":"c4c5"}
+      ]
+    },
+    "rnbq1rk1/p1p1ppbp/1p4p1/8/2BPP3/2P5/P3NPPP/R1BQK2R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","Nc6","e5","Na5","Bd3","Bb7","h5","c5","f3","Rc8","Kf2","e6","Be3","Bd5","hxg6"],"san":"h4","score":{"cp":74},"scoreStm":{"cp":74},"uci":"h2h4"},
+        {"pv":["Qd3","Nc6","Bd5","Qd7","h4","e6","Bb3","h5","O-O","Bb7","Bg5","Na5","Bc2","e5","d5","f6","Be3","c6","c4"],"san":"Qd3","score":{"cp":44},"scoreStm":{"cp":44},"uci":"d1d3"},
+        {"pv":["Be3","e5","Qd2","Qe7","Bg5","Qd6","f4","h6"],"san":"Be3","score":{"cp":37},"scoreStm":{"cp":37},"uci":"c1e3"}
+      ]
+    },
+    "rnbq1rk1/p3ppbp/1p1p1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Ng3","Re8","Qd2","exd5","cxd5","a6","a4","h5","Bd3","h4","Nf1","Nh7","Bc2"],"san":"d5","score":{"cp":44},"scoreStm":{"cp":44},"uci":"d4d5"},
+        {"pv":["h4","e6","Qd2","Nc6","d5","Ne5","Ng3","h5","Bg5","b5","Nxb5","exd5","exd5","Qb6","Be2"],"san":"h4","score":{"cp":43},"scoreStm":{"cp":43},"uci":"h2h4"},
+        {"pv":["Qd2","e6","O-O-O","Nc6","Bh6","e5","dxe5","dxe5","Nd5","Be6","h4","Nd4","Nxd4","cxd4","Bg5","b5"],"san":"Qd2","score":{"cp":42},"scoreStm":{"cp":42},"uci":"d1d2"}
+      ]
+    },
+    "rnbq1rk1/p3ppbp/3p1np1/1ppP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxb5","a6","a4","axb5","Bxb5","Bd7","Nf3","h6","Bd2","Bxb5","axb5","Nbd7","O-O","Qb6","Qe2"],"san":"cxb5","score":{"cp":83},"scoreStm":{"cp":83},"uci":"c4b5"},
+        {"pv":["Bxf6","exf6","cxb5","a6","a4","f5","exf5","Re8","Nf3","axb5","O-O"],"san":"Bxf6","score":{"cp":-8},"scoreStm":{"cp":-8},"uci":"g5f6"},
+        {"pv":["e5","dxe5","Nxb5","Ne4","Nf3","Nxg5","Nxg5","a6","Nc3","h6","Nge4","Nd7","d6","Rb8","dxe7","Qxe7","Qd6","Qxd6","Nxd6","Rxb2"],"san":"e5","score":{"cp":-76},"scoreStm":{"cp":-76},"uci":"e4e5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppb1/3p1npp/2p5/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxc5","Qa5","Bd2","Qxc5","Rc1","b6","Be3","Qa5","Qd2","Bb7"],"san":"dxc5","score":{"cp":46},"scoreStm":{"cp":46},"uci":"d4c5"},
+        {"pv":["d5","e6","dxe6","Bxe6","Qd2","Qa5","Nf3","Ng4","Bf4","g5","h3","gxf4"],"san":"d5","score":{"cp":44},"scoreStm":{"cp":44},"uci":"d4d5"},
+        {"pv":["e5","Nh7","exd6","cxd4","Bxd4","Qxd6","Nf3","Rd8","Bxg7","Qxd1+","Rxd1","Rxd1+","Bxd1","Kxg7","Nd4","Nd7","Ndb5"],"san":"e5","score":{"cp":14},"scoreStm":{"cp":14},"uci":"e4e5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppb1/3p1npp/2pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bf4","e6","Qd2","exd5","cxd5","Kh7","g4","Qe7","O-O-O","Nbd7","g5","Nh5","Be3","Ne5","gxh6","Bf6","f4"],"san":"Bf4","score":{"cp":29},"scoreStm":{"cp":29},"uci":"g5f4"},
+        {"pv":["Be3","e6","Qd2","exd5","cxd5","h5","Bd3","Nbd7","Nh3","Ne5","Nf2","a6","a4","Bd7","O-O","Rb8","Be2"],"san":"Be3","score":{"cp":29},"scoreStm":{"cp":29},"uci":"g5e3"},
+        {"pv":["Bd2","e6","Be3","exd5","cxd5","Nbd7","Nh3","Nh5","Qd2","Ne5","Nf2","g5","Be2","Nf4","Bxf4","gxf4","Qxf4","Ng6","Qd2","f5","g3"],"san":"Bd2","score":{"cp":8},"scoreStm":{"cp":8},"uci":"g5d2"}
+      ]
+    },
+    "rnbq1rk1/pp2ppb1/3p1npp/2pP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bf4","a6","a4","e6","Nf3","exd5","cxd5","Bg4","Nd2","Bxe2","Qxe2","Nh5","Be3","Nd7","O-O","f5","exf5","Rxf5","g4"],"san":"Bf4","score":{"cp":44},"scoreStm":{"cp":44},"uci":"g5f4"},
+        {"pv":["Be3","a6","a4","e6","Nf3","exd5","cxd5","Bg4","Nd2","Bxe2","Qxe2","Nbd7","h3","Qe7"],"san":"Be3","score":{"cp":43},"scoreStm":{"cp":43},"uci":"g5e3"},
+        {"pv":["Bd2","e6","Nf3","Re8","O-O","exd5","exd5","Bf5","Qc1","g5","h4","g4","Nh2","h5","Re1","Nbd7"],"san":"Bd2","score":{"cp":25},"scoreStm":{"cp":25},"uci":"g5d2"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p3B1/2PPP3/2N2P2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Qd2","exd5","cxd5","a6","a4","Qa5","Nd1","Qxd2+","Kxd2","Nbd7","Ne2","Rb8","Bf4","Ne5"],"san":"d5","score":{"cp":34},"scoreStm":{"cp":34},"uci":"d4d5"},
+        {"pv":["Nge2","Qb6","b3","Qa5","Bd2","cxd4","Nxd4","Nc6","Nxc6","bxc6","Be2"],"san":"Nge2","score":{"cp":-10},"scoreStm":{"cp":-10},"uci":"g1e2"},
+        {"pv":["dxc5","dxc5","Qxd8","Rxd8","Nd5","Nc6","O-O-O","Kf8","Ne2","b6","Nec3","Ne8","h4"],"san":"dxc5","score":{"cp":-38},"scoreStm":{"cp":-38},"uci":"d4c5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p3B1/2PPP3/2N5/PP2BPPP/R2QK1NR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","a6","a4","e6","Nf3","exd5","cxd5","h6","Be3","Bg4","Qd2","Qe7","h3","Bxf3","Bxf3","Kh7","O-O"],"san":"d5","score":{"cp":41},"scoreStm":{"cp":41},"uci":"d4d5"},
+        {"pv":["Nf3","h6","Bc1","e6","h3","cxd4","Nxd4","d5","exd5","exd5","Be3","dxc4","Bxc4","Bd7","O-O","Nc6","Ndb5","Bf5"],"san":"Nf3","score":{"cp":17},"scoreStm":{"cp":17},"uci":"g1f3"},
+        {"pv":["dxc5","dxc5","e5","Nfd7","f4","f6","Qd5+","e6","Qxe6+","Kh8","exf6","Nxf6","Qe3","Qb6","Qd2","Bf5","Nf3","Nc6","O-O","Rae8","Rae1"],"san":"dxc5","score":{"cp":-6},"scoreStm":{"cp":-6},"uci":"d4c5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Nf3","exd5","cxd5","b5","e5","dxe5","Bxc5","Re8","Bxb5","Bd7","Be2","e4"],"san":"d5","score":{"cp":71},"scoreStm":{"cp":71},"uci":"d4d5"},
+        {"pv":["dxc5","Qa5","Bd2","Qxc5","Nf3","Bg4","O-O","Nc6","Be3","Qa5","Rc1","Bxf3","Bxf3","Rfd8","Be2"],"san":"dxc5","score":{"cp":31},"scoreStm":{"cp":31},"uci":"d4c5"},
+        {"pv":["e5","Ne8","dxc5","Bxe5","Bh6","Ng7","cxd6","Re8","Nf3","Bxc3+","bxc3","Qxd6"],"san":"e5","score":{"cp":14},"scoreStm":{"cp":14},"uci":"e4e5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N1BP2/PP2N1PP/R2QKB1R b KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nc6","Qd2","a6","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nd7","Be3","Nde5","Nf4","Nb4","Rc1","g5"],"san":"Nc6","score":{"cp":29},"scoreStm":{"cp":-29},"uci":"b8c6"},
+        {"pv":["Qa5","Nc1","cxd4","Nb3","Qb6","Bxd4","Qd8","Be3","Nc6","Be2","a5","a4","Be6","Nb5"],"san":"Qa5","score":{"cp":48},"scoreStm":{"cp":-48},"uci":"d8a5"},
+        {"pv":["b6","Qd2","Nc6","d5","Ne5","Ng3","h5","Be2","a6","O-O","h4","Nh1","b5","cxb5","axb5","Nxb5"],"san":"b6","score":{"cp":54},"scoreStm":{"cp":-54},"uci":"b7b6"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nc6","Ba3","Be6","Nd5","b5","cxb5","Nxd5","bxc6","Ne3","Rc1","Nxf1","Kxf1","Rac8","c7"],"san":"dxc5","score":{"cp":29},"scoreStm":{"cp":29},"uci":"d4c5"},
+        {"pv":["Nge2","Nc6","d5","Ne5","Ng3","e6","Be2","exd5","cxd5","a6","Qd2","b5","Nd1","b4","O-O","a5","Kh1"],"san":"Nge2","score":{"cp":23},"scoreStm":{"cp":23},"uci":"g1e2"},
+        {"pv":["d5","e6","Be2","Na6","Qd2","exd5","cxd5","Nc7","a4","a6","Bg5","Re8","g4","Rb8","h4"],"san":"d5","score":{"cp":17},"scoreStm":{"cp":17},"uci":"d4d5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Be2","exd5","exd5","Re8","O-O","h6","Bd3","Na6","a3","Nc7","Bf4","Nh5"],"san":"d5","score":{"cp":75},"scoreStm":{"cp":75},"uci":"d4d5"},
+        {"pv":["Be3","cxd4","Nxd4","b6","Be2","Bb7","Qc2","Nfd7","O-O"],"san":"Be3","score":{"cp":56},"scoreStm":{"cp":56},"uci":"c1e3"},
+        {"pv":["Be2","cxd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","Bd7","O-O","Bc6","Qc2","Rc8","b4","b5","cxb5","Bxe4","Qb2"],"san":"Be2","score":{"cp":47},"scoreStm":{"cp":47},"uci":"f1e2"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Ng3","Na6","Be2","Nc7","O-O","a6","a4","Rb8","Be3","exd5","cxd5"],"san":"d5","score":{"cp":39},"scoreStm":{"cp":39},"uci":"d4d5"},
+        {"pv":["Be3","Nc6","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nd7","Bf2","Nde5","Nf4","Nb4"],"san":"Be3","score":{"cp":31},"scoreStm":{"cp":31},"uci":"c1e3"},
+        {"pv":["Bg5","Qb6","Rb1","cxd4","Qxd4","Qxd4","Nxd4","Nxe4","fxe4","Bxd4","Bxe7","Re8","Bxd6","Bxc3+","bxc3","f5"],"san":"Bg5","score":{"cp":3},"scoreStm":{"cp":3},"uci":"c1g5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e6","Qd2","h6","Bf4","exd5","cxd5","Kh7","g4","Qe7","h4","Nbd7","O-O-O","a6","g5","Nh5","gxh6","Bf6","Bg5"],"san":"e6","score":{"cp":37},"scoreStm":{"cp":-37},"uci":"e7e6"},
+        {"pv":["a6","Qd2","Qa5","Bh6","b5","Bxg7","Kxg7","cxb5","Nbd7","a3","axb5","Nxb5","Ne5","Qxa5","Rxa5","a4"],"san":"a6","score":{"cp":37},"scoreStm":{"cp":-37},"uci":"a7a6"},
+        {"pv":["h6","Bf4","e6","Qd2","exd5","cxd5","a6","a4","Re8","h4","h5","Be2","Nh7"],"san":"h6","score":{"cp":42},"scoreStm":{"cp":-42},"uci":"h7h6"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2pP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e6","Nf3","exd5","exd5","h6","Be3","Re8","Nd2","Nbd7","h3"],"san":"e6","score":{"cp":39},"scoreStm":{"cp":-39},"uci":"e7e6"},
+        {"pv":["h6","Bf4","a6","Qc1","Kh7","a4","e6","Nf3","exd5","cxd5","Nh5","Be3","Bg4","h3","Bxf3","Bxf3"],"san":"h6","score":{"cp":53},"scoreStm":{"cp":-53},"uci":"h7h6"},
+        {"pv":["a6","a4","e6","Nf3","h6","Be3","Ng4","Bd2","exd5","cxd5","Nd7","O-O","Nge5","Nxe5","Nxe5","f4","Nd7","h3"],"san":"a6","score":{"cp":64},"scoreStm":{"cp":-64},"uci":"a7a6"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/2pP4/2P1P3/2N2P2/PP2N1PP/R1BQKB1R b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e6","Ng3","exd5","cxd5","a6","a4","Nbd7","Be2","Rb8","Be3","b5","axb5","axb5","Nxb5","Qb6","Qd2"],"san":"e6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"e7e6"},
+        {"pv":["a6","a4","e6","Ng3","exd5","cxd5","Nbd7","Be2","Rb8","Be3","Ne5"],"san":"a6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"a7a6"},
+        {"pv":["h5","Nf4","e6","dxe6","Bxe6","Nxe6","fxe6","Bg5","Nc6","Bd3","Qc7","O-O","Nh7","Bd2","Bd4+","Kh1"],"san":"h5","score":{"cp":43},"scoreStm":{"cp":-43},"uci":"h7h5"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/3p1np1/8/2PpP3/2N1BP2/PP2N1PP/R2QKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxd4","Nc6","Qd2","Nxd4","Bxd4","Be6","Be2","Rc8","b3","Qa5","Rb1","Nd7","Bxg7","Kxg7","O-O","f6","f4","a6","Kh1","Bf7","Bg4","Rfd8"],"san":"Nxd4","score":{"cp":49},"scoreStm":{"cp":49},"uci":"e2d4"},
+        {"pv":["Bxd4","Nc6","Be3","Nd7","Qd2","Nc5","Nd4","Qa5","Rb1","Nxd4","Bxd4","Bxd4","Qxd4","Na4","b4","Qb6","Qxb6","Nxb6","Nd5","Nxd5","exd5"],"san":"Bxd4","score":{"cp":3},"scoreStm":{"cp":3},"uci":"e3d4"},
+        {"pv":["Qxd4","Ng4","Qd2","Nxe3","Qxe3","Qa5","O-O-O","Be6","Nf4","Rc8","Nfd5","Nc6","Kb1","Rab8","Be2"],"san":"Qxd4","score":{"cp":-147},"scoreStm":{"cp":-147},"uci":"d1d4"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/6p1/2p5/2BPP3/2P5/P3NPPP/R1BQK2R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Nc6","O-O","b6","h4","e6","Bg5","Qc7","Rc1","Bb7","h5","Na5"],"san":"Be3","score":{"cp":35},"scoreStm":{"cp":35},"uci":"c1e3"},
+        {"pv":["O-O","Nc6","Be3","b6","h4","e6","Bg5","Qc7","Rc1","Rb8","h5","h6","Be3","g5","f4","Na5"],"san":"O-O","score":{"cp":34},"scoreStm":{"cp":34},"uci":"e1g1"},
+        {"pv":["h4","Nc6","Be3","Na5","Bd3","cxd4","cxd4","Nc6","Bc4","Na5","Bb5","a6","Bd3","Nc6","h5"],"san":"h4","score":{"cp":17},"scoreStm":{"cp":17},"uci":"h2h4"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/6p1/2p5/2BPP3/2P5/P3NPPP/R1BQK2R w KQ - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Nc6","Be3","b6","h4","Na5","Bd5","Rb8","Bf4","Ba6","Bxb8","Qxb8","Re1","e6","Bb3","Qd8","h5"],"san":"O-O","score":{"cp":47},"scoreStm":{"cp":47},"uci":"e1g1"},
+        {"pv":["Be3","Nc6","O-O","b6","Rb1","Qc7","d5","Ne5","Bf4","e6","a4","Qe7","d6","Qb7"],"san":"Be3","score":{"cp":38},"scoreStm":{"cp":38},"uci":"c1e3"},
+        {"pv":["h4","Nc6","Be3","Na5","Bd3","cxd4","cxd4","Nc6","Bc4","Na5","Bb3","Nxb3","axb3","h5","Qd2","e5","d5","f5","Bg5"],"san":"h4","score":{"cp":19},"scoreStm":{"cp":19},"uci":"h2h4"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/6p1/2p5/3PP3/2P1B3/P2Q1PPP/R3KBNR w KQ - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","Qa5","Rc1","Bg4","d5","Bxf3","gxf3","Rd8","c4","Qa3","f4","Nc6","e5","Nd4","Bxd4","cxd4","Be2","e6"],"san":"Nf3","score":{"cp":29},"scoreStm":{"cp":29},"uci":"g1f3"},
+        {"pv":["Rb1","Nd7","Nf3","Nf6","Bd3","b6","Ne5","Qc7","O-O","Rd8","Nf3","Ng4","Bf4","e5","Bg3","Bh6"],"san":"Rb1","score":{"cp":27},"scoreStm":{"cp":27},"uci":"a1b1"},
+        {"pv":["Rc1","e5","d5","Nd7","Nf3","Nf6","Bd3","c4","Bc2","Ng4","Bc5","Bh6","Qd1","Bxc1","Qxc1"],"san":"Rc1","score":{"cp":20},"scoreStm":{"cp":20},"uci":"a1c1"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/6p1/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R w KQ - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","cxd4","cxd4","Qa5+","Bd2","Qd8","Rc1","Bg4","d5","Qd6","h3","Bxf3","Bxf3","Nd7","O-O","Nc5","Be3","b6","Rc4"],"san":"Be2","score":{"cp":53},"scoreStm":{"cp":53},"uci":"f1e2"},
+        {"pv":["Qd2","Qa5","Rc1","Rd8","Be2","cxd4","cxd4","Qxd2+","Nxd2","Nc6","d5","Nd4","Nb3","Nxb3","axb3"],"san":"Qd2","score":{"cp":25},"scoreStm":{"cp":25},"uci":"d1d2"},
+        {"pv":["Rc1","Qa5","Qd2","Bg4","Ng5","cxd4","cxd4","Qxd2+","Kxd2","Nc6","d5","Rfd8","h3","Bc8","Be2"],"san":"Rc1","score":{"cp":19},"scoreStm":{"cp":19},"uci":"a1c1"}
+      ]
+    },
+    "rnbq1rk1/pp2ppbp/6p1/2p5/3PP3/2P2N2/P4PPP/1RBQKB1R w K - 2 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","cxd4","cxd4","Qa5+","Qd2","Qxd2+","Bxd2","b6","O-O","Bb7","d5","Nd7","Rfc1"],"san":"Be2","score":{"cp":31},"scoreStm":{"cp":31},"uci":"f1e2"},
+        {"pv":["h3","b6","Be2","Bb7","Qd3","cxd4","cxd4","Ba6","Qa3","Bxe2","Kxe2","Qd7","Rd1"],"san":"h3","score":{"cp":22},"scoreStm":{"cp":22},"uci":"h2h3"},
+        {"pv":["Bb5","Bg4","O-O","cxd4","cxd4","Bxf3","Qxf3","Qxd4","Be3","Qd8","h4","Nc6","Bxc6","bxc6","h5","Qa5","h6","Bf6","Rbc1","Qxa2","Rxc6"],"san":"Bb5","score":{"cp":10},"scoreStm":{"cp":10},"uci":"f1b5"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/2pp1np1/3Pp3/2P1P3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","cxd5","cxd5","Na6","g4","Bd7","Nh3","h5","g5","Ne8","Nf2","Nc5","b4","Na4","Nxa4","Bxa4"],"san":"Qd2","score":{"cp":72},"scoreStm":{"cp":72},"uci":"d1d2"},
+        {"pv":["g4","h5","g5","Nfd7","h4","Nb6","Rc1"],"san":"g4","score":{"cp":67},"scoreStm":{"cp":67},"uci":"g2g4"},
+        {"pv":["Nge2","Na6","Qd2","cxd5","cxd5","Bd7","g4","h5","gxh5","Nxh5","Ng3","Nf4","O-O-O","b5","h4"],"san":"Nge2","score":{"cp":63},"scoreStm":{"cp":63},"uci":"g1e2"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/2pp1np1/3Pp3/2P1P3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Na6","g4","Nc5","Qc2","cxd5","cxd5","Bd7","Nd2","Rc8","a4","Ne8","b4","Nxe4","Ndxe4"],"san":"Be3","score":{"cp":74},"scoreStm":{"cp":74},"uci":"c1e3"},
+        {"pv":["Bg5","a5","Be2","Na6","Nd2","Nc5","Qc2","Bd7","Be3","Ne8"],"san":"Bg5","score":{"cp":71},"scoreStm":{"cp":71},"uci":"c1g5"},
+        {"pv":["Be2","Na6","Bg5","h6","Be3","Nh5","g3","cxd5","cxd5","f5","exf5","gxf5","Nh4"],"san":"Be2","score":{"cp":61},"scoreStm":{"cp":61},"uci":"f1e2"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/2pp1np1/4p3/2PPP3/2N1BN2/PP2BPPP/R2QK2R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Ng4","Bg5","f6","Bd2","f5","exf5","gxf5","Bg5","Qb6","O-O","e4","Na4","Qc7","Nh4"],"san":"d5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"d4d5"},
+        {"pv":["O-O","exd4","Bxd4","c5","Be3","Nc6","Qc2","Ng4","Bg5","f6","Bf4","Nge5","Qd2","Nxf3+","Bxf3","Nd4","Rad1"],"san":"O-O","score":{"cp":37},"scoreStm":{"cp":37},"uci":"e1g1"},
+        {"pv":["dxe5","dxe5","c5","Qe7","Qd6","Qxd6","cxd6","Re8","h3","Bf8","Rd1","h6","Bc4"],"san":"dxe5","score":{"cp":34},"scoreStm":{"cp":34},"uci":"d4e5"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/3p1np1/2pPp3/2P1P3/2N1BP2/PP4PP/R2QKBNR w KQ c6 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["g4","a6","Qd2","h5","h3","Nbd7","Bd3","b5","cxb5","axb5","Bxb5","Ba6","Bxa6","Rxa6","Nge2","Qa8","a4"],"san":"g4","score":{"cp":146},"scoreStm":{"cp":146},"uci":"g2g4"},
+        {"pv":["Qd2","Nh5","Nge2","f5","exf5","gxf5","Bg5","Bf6","h4","b5","Bxf6","Nxf6","Nxb5"],"san":"Qd2","score":{"cp":128},"scoreStm":{"cp":128},"uci":"d1d2"},
+        {"pv":["Nge2","h5","h4","Nh7","Qd2","a6","a4","b6","g4","hxg4","h5","gxf3"],"san":"Nge2","score":{"cp":104},"scoreStm":{"cp":104},"uci":"g1e2"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/3ppnp1/2pP2B1/2P1P3/2N2P2/PP4PP/R2QKBNR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","exd5","cxd5","a6","h4","b5","h5","Nbd7","Be2","c4","g4","Nc5","Bh6","Re8","Bxg7","Kxg7","hxg6","fxg6","Qh6+","Kg8","Nh3"],"san":"Qd2","score":{"cp":48},"scoreStm":{"cp":48},"uci":"d1d2"},
+        {"pv":["Be2","h6","Be3","exd5","cxd5","a6","a4","h5","Qd2","Re8","Bh6","Bh8","Bg5","Qc7","Be3","Qe7"],"san":"Be2","score":{"cp":30},"scoreStm":{"cp":30},"uci":"f1e2"},
+        {"pv":["Qc1","exd5","cxd5","Re8","Be2","a6","a4","Qc7","Bh6","Bh8","h4","Nbd7","h5","c4","hxg6","fxg6","Be3","Ne5","a5"],"san":"Qc1","score":{"cp":19},"scoreStm":{"cp":19},"uci":"d1c1"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/3ppnp1/2pP2B1/2P1P3/2N5/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","exd5","exd5","Qb6","f3","h6","Bxh6","Bxh6","Qxh6","Qxb2","Qc1","Qxc1+","Rxc1","a6","h4"],"san":"Qd2","score":{"cp":40},"scoreStm":{"cp":40},"uci":"d1d2"},
+        {"pv":["Qc1","exd5","exd5","Qa5","Bd2","Qa6","Nf3","Bg4","O-O","Bxf3","gxf3","Re8","a4"],"san":"Qc1","score":{"cp":34},"scoreStm":{"cp":34},"uci":"d1c1"},
+        {"pv":["Nf3","h6","Be3","exd5","exd5","Re8","Nd2","Nbd7","O-O","Ne5","h3","g5","Qc2","Ng6","Bd3"],"san":"Nf3","score":{"cp":25},"scoreStm":{"cp":25},"uci":"g1f3"}
+      ]
+    },
+    "rnbq1rk1/pp3pbp/3ppnp1/2pP4/2P1P3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ng3","exd5","cxd5","a6","a4","Nbd7","Be2","Rb8","O-O","Ne8","Be3","Nc7","Kh1","Qe7","Qd2","b5","Bg5","f6","Bf4","Ne5"],"san":"Ng3","score":{"cp":42},"scoreStm":{"cp":42},"uci":"e2g3"},
+        {"pv":["Bg5","h6","Be3","exd5","cxd5","Nbd7","a4","Nh5","Ng3","f5"],"san":"Bg5","score":{"cp":9},"scoreStm":{"cp":9},"uci":"c1g5"},
+        {"pv":["a4","Na6","Ng3","Nb4","Be2","Ne8","h4","Qe7","Bg5","f6","Be3","f5","Qd2","exd5","Nxd5","Nxd5","Qxd5+","Kh8"],"san":"a4","score":{"cp":6},"scoreStm":{"cp":6},"uci":"a2a4"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppb1/3p1npp/6B1/2PPP3/2N2P2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","c5","Nge2","Nc6","Qd2","h5","Rd1","Qa5","d5","Ne5","Nc1","a6","Be2","b5","cxb5","axb5","Nxb5","Qxd2+","Rxd2","Bd7","O-O","Rfb8","Nc3","h4","b3"],"san":"Be3","score":{"cp":32},"scoreStm":{"cp":32},"uci":"g5e3"},
+        {"pv":["Bf4","e5","dxe5","Nh5","Be3","dxe5","Qxd8","Rxd8","Nd5","Na6","g4","Nf4","O-O-O","Kh7","h4","Be6"],"san":"Bf4","score":{"cp":7},"scoreStm":{"cp":7},"uci":"g5f4"},
+        {"pv":["Bc1","c5","Nge2","cxd4","Nxd4","Nc6","Be3","Qb6","Na4","Qa5+","Nc3","Qb6"],"san":"Bc1","score":{"cp":0},"scoreStm":{"cp":0},"uci":"g5c1"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppb1/3p1npp/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Na6","Qd2","e5","d5","Nxe4","Nxe4","f5","Bxh6","fxe4","Bg5","Qe8","h4","Nc5","Be3"],"san":"Be3","score":{"cp":51},"scoreStm":{"cp":51},"uci":"g5e3"},
+        {"pv":["Bf4","Nc6","Nf3","e5","dxe5","dxe5","Nxe5","Qxd1+","Rxd1","Nxe4","Nxc6","Bxc3+","bxc3","bxc6","Bf3","Nxc3","Rd4","Bf5"],"san":"Bf4","score":{"cp":19},"scoreStm":{"cp":19},"uci":"g5f4"},
+        {"pv":["Bc1","Na6","Nf3","e5","O-O","Qe7","dxe5","dxe5","Qc2","c6","a3","Nc5"],"san":"Bc1","score":{"cp":14},"scoreStm":{"cp":14},"uci":"g5c1"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppb1/3p1npp/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR b KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","dxc5","Qa5","Bd2","Qxc5","Nf3","Bg4","Be3","Qa5","Qd2","Bxf3","Bxf3"],"san":"c5","score":{"cp":34},"scoreStm":{"cp":-34},"uci":"c7c5"},
+        {"pv":["a5","Qd2","Kh7","h4","a4","h5","g5","Nf3","c5","Rd1","Nc6","dxc5","dxc5","Qxd8","Rxd8","Rxd8","Nxd8","e5"],"san":"a5","score":{"cp":65},"scoreStm":{"cp":-65},"uci":"a7a5"},
+        {"pv":["e5","d5","c6","Qd2","Na6","Bxh6","Bxh6","Qxh6","Nc5","h4"],"san":"e5","score":{"cp":66},"scoreStm":{"cp":-66},"uci":"e7e5"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/6B1/2PPP3/2N2P2/PP4PP/R2QKBNR b KQ - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","d5","a6","Qc1","Qc7","Bh6","e6","Bxg7","Kxg7","Qd2","exd5","Nxd5","Nxd5","cxd5","Nd7"],"san":"c5","score":{"cp":24},"scoreStm":{"cp":-24},"uci":"c7c5"},
+        {"pv":["a6","Qd2","c5","d5","Qa5","a4","e6","Nd1","Qxd2+","Bxd2","Nbd7","Ne2","exd5","cxd5","Ne5","Nec3","Nh5","Ne3"],"san":"a6","score":{"cp":25},"scoreStm":{"cp":-25},"uci":"a7a6"},
+        {"pv":["Nc6","Qd2","e5","d5","Nd4","Bd3","Rb8","Nge2","c5","Nb5","Bd7"],"san":"Nc6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"b8c6"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/6B1/2PPP3/2N5/PP2BPPP/R2QK1NR b KQ - 3 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h6","Be3","c5","d5","e6","Qd2","exd5","exd5","Ng4","Bxg4","Bxg4","h3","Qh4","Nb5","Nd7","Nxd6","Bh5","Ne2","Qf6"],"san":"h6","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"h7h6"},
+        {"pv":["c5","d5","e6","Qd2","exd5","exd5","a6","a4","Re8","Ra3","Qa5","h3","Qb4","Nf3","Qxc4","a5"],"san":"c5","score":{"cp":43},"scoreStm":{"cp":-43},"uci":"c7c5"},
+        {"pv":["Nc6","d5","Ne5","Qd2","a5","f4","Ned7","Nh3","h6","Bh4","Nc5","Nf2","c6","O-O","Qb6","Kh1","cxd5","Bxf6"],"san":"Nc6","score":{"cp":49},"scoreStm":{"cp":-49},"uci":"b8c6"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1B3/PP2BPPP/R2QK1NR b KQ - 3 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","d5","e6","Nf3","exd5","cxd5","b5","e5","Ng4","Bg5","Qb6","exd6","b4","Nb5","Ba6","Nc7"],"san":"c5","score":{"cp":58},"scoreStm":{"cp":-58},"uci":"c7c5"},
+        {"pv":["Na6","Nf3","e5","O-O","Re8","dxe5","dxe5","Qc2","Qe7","h3","c6","Rfd1","Nh5","Bf1","Bf8"],"san":"Na6","score":{"cp":67},"scoreStm":{"cp":-67},"uci":"b8a6"},
+        {"pv":["a6","h3","b5","cxb5","Bb7","Qc2","axb5","Bxb5","c5","Nge2","Qa5","f3","Bc6","Bd3","Na6","Bxa6","Qxa6"],"san":"a6","score":{"cp":68},"scoreStm":{"cp":-68},"uci":"a7a6"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","Nge2","Nc6","Qd2","Rb8","b3","a6","dxc5","dxc5","Qxd8","Rxd8","Bxc5"],"san":"c5","score":{"cp":27},"scoreStm":{"cp":-27},"uci":"c7c5"},
+        {"pv":["a6","g4","Nfd7","h4","c5","Nge2","Nc6","d5","Nde5","dxc6","Nxf3+","Kf2","Bxg4","cxb7"],"san":"a6","score":{"cp":30},"scoreStm":{"cp":-30},"uci":"a7a6"},
+        {"pv":["Nc6","Qd2","e5","d5","Nd4","Nge2","c5","dxc6","Nxc6","O-O-O","Be6","Nd5","Rb8","Kb1","b5","cxb5","Rxb5","Nec3","Rb8"],"san":"Nc6","score":{"cp":61},"scoreStm":{"cp":-61},"uci":"b8c6"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N1P/PP3PP1/R1BQKB1R b KQ - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e5","d5","Nh5","Be3","f5","c5","a5","exf5","gxf5","Ng5"],"san":"e5","score":{"cp":42},"scoreStm":{"cp":-42},"uci":"e7e5"},
+        {"pv":["Na6","Be3","e5","d5","Nh5","Rb1","c5","g4","Nf4","a3","Nc7","b4","cxb4","axb4"],"san":"Na6","score":{"cp":56},"scoreStm":{"cp":-56},"uci":"b8a6"},
+        {"pv":["a5","g4","e5","d5","Na6","Be3","Nc5","Nd2","Ne8","Qf3"],"san":"a5","score":{"cp":58},"scoreStm":{"cp":-58},"uci":"a7a5"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 3 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e5","O-O","exd4","Nxd4","Nc6","Nc2","Nd7","Be3","Nc5","Qd2","a5","f3"],"san":"e5","score":{"cp":50},"scoreStm":{"cp":-50},"uci":"e7e5"},
+        {"pv":["Bg4","Be3","c5","dxc5","dxc5","Bxc5","Nc6","Be3","Bxf3","Bxf3"],"san":"Bg4","score":{"cp":55},"scoreStm":{"cp":-55},"uci":"c8g4"},
+        {"pv":["a5","Be3","Ng4","Bg5","h6","Bh4","Nf6","Qd2","Bg4","Rd1","Nc6","h3","Bxf3","Bxf3"],"san":"a5","score":{"cp":70},"scoreStm":{"cp":-70},"uci":"a7a5"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","e5","O-O","Nbd7","Be3","Ng4","Bg5","f6"],"san":"Be2","score":{"cp":53},"scoreStm":{"cp":53},"uci":"f1e2"},
+        {"pv":["h3","e5","d5","Nh5","g3","f5","exf5","gxf5","Rg1","Na6","Nh4","Nf6","Qc2","e4"],"san":"h3","score":{"cp":46},"scoreStm":{"cp":46},"uci":"h2h3"},
+        {"pv":["Be3","Ng4","Bg5","f6","Bc1","e5","Be2","exd4","Nxd4","f5","h3","Ne5","exf5","gxf5","f4"],"san":"Be3","score":{"cp":40},"scoreStm":{"cp":40},"uci":"c1e3"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP2N1PP/R1BQKB1R b KQ - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a6","Be3","b5","cxb5","axb5","Nxb5","Ba6","a4","c6","Nbc3","Nfd7","Nc1","Bxf1","Rxf1"],"san":"a6","score":{"cp":22},"scoreStm":{"cp":-22},"uci":"a7a6"},
+        {"pv":["c5","Be3","Nc6","Qd2","Qa5","d5","Ne5","Ng3","a6","f4","Ned7","Be2","b5","O-O","b4"],"san":"c5","score":{"cp":24},"scoreStm":{"cp":-24},"uci":"c7c5"},
+        {"pv":["Nbd7","Be3","a6","a4","c5","Qd2","h5","Rd1","b6","d5","Ne5","Nf4","g5"],"san":"Nbd7","score":{"cp":40},"scoreStm":{"cp":-40},"uci":"b8d7"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQ - 1 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","c5","Nge2","Nc6","Qd2","a6","dxc5","dxc5","Qxd8","Rxd8","Bxc5","b5","cxb5","axb5","Nxb5","Nd7","Ba3","Nb6","Nec3","Be6","Rd1","Nc4","Bxc4"],"san":"Be3","score":{"cp":27},"scoreStm":{"cp":27},"uci":"c1e3"},
+        {"pv":["Bg5","c5","d5","a6","a4","h6","Be3","e6","Qd2","exd5","cxd5","Re8","Bd3","Nfd7","Nge2"],"san":"Bg5","score":{"cp":23},"scoreStm":{"cp":23},"uci":"c1g5"},
+        {"pv":["Nge2","c5","Be3","Nc6","Qd2","Rb8","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nd7","Ba3","Nde5","Nf4","f5","Be2"],"san":"Nge2","score":{"cp":23},"scoreStm":{"cp":23},"uci":"g1e2"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQ - 2 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","Na6","Be3","e5","d5","Ne8","Nf3","f5","g4","f4","Bd2","Bd7","Rb1","Nf6"],"san":"h3","score":{"cp":60},"scoreStm":{"cp":60},"uci":"h2h3"},
+        {"pv":["h4","h5","Bg5","c5","d5","Nbd7","Nh3","a6","a4","Ne5","Qc2","Rb8","f3","Bxh3","Rxh3","Nh7","Bd2","e6"],"san":"h4","score":{"cp":47},"scoreStm":{"cp":47},"uci":"h2h4"},
+        {"pv":["Nf3","e5","Be3","Ng4","Bg5","f6","Bc1","Nc6","d5","Nd4","h3","Nxe2","Qxe2","Nh6","g4","Bd7","Be3","f5","gxf5","gxf5","Bg5","Qe8","Rg1","Kh8"],"san":"Nf3","score":{"cp":44},"scoreStm":{"cp":44},"uci":"g1f3"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/5np1/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQ - 4 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bxf6","Bxf6","cxd5","e6","Qb3","exd5","Qxd5","Be6","Qxd8","Rxd8","e3","Nd7","Be2","c5","O-O","cxd4","Nxd4"],"san":"Bxf6","score":{"cp":68},"scoreStm":{"cp":68},"uci":"g5f6"},
+        {"pv":["e3","dxc4","Bxc4","c5","O-O","cxd4","exd4","Bg4","h3","Bxf3","Qxf3","Nc6","Rfd1","Qb6","Qe3","Na5","Be2","Qxb2","Rab1"],"san":"e3","score":{"cp":27},"scoreStm":{"cp":27},"uci":"e2e3"},
+        {"pv":["cxd5","Nxd5","e3","h6","Bh4","Be6","Rc1","Nxc3","Rxc3","Nd7"],"san":"cxd5","score":{"cp":12},"scoreStm":{"cp":12},"uci":"c4d5"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/5np1/8/2QP4/2N2N2/PP2PPPP/R1B1KB1R w KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e4","Nc6","Be2","Bg4","e5","Be6","Qa4","Nd5","h4","Nb6","Qd1","f6","h5","fxe5","hxg6","Nxd4","Rxh7","Nxf3+","Bxf3","Qxd1+","Bxd1"],"san":"e4","score":{"cp":30},"scoreStm":{"cp":30},"uci":"e2e4"},
+        {"pv":["Bf4","Bg4","e3","c6","Be2","Nbd7","h3","Nb6","Qb3","Be6","Qc2"],"san":"Bf4","score":{"cp":17},"scoreStm":{"cp":17},"uci":"c1f4"},
+        {"pv":["g3","Be6","Qb5","Bd7","Qc4","Be6"],"san":"g3","score":{"cp":0},"scoreStm":{"cp":0},"uci":"g2g3"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/5np1/8/2QPP3/2N2N2/PP3PPP/R1B1KB1R b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["a6","Bf4","b5","Qxc7","Qxc7","Bxc7","Bb7","Bd3","b4","Na4","Nxe4","O-O","Nd7","Rac1","Nef6","Rfd1"],"san":"a6","score":{"cp":31},"scoreStm":{"cp":-31},"uci":"a7a6"},
+        {"pv":["Nc6","Be2","Bg4","d5","Na5","Qb4","Bxf3","Bxf3","c6","O-O","Rc8","Rd1","cxd5","exd5","Qb6","Qxb6"],"san":"Nc6","score":{"cp":46},"scoreStm":{"cp":-46},"uci":"b8c6"},
+        {"pv":["Be6","Qb5","Qc8","Be2","a6","Qd3","c5","d5","Bg4","h3","Bxf3","Qxf3","b5"],"san":"Be6","score":{"cp":49},"scoreStm":{"cp":-49},"uci":"c8e6"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/6p1/8/2BPP3/2P5/P3NPPP/R1BQK2R b KQ - 4 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","O-O","Nc6","Be3","Na5","Bd3","Bd7","Rb1","Rc8","h3","cxd4","cxd4","Nc4","Rxb7","Nxe3","fxe3","Bh6"],"san":"c5","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"c7c5"},
+        {"pv":["Nc6","O-O","Na5","Bd3","c5","Be3","Bd7","Rb1","Rc8","h3","cxd4","cxd4","e5"],"san":"Nc6","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"b8c6"},
+        {"pv":["Qd7","Be3","c5","h4","Qg4","Nf4","cxd4","cxd4","Nc6","e5","Rd8"],"san":"Qd7","score":{"cp":60},"scoreStm":{"cp":-60},"uci":"d8d7"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/6p1/8/2BPP3/2P5/P4PPP/R1BQK1NR w KQ - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ne2","c5","O-O","Nc6","Be3","b6","dxc5","Qc7","Nd4","Bb7","cxb6","axb6","Nb5","Qc8","Bxb6","Ne5","Bb3","Bxe4","a4","Qc6"],"san":"Ne2","score":{"cp":38},"scoreStm":{"cp":38},"uci":"g1e2"},
+        {"pv":["Be3","e5","Nf3","Nc6","d5","Na5","Be2","b6","h4","Bg4","Ng5","Bxe2","Qxe2","h6","Nf3","c6","Rd1"],"san":"Be3","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c1e3"},
+        {"pv":["Ba3","Nd7","Nf3","c5","O-O","Qc7","Rc1","a6","Ng5","b5","Bb3","c4","Bc2","h6","Nf3","Nb6"],"san":"Ba3","score":{"cp":25},"scoreStm":{"cp":25},"uci":"c1a3"}
+      ]
+    },
+    "rnbq1rk1/ppp1ppbp/6p1/8/3PP3/2P2N2/P4PPP/R1BQKB1R w KQ - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","c5","O-O","Nd7","Rb1","Qc7","d5","Bxc3","h4","Bg7"],"san":"Be2","score":{"cp":57},"scoreStm":{"cp":57},"uci":"f1e2"},
+        {"pv":["Be3","c5","Be2","cxd4","cxd4","Qa5+","Bd2","Qa3","O-O","Nc6","d5","Ne5","Nxe5","Bxe5","Rc1"],"san":"Be3","score":{"cp":41},"scoreStm":{"cp":41},"uci":"c1e3"},
+        {"pv":["Rb1","c5","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Bxd4","e5","Nc6","Bh6","Re8","e6","fxe6","Rxb7","Ne5","Qa4","Nxf3+","gxf3","e5"],"san":"Rb1","score":{"cp":29},"scoreStm":{"cp":29},"uci":"a1b1"}
+      ]
+    },
+    "rnbq1rk1/ppp2pb1/3p1npp/4p3/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nbd7","g4","Nc5","f3","Nh7","h4","f5","Bxc5","dxc5","gxf5","gxf5","Qd2","f4","Bf1","Qe7"],"san":"d5","score":{"cp":76},"scoreStm":{"cp":76},"uci":"d4d5"},
+        {"pv":["dxe5","dxe5","Nf3","Nc6","h3","Be6","O-O","Qxd1","Raxd1","Rad8","Rfe1","a6","b3","Rxd1","Rxd1","Rb8"],"san":"dxe5","score":{"cp":24},"scoreStm":{"cp":24},"uci":"d4e5"},
+        {"pv":["Qd2","exd4","Bxd4","Re8","f3","a5","Be3","h5","Bh6","Bxh6","Qxh6","Na6","O-O-O","a4","Nh3","Bxh3","gxh3","a3"],"san":"Qd2","score":{"cp":5},"scoreStm":{"cp":5},"uci":"d1d2"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/3Pp3/2P1P3/2N1BP2/PP4PP/R2QKBNR b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Na6","g4","h5","g5","Nd7","h4","Ndc5","Nh3","c6","Nf2","Bd7","Qd2","cxd5"],"san":"Na6","score":{"cp":80},"scoreStm":{"cp":-80},"uci":"b8a6"},
+        {"pv":["c6","Qd2","h5","Nge2","cxd5","cxd5","Na6","Nc1","Bd7","Nb3","Ne8","h4"],"san":"c6","score":{"cp":80},"scoreStm":{"cp":-80},"uci":"c7c6"},
+        {"pv":["Nh5","Qd2","f5","O-O-O","Nd7","exf5","gxf5","Bd3","Nc5","Bc2","Qh4","b3","a5","Bg5","Qd4","Qxd4","exd4","Nb5","a4"],"san":"Nh5","score":{"cp":85},"scoreStm":{"cp":-85},"uci":"f6h5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/3Pp3/2P1P3/2N2N1P/PP3PP1/R1BQKB1R b KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nh5","g3","Na6","Nh2","c6","Be3","cxd5","cxd5","Bd7","Be2"],"san":"Nh5","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"f6h5"},
+        {"pv":["Na6","Bg5","h6","Be3","Nc5","Nd2","a5","Qc2","Nh5","g3","f5","Bxc5","dxc5","O-O-O"],"san":"Na6","score":{"cp":61},"scoreStm":{"cp":-61},"uci":"b8a6"},
+        {"pv":["Nbd7","Be3","Nc5","Nd2","Ne8","b4","Na6","Rb1","f5","f3","h5","Bf2"],"san":"Nbd7","score":{"cp":74},"scoreStm":{"cp":-74},"uci":"b8d7"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Nbd7","b4","a5","a3","b6","Qc2","Nh5","g3","f5"],"san":"Be3","score":{"cp":88},"scoreStm":{"cp":88},"uci":"c1e3"},
+        {"pv":["c5","Nbd7","cxd6","cxd6","Nd2","Ne8","a4","Bh6","a5","f5","f3","Ndf6","Nc4","Bxc1","Qxc1","Nh5","Qe3"],"san":"c5","score":{"cp":87},"scoreStm":{"cp":87},"uci":"c4c5"},
+        {"pv":["a3","h6","Qc2","Nbd7","b4","Nh5","g3","Nhf6","Nh4","a5","Be3","axb4","axb4","Rxa1","Rxa1"],"san":"a3","score":{"cp":85},"scoreStm":{"cp":85},"uci":"a2a3"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1B3/PP2BPPP/R2QK1NR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Na6","h3","Ne8","g4","f5","gxf5","gxf5","exf5","Bxf5","Nf3","Nc5","Rg1","Bg6","Qd2"],"san":"d5","score":{"cp":64},"scoreStm":{"cp":64},"uci":"d4d5"},
+        {"pv":["Nf3","Ng4","Bg5","f6","Bh4","g5","h3","Nh6","Bg3","Nc6","dxe5","dxe5","Qb3","f5","Rd1"],"san":"Nf3","score":{"cp":45},"scoreStm":{"cp":45},"uci":"g1f3"},
+        {"pv":["dxe5","dxe5","Nf3","Nc6","h3","b6","a3","Bb7","O-O","Re8","c5","Nd4","Nxd4","exd4","Bxd4","Nxe4","Bxg7","Kxg7","cxb6"],"san":"dxe5","score":{"cp":-2},"scoreStm":{"cp":-2},"uci":"d4e5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BN2/PP2BPPP/R2QK2R b KQ - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qe8","d5","Ng4","Bd2","f5","h3","Nf6","exf5","gxf5","g4","f4","Nh4","Na6","Qc2","Nb4","Qb3","a5","O-O-O","Na6","Rhg1"],"san":"Qe8","score":{"cp":46},"scoreStm":{"cp":-46},"uci":"d8e8"},
+        {"pv":["Ng4","Bg5","f6","Bc1","Nc6","d5","Nd4","h3","Nxe2","Qxe2","Nh6","g4","Nf7","Rg1","c6","Be3","cxd5","cxd5","Bh6","Bxh6","Nxh6","O-O-O"],"san":"Ng4","score":{"cp":51},"scoreStm":{"cp":-51},"uci":"f6g4"},
+        {"pv":["Na6","O-O","Re8","dxe5","dxe5","Qc2","Qe7","c5","Nb4","Qa4","Nc6","Nd5","Nxd5","exd5","Nd4","Bxd4","exd4","Rae1"],"san":"Na6","score":{"cp":65},"scoreStm":{"cp":-65},"uci":"b8a6"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N1BP2/PP4PP/R2QKBNR w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nfd7","h4","f5","g4","fxg4","fxg4","Nf6","Be2","Qd7","g5","Ng4","Qd2","Na6","O-O-O","Qe7","Nh3","Nxe3","Qxe3","Nc5","b4"],"san":"d5","score":{"cp":78},"scoreStm":{"cp":78},"uci":"d4d5"},
+        {"pv":["Nge2","exd4","Nxd4","Nc6","Qd2","Nxd4","Bxd4","h5","O-O-O","c6","Be2","Qe7","h4","Rd8","g4","hxg4","h5","Nxh5","fxg4"],"san":"Nge2","score":{"cp":75},"scoreStm":{"cp":75},"uci":"g1e2"},
+        {"pv":["dxe5","dxe5","Qxd8","Rxd8","Nd5","Nxd5","O-O-O","c6","cxd5","cxd5","Rxd5","Rxd5","exd5"],"san":"dxe5","score":{"cp":-6},"scoreStm":{"cp":-6},"uci":"d4e5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nh5","g3","Na6","Nh4","Bf6","Ng2","Bg5","Be2","Bxc1","Qxc1"],"san":"d5","score":{"cp":37},"scoreStm":{"cp":37},"uci":"d4d5"},
+        {"pv":["Be3","exd4","Nxd4","Re8","Bd3","Nc6","O-O","Nxd4","Bxd4","b6","Be3","Bb7","f3","d5","cxd5"],"san":"Be3","score":{"cp":31},"scoreStm":{"cp":31},"uci":"c1e3"},
+        {"pv":["dxe5","dxe5","Be3","Nc6","Be2","Be6","O-O","a5","b3","Nh5","Nd5","Nf4","Re1","f5","Bxf4","exf4","exf5","Bxf5","Bf1","Nb4"],"san":"dxe5","score":{"cp":26},"scoreStm":{"cp":26},"uci":"d4e5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["exd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","b6","f3","Bb7","Qd2","Qe7","b3","Nd7","Bxg7","Kxg7","f4"],"san":"exd4","score":{"cp":48},"scoreStm":{"cp":-48},"uci":"e5d4"},
+        {"pv":["Bg4","d5","a5","a3","Nbd7","Be3","Ne8","Kh1","Bxf3","Bxf3","f5","exf5","gxf5","g3"],"san":"Bg4","score":{"cp":59},"scoreStm":{"cp":-59},"uci":"c8g4"},
+        {"pv":["h6","Re1","exd4","Nxd4","Re8","f3","Nc6","Be3","Nxd4","Bxd4","b6","Be3","Bb7","Qd2","Kh7","Rad1"],"san":"h6","score":{"cp":62},"scoreStm":{"cp":-62},"uci":"h7h6"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2N2/PP2BPPP/R1BQK2R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Bg4","d5","Nfd7","Bg5","f6","Be3","a5","Qd2","Na6","Kh1"],"san":"O-O","score":{"cp":49},"scoreStm":{"cp":49},"uci":"e1g1"},
+        {"pv":["Be3","Ng4","Bg5","f6","Bc1","Nc6","d5","Nd4","Nxd4","exd4","Nb5","f5","O-O","Ne5","exf5"],"san":"Be3","score":{"cp":47},"scoreStm":{"cp":47},"uci":"c1e3"},
+        {"pv":["d5","a5","h3","Nh5","g3","Na6","Nh2","a4","Bxh5","gxh5","g4","a3","b3","Nb4","O-O","Qh4","Be3"],"san":"d5","score":{"cp":39},"scoreStm":{"cp":39},"uci":"d4d5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/4p3/2PPP3/2N2P2/PP2N1PP/R1BQKB1R w KQ - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nh5","Be3","f5","Qd2","Na6","O-O-O","Nf6","exf5","gxf5","Rg1","f4","Bf2","Bf5","g4","Bg6","g5","Nd7","Ne4","Ndc5"],"san":"d5","score":{"cp":57},"scoreStm":{"cp":57},"uci":"d4d5"},
+        {"pv":["Be3","exd4","Nxd4","Nc6","Qd2","Nxd4","Bxd4","Be6","Be2","a6","O-O","c6","Rad1","b5","Be3","b4"],"san":"Be3","score":{"cp":53},"scoreStm":{"cp":53},"uci":"c1e3"},
+        {"pv":["Bg5","exd4","Nxd4","Nc6","Nc2","h6","Bh4","g5","Bf2","Be6","Qd2","Ne5","Ne3","Nh5","O-O-O","g4","Nf5","Bxf5","exf5","gxf3","gxf3","Nxf3","Qc2","Re8"],"san":"Bg5","score":{"cp":43},"scoreStm":{"cp":43},"uci":"c1g5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/8/2PNP3/2N1B3/PP2BPPP/R2QK2R b KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Re8","f3","c6","Qb3","d5","cxd5","Nxd5","Nxd5","cxd5","O-O","Nc6","Rad1","Qe7","Qxd5"],"san":"Re8","score":{"cp":31},"scoreStm":{"cp":-31},"uci":"f8e8"},
+        {"pv":["c6","Qc2","Re8","Rd1","Qe7","f3","d5","cxd5","Nxd5","Nxd5","cxd5","O-O","Bd7"],"san":"c6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"c7c6"},
+        {"pv":["Nc6","Qd2","Ng4","Bxg4","Bxg4","O-O","Be6","b3","Qd7","Rae1","Rae8","f3","f5","Nxe6","Qxe6","Nd5"],"san":"Nc6","score":{"cp":69},"scoreStm":{"cp":-69},"uci":"b8c6"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/8/2PpP3/2N1BN2/PP2BPPP/R2QK2R w KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxd4","Nc6","f3","Nd7","O-O","Nc5","Qd2","f5","exf5","Nxd4","Bxd4","Bxd4+","Qxd4","Bxf5"],"san":"Nxd4","score":{"cp":58},"scoreStm":{"cp":58},"uci":"f3d4"},
+        {"pv":["Bxd4","Nc6","Be3","Re8","Nd2","Nd7","O-O","a5","f3","Nc5","Nb3","Ne6","Nc1","f5","Kh1","fxe4"],"san":"Bxd4","score":{"cp":-28},"scoreStm":{"cp":-28},"uci":"e3d4"},
+        {"pv":["Qxd4","Ng4","Qd3","Nxe3","Qxe3","Re8","O-O","Nd7","Rad1","a5","Na4","b6","Nd4","Bb7","Nc3","Nc5","Bf3","Qh4"],"san":"Qxd4","score":{"cp":-82},"scoreStm":{"cp":-82},"uci":"d1d4"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p1np1/8/2PpP3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxd4","Nc6","Be3","Re8","f3","Nd7","Qd2","Bxd4","Bxd4","Nxd4","Qxd4","b6","Rae1","Bb7","f4","Nc5","Bf3","a5","Nd5","Bxd5","cxd5"],"san":"Nxd4","score":{"cp":55},"scoreStm":{"cp":55},"uci":"f3d4"},
+        {"pv":["Qxd4","Nbd7","Bg5","h6","Bxf6","Qxf6","Qe3","Re8","Rad1","Nc5","h3"],"san":"Qxd4","score":{"cp":-42},"scoreStm":{"cp":-42},"uci":"d1d4"},
+        {"pv":["Nd5","Nxe4","Nxd4","Re8","Be3","c6","Nc3","Nxc3","bxc3","Nd7","a4","a5"],"san":"Nd5","score":{"cp":-203},"scoreStm":{"cp":-203},"uci":"c3d5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p2p1/3Pp2n/2P1P3/2N1BP2/PP4PP/R2QKBNR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","f5","O-O-O","Nd7","Nge2","Nb6","b3","f4","Bf2","Nd7","Kb1","Nhf6","h3"],"san":"Qd2","score":{"cp":74},"scoreStm":{"cp":74},"uci":"d1d2"},
+        {"pv":["Qc2","f5","O-O-O","Na6","exf5","gxf5","Nh3","Qe7","a3","e4","Rg1","f4","Bd4","e3","g4"],"san":"Qc2","score":{"cp":64},"scoreStm":{"cp":64},"uci":"d1c2"},
+        {"pv":["Nge2","f5","Qd2","Qh4+","Bf2","Qe7","O-O-O","Nd7","Ng3","Nf4","Kb1","Nc5","h4","h5","exf5","gxf5","Be3"],"san":"Nge2","score":{"cp":58},"scoreStm":{"cp":58},"uci":"g1e2"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p2p1/3Pp2n/2P1P3/2N2N1P/PP3PP1/R1BQKB1R w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["g3","Na6","a3","f5","exf5","gxf5","Nh4","Nf6","Bd3","e4","Bc2","Nc5","O-O"],"san":"g3","score":{"cp":45},"scoreStm":{"cp":45},"uci":"g2g3"},
+        {"pv":["Rg1","Na6","Be3","f5","g4","Nf4","gxf5","gxf5","Qc2","Nc5","O-O-O","Kh8","Kb1","Qe7"],"san":"Rg1","score":{"cp":42},"scoreStm":{"cp":42},"uci":"h1g1"},
+        {"pv":["Be3","f5","c5","Na6","Bxa6","bxa6","Rc1","Rb8","Rc2","fxe4","Nxe4","Rb4","Nfd2"],"san":"Be3","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c1e3"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p2p1/3Pp2n/2P1P3/2N2NPP/PP3P2/R1BQKB1R b KQ - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Na6","Nh2","Nf6","Be3","Nc5","Qc2","c6","Nf3","Ne8","g4","cxd5"],"san":"Na6","score":{"cp":54},"scoreStm":{"cp":-54},"uci":"b8a6"},
+        {
+          "pv": ["f5","exf5","gxf5","Nh4","Nf4","gxf4","Qxh4","fxe5","dxe5","Qe2","f4","Rg1","Bf5","Rxg7+","Kxg7","Qxe5+","Kg8","Qxf4","Qxf4","Bxf4","Bxh3","Bxc7","Bxf1","Kxf1","Na6"],
+          "san": "f5",
+          "score": {"cp":62},
+          "scoreStm": {"cp":-62},
+          "uci": "f7f5"
+        },
+        {"pv":["a5","Be3","f5","exf5","gxf5","Rg1","Nf6","a3","Na6","Qc2","Nc5","O-O-O","Nfe4","Nxe4","fxe4"],"san":"a5","score":{"cp":63},"scoreStm":{"cp":-63},"uci":"a7a5"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p2p1/4p1B1/2PPP1n1/2N2N2/PP2BPPP/R2QK2R b KQ - 3 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["f6","Bh4","g5","h3","Nh6","Bg3","Nc6","d5","Ne7","Qd2","a6","a4","Ng6","Bd3","Nf4","Bxf4","exf4","O-O-O"],"san":"f6","score":{"cp":49},"scoreStm":{"cp":-49},"uci":"f7f6"},
+        {"pv":["Qd7","h3","exd4","Nxd4","Nf6","O-O","Nc6","Re1","h6","Be3","Re8","f3","Nh5"],"san":"Qd7","score":{"cp":82},"scoreStm":{"cp":-82},"uci":"d8d7"},
+        {"pv":["Qe8","Nd5","f6","Nxc7","Qd8","Nxa8","fxg5","h3","Nxf2","Kxf2","exd4","Rf1","g4","hxg4","Rxf3+"],"san":"Qe8","score":{"cp":103},"scoreStm":{"cp":-103},"uci":"d8e8"}
+      ]
+    },
+    "rnbq1rk1/ppp2pbp/3p2p1/4p3/2PPP1n1/2N1BN2/PP2BPPP/R2QK2R w KQ - 2 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bg5","f6","Bh4","Nc6","d5","Nd4","Nxd4","exd4","Nb5","Re8","h3","Nh6","f3","g5"],"san":"Bg5","score":{"cp":52},"scoreStm":{"cp":52},"uci":"e3g5"},
+        {"pv":["dxe5","Nxe3","fxe3","dxe5","Qxd8","Rxd8","c5","Nd7","Rd1","c6","Bc4","Bf6","a3","b5","Ba2","a5","b4","axb4","axb4"],"san":"dxe5","score":{"cp":-72},"scoreStm":{"cp":-72},"uci":"d4e5"},
+        {"pv":["O-O","Nxe3","fxe3","exd4","exd4","c5","dxc5","dxc5","Qxd8","Rxd8","Rad1","Nc6","Nd5","Bxb2","Ne7+","Kf8","Nxc6","Rxd1","Rxd1","bxc6","Rd8+","Ke7"],"san":"O-O","score":{"cp":-84},"scoreStm":{"cp":-84},"uci":"e1g1"}
+      ]
+    },
+    "rnbq1rk1/ppp3bp/3p1pp1/4p1B1/2PPP1n1/2N2N2/PP2BPPP/R2QK2R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bh4","g5","h3","exd4","Nxd4","Nh6","Bg3","Nc6","h4","f5","hxg5","Qxg5","Nf3","Qg6","Nh4","Qg5","Qd5+","Kh8","Nf3"],"san":"Bh4","score":{"cp":39},"scoreStm":{"cp":39},"uci":"g5h4"},
+        {"pv":["Bc1","Nc6","O-O","exd4","Nxd4","Nxd4","Qxd4","f5","Qd5+","Kh8","exf5","Bxf5","Bf4","g5","Bg3","Ne5","Rad1"],"san":"Bc1","score":{"cp":28},"scoreStm":{"cp":28},"uci":"g5c1"},
+        {"pv":["Bd2","exd4","Nxd4","f5","Bxg4","fxg4","Be3","Nc6","Nxc6","bxc6","Bd4","Bxd4","Qxd4","Qe7","O-O"],"san":"Bd2","score":{"cp":-17},"scoreStm":{"cp":-17},"uci":"g5d2"}
+      ]
+    },
+    "rnbq1rk1/ppp3bp/3p2p1/3Ppp1n/2P1P3/2N2NPP/PP3P2/R1BQKB1R w KQ - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["exf5","gxf5","Nh4","Nf6","Bg5","Qe8","Qc2","Na6","O-O-O","Bd7","Be3","Nb4","Qd2","a5","a3","Kh8","f4"],"san":"exf5","score":{"cp":55},"scoreStm":{"cp":55},"uci":"e4f5"},
+        {"pv":["Be2","Na6","exf5","gxf5","Bg5","Qe8","Nh4","Nf6","Qc2","Bd7","O-O-O","Nb4","Qd2","a5","g4","Ne4","Nxe4","fxe4","Nf5","Nxa2+","Kb1","Rxf5","gxf5","Bxf5","Bh6"],"san":"Be2","score":{"cp":47},"scoreStm":{"cp":47},"uci":"f1e2"},
+        {"pv":["Bg5","Bf6","Bh6","Bg7","Bxg7","Nxg7","Qd2","fxe4","Ng5","Nd7","Ngxe4","Nf6","Nxf6+","Qxf6","Bg2","Nf5","O-O","b6","Ne4","Qg7","Rae1","Nd4"],"san":"Bg5","score":{"cp":24},"scoreStm":{"cp":24},"uci":"c1g5"}
+      ]
+    },
+    "rnbq1rk1/ppppppbp/5np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQ - 1 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","d6","h3","Nbd7","Be2","e5","d5","Ne8","g4","f5","gxf5","gxf5","exf5","Nc5","Nf3","Bxf5","Ng5"],"san":"Be3","score":{"cp":67},"scoreStm":{"cp":67},"uci":"c1e3"},
+        {"pv":["h3","d6","Be3","e5","d5","Nh5","g3","a5","Be2","Na6","Bxh5","gxh5","Qxh5","f5","Nf3","Nb4"],"san":"h3","score":{"cp":65},"scoreStm":{"cp":65},"uci":"h2h3"},
+        {"pv":["Bg5","d6","h3","Na6","Nf3","e5","d5","h6","Be3","Nc5","Nd2","a5","Be2","Nh7","Qc2","b6","O-O-O","f5","exf5"],"san":"Bg5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"c1g5"}
+      ]
+    },
+    "rnbqk2r/1pp1ppbp/3p1np1/p7/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","Ng4","Bg5","h6","Bc1","e5","h3","exd4","Nxd4","Nf6","Be3","a4","Qd2","a3","b4","Nc6","Rd1","O-O","Nxc6"],"san":"Be3","score":{"cp":71},"scoreStm":{"cp":71},"uci":"c1e3"},
+        {"pv":["Be2","O-O","Be3","Ng4","Bg5","h6","Bh4","Nf6","Qd2","a4","a3","e5","O-O-O","g5","dxe5","gxh4","exf6","Qxf6"],"san":"Be2","score":{"cp":66},"scoreStm":{"cp":66},"uci":"f1e2"},
+        {"pv":["h3","O-O","Be3","Na6","a3","e5","dxe5","dxe5","Qc2","b6","Be2","Nc5","Rd1","Qe7","Nd5","Nxd5","cxd5","f5"],"san":"h3","score":{"cp":66},"scoreStm":{"cp":66},"uci":"h2h3"}
+      ]
+    },
+    "rnbqk2r/1pp1ppbp/p2p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","O-O","g4","b5","h4","b4","Nce2","c5","Qd2","Nc6","h5","cxd4","Nxd4","Nxd4","Bxd4","e5"],"san":"Be3","score":{"cp":35},"scoreStm":{"cp":35},"uci":"c1e3"},
+        {"pv":["Bg5","O-O","Qd2","c5","d5","b5","cxb5","Nbd7","Nh3","Qa5","a4","axb5","Bxb5","Ba6","O-O","Bxb5","Nxb5","Rfb8","Nf2"],"san":"Bg5","score":{"cp":32},"scoreStm":{"cp":32},"uci":"c1g5"},
+        {"pv":["h4","O-O","Be3","e5","dxe5","dxe5","Qxd8","Rxd8","Nge2","Nc6","Nd5","Nxd5","cxd5","Nb4","O-O-O","Nxa2+","Kb1","Nb4","h5"],"san":"h4","score":{"cp":29},"scoreStm":{"cp":29},"uci":"h2h4"}
+      ]
+    },
+    "rnbqk2r/p1p1ppbp/1p4p1/8/2BPP3/2P5/P4PPP/R1BQK1NR w KQkq - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","Bb7","Nf3","e6","Qe2","c5","h5","Nd7","h6"],"san":"h4","score":{"cp":130},"scoreStm":{"cp":130},"uci":"h2h4"},
+        {"pv":["Qf3","O-O","h4","Nc6","Bd5","Qd7","h5","e6","Bb3","e5","Ba3","exd4","Bxf8","Ne5","Qg3","Kxf8","Nf3"],"san":"Qf3","score":{"cp":88},"scoreStm":{"cp":88},"uci":"d1f3"},
+        {
+          "pv": ["e5","O-O","Qf3","Ba6","Bb3","Nd7","h4","c5","h5","cxd4","cxd4","Nxe5","dxe5","Qd4","Rb1","Rad8","Ne2","Qb4+","Kf1","Rd1+","Bxd1","Qxb1","Qa3","Rd8","Ke1","Bxe5","Qxa6"],
+          "san": "e5",
+          "score": {"cp":85},
+          "scoreStm": {"cp":85},
+          "uci": "e4e5"
+        }
+      ]
+    },
+    "rnbqk2r/pp1pppbp/5np1/2p5/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","d6","h3","e6","Bd3","O-O"],"san":"d5","score":{"cp":81},"scoreStm":{"cp":81},"uci":"d4d5"},
+        {"pv":["dxc5","O-O","Nf3","Na6","e5","Ng4","Bf4","Nxc5","h3","Ne6","Bg3","Nh6","Bd3","d6","exd6","exd6","O-O","Bxc3"],"san":"dxc5","score":{"cp":80},"scoreStm":{"cp":80},"uci":"d4c5"},
+        {"pv":["e5","Ng8","dxc5","Bxe5","Nge2","Nf6","g3","d6","cxd6","Qxd6","Qxd6","Bxd6","Bg2","O-O","O-O","Nc6","b3"],"san":"e5","score":{"cp":35},"scoreStm":{"cp":35},"uci":"e4e5"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/2p2np1/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxd5","Nxd5","e4","Nxc3","bxc3","c5","Bb5+","Bd7","Bxd7+","Qxd7","O-O","cxd4","cxd4","O-O","Rb1"],"san":"cxd5","score":{"cp":50},"scoreStm":{"cp":50},"uci":"c4d5"},
+        {"pv":["e3","Ne4","Bf4","O-O","Qb3","Nxc3","bxc3","dxc4","Bxc4","b5","Be2","Be6","Qc2","Nd7","Ng5","Bc4","Bxc4","bxc4"],"san":"e3","score":{"cp":38},"scoreStm":{"cp":38},"uci":"e2e3"},
+        {"pv":["Bxf6","Bxf6","e3","O-O","Rc1","dxc4","Bxc4","Nd7","O-O","e5","d5","Nb6","Bb3","cxd5","Nxd5","Nxd5","Bxd5","Qb6"],"san":"Bxf6","score":{"cp":11},"scoreStm":{"cp":11},"uci":"g5f6"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/2pp1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be3","O-O","Nge2","Na6","Qd2","Nc7","Ng3","a6","h4","h5","Bd3","b5","O-O","e5","d5","bxc4","Bxc4","cxd5","exd5"],"san":"Be3","score":{"cp":57},"scoreStm":{"cp":57},"uci":"c1e3"},
+        {"pv":["h4","O-O","Be3","e5","Qd2","exd4","Bxd4","h5","O-O-O","Qe7","g3","Na6"],"san":"h4","score":{"cp":48},"scoreStm":{"cp":48},"uci":"h2h4"},
+        {"pv":["Nge2","a6","a4","a5","Be3","Na6","g4","e5","h4","h5","g5","Nd7","f4","Nb6","b3"],"san":"Nge2","score":{"cp":47},"scoreStm":{"cp":47},"uci":"g1e2"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/2pp1np1/8/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["f4","O-O","Nf3","Bg4","Ng5","Bxe2","Qxe2","h6","Nf3","e5","dxe5","dxe5","Nxe5","Nfd7"],"san":"f4","score":{"cp":85},"scoreStm":{"cp":85},"uci":"f2f4"},
+        {"pv":["Nf3","O-O","Be3","e5","d5","Na6","O-O","Ng4","Bg5","f6","Bd2"],"san":"Nf3","score":{"cp":67},"scoreStm":{"cp":67},"uci":"g1f3"},
+        {"pv":["h3","O-O","Be3","e5","d5","Na6","g4","Nc5","Qc2","a5","Nf3","a4","O-O-O"],"san":"h3","score":{"cp":61},"scoreStm":{"cp":61},"uci":"h2h3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/3p1np1/2p5/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Be2","exd5","exd5","Bf5","Nh4","Bd7","Bf4","O-O","Nf3"],"san":"d5","score":{"cp":59},"scoreStm":{"cp":59},"uci":"d4d5"},
+        {"pv":["Be2","cxd4","Nxd4","O-O","Be3","Nc6","O-O","Nxd4","Bxd4","Bd7","Qd2","Bc6","f3","Nd7","Bf2","Qa5","Rac1","Nc5"],"san":"Be2","score":{"cp":55},"scoreStm":{"cp":55},"uci":"f1e2"},
+        {"pv":["dxc5","dxc5","Qxd8+","Kxd8","e5","Ng4","Bf4","Nc6","Rd1+","Ke8","Nd5","Kf8","Nc7","Rb8","e6","fxe6","Ng5"],"san":"dxc5","score":{"cp":50},"scoreStm":{"cp":50},"uci":"d4c5"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/3p1np1/2p5/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxc5","dxc5","Qxd8+","Kxd8","f4","Nfd7","Bd2","Nc6","O-O-O","Nd4","Nf3","b6","Nb5","Nxb5","cxb5","Bb7","e5"],"san":"dxc5","score":{"cp":48},"scoreStm":{"cp":48},"uci":"d4c5"},
+        {"pv":["Nge2","O-O","Be3","Nc6","Qd2","h5","dxc5","dxc5","Bxc5","Qxd2+","Kxd2","b6","Be3","Rd8+","Kc2","Ba6","Nf4"],"san":"Nge2","score":{"cp":36},"scoreStm":{"cp":36},"uci":"g1e2"},
+        {"pv":["Be3","O-O","Nge2","Nc6","Qd2","Qa5","d5","Ne5","Ng3","a6","Be2","b5","cxb5","h5","O-O","axb5","Bxb5","Ba6","Bxa6","Qxa6","Nge2"],"san":"Be3","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c1e3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/3p1np1/2p5/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","e6","Nf3","O-O","Bf4","exd5","cxd5","a6","a4","Bg4","O-O","Qe7","Nd2"],"san":"d5","score":{"cp":58},"scoreStm":{"cp":58},"uci":"d4d5"},
+        {"pv":["dxc5","Qa5","Bd2","Qxc5","Nf3","O-O","Rc1","Qb6","b3","Qd8","Bg5","b6","Qd2","Bb7"],"san":"dxc5","score":{"cp":55},"scoreStm":{"cp":55},"uci":"d4c5"},
+        {"pv":["Nf3","cxd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","Bd7","O-O","O-O","f3"],"san":"Nf3","score":{"cp":46},"scoreStm":{"cp":46},"uci":"g1f3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/5np1/2pp2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxc5","Qa5","Bxf6","Bxf6","cxd5","Nd7","e4","Bxc3+","bxc3","Qxc3+","Nd2","Nxc5","Rc1","Qa5","Qc2","b6","Qb2"],"san":"dxc5","score":{"cp":63},"scoreStm":{"cp":63},"uci":"d4c5"},
+        {"pv":["Bxf6","Bxf6","cxd5","cxd4","Nxd4","Qb6","Nb3","a5","e3","O-O","Rb1","Rd8","Be2","a4","Nd4","Bxd4","Qxd4","Qxd4","exd4","Nd7","Bf3"],"san":"Bxf6","score":{"cp":10},"scoreStm":{"cp":10},"uci":"g5f6"},
+        {"pv":["e3","cxd4","exd4","O-O","Bxf6","Bxf6","Nxd5","Bh8","Nc3","Bg4","Be2","Nc6","d5","Bxf3","Bxf3","Bxc3+","bxc3","Ne5","Rc1"],"san":"e3","score":{"cp":-2},"scoreStm":{"cp":-2},"uci":"e2e3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/2BPP3/2P5/P3NPPP/R1BQK2R b KQkq - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","O-O","Nc6","Be3","Bd7","Rb1","Na5","Bd3","Rc8","Bg5","Nc6","Rxb7","cxd4","cxd4","Nxd4","Nxd4","Bxd4"],"san":"O-O","score":{"cp":40},"scoreStm":{"cp":-40},"uci":"e8g8"},
+        {"pv":["Nc6","Be3","O-O","O-O","Na5","Bd3","b6","Rb1","Bb7","h4","Nc6","h5","cxd4","Nxd4","Ne5"],"san":"Nc6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"b8c6"},
+        {"pv":["cxd4","cxd4","Nc6","Be3","b5","Bd5","Bd7","Rc1","Rc8","h4","e6","Bb3","a5","h5","a4","Bc2","Qa5+","Qd2","O-O","h6","Bf6"],"san":"cxd4","score":{"cp":42},"scoreStm":{"cp":-42},"uci":"c5d4"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/2BPP3/2P5/P4PPP/R1BQK1NR w KQkq - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ne2","Nc6","Be3","O-O","O-O","b6","h4","Bb7","h5","e6","Qd2","cxd4","cxd4","Qh4"],"san":"Ne2","score":{"cp":43},"scoreStm":{"cp":43},"uci":"g1e2"},
+        {"pv":["Nf3","cxd4","cxd4","O-O","Be3","Bg4","O-O","Nc6","d5"],"san":"Nf3","score":{"cp":20},"scoreStm":{"cp":20},"uci":"g1f3"},
+        {"pv":["Be3","Qa5","Bd2","O-O","Ne2","Nd7","O-O","Nb6","Bd3","Qa4","Be3","Rd8"],"san":"Be3","score":{"cp":20},"scoreStm":{"cp":20},"uci":"c1e3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P1B3/P2Q1PPP/R3KBNR b KQkq - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Nf3","Nd7","Rd1","Nf6","Bd3","Ng4","Bg5","cxd4","cxd4","Bxd4","Nxd4","Qxd4","h3"],"san":"O-O","score":{"cp":17},"scoreStm":{"cp":-17},"uci":"e8g8"},
+        {"pv":["Qa5","Nf3","O-O","Rc1","Bg4","d5","Nd7","c4","Qb4","Be2","Bxf3","Bxf3","Qxd2+","Bxd2","b6","O-O","Bd4"],"san":"Qa5","score":{"cp":28},"scoreStm":{"cp":-28},"uci":"d8a5"},
+        {"pv":["cxd4","cxd4","Nc6","Nf3","Bg4","Rd1","Bxf3","gxf3","O-O","h4","h5","Be2","Rc8","Kf1","e5","dxe5","Qxd2","Rxd2","Nxe5","Kg2","Nc4","Bxc4","Rxc4","Bxa7"],"san":"cxd4","score":{"cp":32},"scoreStm":{"cp":-32},"uci":"c5d4"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P1B3/P4PPP/R2QKBNR w KQkq - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","O-O","Nf3","Qa5","Rc1","Rd8","Be2","cxd4","cxd4","Qxd2+","Nxd2"],"san":"Qd2","score":{"cp":27},"scoreStm":{"cp":27},"uci":"d1d2"},
+        {"pv":["Nf3","O-O","Rc1","Qa5","Qd2","Nd7","Bd3","b6","h4","Ba6","Bxa6","Qxa6","Qe2","Qxe2+","Kxe2"],"san":"Nf3","score":{"cp":27},"scoreStm":{"cp":27},"uci":"g1f3"},
+        {"pv":["Rc1","Qa5","Qd2","Nc6","d5","Ne5","Nf3","Nxf3+","gxf3","e6","c4","Qxd2+","Bxd2","b6"],"san":"Rc1","score":{"cp":25},"scoreStm":{"cp":25},"uci":"a1c1"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R b KQkq - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qa5","Qd2","O-O","Rc1","Rd8","Bc4","cxd4","cxd4","Qxd2+","Nxd2","Nc6","d5","Ne5","Be2","b6","O-O"],"san":"Qa5","score":{"cp":26},"scoreStm":{"cp":-26},"uci":"d8a5"},
+        {"pv":["Bg4","Qa4+","Nc6","Rc1","cxd4","cxd4","O-O","d5","Ne5","Nxe5","Bxe5","Bd3","Bd7","Qb4","Bd6","Qd2","e6","Bg5","f6","Be3","Qe7","O-O","exd5","exd5","Rfd8"],"san":"Bg4","score":{"cp":30},"scoreStm":{"cp":-30},"uci":"c8g4"},
+        {"pv":["O-O","Be2","cxd4","cxd4","Qa5+","Bd2","Qd8","Rc1","Bg4","d5","e6","O-O","exd5","Bg5","Qd6","exd5","Nd7","h3","Bxf3","Bxf3"],"san":"O-O","score":{"cp":42},"scoreStm":{"cp":-42},"uci":"e8g8"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P2N2/P4PPP/1RBQKB1R b Kkq - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Be2","Bg4","O-O","cxd4","cxd4","Bxf3","Bxf3","Bxd4","Qa4","Nc6","Bh6","Bg7","Bxg7","Kxg7","Rxb7","Ne5"],"san":"O-O","score":{"cp":22},"scoreStm":{"cp":-22},"uci":"e8g8"},
+        {"pv":["cxd4","Bb5+","Bd7","cxd4","Bxb5","Rxb5","O-O","O-O","Qd7","a4","b6","h4","Nc6","d5","Na5","Bg5"],"san":"cxd4","score":{"cp":47},"scoreStm":{"cp":-47},"uci":"c5d4"},
+        {"pv":["Bg4","Bb5+","Nd7","O-O","O-O","Be3","a6","Be2","b5","a4","Nf6","axb5","cxd4","Bxd4","axb5","h3","Be6"],"san":"Bg4","score":{"cp":49},"scoreStm":{"cp":-49},"uci":"c8g4"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P2N2/P4PPP/R1BQKB1R w KQkq - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Rb1","O-O","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Bxd4","e5","Nc6","Bh6","Re8","e6","fxe6","Rxb7","Rc8","Qa4"],"san":"Rb1","score":{"cp":26},"scoreStm":{"cp":26},"uci":"a1b1"},
+        {"pv":["Bb5+","Nc6","d5","Qa5","Rb1","Bxc3+","Bd2","a6","Bxc6+","bxc6","dxc6","Be6","Bxc3","Qxc3+","Qd2","Qxd2+","Kxd2"],"san":"Bb5+","score":{"cp":21},"scoreStm":{"cp":21},"uci":"f1b5"},
+        {"pv":["Be3","Bg4","Rc1","Qa5","Qd2","Bxf3","gxf3","e6","h4","Nc6","h5","cxd4","cxd4","Qxd2+","Kxd2","Nxd4","Rc7"],"san":"Be3","score":{"cp":17},"scoreStm":{"cp":17},"uci":"c1e3"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/8/2BpP3/2P5/P3NPPP/R1BQK2R w KQkq - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxd4","O-O","O-O","Nc6","Be3","Na5","Bd3","Nc6","d5","Ne5","Rc1","Bd7","h3","Qa5","Bd2"],"san":"cxd4","score":{"cp":38},"scoreStm":{"cp":38},"uci":"c3d4"},
+        {"pv":["Nxd4","O-O","O-O","Qc7","Qb3","Nd7","Nb5","Qa5","Qa3","Qxa3","Bxa3","Nb6","Bd3","Rd8","Rfd1","Rd7","f3"],"san":"Nxd4","score":{"cp":-16},"scoreStm":{"cp":-16},"uci":"e2d4"},
+        {"pv":["O-O","d3","Qxd3","Qxd3","Bxd3","O-O","Be3","Rd8","Rfd1","Nc6","Bc4","Bd7","Rab1","Na5","Bd5","Ba4"],"san":"O-O","score":{"cp":-21},"scoreStm":{"cp":-21},"uci":"e1g1"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/8/3pP3/2P1B3/P2Q1PPP/R3KBNR w KQkq - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxd4","Nc6","Bb5","O-O","Ne2","Qa5","Qxa5","Nxa5","h4","Rd8","h5","Bd7","Bd3","b5","Rb1","a6","e5"],"san":"cxd4","score":{"cp":34},"scoreStm":{"cp":34},"uci":"c3d4"},
+        {"pv":["Bb5+","Bd7","Bxd7+","Qxd7","cxd4","Nc6","e5","Rd8","Nf3","Qg4","O-O","Nxe5","Nxe5","Bxe5","Qb2","Bf6","Qxb7"],"san":"Bb5+","score":{"cp":-2},"scoreStm":{"cp":-2},"uci":"f1b5"},
+        {"pv":["Rd1","d3","Bxd3","O-O","f4","Qa5","Ne2","Na6","O-O","Nc5","Bd4","Rd8","Bb1","Ne6","e5","Nxd4","cxd4","Qxd2"],"san":"Rd1","score":{"cp":-16},"scoreStm":{"cp":-16},"uci":"a1d1"}
+      ]
+    },
+    "rnbqk2r/pp2ppbp/6p1/8/3pP3/2P2N2/P4PPP/1RBQKB1R w Kkq - 0 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bb5+","Nc6","cxd4","a6","Bxc6+","bxc6","O-O","Bg4","Qc2","O-O","Ne5","Bxe5","dxe5","Qa5"],"san":"Bb5+","score":{"cp":49},"scoreStm":{"cp":49},"uci":"f1b5"},
+        {"pv":["cxd4","O-O","Be2","Qa5+","Bd2","Qxa2","O-O","b6","Rc1","Ba6","Re1","Nd7","Rc7","Rfd8","h4","Bxe2","Rxe2","a5","Bf4"],"san":"cxd4","score":{"cp":40},"scoreStm":{"cp":40},"uci":"c3d4"},
+        {"pv":["Nxd4","Qc7","Nb5","Qa5","Bd2","O-O","c4","Qd8","Nc3","Qd4","Be2"],"san":"Nxd4","score":{"cp":-33},"scoreStm":{"cp":-33},"uci":"f3d4"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 1 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Be2","e5","Be3","Ng4","Bg5","f6","Bh4","Nh6","c5","Kh8","cxd6","cxd6","O-O"],"san":"O-O","score":{"cp":47},"scoreStm":{"cp":-47},"uci":"e8g8"},
+        {"pv":["c5","d5","O-O","Be2","e6","dxe6","Bxe6","Bf4","Ne8","O-O"],"san":"c5","score":{"cp":48},"scoreStm":{"cp":-48},"uci":"c7c5"},
+        {"pv":["a5","Be2","O-O","Be3","Ng4","Bg5","h6","Bh4","Nf6","Qd2","g5","Bg3","g4","Nh4","e5","dxe5","dxe5","Qxd8","Rxd8","Bxe5"],"san":"a5","score":{"cp":65},"scoreStm":{"cp":-65},"uci":"a7a5"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2P2/PP4PP/R1BQKBNR b KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Be3","c5","Nge2","Nc6","Qd2","a6","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nd7","Bf2","Nde5","Nf4","f5"],"san":"O-O","score":{"cp":32},"scoreStm":{"cp":-32},"uci":"e8g8"},
+        {"pv":["c5","dxc5","dxc5","Qxd8+","Kxd8","f4","Nc6","e5","Nd7","Be3","b6"],"san":"c5","score":{"cp":39},"scoreStm":{"cp":-39},"uci":"c7c5"},
+        {"pv":["a6","Be3","O-O","h4","c5","dxc5","dxc5","Qxd8","Rxd8","Bxc5","Nc6","Rd1","Be6"],"san":"a6","score":{"cp":44},"scoreStm":{"cp":-44},"uci":"a7a6"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2BPPP/R1BQK1NR b KQkq - 1 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e5","dxe5","dxe5","Qxd8+","Kxd8","Nf3","Nc6","Be3","Be6","O-O-O+","Ke8","h3","b6","Nd5"],"san":"e5","score":{"cp":55},"scoreStm":{"cp":-55},"uci":"e7e5"},
+        {"pv":["c5","d5","e6","Nf3","exd5","cxd5","Bg4","O-O"],"san":"c5","score":{"cp":64},"scoreStm":{"cp":-64},"uci":"c7c5"},
+        {"pv":["O-O","Be3","Na6","Nf3","c6","Qd2","e5","h3","d5","exd5","cxd5"],"san":"O-O","score":{"cp":65},"scoreStm":{"cp":-65},"uci":"e8g8"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","a5","Nf3","O-O","Be3","e5","Bd3","exd4","Nxd4","Na6","a3"],"san":"h3","score":{"cp":53},"scoreStm":{"cp":53},"uci":"h2h3"},
+        {"pv":["h4","O-O","Be2","c5","d5","e6","h5","exd5","cxd5","b5","e5","dxe5","h6","Bh8","Bxb5","e4","Bg5","Qb6","a4"],"san":"h4","score":{"cp":44},"scoreStm":{"cp":44},"uci":"h2h4"},
+        {"pv":["Be2","O-O","h4","h5","Bg5","Nbd7","Nf3","Ng4","O-O","f6","Bc1","e5","dxe5","Ndxe5"],"san":"Be2","score":{"cp":41},"scoreStm":{"cp":41},"uci":"f1e2"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/3P4/3P4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxd5","e4","Nxc3","bxc3","c5","Rb1","O-O","Be2","Bg4","O-O","cxd4","cxd4","Bxf3","Bxf3","Qxd4","Rxb7"],"san":"Nxd5","score":{"cp":27},"scoreStm":{"cp":-27},"uci":"f6d5"},
+        {"pv":["Bf5","Qb3","c5","dxc5","Nbd7","Be3","O-O","c6","bxc6","dxc6","Be6","Qa3","Nb6","Rd1","Qc7","Nd4","Ng4","Nxe6","fxe6"],"san":"Bf5","score":{"cp":124},"scoreStm":{"cp":-124},"uci":"c8f5"},
+        {"pv":["c6","dxc6","Nxc6","d5","Nb8","e4","O-O","Be2","e6","O-O","exd5","exd5","Bf5","Qb3","Nbd7","Be3","Ng4","Bf4","Nc5","Qa3"],"san":"c6","score":{"cp":191},"scoreStm":{"cp":-191},"uci":"c7c6"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/3P4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e4","O-O","Nf3","c6","dxc6","Nxc6","d5","Na5","Be2","Bg4","O-O","Nd7","Ng5","Bxe2","Qxe2","Rc8","f4","Bxc3","bxc3","Nc4","e5"],"san":"e4","score":{"cp":189},"scoreStm":{"cp":189},"uci":"e2e4"},
+        {"pv":["Qb3","c5","dxc5","Na6","Qc4","Qa5","e4","O-O","Bd2","Qxc5","Nf3","e6","Be3","Qxc4","Bxc4","exd5","exd5"],"san":"Qb3","score":{"cp":97},"scoreStm":{"cp":97},"uci":"d1b3"},
+        {"pv":["Qa4+","c6","e4","b5","Qb3","O-O","Nf3","a5","Bd3","b4","Na4","Bg4","Ne5","cxd5","Nxg4","Nxg4","Qxd5"],"san":"Qa4+","score":{"cp":82},"scoreStm":{"cp":82},"uci":"d1a4"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R b KQkq - 3 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Ne4","Bf4","Nxc3","bxc3","c5","e3","O-O","cxd5","cxd4","exd4","Qxd5","Be2","Nc6"],"san":"Ne4","score":{"cp":19},"scoreStm":{"cp":-19},"uci":"f6e4"},
+        {"pv":["dxc4","e4","c5","d5","h6","Bh4","O-O","Bxc4","Bg4","O-O","g5","Bg3","Nh5","e5","Nd7"],"san":"dxc4","score":{"cp":43},"scoreStm":{"cp":-43},"uci":"d5c4"},
+        {"pv":["c6","cxd5","cxd5","Qb3","O-O","e3","e6","Bd3","Qb6","Qxb6","axb6","O-O","Nc6","Bf4","Bd7","Bc7","Nb4","Be2"],"san":"c6","score":{"cp":48},"scoreStm":{"cp":-48},"uci":"c7c6"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/1QN2N2/PP2PPPP/R1B1KB1R b KQkq - 3 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxc4","Qxc4","O-O","e4","a6","Bf4","b5","Qxc7","Qxc7","Bxc7","Bb7","Bd3","b4","Na4","Bxe4","Bxe4","Nxe4","Nb6","Ra7","Rc1","Rb7"],"san":"dxc4","score":{"cp":28},"scoreStm":{"cp":-28},"uci":"d5c4"},
+        {"pv":["c6","cxd5","cxd5","Bg5","e6","e3","O-O","Rc1","Qb6","Qxb6","axb6","a3"],"san":"c6","score":{"cp":45},"scoreStm":{"cp":-45},"uci":"c7c6"},
+        {"pv":["c5","cxd5","O-O","g3","e6","Bg2","exd5","dxc5","Na6","Be3","Ng4"],"san":"c5","score":{"cp":51},"scoreStm":{"cp":-51},"uci":"c7c5"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 2 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxd5","Nxd5","e4","Nxc3","bxc3","c5","Bb5+","Bd7","Be2","O-O","O-O","Qa5"],"san":"cxd5","score":{"cp":28},"scoreStm":{"cp":28},"uci":"c4d5"},
+        {"pv":["Qb3","dxc4","Qxc4","Nc6","e4","O-O","h3","e5","dxe5","Nd7","e6","Nde5","Nxe5","Nxe5","exf7+","Rxf7","Qb3","Nd3+","Bxd3","Qxd3","Be3","Qa6","f3","Be6"],"san":"Qb3","score":{"cp":24},"scoreStm":{"cp":24},"uci":"d1b3"},
+        {"pv":["h3","O-O","cxd5","Nxd5","e4","Nxc3","bxc3","c5","Be3","Qa5","Bd2","cxd4","cxd4","Qa3","Be2","Nc6"],"san":"h3","score":{"cp":14},"scoreStm":{"cp":14},"uci":"h2h3"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/6B1/2pP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e4","c5","d5","Bg4","h3","Bxf3","Qxf3","O-O","Bxc4","Nbd7","O-O","a6"],"san":"e4","score":{"cp":51},"scoreStm":{"cp":51},"uci":"e2e4"},
+        {"pv":["Qa4+","c6","Qxc4","Bf5","Qb3","O-O","e3","b5","Be2","a5","Qd1","a4","a3","Ne4","Nxe4","Bxe4","O-O","Bd5"],"san":"Qa4+","score":{"cp":-7},"scoreStm":{"cp":-7},"uci":"d1a4"},
+        {"pv":["e3","Be6","Be2","c6","a4","O-O","O-O","Na6","e4","Nb4","Qd2","a5","Rad1","Qc7","Bf4","Qb6","h3","Rfd8","Be3","Rac8"],"san":"e3","score":{"cp":-9},"scoreStm":{"cp":-9},"uci":"e2e3"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/8/2QP4/2N2N2/PP2PPPP/R1B1KB1R b KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","e4","a6","e5","b5","Qb3","Nfd7","e6","fxe6","Be3","Nf6","a4","bxa4","Rxa4","Nc6"],"san":"O-O","score":{"cp":25},"scoreStm":{"cp":-25},"uci":"e8g8"},
+        {"pv":["Nc6","e4","O-O","Be2","Bg4","d5","Na5","Qb4","Bxf3","Bxf3","c6","O-O","Rc8","Rd1","cxd5","Nxd5","Nxd5","Rxd5","Nc6","Qxb7","Qb6","Qxb6","axb6"],"san":"Nc6","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"b8c6"},
+        {"pv":["Be6","Qb5+","Nc6","Qxb7","Bd7","e4","Rb8","Qa6","Nb4","Qe2","c5","dxc5","O-O","Bf4","Qa5","Bxb8","Rxb8","a3","Bc6","Rd1","Nxe4","axb4","Qxb4"],"san":"Be6","score":{"cp":37},"scoreStm":{"cp":-37},"uci":"c8e6"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/5np1/8/2pP4/1QN2N2/PP2PPPP/R1B1KB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qxc4","O-O","e4","a6","Bf4","b5","Qxc7","Qxc7","Bxc7","Bb7","Bd3","b4","Na4","Nxe4","Ne5","Nd6","O-O","Rc8","Bxd6","exd6","Nc4","Rd8"],"san":"Qxc4","score":{"cp":22},"scoreStm":{"cp":22},"uci":"b3c4"},
+        {"pv":["Qb5+","c6","Qxc4","b5","Qd3","O-O","e4","Na6","Be2","b4","Na4","Qa5","b3","c5","e5"],"san":"Qb5+","score":{"cp":-25},"scoreStm":{"cp":-25},"uci":"b3b5"},
+        {"pv":["Qa4+","c6","Qxc4","b5","Qd3","Nbd7","e4","b4","Na4","Qa5","b3","O-O","Bb2","Rd8","Qc2","c5","Be2","Bb7"],"san":"Qa4+","score":{"cp":-26},"scoreStm":{"cp":-26},"uci":"b3a4"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3P2B1/3Pn3/2N2N2/PP2PPPP/R2QKB1R b KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxg5","Nxg5","e6","Qd2","h6","Nf3","exd5","e3","c6","h3","O-O","Bd3","Nd7","O-O","Qe7","Qc2","Rd8"],"san":"Nxg5","score":{"cp":-8},"scoreStm":{"cp":8},"uci":"e4g5"},
+        {"pv":["Nxc3","bxc3","Qxd5","e3","c5","Be2","Nc6","O-O","O-O","c4","Qd6","d5","Nd8","Rb1","f6","Bh4","Nf7","h3","b6"],"san":"Nxc3","score":{"cp":56},"scoreStm":{"cp":-56},"uci":"e4c3"},
+        {"pv":["Bf5","e3","Nxc3","bxc3","Qxd5","Be2","c5","O-O","h6","Bh4","cxd4","cxd4","Nc6","Rc1","O-O","Bc4","Qa5","d5","Rfd8"],"san":"Bf5","score":{"cp":64},"scoreStm":{"cp":-64},"uci":"c8f5"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3P2N1/3P4/2N5/PP2PPPP/R2QKB1R b KQkq - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e6","Qd2","h6","Nf3","exd5","e3","O-O","Bd3","Bg4","Ne5","Be6","Na4","Bxe5","dxe5","Nd7"],"san":"e6","score":{"cp":-5},"scoreStm":{"cp":5},"uci":"e7e6"},
+        {"pv":["O-O","Qd2","c6","e4","b5","Bd3","cxd5","Nf3","a6","O-O","Nc6","e5","Rb8","Ne2"],"san":"O-O","score":{"cp":12},"scoreStm":{"cp":-12},"uci":"e8g8"},
+        {"pv":["e5","Nf3","exd4","Nxd4","c6","e3","O-O","Rc1","cxd5","Bb5","Bd7","O-O","Nc6","Bxc6","bxc6"],"san":"e5","score":{"cp":21},"scoreStm":{"cp":-21},"uci":"e7e5"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3P2n1/3P4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxg5","e6","Qd2","exd5","Qe3+","Kf8","Qf4","Bf6","h4","h6","Nf3","Kg7","e3","h5","Ng5"],"san":"Nxg5","score":{"cp":-11},"scoreStm":{"cp":-11},"uci":"f3g5"},
+        {"pv":["Ne5","f6","Nd3","c6","h4","Nf7","Nf4","O-O","h5","g5","Ne6","Bxe6","dxe6","Nh6","e4","Kh8"],"san":"Ne5","score":{"cp":-373},"scoreStm":{"cp":-373},"uci":"f3e5"},
+        {"pv":["Nd2","h5","f4","Nh7","e4","O-O","Nf3","c6","dxc6","Nxc6","d5","Na5","e5","Qb6","h3","Rd8","Bd3"],"san":"Nd2","score":{"cp":-468},"scoreStm":{"cp":-468},"uci":"f3d2"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3n4/3P4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e4","Nxc3","bxc3","c5","Be2","b6","O-O","O-O","d5","Bxc3","Bh6","Bg7","Bxg7","Kxg7"],"san":"e4","score":{"cp":48},"scoreStm":{"cp":48},"uci":"e2e4"},
+        {"pv":["h3","Nxc3","bxc3","c5","e4","O-O","Be3","Qa5","Bd2","Qa3","Bc4","cxd4","cxd4"],"san":"h3","score":{"cp":18},"scoreStm":{"cp":18},"uci":"h2h3"},
+        {"pv":["g3","c5","Bg2","Nc6","O-O","cxd4","Nxd4","Nxc3","bxc3","Nxd4","cxd4","Qxd4","Qxd4","Bxd4","Rb1","O-O","Bf4","Bb6","a4","Bf5","Rb5"],"san":"g3","score":{"cp":8},"scoreStm":{"cp":8},"uci":"g2g3"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3n4/3PP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxc3","bxc3","c5","Be3","Bg4","Rc1","Qa5","Qd2","Nd7","Be2","Nf6","e5","Ne4","Qc2","cxd4","Bxd4","Nc5"],"san":"Nxc3","score":{"cp":31},"scoreStm":{"cp":-31},"uci":"d5c3"},
+        {"pv":["Nb6","h3","Nc6","Be3","O-O","Bb5","f5","e5","f4","Bc1","a6","Bxc6","bxc6","O-O","a5"],"san":"Nb6","score":{"cp":87},"scoreStm":{"cp":-87},"uci":"d5b6"},
+        {"pv":["Nf6","Be2","O-O","O-O","c5","dxc5","Nc6","Be3","Ng4","Bf4","Qxd1","Rfxd1","Bxc3","bxc3","Nf6","Bh6"],"san":"Nf6","score":{"cp":148},"scoreStm":{"cp":-148},"uci":"d5f6"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/3p2B1/2PPn3/2N2N2/PP2PPPP/R2QKB1R w KQkq - 4 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bf4","c5","e3","Nxc3","bxc3","cxd4","cxd4","Nc6","c5","O-O","Be2","Qa5+","Qd2","Qxd2+","Kxd2","Bg4"],"san":"Bf4","score":{"cp":6},"scoreStm":{"cp":6},"uci":"g5f4"},
+        {
+          "pv": ["cxd5","Nxg5","Nxg5","e6","Qd2","exd5","Qe3+","Kf8","Qf4","Bf6","h4","h6","Nf3","Kg7","e4","dxe4","Nxe4","Re8","O-O-O","Bf5","Bd3","Nc6","Nxf6","Qxf6","Bxf5","Qxf5","Qxf5","gxf5","h5"],
+          "san": "cxd5",
+          "score": {"cp":-11},
+          "scoreStm": {"cp":-11},
+          "uci": "c4d5"
+        },
+        {"pv":["Bd2","Nxd2","Qxd2","dxc4","e3","c5","Bxc4","cxd4","Nxd4","O-O","Rd1","Qc7","b3","Nd7","Ndb5","Qc5","Na4","Qg5","O-O","Ne5","Be2"],"san":"Bd2","score":{"cp":-28},"scoreStm":{"cp":-28},"uci":"g5d2"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/8/2BPP3/2P5/P4PPP/R1BQK1NR b KQkq - 2 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["O-O","Ne2","c5","O-O","Nc6","Be3","b6","Rb1","cxd4","cxd4","e6","Bb5","Bb7","Rc1","Rc8"],"san":"O-O","score":{"cp":36},"scoreStm":{"cp":-36},"uci":"e8g8"},
+        {"pv":["c5","Ne2","Nc6","Be3","O-O","O-O","b6","Rb1","Qc7","Qc1","Na5","Bd3","e5","Rd1","f5"],"san":"c5","score":{"cp":39},"scoreStm":{"cp":-39},"uci":"c7c5"},
+        {"pv":["Nd7","a4","c5","Nf3","O-O","O-O","Qa5","Ba3","Qxc3","Qe2","cxd4","Rfc1","Qa5","Bxe7","Re8","Bd6"],"san":"Nd7","score":{"cp":64},"scoreStm":{"cp":-64},"uci":"b8d7"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2P1B3/P4PPP/R2QKBNR b KQkq - 2 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","Rc1","Qa5","Qd2","O-O","Nf3","Bg4","d5","Rd8","Be2","Bxf3","gxf3","e6","c4","Qa3","O-O"],"san":"c5","score":{"cp":25},"scoreStm":{"cp":-25},"uci":"c7c5"},
+        {"pv":["O-O","Nf3","c5","Be2","cxd4","cxd4","Qa5+","Bd2","Qa3","Rb1","Qxa2","O-O","Bg4","Rxb7","Nc6"],"san":"O-O","score":{"cp":38},"scoreStm":{"cp":-38},"uci":"e8g8"},
+        {"pv":["Nd7","Nf3","c5","Bd3","O-O","O-O","b6","a4","Bb7","a5","bxa5","Qb3","Qc7","Rfb1","Bc6","Qa3","Rfb8","d5","Rxb1+","Rxb1"],"san":"Nd7","score":{"cp":57},"scoreStm":{"cp":-57},"uci":"b8d7"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2P2N2/P4PPP/R1BQKB1R b KQkq - 2 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c5","Rb1","O-O","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Bxd4","e5","Nc6","Bh6","Re8","e6","fxe6","Rxb7"],"san":"c5","score":{"cp":33},"scoreStm":{"cp":-33},"uci":"c7c5"},
+        {"pv":["Bg4","Qb3","c5","Ng5","O-O","Bc4","Qe8","h3","Bc8","d5","Nd7","a4","Nb6","Bb5","Bd7","Bxd7","Qxd7","a5","h6"],"san":"Bg4","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"c8g4"},
+        {"pv":["O-O","Be2","c5","O-O","Qc7","Rb1","Nc6","h3","b6","Qc2","Bd7"],"san":"O-O","score":{"cp":69},"scoreStm":{"cp":-69},"uci":"e8g8"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2P5/P4PPP/R1BQKBNR w KQkq - 1 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bc4","c5","Ne2","Nc6","Be3","O-O","O-O","Na5","Bd3","b6","Rb1","Bb7","d5"],"san":"Bc4","score":{"cp":32},"scoreStm":{"cp":32},"uci":"f1c4"},
+        {"pv":["Be3","c5","Nf3","Bg4","Qa4+","Nc6","Rc1","Bd7","Qa3","Qa5","Qxa5","Nxa5","h4","O-O"],"san":"Be3","score":{"cp":30},"scoreStm":{"cp":30},"uci":"c1e3"},
+        {"pv":["Nf3","c5","Be3","Qa5","Bd2","O-O","Be2","Bg4","O-O","Rd8","a4","Qc7","d5","Nd7","Qb3","Bxf3","gxf3","Nb6"],"san":"Nf3","score":{"cp":28},"scoreStm":{"cp":28},"uci":"g1f3"}
+      ]
+    },
+    "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2n2N2/PP3PPP/R1BQKB1R w KQkq - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["bxc3","c5","Be3","Qa5","Qd2","Bg4"],"san":"bxc3","score":{"cp":22},"scoreStm":{"cp":22},"uci":"b2c3"},
+        {"pv":["Qc2","Nxe4","Qxe4","O-O","Be2","Nc6","Be3","Bf5","Qh4","e5","dxe5","Nxe5","Qxd8","Rfxd8","Nxe5","Bxe5","Rc1","Bxb2","Rxc7"],"san":"Qc2","score":{"cp":-241},"scoreStm":{"cp":-241},"uci":"d1c2"},
+        {"pv":["Qd3","Na4","Qb3","Nb6","h4","h6","d5","e6","a4","exd5","a5","N6d7","Be3","O-O","Rd1","d4","Bxd4"],"san":"Qd3","score":{"cp":-425},"scoreStm":{"cp":-425},"uci":"d1d3"}
+      ]
+    },
+    "rnbqk2r/ppp2pbp/3p1np1/4p3/2PPP3/2N2P2/PP4PP/R1BQKBNR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Na6","Bg5","h6","Be3","Nd7","Qd2","f5","O-O-O","f4","Bf2","O-O","g3","Qe8","g4","g5"],"san":"d5","score":{"cp":65},"scoreStm":{"cp":65},"uci":"d4d5"},
+        {"pv":["Nge2","Nfd7","Be3","exd4","Nxd4","Nc6","Qd2","Bxd4","Bxd4","Nxd4","Qxd4","Qh4+","g3","Qf6","Qe3","b6","O-O-O"],"san":"Nge2","score":{"cp":64},"scoreStm":{"cp":64},"uci":"g1e2"},
+        {"pv":["dxe5","dxe5","Qxd8+","Kxd8","Be3","Be6","h4","c6","O-O-O+","Nbd7","Nh3","h6","g4","Kc7","Nf2","Bf8","Nd5+","cxd5","cxd5","Bc5","Bxc5","Nxc5","dxe6","Nxe6"],"san":"dxe5","score":{"cp":31},"scoreStm":{"cp":31},"uci":"d4e5"}
+      ]
+    },
+    "rnbqk2r/ppp2pbp/3p1np1/4p3/2PPP3/2N5/PP2BPPP/R1BQK1NR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["dxe5","dxe5","Qxd8+","Kxd8","Nf3","Nc6","Be3","Be6","O-O-O+","Nd7","Ng5","Nd4","h4","Ke7","Nxe6","fxe6"],"san":"dxe5","score":{"cp":60},"scoreStm":{"cp":60},"uci":"d4e5"},
+        {"pv":["d5","a5","h4","h5","Bg5","Bh6","Bxh6","Rxh6","c5","Rh8","Nf3","Nbd7","cxd6","cxd6","O-O"],"san":"d5","score":{"cp":56},"scoreStm":{"cp":56},"uci":"d4d5"},
+        {"pv":["Nf3","O-O","O-O","exd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","b6","Qd2","Qe7","f3","Bb7","Rae1","Nd7","Bxg7","Kxg7"],"san":"Nf3","score":{"cp":47},"scoreStm":{"cp":47},"uci":"g1f3"}
+      ]
+    },
+    "rnbqk2r/ppp2pbp/4p1p1/3P2N1/3P4/2N5/PP2PPPP/R2QKB1R w KQkq - 0 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qd2","h6","Nf3","exd5","e3","c6","h3","O-O","Bd3","Nd7","O-O","Re8","Rfe1","Nf8"],"san":"Qd2","score":{"cp":-1},"scoreStm":{"cp":-1},"uci":"d1d2"},
+        {"pv":["Nf3","exd5","e3","c6","Bd3","O-O","O-O","Qe7","Re1","Nd7","a4","Nf6","a5","a6"],"san":"Nf3","score":{"cp":-14},"scoreStm":{"cp":-14},"uci":"g5f3"},
+        {"pv":["Qc1","h6","Nf3","exd5","e3","O-O","Qd2","c6","h3","Be6","Bd3","Re8","O-O","Nd7","Rfe1","a6"],"san":"Qc1","score":{"cp":-15},"scoreStm":{"cp":-15},"uci":"d1c1"}
+      ]
+    },
+    "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["e4","d6","Be2","O-O","h4","h5","Bg5","c5","d5","Nbd7","Qd2","Ne5","f3","a6","Bh6"],"san":"e4","score":{"cp":49},"scoreStm":{"cp":49},"uci":"e2e4"},
+        {"pv":["Nf3","d5","cxd5","Nxd5","e4","Nxc3","bxc3","c5","Be2","Nc6","d5","Ne5","Nxe5","Bxe5","O-O","O-O"],"san":"Nf3","score":{"cp":44},"scoreStm":{"cp":44},"uci":"g1f3"},
+        {"pv":["h4","d6","e4","c5","dxc5","Qa5","Bd2","Qxc5","Be2","h5","Be3","Qc6","f3","O-O","Qd2"],"san":"h4","score":{"cp":30},"scoreStm":{"cp":30},"uci":"h2h4"}
+      ]
+    },
+    "rnbqk2r/ppppppbp/5np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d6","Nf3","O-O","Be2","e5","O-O","exd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","b6","Qd2","Qe7","f3","Bb7","Rae1"],"san":"d6","score":{"cp":45},"scoreStm":{"cp":-45},"uci":"d7d6"},
+        {"pv":["O-O","Nf3","d6","Be2","e5","O-O","exd4","Nxd4","Nc6","Be3","Nxd4","Bxd4","b6","Qd2","Qe7","f3"],"san":"O-O","score":{"cp":45},"scoreStm":{"cp":-45},"uci":"e8g8"},
+        {"pv":["c5","d5","d6","h3","e6","Bd3","O-O","Nf3","exd5","exd5","Re8+","Be3","Nbd7","Qd2","b6","O-O","Ba6","a4"],"san":"c5","score":{"cp":71},"scoreStm":{"cp":-71},"uci":"c7c5"}
+      ]
+    },
+    "rnbqkb1r/pp1ppp1p/5np1/2p5/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Bg7","e4","O-O","Bd3","d6","h3","e6","Nf3","exd5","exd5","Qe7+","Kf1","a6"],"san":"d5","score":{"cp":71},"scoreStm":{"cp":71},"uci":"d4d5"},
+        {"pv":["Bg5","cxd4","Bxf6","exf6","Qxd4","Nc6","Qe4+","Be7","e3","O-O","O-O-O","f5","Qc2"],"san":"Bg5","score":{"cp":35},"scoreStm":{"cp":35},"uci":"c1g5"},
+        {"pv":["dxc5","Na6","Be3","Ng4","Bf4","Bg7","e4","Bxc3+","bxc3","Qa5","Rc1","Nf6","Ne2","Nxc5","e5","Nh5","Bh6","b6","Nd4"],"san":"dxc5","score":{"cp":29},"scoreStm":{"cp":29},"uci":"d4c5"}
+      ]
+    },
+    "rnbqkb1r/pp2pp1p/2p2np1/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","Bg7","cxd5","cxd5","Bf4","Qb6","Qb3","Qxb3","axb3","Nc6","Nb5","O-O","Nc7","Rb8","e3","a6","Ne5","Bd7"],"san":"h3","score":{"cp":42},"scoreStm":{"cp":42},"uci":"h2h3"},
+        {"pv":["cxd5","cxd5","Bf4","Nc6","e3","Nh5","Be5","f6","Bg3","Bg7","Rc1","e6","Bb5","Nxg3","hxg3","Bd7","Ba4"],"san":"cxd5","score":{"cp":40},"scoreStm":{"cp":40},"uci":"c4d5"},
+        {"pv":["Qa4","a6","Bf4","Bg7","e3","O-O","Qb3","b5","cxd5","Nxd5","Be5","Bxe5","Nxe5","Be6","Be2"],"san":"Qa4","score":{"cp":31},"scoreStm":{"cp":31},"uci":"d1a4"}
+      ]
+    },
+    "rnbqkb1r/pp2pp1p/6p1/2p5/3PP3/2P5/P4PPP/R1BQKBNR w KQkq - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bb5+","Bd7","Bxd7+","Qxd7","Nf3","Bg7","O-O","Nc6","Be3","cxd4","cxd4","O-O","d5"],"san":"Bb5+","score":{"cp":37},"scoreStm":{"cp":37},"uci":"f1b5"},
+        {"pv":["Bc4","Bg7","Ne2","Nc6","Be3","O-O","O-O","Qc7","Rc1","Bd7","h4","e5","Bd5","Bg4"],"san":"Bc4","score":{"cp":35},"scoreStm":{"cp":35},"uci":"f1c4"},
+        {"pv":["Rb1","Bg7","Nf3","O-O","Be2","Bg4","O-O","cxd4","cxd4","Bxf3","Bxf3","Bxd4","Rxb7","Nc6","Qa4","Qd6"],"san":"Rb1","score":{"cp":31},"scoreStm":{"cp":31},"uci":"a1b1"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/1n4p1/8/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 1 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","Bg7","Nf3","O-O","Be3","c5","d5","f5","Qb3","fxe4","Ng5","Bxc3+","Qxc3","Qxd5","Rd1","Qxa2","Bxc5"],"san":"h3","score":{"cp":104},"scoreStm":{"cp":104},"uci":"h2h3"},
+        {"pv":["a4","a5","Be3","Bg7","Rc1","O-O","h4","h5","Be2","Nc6","Nf3","Bg4","Nb5","Rc8","d5","Nb4","O-O","Bxb2","Rxc7","Bxf3","Rxc8","Qxc8","gxf3","Nc4","Bh6","Rd8"],"san":"a4","score":{"cp":101},"scoreStm":{"cp":101},"uci":"a2a4"},
+        {"pv":["Be3","Bg7","Be2","O-O","h4","Nc6","Nf3","Bg4","d5","Na5","Bd4","Bxf3","gxf3","Qd6","Bxg7","Kxg7","h5","c6","hxg6","hxg6"],"san":"Be3","score":{"cp":99},"scoreStm":{"cp":99},"uci":"c1e3"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/3p1np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h3","Bg7","e4","O-O","Be3","c5","d5","e6","Bd3","exd5","cxd5","Re8","Nf3","c4","Bc2","b5","O-O"],"san":"h3","score":{"cp":53},"scoreStm":{"cp":53},"uci":"h2h3"},
+        {"pv":["e4","Bg7","h3","O-O","Be3","c5","d5","e6","Bd3","exd5","cxd5","Re8","Nf3","c4","Bc2","b5","Nxb5","Nxe4"],"san":"e4","score":{"cp":49},"scoreStm":{"cp":49},"uci":"e2e4"},
+        {"pv":["Nf3","Bg7","e4","O-O","h3","e5","d5","Nh5","Be3","f5","exf5","gxf5","Ng5","Qe8","Be2"],"san":"Nf3","score":{"cp":35},"scoreStm":{"cp":35},"uci":"g1f3"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/5np1/3P4/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq - 0 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxd5","e4","Nxc3","bxc3","c5","Rb1","Bg7","Nf3","O-O","Be2","Nc6","d5","Ne5","Nxe5","Bxe5","O-O","Bxc3","Bh6","Re8"],"san":"Nxd5","score":{"cp":33},"scoreStm":{"cp":-33},"uci":"f6d5"},
+        {"pv":["Bg7","e4","O-O","Nf3","c6","dxc6","Nxc6","d5","Na5","Be2","Bg4","O-O","Rc8","Qa4","Nd7","Be3","Bxf3","Bxf3"],"san":"Bg7","score":{"cp":175},"scoreStm":{"cp":-175},"uci":"f8g7"},
+        {"pv":["c6","dxc6","bxc6","g3","Bg7","Nf3","O-O","Bg2","Nbd7","O-O","Nd5","Na4","Rb8","e4","N5b6","Bf4","Nxa4","Bxb8","Nxb2"],"san":"c6","score":{"cp":221},"scoreStm":{"cp":-221},"uci":"c7c6"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/5np1/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 1 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["c6","Qb3","Bg7","cxd5","cxd5","Bg5","Nc6","e3","Na5","Qa3","Nc6","Bd3","O-O"],"san":"c6","score":{"cp":33},"scoreStm":{"cp":-33},"uci":"c7c6"},
+        {"pv":["Bg7","Qb3","c6","cxd5","cxd5","Bf4","Nc6","e3","Nh5","Nxd5","Qa5+","Nd2","Nxf4","Nxf4","O-O","Be2"],"san":"Bg7","score":{"cp":35},"scoreStm":{"cp":-35},"uci":"f8g7"},
+        {"pv":["e6","Bg5","Bg7","e3","h6","Bf4","O-O","Rc1","Nh5","Be5","Nf6","Nb5","Na6"],"san":"e6","score":{"cp":76},"scoreStm":{"cp":-76},"uci":"e7e6"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/5np1/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4": {
+      "depth": 16,
+      "lines": [
+        {"pv":["cxd5","Nxd5","e4","Nxc3","bxc3","Bg7","Be2","c5","Nf3","Nc6","d5","Bxc3+","Bd2","Bxa1","Qxa1","Nd4","Nxd4","cxd4","Qxd4","O-O","O-O"],"san":"cxd5","score":{"cp":32},"scoreStm":{"cp":32},"uci":"c4d5"},
+        {"pv":["Bf4","Bg7","e3","O-O","Rc1","c5","dxc5","dxc4","Bxc4","Qxd1+","Rxd1","Nh5","Nd5","Nxf4"],"san":"Bf4","score":{"cp":32},"scoreStm":{"cp":32},"uci":"c1f4"},
+        {"pv":["Nf3","Bg7","Qb3","dxc4","Qxc4","Bf5","Qb3","Nbd7","Qxb7","Rb8","Qxa7","O-O","e3","c5","Be2","Ra8"],"san":"Nf3","score":{"cp":25},"scoreStm":{"cp":25},"uci":"g1f3"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/5np1/8/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 1 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Be2","Bg7","Nf3","c5","d5","O-O","Be3","b6","Qd2","e6","Bg5","Qd7","Ne5","Qb7","O-O","Nxd5","exd5","Bxe5","Rad1","f6"],"san":"Be2","score":{"cp":152},"scoreStm":{"cp":152},"uci":"f1e2"},
+        {"pv":["Be3","Bg7","Be2","O-O","Nf3","Ng4","Bg5","h6","Bf4","Nc6"],"san":"Be3","score":{"cp":147},"scoreStm":{"cp":147},"uci":"c1e3"},
+        {"pv":["Nf3","Bg7","Be2","c5","d5","O-O","Be3","b6","Qd2","Bg4","e5","Ne8","Rd1","Bxf3","Bxf3","Nd7","d6","exd6","exd6"],"san":"Nf3","score":{"cp":144},"scoreStm":{"cp":144},"uci":"g1f3"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/6p1/3n4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","Bg7","e4","Nxc3","bxc3","c5","Rb1","O-O","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Qxd4","Be3","Qxd1","Bxd1","Nc6"],"san":"Nf3","score":{"cp":32},"scoreStm":{"cp":32},"uci":"g1f3"},
+        {"pv":["e4","Nxc3","bxc3","Bg7","Nf3","c5","Rb1","O-O","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Qxd4","Be3","Qxd1","Bxd1","Nc6"],"san":"e4","score":{"cp":32},"scoreStm":{"cp":32},"uci":"e2e4"},
+        {"pv":["Bd2","Bg7","e4","Nxc3","Bxc3","c5","d5","Bxc3+","bxc3","O-O","Nf3","Bg4","Rb1","Nd7","Be2","Bxf3","Bxf3","Ne5"],"san":"Bd2","score":{"cp":22},"scoreStm":{"cp":22},"uci":"c1d2"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/6p1/3n4/3PP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nxc3","bxc3","Bg7","Nf3","c5","Rb1","O-O","Be2","Bg4","Rxb7","cxd4","cxd4","Bxf3","gxf3","Bxd4","O-O","Nc6","Qa4"],"san":"Nxc3","score":{"cp":33},"scoreStm":{"cp":-33},"uci":"d5c3"},
+        {"pv":["Nb6","a4","a5","Be3","Bg7","h3","O-O","Nf3","Nc6","Be2","f5","Qb3+","Kh8","Rd1","fxe4","Ng5","Nxd4","Bxd4","Bxd4","Nf7+","Rxf7","Qxf7"],"san":"Nb6","score":{"cp":102},"scoreStm":{"cp":-102},"uci":"d5b6"},
+        {"pv":["Nf6","Bc4","Bg7","e5","Nfd7","Qb3","e6","Nf3","c5","d5","exd5","Bxd5","O-O","Bxb7","Bxb7","Qxb7"],"san":"Nf6","score":{"cp":143},"scoreStm":{"cp":-143},"uci":"d5f6"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/6p1/8/3PP3/2P5/P4PPP/R1BQKBNR b KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bg7","Ba3","Nd7","Nf3","c5","Qb3","O-O","Bd3","b6","O-O","Bb7","d5","Qc7","Rad1","Ne5","Nxe5","Bxe5"],"san":"Bg7","score":{"cp":28},"scoreStm":{"cp":-28},"uci":"f8g7"},
+        {"pv":["c5","Bb5+","Bd7","Bxd7+","Qxd7","Nf3","Bg7","O-O","O-O","Rb1","cxd4","cxd4","e6","h4","Nc6","d5","exd5","exd5"],"san":"c5","score":{"cp":36},"scoreStm":{"cp":-36},"uci":"c7c5"},
+        {"pv":["h6","Nf3","Bg7","Ba3","O-O","Bd3","b6","O-O","c5","Re1","Bb7","h4","Nd7"],"san":"h6","score":{"cp":82},"scoreStm":{"cp":-82},"uci":"h7h6"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp1p/6p1/8/3PP3/2n5/PP3PPP/R1BQKBNR w KQkq - 0 6": {
+      "depth": 16,
+      "lines": [
+        {"pv":["bxc3","c5","Nf3","Bg7","Rb1","O-O","Be2","Bg4","O-O","Bxf3","Bxf3","cxd4","cxd4","Qxd4","Be3","Qxd1"],"san":"bxc3","score":{"cp":34},"scoreStm":{"cp":34},"uci":"b2c3"},
+        {"pv":["Qc2","Nxe4","Qxe4","Bg7","Nf3","O-O","Be2","Nc6","d5","Bf5","Qc4","Na5","Qh4","Qxd5","O-O","Rad8"],"san":"Qc2","score":{"cp":-214},"scoreStm":{"cp":-214},"uci":"d1c2"},
+        {"pv":["Qd3","Na4","h4","h5","Nf3","Nb6","a4","a5","Ne5","e6","Qb3"],"san":"Qd3","score":{"cp":-441},"scoreStm":{"cp":-441},"uci":"d1d3"}
+      ]
+    },
+    "rnbqkb1r/ppp1pp2/6pp/8/3PP3/2P5/P4PPP/R1BQKBNR w KQkq - 0 7": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Nf3","c5","Be2","Bg7","O-O","O-O","Be3","b6","Qd2","Kh7","Rad1","cxd4","cxd4","Nd7","d5","Bb7","Qc2","Rc8"],"san":"Nf3","score":{"cp":83},"scoreStm":{"cp":83},"uci":"g1f3"},
+        {"pv":["Be3","Bg7","Nf3","c5","Be2","b6","O-O","O-O","Qd2","Kh7","Rad1","cxd4","cxd4","Nd7","d5","Bb7","Qc2","Rc8"],"san":"Be3","score":{"cp":83},"scoreStm":{"cp":83},"uci":"c1e3"},
+        {"pv":["Be2","Bg7","Nf3","c5","O-O","O-O","Be3","b6","Qd2","Kh7","Rad1","cxd4","cxd4","Bb7","d5","Nd7","Qc2","Rc8"],"san":"Be2","score":{"cp":83},"scoreStm":{"cp":83},"uci":"f1e2"}
+      ]
+    },
+    "rnbqkb1r/ppp2p1p/4pnp1/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 5": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Bf4","a6","e3","dxc4","Bxc4","b5","Be2","Bb7","Rc1","Bg7","O-O"],"san":"Bf4","score":{"cp":73},"scoreStm":{"cp":73},"uci":"c1f4"},
+        {"pv":["h4","Bg7","Bf4","O-O","Rc1","c5","dxc5","Qa5","h5","Nxh5","Bd6","Rd8","g4"],"san":"h4","score":{"cp":68},"scoreStm":{"cp":68},"uci":"h2h4"},
+        {"pv":["Bg5","Bg7","e3","h6","Bf4","O-O","Rc1","c6","h4","Nbd7","Bd3","Ng4","h5","e5","dxe5","dxc4","Bxc4","Ndxe5","Nxe5","Bxe5"],"san":"Bg5","score":{"cp":68},"scoreStm":{"cp":68},"uci":"c1g5"}
+      ]
+    },
+    "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3": {
+      "depth": 16,
+      "lines": [
+        {"pv":["d5","Nf3","c6","e3","Bg7","Be2","O-O","O-O","Nbd7","cxd5","cxd5","Qb3","e6"],"san":"d5","score":{"cp":32},"scoreStm":{"cp":-32},"uci":"d7d5"},
+        {"pv":["Bg7","e4","d6","h3","O-O","Bd3","e5","d5","a5","Be3","Nfd7","Nf3","Nc5","Bxc5","dxc5"],"san":"Bg7","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"f8g7"},
+        {"pv":["d6","e4","Bg7","h3","O-O","Be3","c5","Nf3","cxd4","Nxd4","Nc6","Be2","Nxd4","Qxd4","Bd7","Qd2","Bc6"],"san":"d6","score":{"cp":41},"scoreStm":{"cp":-41},"uci":"d7d6"}
+      ]
+    },
+    "rnbqnrk1/ppp2pbp/3p2p1/3Pp3/2P1P3/2N1BP2/PP4PP/R2QKBNR w KQ - 1 8": {
+      "depth": 16,
+      "lines": [
+        {"pv":["h4","f5","g4","fxg4","fxg4","Nf6","Be2","Qd7","g5","Ng4","Qd2","Na6","Nh3","Qf7","O-O-O","Nxe3","Qxe3","Bd7","Rdf1","Qe7","Nf2"],"san":"h4","score":{"cp":97},"scoreStm":{"cp":97},"uci":"h2h4"},
+        {"pv":["Qd2","f5","exf5","gxf5","Nh3","a6","O-O-O","b5","cxb5","f4","Bf2","Bf5","g4","Bg6","Bc4","axb5","Bxb5"],"san":"Qd2","score":{"cp":84},"scoreStm":{"cp":84},"uci":"d1d2"},
+        {"pv":["g4","Bh6","Bf2","f5","h4","fxg4","fxg4","Bf4","Nh3","Nd7","g5","Ng7","Nxf4","exf4","Qd2"],"san":"g4","score":{"cp":77},"scoreStm":{"cp":77},"uci":"g2g4"}
+      ]
+    },
+    "rnbqr1k1/ppp2pbp/3p1np1/8/2PNP3/2N1B3/PP2BPPP/R2QK2R w KQ - 1 9": {
+      "depth": 16,
+      "lines": [
+        {"pv":["Qc2","c6","O-O","Qe7","f3","d5","cxd5","cxd5","Rae1","Nc6","Bb5","Bd7","exd5","Nxd4","Bxd4","Qb4"],"san":"Qc2","score":{"cp":22},"scoreStm":{"cp":22},"uci":"d1c2"},
+        {"pv":["f3","c6","Qd2","d5","exd5","cxd5","O-O-O","Nc6","Rhe1","Bd7","g4","dxc4","Ndb5","Qa5","g5","Nh5","Qxd7","Bxc3","Bxc4","Bxe1","Bxf7+","Kf8"],"san":"f3","score":{"cp":20},"scoreStm":{"cp":20},"uci":"f2f3"},
+        {"pv":["Qd3","c6","Nc2","d5","exd5","cxd5","Rd1","Bf5","Qd2","Qc8","O-O","dxc4","Na3","Bd3","Bxd3","cxd3","Qxd3","Nc6","Nab5","Rd8","Qc4","Qg4","Rxd8+","Rxd8"],"san":"Qd3","score":{"cp":10},"scoreStm":{"cp":10},"uci":"d1d3"}
+      ]
+    }
+  }
+}

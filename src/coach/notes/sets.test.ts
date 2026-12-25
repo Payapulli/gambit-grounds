@@ -26,6 +26,11 @@ describe('set config (src/coach/notes/sets.ts)', () => {
     expect(setPaths('kid')).toMatchObject({ packets: 'data/coach/packets/kid.json', engine: 'data/coach/packets/kid.engine.json' })
   })
 
+  it('T-422: the KID rule is the default rule with total >= 1000 and Black as the note side; Vienna keeps both sides', () => {
+    expect(setConfig('kid').rule).toEqual({ ...DEFAULT_SET_RULE, minTotal: 1000, noteSide: 'b' })
+    expect(setConfig('vienna').rule.noteSide).toBeUndefined()
+  })
+
   it('parses --set and --check; the default set is vienna; unknown input is an error', () => {
     expect(parseSetArgs([])).toEqual({ set: DEFAULT_SET, check: false })
     expect(parseSetArgs(['--check'])).toEqual({ set: 'vienna', check: true })
@@ -95,7 +100,8 @@ describe('KID set (data/raw/explorer/masters-kid.json): small packet set from a 
 
   it('the scope comes from the KID snapshot (its own total and notes), with the set rule', () => {
     expect(sd.scope.rule).toEqual(rule)
-    expect(sd.scope.positions[0].total).toBe(snapshot.nodes[0].total)
+    // The note side is Black: the first position is the first snapshot node with Black to move (odd ply count from the initial position).
+    expect(sd.scope.positions[0].total).toBe(snapshot.nodes.find((n) => n.play.length % 2 === 1 && n.total >= rule.minTotal)!.total)
     expect(sd.scope.positions[0].commonMistakes).toBe(true)
     expect(computeScope(snapshot, rule).positions).toHaveLength(sd.scope.positions.length)
     expect(withSubs.length).toBeGreaterThan(0)
