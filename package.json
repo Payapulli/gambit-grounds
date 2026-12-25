@@ -19,13 +19,13 @@
     "explorer:depth": "vitest run src/openings/depth.test.ts --reporter=verbose",
     "data:eco": "node scripts/generate-eco.ts",
     "repertoire:build": "node scripts/repertoire-build.ts",
-    "notes:packets":"node scripts/notes-packets.ts",
+    "notes:packets": "node scripts/notes-packets.ts",
     "notes:scope": "node scripts/notes-scope.ts",
     "notes:validate": "node scripts/notes-validate.ts",
     "notes:rehash": "node scripts/notes-rehash.ts",
-  "notes:margins":"node scripts/notes-margins.ts",
+    "notes:margins": "node scripts/notes-margins.ts",
     "notes:samples": "node scripts/gen-coach-samples.cjs",
-    "ideas:sanity":"IDEAS_SANITY=1 playwright test e2e/ideas-sanity.spec.ts --reporter=list",
+    "ideas:sanity": "IDEAS_SANITY=1 playwright test e2e/ideas-sanity.spec.ts --reporter=list",
     "license:sync": "node -e \"require('fs').copyFileSync('node_modules/stockfish/Copying.txt','LICENSE')\""
   },
   "dependencies": {
@@ -48,6 +48,6 @@
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.18.2",
     "vite": "^6.0.5",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }
