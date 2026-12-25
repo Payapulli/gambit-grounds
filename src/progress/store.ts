@@ -3,6 +3,22 @@ import type { Attempt, DailySession, ItemState, RatingState, Ratings, StreakStat
 /** Outcome of importProgress: stored data is unchanged unless ok is true. */
 export type ImportResult = { ok: true } | { ok: false; error: string }
 
+/** Saved progress that could not be read (invalid JSON, wrong shape, newer version). */
+export interface CorruptionInfo {
+  /** Readable reason. */
+  reason: string
+  /** The exact saved text, also kept in storage under `backupKey` (when storage allowed it). */
+  raw: string
+  backupKey: string
+}
+
+export interface StoreHealth {
+  /** Non-null when the saved data was unreadable at load: the app runs on an empty in-memory document and writes nothing until Reset or Import. */
+  corruption: CorruptionInfo | null
+  /** True while the latest write to storage failed (e.g. storage full); the in-memory session continues. */
+  writeFailed: boolean
+}
+
 /**
  * Where progress lives. Implementations: LocalStorageProgressStore (browser)
  * and InMemoryProgressStore (tests). All reads return copies; mutating a
@@ -31,6 +47,13 @@ export interface ProgressStore {
   // streak
   getStreak(): StreakState
   setStreak(streak: StreakState): void
+
+  getHealth(): StoreHealth
+  subscribeHealth(listener: () => void): () => void
+  /** The unreadable saved text when getHealth().corruption is set, else null. */
+  getCorruptRaw(): string | null
+  /** Runs `fn` with all its changes persisted in one write; restores memory and writes nothing if `fn` throws. */
+  transaction<T>(fn: () => T): T
 
   /** The whole document as JSON text. */
   exportProgress(): string

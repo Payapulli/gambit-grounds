@@ -17,10 +17,10 @@ const attempt = (over: Partial<Attempt> = {}): Attempt => ({
 
 const session: DailySession = {
   date: '2026-12-25',
-  openings: ['vienna', 'kid'],
+  openings: ['vienna', 'kings-indian'], // real opening ids: imports now reject unknown ones (T-415)
   plans: {
     vienna: { targetLength: 5, moves: ['m1', 'm2', 'm3'], itemKeys: ['a', 'b'] },
-    kid: { targetLength: 7, moves: ['m4'], itemKeys: ['c'] },
+    'kings-indian': { targetLength: 7, moves: ['m4'], itemKeys: ['c'] },
   },
   attemptCounters: { vienna: 1 },
   completedOpenings: ['vienna'],
@@ -92,7 +92,7 @@ describe.each(implementations)('ProgressStore contract: %s', (_name, make) => {
     store.getAttempts()[0].movePlayed = 'tampered'
     store.getSession()!.openings.push('x')
     expect(store.getAttempts()[0].movePlayed).toBe('Nc3')
-    expect(store.getSession()!.openings).toEqual(['vienna', 'kid'])
+    expect(store.getSession()!.openings).toEqual(['vienna', 'kings-indian'])
   })
 
   it('exports and imports with a round trip (also into the other implementation)', () => {
@@ -140,7 +140,7 @@ describe.each(implementations)('ProgressStore contract: %s', (_name, make) => {
         ...good,
         session: { ...session, plans: { ...session.plans, vienna: { targetLength: 11, moves: [], itemKeys: [] } } },
       }),
-      'session opening without a plan': JSON.stringify({ ...good, session: { ...session, openings: ['vienna', 'kid', 'x'] } }),
+      'session opening without a plan': JSON.stringify({ ...good, session: { ...session, openings: ['vienna', 'kings-indian', 'x'] } }),
       'negative attempt counter': JSON.stringify({ ...good, session: { ...session, attemptCounters: { vienna: -1 } } }),
       'plan of an opening outside the session': JSON.stringify({
         ...good,

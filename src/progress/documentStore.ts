@@ -1,5 +1,5 @@
 import { parseProgress, serializeProgress } from './exportImport'
-import type { ImportResult, ProgressStore } from './store'
+import type { CorruptionInfo, ImportResult, ProgressStore, StoreHealth } from './store'
 import {
   emptyDocument,
   type Attempt,
@@ -13,20 +13,95 @@ import {
 
 const clone = <T>(v: T): T => structuredClone(v)
 
-/** Shared implementation: holds the document in memory and calls `persist` after every change. */
+/** Shared implementation: holds the document in memory and persists it after every change. */
 export abstract class DocumentProgressStore implements ProgressStore {
   protected doc: ProgressDocument
+  /** Set when the saved data was unreadable; the app works in memory and nothing is written until it is resolved. */
+  protected corruption: CorruptionInfo | null
+  private writeFailed = false
+  private txDepth = 0
+  private txDirty = false
+  private readonly listeners = new Set<() => void>()
 
-  protected constructor(doc: ProgressDocument) {
+  protected constructor(doc: ProgressDocument, corruption: CorruptionInfo | null = null) {
     this.doc = doc
+    this.corruption = corruption
   }
 
-  /** Called after every mutation. */
+  /** Writes the document to the backing storage; may throw (e.g. storage full). */
   protected abstract persist(): void
+
+  /**
+   * Called after every mutation. Inside a transaction the write is deferred to
+   * its end. A failing write never throws: the in-memory document stays
+   * current and the failure is reported through getHealth.
+   */
+  protected changed(): void {
+    if (this.txDepth > 0) {
+      this.txDirty = true
+      return
+    }
+    this.flush()
+  }
+
+  private flush(): void {
+    let failed = false
+    try {
+      this.persist()
+    } catch {
+      failed = true
+    }
+    if (failed !== this.writeFailed) {
+      this.writeFailed = failed
+      this.notifyHealth()
+    }
+  }
+
+  protected notifyHealth(): void {
+    for (const l of [...this.listeners]) l()
+  }
+
+  getHealth(): StoreHealth {
+    return { corruption: this.corruption && { ...this.corruption }, writeFailed: this.writeFailed }
+  }
+
+  subscribeHealth(listener: () => void): () => void {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  /**
+   * Runs `fn` as one unit: every change it makes is persisted in ONE write at
+   * the end. If `fn` throws, the in-memory document is restored and nothing is
+   * written.
+   */
+  transaction<T>(fn: () => T): T {
+    const snapshot = this.txDepth === 0 ? clone(this.doc) : null
+    this.txDepth++
+    let result: T
+    try {
+      result = fn()
+    } catch (e) {
+      this.txDepth--
+      if (snapshot) {
+        this.doc = snapshot
+        this.txDirty = false
+      }
+      throw e
+    }
+    this.txDepth--
+    if (this.txDepth === 0 && this.txDirty) {
+      this.txDirty = false
+      this.flush()
+    }
+    return result
+  }
 
   addAttempt(attempt: Attempt): void {
     this.doc.attempts.push(clone(attempt))
-    this.persist()
+    this.changed()
   }
 
   getAttempts(openingId?: string): Attempt[] {
@@ -45,7 +120,7 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setItemState(openingId: string, itemKey: string, state: ItemState): void {
     ;(this.doc.items[openingId] ??= {})[itemKey] = clone(state)
-    this.persist()
+    this.changed()
   }
 
   getRatings(): Ratings {
@@ -54,12 +129,12 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setOpeningRating(openingId: string, state: RatingState): void {
     this.doc.ratings.openings[openingId] = clone(state)
-    this.persist()
+    this.changed()
   }
 
   setOverallRating(state: RatingState): void {
     this.doc.ratings.overall = clone(state)
-    this.persist()
+    this.changed()
   }
 
   getSession(): DailySession | null {
@@ -68,7 +143,7 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setSession(session: DailySession | null): void {
     this.doc.session = clone(session)
-    this.persist()
+    this.changed()
   }
 
   getStreak(): StreakState {
@@ -77,7 +152,7 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setStreak(streak: StreakState): void {
     this.doc.streak = clone(streak)
-    this.persist()
+    this.changed()
   }
 
   exportProgress(): string {
@@ -88,14 +163,28 @@ export abstract class DocumentProgressStore implements ProgressStore {
     const parsed = parseProgress(json)
     if (!parsed.ok) return parsed
     this.doc = parsed.doc
-    this.persist()
+    this.resolveCorruption()
+    this.changed()
     return { ok: true }
   }
 
   clearProgress(confirm: boolean): boolean {
     if (confirm !== true) return false
     this.doc = emptyDocument()
-    this.persist()
+    this.resolveCorruption()
+    this.changed()
     return true
+  }
+
+  /** The unreadable saved text (for the Export-backup option), or null when the saved data was fine. */
+  getCorruptRaw(): string | null {
+    return this.corruption ? this.corruption.raw : null
+  }
+
+  /** The user chose Reset or Import: the bad data is no longer in the way and writing resumes. */
+  protected resolveCorruption(): void {
+    if (!this.corruption) return
+    this.corruption = null
+    this.notifyHealth()
   }
 }

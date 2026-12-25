@@ -55,6 +55,8 @@ export function SettingsPage() {
     const r = store.importProgress(text)
     if (!r.ok) {
       setError(`Could not import: ${r.error}`)
+    } else if (store.getHealth().writeFailed) {
+      setError('The file is valid, but your progress could not be saved (the browser storage may be full). Nothing was changed in storage.')
     } else {
       setError(null)
       setMessage('Progress imported. Your previous progress was replaced.')

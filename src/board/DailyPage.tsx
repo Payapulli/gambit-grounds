@@ -30,6 +30,7 @@ import { LABEL_META, moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
 import { RESULT_META } from './resultMeta'
 import { ReviewScreen } from './ReviewScreen'
+import { StorageNotices } from './StorageNotices'
 import { kingSquare, parsePlacement } from './view'
 import './board.css'
 import './drill.css'
@@ -68,7 +69,7 @@ export function DailyPage() {
       .then((t) => {
         if (!live) return
         setTrees(t)
-        setSession(getOrCreateDailySession(store, t, clock))
+        if (t.length > 0) setSession(getOrCreateDailySession(store, t, clock))
       })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)))
     return () => {
@@ -122,16 +123,40 @@ export function DailyPage() {
     start(first)
   }
 
+  const notices = (
+    <StorageNotices
+      store={store}
+      onReset={() => {
+        if (trees && trees.length > 0) setSession(getOrCreateDailySession(store, trees, clock))
+      }}
+    />
+  )
   if (error) return <p role="alert" data-testid="daily-error">Daily Lines could not load: {error}</p>
-  if (!trees || !session) return <p data-testid="daily-loading">Loading Daily Lines&hellip;</p>
-  if (active) return <DrillView key={`${active.tree.opening.id}-${active.drill.attempt}`} drill={active.drill} tree={active.tree} onLeave={leave} onEnded={drillEnded} />
-  if (reviewing) return <ReviewScreen session={session} trees={trees} onPractise={practise} onBack={() => setReviewing(false)} />
+  if (trees && trees.length === 0) {
+    return (
+      <>
+        {notices}
+        <p data-testid="daily-empty">No openings are in the repertoire yet, so there are no Daily Lines to practise.</p>
+      </>
+    )
+  }
+  if (!trees || !session) return <>{notices}<p data-testid="daily-loading">Loading Daily Lines&hellip;</p></>
+  if (active) {
+    return (
+      <>
+        {notices}
+        <DrillView key={`${active.tree.opening.id}-${active.drill.attempt}`} drill={active.drill} tree={active.tree} onLeave={leave} onEnded={drillEnded} />
+      </>
+    )
+  }
+  if (reviewing) return <>{notices}<ReviewScreen session={session} trees={trees} onPractise={practise} onBack={() => setReviewing(false)} /></>
 
   const byId = new Map(trees.map((t) => [t.opening.id, t]))
   const streak = displayStreakAt(store.getStreak(), clock())
   const todo = session.openings.filter((id) => !session.completedOpenings.includes(id))
   return (
     <section className="daily" aria-labelledby="daily-heading" data-testid="daily-lines">
+      {notices}
       <h2 id="daily-heading">Daily Lines</h2>
       <p className="muted" data-testid="daily-date">
         Session of {session.date}
