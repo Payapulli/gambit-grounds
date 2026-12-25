@@ -1346,8 +1346,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
-      "status": "todo",
-      "branch": "task/T-307-note-validator",
+      "status": "in_progress",
+      "branch": "task/T-307-note-validator-v2",
       "lead_decision": "2026-12-25 LEAD: approved design (a), the validator is rewritten around a CLOSED SET OF SENTENCE PATTERNS, not free-prose binding. Start from the pushed branch task/T-307-note-validator (reuse schema, claim verifiers, tests). Each sentence must match one pattern per claim kind (for example \"<Piece> on <sq> attacks <target>\", \"<SAN> develops the <piece>\", \"<piece> on <sq> is the only defender of <sq>\"); the pattern parser extracts the arguments and the claim must equal them exactly. \"plays\" is checked against the side to move of the position the move is made in. Popularity words (\"most popular\", \"rarely played\") and eval words must be adjacent to, and bound to, the one move or position they describe (their own pattern), never licensed sentence-wide. Anything outside the patterns is rejected, so a note is built from several short pattern sentences. Keep the voice natural by allowing a small set of connectives between pattern sentences, and a fixed pool of 2-3 phrasings per pattern. Add the two reviewer counter-examples (\"Black plays Bc4.\"; \"Bc4 aims at f7; g3 is the most popular move here.\") as must-reject tests.",
       "acceptance": [
         "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
