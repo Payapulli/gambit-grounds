@@ -70,7 +70,17 @@ Fix: the P20 and P22 lineIdea was regenerated without the failing sentence. The 
 
 The 5 changed notes (P17 6.Nxc6, P20 7...d5, P20 7...O-O, P22 8...cxd5, P22 8...O-O) are re-reviewed below.
 
-(Pending: filled in after the re-review.)
+Round 2 (reviewed at e0bb404): **APPROVE**, 5 of 5 passed, no blocking findings.
+
+| Note | Verdict | Reason |
+|---|---|---|
+| P17 6.Nxc6 (f3 entry) | PASS | After 6.f3 d5, the d5 pawn and the f6 knight hit e4, which matches the packet line f3 d5 Nxc6 bxc6. Eval -32 = Black slightly better. |
+| P20 7...d5 | PASS | Both lineIdea claims hold on the board. Both engine lines contain castling and d5. The "each line" claim is gone. |
+| P20 7...O-O | PASS | Same lineIdea as the d5 note (consistent). The rest is unchanged from round 1. |
+| P22 8...cxd5 | PASS | The d5 pawn does attack c6. Both engine lines contain O-O and cxd5. |
+| P22 8...O-O | PASS | Same lineIdea as the cxd5 note (consistent). The rest is unchanged. |
+
+Final result: all 55 notes PASS. 4 failed review in round 1 (7.3%) and were regenerated and re-validated.
 
 ## Strategic advice the engine cannot judge (for the owner)
 
@@ -86,4 +96,7 @@ The 5 changed notes (P17 6.Nxc6, P20 7...d5, P20 7...O-O, P22 8...cxd5, P22 8...
 ## Other reviewer notes (non-blocking)
 
 - 9 of the top-20 positions have an empty commonMistakes list (P2, P5, P7, P9, P19, P22-P25), because every packet alternative there is equal by its own search. That is accepted, not a gap: listing one would mean inventing a mistake.
+- Suggested wording for the T-311 criterion: commonMistakes "where the packet has a worse alternative". It is left unchanged here: criteria are not edited by the builder.
+- Three listed mistakes are engine top-3 moves at the parent search (P1 Bc5, P6 d6, P28 Bb4). Each is listed only because its own searched eval meets the rule (at least 30 cp absolute and 20 cp below the note move).
+- Code changes (scope.ts, notes-scope.ts, validate.ts, tests): the generated-part check is still byte-exact up to the marker line, the hand-written tail survives regeneration, the lineIdea consistency check runs inside notes:validate, and no test was weakened.
 - Some listed mistakes have a low margin, or almost no master games (P15 Nb5: 0 games; P17 f3: 2 games). The text only says "slightly better" or "clearly better", which is accurate. The UI label "Common mistakes" may overstate this; consider it in T-312.
