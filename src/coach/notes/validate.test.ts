@@ -11,6 +11,7 @@ import {
   mainSection,
   moveEval,
   validateNote,
+  validateSentence,
   verifyClaim,
   type Section,
   type VerifyContext,
@@ -377,5 +378,136 @@ describe('binding rule details', () => {
   it('a SAN move counts as named by a piece/square claim only if it was played on the way to that position', () => {
     const n = bc4With({ why: [S('Nf3 aims at f7.', BC4_WHY.claims[0])] })
     expect(errorsOf(n)).toContain('"Nf3" is named in the text but is not an argument')
+  })
+})
+
+// ---- review of attempt 1: fail-closed binding (each a bad note rejected and a nearby good note passing) ----
+
+describe('fail-closed binding (review of attempt 1)', () => {
+  const ATT_F7: Claim = { kind: 'attacks', piece: 'b', from: 'c4', target: 'f7' }
+  const ONLY_K: Claim = { kind: 'only-defender', piece: 'k', from: 'e8', target: 'f7' }
+  const DEF_K: Claim = { kind: 'defends', piece: 'k', from: 'e8', target: 'f7' }
+  const CTRL_D5: Claim = { kind: 'controls-square', side: 'white', square: 'd5', piece: 'b', from: 'c4' }
+  const why = (...s: Sentence[]) => bc4With({ why: s })
+  const g3 = (...s: Sentence[]) => bc4With({ ifDeviates: [{ move: 'g3', sentences: s }] })
+  const main: VerifyContext = { packet: bc4Packet(), section: mainSection(bc4Packet()), ideas }
+
+  it('the true facts these tests lean on hold on the 3.Bc4 board', () => {
+    for (const c of [ATT_F7, ONLY_K, DEF_K, CTRL_D5, { kind: 'defends', piece: 'n', from: 'c6', target: 'e5', targetPiece: 'p' } as Claim]) {
+      expect(verifyClaim(c, main)).toBeNull()
+    }
+  })
+
+  it('a coach-voice sentence in the owner\'s style passes', () => {
+    expect(ok(why(S('Bc4 aims at f7, which only the king guards, so Black has to be careful.', ATT_F7, ONLY_K)))).toEqual({ ok: true, errors: [] })
+  })
+
+  it('finding 1: a negated relational clause is rejected even though its positive claim is true', () => {
+    expect(ok(why(S('The bishop on c4 attacks f7.', ATT_F7))).ok).toBe(true)
+    for (const t of ['The bishop on c4 does not attack f7.', "Bc4 doesn't aim at f7.", 'Bc4 never aims at f7.']) {
+      expect(errorsOf(why(S(t, ATT_F7)))).toMatch(/negation/)
+    }
+  })
+
+  it('finding 2: pronoun subjects, "f6-square", capital "F6" and compound subjects fail closed', () => {
+    expect(errorsOf(why(S('It attacks f7.', ATT_F7)))).toMatch(/pronoun "it"[\s\S]*"attacks" has no named subject/)
+    expect(errorsOf(why(S('Bc4 aims at the f6-square.', ATT_F7)))).toContain('"f6" is named in the text but is not an argument')
+    expect(ok(why(S('Bc4 aims at the f7-square.', ATT_F7))).ok).toBe(true)
+    expect(errorsOf(why(S('Bc4 aims at F6.', ATT_F7)))).toMatch(/unreadable text "6"/)
+    // Compound subject: the king is an argument (only-defender) but does not attack f7.
+    expect(errorsOf(why(S('The king and the bishop on c4 attack f7.', ATT_F7, ONLY_K)))).toMatch(/"attack" \(subject king, target f7\) does not match/)
+    expect(ok(why(S('The bishop on c4 attacks f7, which only the king guards.', ATT_F7, ONLY_K))).ok).toBe(true)
+    // Conjunct target: e5 is an argument (the c6 knight defends it) but the c4 bishop does not hit it.
+    const DEF_E5: Claim = { kind: 'defends', piece: 'n', from: 'c6', target: 'e5', targetPiece: 'p' }
+    expect(errorsOf(why(S('Bc4 aims at f7 and e5.', ATT_F7, DEF_E5)))).toMatch(/"aims" \(subject Bc4, target e5\) does not match/)
+  })
+
+  it('finding 3: pinned piece and piece behind cannot be swapped', () => {
+    const pin = G3_PIN.claims[0]
+    expect(ok(g3(S('Later Bg5 pins the knight on f6 to the queen.', pin))).ok).toBe(true)
+    expect(ok(g3(S('Later the knight on f6 is pinned to the queen by Bg5.', pin))).ok).toBe(true)
+    expect(errorsOf(g3(S('Later Bg5 pins the queen to the knight on f6.', pin)))).toMatch(/"pins" \(subject Bg5, target queen knight f6\) does not match any pins claim/)
+    // A passive pin with no named pinner has no subject.
+    expect(errorsOf(g3(S('Later the knight on f6 is pinned to the queen.', pin)))).toMatch(/"pinned" has no named subject/)
+  })
+
+  it('finding 4: "only" / "the only defender" needs an only-defender claim', () => {
+    expect(errorsOf(why(S('The king is the only defender of f7.', DEF_K)))).toContain('"only" with "defender" needs an only-defender claim')
+    expect(errorsOf(why(S('Only the king guards f7.', DEF_K)))).toContain('"only" with "guards" needs an only-defender claim')
+    expect(ok(why(S('The king is the only defender of f7.', ONLY_K))).ok).toBe(true)
+    expect(ok(why(S('The king guards f7.', DEF_K))).ok).toBe(true)
+    expect(errorsOf(why(S('Bc4 is the only bishop move.', { kind: 'develops', piece: 'b', square: 'c4', san: 'Bc4' })))).toMatch(/"only"/)
+  })
+
+  it('finding 5: piece-on-square pairs must be a claim piece on that square; wider vocabulary binds or fails', () => {
+    // Piece and square both claim arguments, but not as a pair.
+    expect(errorsOf(why(S('The bishop on d5 covers c4.', CTRL_D5)))).toContain('the text names a bishop on d5, but no claim of this sentence has that piece there')
+    expect(ok(why(S('Your bishop on c4 covers d5.', CTRL_D5))).ok).toBe(true)
+    // A target pair needs targetPiece, and the right one.
+    expect(errorsOf(why(S('Bc4 aims at the pawn on f7.', ATT_F7)))).toContain('the text names a pawn on f7, but no claim')
+    expect(ok(why(S('Bc4 aims at the pawn on f7.', { ...ATT_F7, targetPiece: 'p' } as Claim))).ok).toBe(true)
+    expect(errorsOf(why(S('Bc4 aims at the knight on f7.', { ...ATT_F7, targetPiece: 'p' } as Claim, { kind: 'defends', piece: 'n', from: 'c6', target: 'e5', targetPiece: 'p' })))).toContain(
+      'the text names a knight on f7',
+    )
+    // Wrong colour for the qualified piece.
+    expect(errorsOf(why(S("Black's bishop on c4 aims at f7.", ATT_F7)))).toContain('the text names a black bishop on c4')
+    // New verbs need their own claim kind.
+    expect(errorsOf(why(S('Bc4 takes on f7.', ATT_F7)))).toContain('relational word "takes" has no can-capture claim')
+    expect(errorsOf(why(S('The bishop on c4 protects f7.', ATT_F7)))).toContain('relational word "protects" has no defends/only-defender claim')
+    expect(errorsOf(why(S('Your bishop on c4 also covers d6.', CTRL_D5)))).toContain('"d6" is named in the text but is not an argument')
+    expect(errorsOf(why(S('The pawn on f7 hangs.', { ...ATT_F7, targetPiece: 'p' } as Claim)))).toContain('"hangs" has no claim kind')
+    // Two things in a clause with no bindable verb.
+    expect(errorsOf(why(S('The bishop on c4 is strong against f7.', ATT_F7)))).toMatch(/names 2 things in one clause without a verb/)
+  })
+
+  it('finding 6: side words bind to the claim side', () => {
+    expect(ok(why(S('White controls d5.', { kind: 'controls-square', side: 'white', square: 'd5' }))).ok).toBe(true)
+    expect(ok(why(S('You control d5.', { kind: 'controls-square', side: 'white', square: 'd5' }))).ok).toBe(true)
+    expect(errorsOf(why(S('Black controls d5.', { kind: 'controls-square', side: 'white', square: 'd5' })))).toMatch(/"controls" \(subject black, target d5\) does not match/)
+    expect(errorsOf(why(S('Your opponent controls d5.', { kind: 'controls-square', side: 'white', square: 'd5' })))).toMatch(/does not match any controls-square claim/)
+    expect(errorsOf(why(S('After Bc4 the game stays equal for Black.', { kind: 'eval-band', band: 'equal' })))).toContain('side word "black" (black) is not the side of any claim')
+  })
+
+  it('finding 6: "wins" binds the side of the material claim (1.e4 d5 2.exd5, gain held to the end of the section line)', () => {
+    // Synthetic section on a real position: the material count is chess.js arithmetic on that line.
+    const c = new Chess()
+    for (const m of ['e4', 'd5']) c.move(m)
+    const before = c.fen()
+    c.move('exd5')
+    const section: Section = { kind: 'consequence', move: 'exd5', line: ['exd5'], fens: [before, c.fen()] }
+    const ctx: VerifyContext = { ...main, section }
+    const gain: Claim = { kind: 'material-after-line', move: 'exd5', line: ['exd5'], delta: 1 }
+    const run = (text: string, claim: Claim = gain) => validateSentence(S(text, claim), 's', ctx)
+    expect(run('exd5 wins a pawn.')).toEqual([])
+    expect(run('White wins a pawn with exd5.')).toEqual([])
+    expect(run('You win a pawn with exd5.')).toEqual([])
+    expect(run("exd5 wins Black's pawn.")).toEqual([])
+    expect(run('Black wins a pawn with exd5.').join('\n')).toMatch(/"wins" \(subject black exd5, target pawn\) does not match/)
+    expect(run('Your opponent wins a pawn with exd5.').join('\n')).toMatch(/does not match any material-after-line claim/)
+    expect(run('exd5 wins a pawn for Black.').join('\n')).toMatch(/"wins" .* does not match/)
+    expect(run("exd5 wins White's pawn.").join('\n')).toMatch(/does not match|no claim of this sentence has that piece/)
+    expect(run('exd5 wins a knight.').join('\n')).toMatch(/does not match/)
+    expect(run('exd5 loses a pawn.').join('\n')).toMatch(/does not match/)
+  })
+
+  it('consequences: a move claim in an entry must be the move its line plays there; eval/frequency claims must be about the entry move', () => {
+    expect(ok(g3(S('Bg2 develops the bishop.', { kind: 'develops', piece: 'b', square: 'g2', san: 'Bg2', at: 2 }))).ok).toBe(true)
+    expect(errorsOf(g3(S('Bc4 develops the bishop.', { kind: 'develops', piece: 'b', square: 'c4', san: 'Bc4' })))).toContain(
+      'a move claim must be about the move its recorded line plays there (g3), not Bc4',
+    )
+    expect(errorsOf(g3(S('After Nge2 the game stays equal.', { kind: 'eval-band', band: 'equal', move: 'Nge2' })))).toContain('in the g3 entry it must be about g3, not Nge2')
+    expect(errorsOf(g3(S('Bc4 is the most popular move here.', BC4_POPULAR.claims[0])))).toContain('in the g3 entry it must be about g3, not Bc4')
+  })
+
+  it('idea sentences: a file, a piece pair or a square outside the idea parameters fails', () => {
+    expect(errorsOf(bc4With({ idea: [S('Bc4 is one of your quiet set-ups on the f-file.', { kind: 'idea', ideaId: 'vienna-quiet-bc4-g3' })] }))).toContain(
+      '"f-file" is outside the parameters of the sentence\'s idea',
+    )
+    expect(errorsOf(bc4With({ idea: [S('Bc4 is one of your quiet set-ups, with the bishop on g3.', { kind: 'idea', ideaId: 'vienna-quiet-bc4-g3' })] }))).toContain(
+      'the text names a bishop on g3, but no claim',
+    )
+    expect(errorsOf(bc4With({ idea: [S('Bc4 is one of Black\'s quiet set-ups.', { kind: 'idea', ideaId: 'vienna-quiet-bc4-g3' })] }))).toContain(
+      'side word "black" (black) is not the side of any claim',
+    )
   })
 })

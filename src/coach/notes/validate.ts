@@ -52,9 +52,9 @@ import {
   sharp,
 } from '../coachDetectors'
 import { PIECE_VALUE } from '../facts'
-import { entitiesOf, entityLabel, relationalUses, type Entity } from './binding'
+import { entitiesOf, entityLabel, relationalUses, tokenize, type Entity, type RelationalUse, type SideWord } from './binding'
 import type { Alternative, Packet } from './packet'
-import { isClaimKind, noteSchemaErrors, type Claim, type ClaimKind, type EvalBand, type NoteRecord, type Piece, type Sentence, type Side } from './schema'
+import { isClaimKind, noteSchemaErrors, type At, type Claim, type ClaimKind, type EvalBand, type NoteRecord, type Piece, type Sentence, type Side } from './schema'
 
 // ---- bands (recorded in D45) ---------------------------------------------------------
 
@@ -584,77 +584,264 @@ function covers(e: Entity, a: Args): boolean {
       return a.pieces.has(e.piece)
     case 'file':
       return a.files.has(e.file)
+    case 'side':
+      // Side words are bound by the side rules in validateSentence, never by argument coverage.
+      return false
   }
 }
 
 /** Claims that need no name in the text (they are about the whole position). */
 const NAMELESS = new Set<ClaimKind>(['eval-band', 'idea', 'sharp'])
 
-// ---- binding: relational words ---------------------------------------------------------
+// ---- binding: the roles a claim offers to a verb --------------------------------------------
 
-function matchesPieceOn(e: Entity, piece: Piece, square: string): boolean {
-  if (e.type === 'piece') return e.piece === piece
-  if (e.type === 'square') return e.square === square
-  if (e.type === 'move') return sanPiece(e.san) === piece && sanDest(e.san) === square
-  return false
+const SIDE_OF: Record<Color, Side> = { w: 'white', b: 'black' }
+const otherSide = (s: Side): Side => (s === 'white' ? 'black' : 'white')
+const turnOf = (fen: string): Side => SIDE_OF[new Chess(fen).turn()]
+
+/** "you" = the side that plays the section's move (the note's side); "opponent" = the other side. */
+export function resolveSide(w: SideWord, section: Section): Side {
+  const you = turnOf(section.fens[0])
+  return w === 'you' ? you : w === 'opponent' ? otherSide(you) : w
 }
 
-function lineFacts(c: Of<'material-after-line'>, section: Section): { dests: string[]; pieces: Piece[]; captureSquares: string[] } {
-  const r = replay(section.fens[0], c.line)
-  const out = { dests: [] as string[], pieces: [] as Piece[], captureSquares: [] as string[] }
-  c.line.forEach((m, i) => {
-    const d = sanDest(m)
-    if (d) out.dests.push(d)
-    out.pieces.push(sanPiece(m))
-    if (i + 1 < r.fens.length) {
-      const p = tryMove(r.fens[i], m)
-      if (p?.captured) out.captureSquares.push(p.to)
-    }
-  })
-  return out
+function colorAt(fen: string, sq: string): Side | null {
+  const p = new Chess(fen).get(sq as Square)
+  return p ? SIDE_OF[p.color] : null
 }
 
-function subjectMatches(c: Claim, e: Entity, section: Section): boolean {
+function claimFen(c: Claim, section: Section): string | null {
+  const pos = positionOf(c as { at?: At }, section, defaultAt(c.kind))
+  return typeof pos === 'string' ? null : pos.fen
+}
+
+/** A piece a claim names: its type, its square (null = any) and its colour on the claim's board. */
+interface PieceRef {
+  piece: Piece
+  square: string | null
+  side: Side | null
+}
+
+/** What a claim role accepts from the text. */
+interface RoleSpec {
+  refs: PieceRef[]
+  squares: Set<string>
+  moves: Set<string>
+  files: Set<string>
+  sides: Set<Side>
+}
+
+interface Roles {
+  subject: RoleSpec
+  target: RoleSpec
+  /** pins: the piece behind the pinned one. */
+  behind: RoleSpec
+  /** Sides the claim is about that no role carries (explicit side fields, idea side, mover of a frequency claim). */
+  extraSides: Side[]
+}
+
+function spec(p: { refs?: PieceRef[]; squares?: Array<string | null>; moves?: string[]; files?: string[]; sides?: Array<Side | null> } = {}): RoleSpec {
+  return {
+    refs: p.refs ?? [],
+    squares: new Set((p.squares ?? []).filter((s): s is string => s !== null)),
+    moves: new Set((p.moves ?? []).map(stripSan)),
+    files: new Set(p.files ?? []),
+    sides: new Set((p.sides ?? []).filter((s): s is Side => s !== null)),
+  }
+}
+
+const noRoles = (extraSides: Side[] = []): Roles => ({ subject: spec(), target: spec(), behind: spec(), extraSides })
+
+/**
+ * The roles of a claim for binding: SUBJECT (the piece/move/side that acts),
+ * TARGET (what it acts on) and, for pins, BEHIND. Colours are read from the
+ * claim's own board, so "your bishop" / "Black's pawn" are checked against
+ * the real position.
+ */
+function rolesOf(c: Claim, ctx: VerifyContext): Roles {
+  const { section } = ctx
   switch (c.kind) {
     case 'attacks':
     case 'defends':
-    case 'only-defender':
-      return matchesPieceOn(e, c.piece, c.from)
-    case 'pins':
-      return matchesPieceOn(e, c.pinner.piece, c.pinner.square)
-    case 'threatens-capture':
-      if (e.type === 'move') return sameSan(e.san, c.san)
-      if (e.type === 'square') return e.square === sanDest(c.san)
-      return e.type === 'piece' && e.piece === c.piece
+    case 'only-defender': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const s = colorAt(fen, c.from)
+      const t = colorAt(fen, c.target)
+      return {
+        subject: spec({ refs: [{ piece: c.piece, square: c.from, side: s }], squares: [c.from], sides: [s] }),
+        target: spec({ refs: c.targetPiece ? [{ piece: c.targetPiece, square: c.target, side: t }] : [], squares: [c.target], sides: [t] }),
+        behind: spec(),
+        extraSides: [],
+      }
+    }
+    case 'pins': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const one = (p: { piece: Piece; square: string }) => {
+        const sd = colorAt(fen, p.square)
+        return spec({ refs: [{ piece: p.piece, square: p.square, side: sd }], squares: [p.square], sides: [sd] })
+      }
+      return { subject: one(c.pinner), target: one(c.pinned), behind: one(c.behind), extraSides: [] }
+    }
+    case 'controls-square': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const subject =
+        c.piece && c.from ? spec({ refs: [{ piece: c.piece, square: c.from, side: colorAt(fen, c.from) }], squares: [c.from], sides: [c.side] }) : spec({ sides: [c.side] })
+      return { subject, target: spec({ squares: [c.square] }), behind: spec(), extraSides: [c.side] }
+    }
+    case 'can-capture': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const m = new Chess(fen).moves({ verbose: true }).find((x) => x.from === c.from && x.to === c.target)
+      const s = colorAt(fen, c.from)
+      const t = colorAt(fen, c.target)
+      return {
+        subject: spec({ refs: [{ piece: c.piece, square: c.from, side: s }], squares: [c.from], sides: [s], moves: m ? [m.san] : [] }),
+        target: spec({ refs: [{ piece: c.captured, square: c.target, side: t }], squares: [c.target], sides: [t] }),
+        behind: spec(),
+        extraSides: [],
+      }
+    }
+    case 'threatens-capture': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const mover = turnOf(fen)
+      const d = sanDest(c.san)
+      return {
+        subject: spec({ moves: [c.san], squares: [d], refs: d ? [{ piece: c.piece, square: d, side: mover }] : [], sides: [mover] }),
+        target: spec({ refs: [{ piece: c.targetPiece, square: c.target, side: otherSide(mover) }], squares: [c.target], sides: [otherSide(mover)] }),
+        behind: spec(),
+        extraSides: [],
+      }
+    }
+    case 'opens-file': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const mover = turnOf(fen)
+      const d = sanDest(c.san)
+      return {
+        subject: spec({ moves: [c.san], squares: [d], refs: d ? [{ piece: sanPiece(c.san), square: d, side: mover }] : [], sides: [mover] }),
+        target: spec({ files: [c.file], sides: [c.side] }),
+        behind: spec(),
+        extraSides: [c.side],
+      }
+    }
+    case 'pawn-break': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const d = sanDest(c.san)
+      return {
+        subject: spec({ moves: [c.san], squares: [d], refs: [{ piece: 'p', square: d, side: c.side }], sides: [c.side] }),
+        target: spec({ squares: c.targets, refs: c.targets.map((t) => ({ piece: 'p' as Piece, square: t, side: colorAt(fen, t) })), sides: [otherSide(c.side)] }),
+        behind: spec(),
+        extraSides: [c.side],
+      }
+    }
+    case 'develops': {
+      const fen = claimFen(c, section)
+      if (!fen) return noRoles()
+      const mover = turnOf(fen)
+      return {
+        subject: spec({ moves: [c.san], refs: [{ piece: c.piece, square: null, side: mover }], sides: [mover] }),
+        target: spec({ refs: [{ piece: c.piece, square: c.square, side: mover }], squares: [c.square] }),
+        behind: spec(),
+        extraSides: [],
+      }
+    }
+    case 'castles':
+      return {
+        subject: spec({ moves: [c.san ?? (c.wing === 'kingside' ? 'O-O' : 'O-O-O')], refs: [{ piece: 'k', square: null, side: c.side }], sides: [c.side] }),
+        target: spec(),
+        behind: spec(),
+        extraSides: [c.side],
+      }
     case 'material-after-line': {
-      const f = lineFacts(c, section)
-      if (e.type === 'move') return c.line.some((m) => sameSan(m, e.san))
-      if (e.type === 'square') return f.dests.includes(e.square)
-      return e.type === 'piece' && f.pieces.includes(e.piece)
+      // Subject: the side of `move` or one of its own moves in the line. Target of a
+      // gain: an opponent piece worth exactly `delta` (taken by that side); of a
+      // loss: an own piece worth exactly -delta (taken by the other side).
+      const r = replay(section.fens[0], c.line)
+      const mover = turnOf(section.fens[0])
+      const gain = c.delta > 0
+      const victim = gain ? otherSide(mover) : mover
+      const value = Math.abs(c.delta)
+      const subject = spec({ sides: [mover] })
+      // No bare side word may be the target ("wins a pawn for/from Black" is ambiguous);
+      // a side-qualified piece ("Black's pawn") is checked through the refs.
+      const target = spec()
+      for (const p of ['p', 'n', 'b', 'r', 'q'] as Piece[]) if (PIECE_VALUE[p] === value) target.refs.push({ piece: p, square: null, side: victim })
+      c.line.forEach((m, i) => {
+        if (i + 1 >= r.fens.length) return
+        const played = tryMove(r.fens[i], m)
+        if (!played) return
+        const byMover = i % 2 === 0
+        if (byMover) {
+          subject.moves.add(stripSan(m))
+          subject.squares.add(played.to)
+          subject.refs.push({ piece: played.piece as Piece, square: played.to, side: mover })
+        }
+        if (c.delta !== 0 && played.captured && byMover === gain && PIECE_VALUE[played.captured as Piece] === value) {
+          target.squares.add(played.to)
+          target.refs.push({ piece: played.captured as Piece, square: played.to, side: victim })
+        }
+      })
+      return { subject, target, behind: spec(), extraSides: [] }
     }
-    default:
-      return false
+    case 'eval-band':
+      return noRoles(c.side ? [c.side] : [])
+    case 'frequency-band':
+      return noRoles([turnOf(ctx.packet.move.fenBefore)])
+    case 'idea': {
+      const idea = attachedIdea(ctx.packet, ctx.ideas, c.ideaId)
+      return noRoles(typeof idea === 'string' ? [] : [idea.side])
+    }
+    case 'sharp':
+      return noRoles()
   }
 }
 
-function targetMatches(c: Claim, e: Entity, section: Section): boolean {
-  switch (c.kind) {
-    case 'attacks':
-    case 'defends':
-    case 'only-defender':
-    case 'threatens-capture':
-      if (e.type === 'square') return e.square === c.target
-      return e.type === 'piece' && c.targetPiece === e.piece
-    case 'pins':
-      if (e.type === 'square') return e.square === c.pinned.square || e.square === c.behind.square
-      return e.type === 'piece' && (e.piece === c.pinned.piece || e.piece === c.behind.piece)
-    case 'material-after-line':
-      if (c.delta <= 0) return false
-      if (e.type === 'piece') return PIECE_VALUE[e.piece] === c.delta
-      return e.type === 'square' && lineFacts(c, section).captureSquares.includes(e.square)
-    default:
-      return false
+/** Whether a named thing fits a claim role exactly (piece type, square, colour, move, file, side). */
+function entityFits(e: Entity, s: RoleSpec, section: Section): boolean {
+  switch (e.type) {
+    case 'move': {
+      const m = stripSan(e.san)
+      return s.moves.has(m) || s.refs.some((r) => r.square !== null && r.piece === sanPiece(m) && r.square === sanDest(m))
+    }
+    case 'square':
+      return s.squares.has(e.square)
+    case 'file':
+      return s.files.has(e.file)
+    case 'side':
+      return s.sides.has(resolveSide(e.side, section))
+    case 'piece':
+      return s.refs.some(
+        (r) => r.piece === e.piece && (e.square === undefined || r.square === e.square) && (e.side === undefined || r.side === resolveSide(e.side, section)),
+      )
   }
+}
+
+const fmtEntities = (l: Entity[]) => (l.length ? l.map(entityLabel).join(' ') : '-')
+
+/** Why a verb of the text does not bind to a claim of the sentence, or null when it does. */
+function bindUse(u: RelationalUse, known: Claim[], ctx: VerifyContext): string | null {
+  const candidates = known.filter((c) => u.kinds.includes(c.kind))
+  if (candidates.length === 0) return `relational word "${u.word}" has no ${u.kinds.join('/')} claim`
+  if (u.only && !candidates.some((c) => c.kind === 'only-defender')) return `"only" with "${u.word}" needs an only-defender claim (a defends claim does not say "only")`
+  if (u.subject.length === 0) return `"${u.word}" has no named subject (pronoun, missing or unreadable name): name the piece, square or move`
+  if (u.relational && u.target.length === 0) return `"${u.word}" has no named target: name the square, piece or file`
+  const pin = u.kinds.includes('pins')
+  if (pin && u.pinned.length === 0) return `"${u.word}" names no pinned piece before "to"/"against"`
+  const fits = (l: Entity[], s: RoleSpec) => l.every((e) => entityFits(e, s, ctx.section))
+  const ok = candidates.some((c) => {
+    if (u.only && c.kind !== 'only-defender') return false
+    if (c.kind === 'material-after-line' && !(u.polarity === 'gain' ? c.delta > 0 : u.polarity === 'loss' ? c.delta < 0 : false)) return false
+    const r = rolesOf(c, ctx)
+    if (!fits(u.subject, r.subject)) return false
+    if (pin) return fits(u.pinned, r.target) && fits(u.behind, r.behind)
+    return fits(u.target, r.target)
+  })
+  return ok ? null : `"${u.word}" (subject ${fmtEntities(u.subject)}, target ${fmtEntities(u.target)}) does not match any ${u.kinds.join('/')} claim of this sentence`
 }
 
 // ---- sentences and notes ---------------------------------------------------------------
@@ -680,6 +867,24 @@ export function validateSentence(s: Sentence, path: string, ctx: VerifyContext):
   const args = known.map((c) => argsOf(c, ctx))
   const entities = entitiesOf(s.text)
 
+  // Consequences: claims in an ifDeviates/commonMistakes entry are about that entry's own move and line.
+  if (ctx.section.kind === 'consequence') {
+    known.forEach((c, i) => {
+      if (c.kind === 'develops' || c.kind === 'opens-file' || c.kind === 'pawn-break' || c.kind === 'threatens-capture') {
+        const pos = positionOf(c, ctx.section, 'before')
+        if (typeof pos === 'string') return
+        const played = ctx.section.line[pos.ply]
+        if (!played || !sameSan(played, c.san)) {
+          out.push(`${path}.claims[${i}] ${c.kind}: in an entry, a move claim must be about the move its recorded line plays there (${played ?? 'none'}), not ${c.san}`)
+        }
+      }
+      const other = c.kind === 'frequency-band' || c.kind === 'eval-band' ? c.move : undefined
+      if (other !== undefined && !sameSan(other, ctx.section.move)) {
+        out.push(`${path}.claims[${i}] ${c.kind}: in the ${ctx.section.move} entry it must be about ${ctx.section.move}, not ${other}`)
+      }
+    })
+  }
+
   // Every named square, piece, file and move is an argument of a claim of this sentence.
   for (const e of entities) {
     if (!args.some((a) => covers(e, a))) out.push(`${path}: "${entityLabel(e)}" is named in the text but is not an argument of any claim of this sentence`)
@@ -696,26 +901,58 @@ export function validateSentence(s: Sentence, path: string, ctx: VerifyContext):
     if (NAMELESS.has(c.kind)) return
     if (!entities.some((e) => covers(e, args[i]))) out.push(`${path}.claims[${i}] ${c.kind}: the text names none of its arguments`)
   })
-  // Relational words bind to a claim of the matching kind with exactly the named subject and target.
-  const { uses, errors } = relationalUses(s.text)
-  for (const e of errors) out.push(`${path}: ${e}`)
-  for (const u of uses) {
-    const candidates = known.filter((c) => u.kinds.includes(c.kind))
-    if (candidates.length === 0) {
-      out.push(`${path}: relational word "${u.word}" has no ${u.kinds.join('/')} claim`)
-      continue
+
+  const roles = known.map((c) => rolesOf(c, ctx))
+  // Piece-on-square pairs and side-qualified pieces ("the knight on c3", "your bishop") must be a
+  // piece of a claim, on that square, of that colour (claims are verified on the real board).
+  const refs = roles.flatMap((r) => [...r.subject.refs, ...r.target.refs, ...r.behind.refs])
+  for (const e of entities) {
+    if (e.type !== 'piece' || (e.square === undefined && e.side === undefined)) continue
+    const side = e.side === undefined ? undefined : resolveSide(e.side, ctx.section)
+    const hit = refs.some((r) => r.piece === e.piece && (e.square === undefined || r.square === e.square) && (side === undefined || r.side === side))
+    if (!hit) {
+      const desc = `${side ? `${side} ` : ''}${entityLabel(e)}${e.square ? ` on ${e.square}` : ''}`
+      out.push(`${path}: the text names a ${desc}, but no claim of this sentence has that piece there (piece, square and colour must match a claim and the board)`)
     }
-    const ok = candidates.some(
-      (c) =>
-        // "wins" needs a material gain.
-        (c.kind !== 'material-after-line' || c.delta > 0) &&
-        u.subject.every((e) => subjectMatches(c, e, ctx.section)) &&
-        u.target.every((e) => targetMatches(c, e, ctx.section)),
-    )
-    if (!ok) {
-      const fmt = (l: Entity[]) => (l.length ? l.map(entityLabel).join(' ') : '-')
-      out.push(`${path}: "${u.word}" (subject ${fmt(u.subject)}, target ${fmt(u.target)}) does not match any ${u.kinds.join('/')} claim of this sentence`)
+  }
+
+  // Relational words and move verbs bind to a claim of the matching kind with exactly the named roles.
+  const reading = relationalUses(s.text)
+  for (const e of reading.errors) out.push(`${path}: ${e}`)
+  for (const u of [...reading.uses, ...reading.verbUses]) {
+    const why = bindUse(u, known, ctx)
+    if (why) out.push(`${path}: ${why}`)
+  }
+
+  // Side words (White, Black, you, your, opponent, their) must be a side some claim of the sentence is about.
+  const claimSides = new Set<Side>()
+  for (const r of roles) {
+    for (const sp of [r.subject, r.target, r.behind]) {
+      sp.sides.forEach((x) => claimSides.add(x))
+      sp.refs.forEach((x) => (x.side ? claimSides.add(x.side) : undefined))
     }
+    r.extraSides.forEach((x) => claimSides.add(x))
+  }
+  for (const sw of reading.sides) {
+    const side = resolveSide(sw.side, ctx.section)
+    if (!claimSides.has(side)) out.push(`${path}: side word "${sw.side}" (${side}) is not the side of any claim of this sentence`)
+  }
+
+  // A clause without a bindable verb may name at most one thing (a piece on its square counts once),
+  // unless it is a move sequence or every name is a parameter of the sentence's idea.
+  for (const group of reading.verbless) {
+    const paired = new Set(group.flatMap((e) => (e.type === 'piece' && e.square ? [e.square] : [])))
+    const things = group.filter((e) => !(e.type === 'square' && paired.has(e.square)))
+    if (things.length < 2) continue
+    if (things.every((e) => e.type === 'move')) continue
+    if (ideaArgs.length > 0 && group.every((e) => ideaArgs.some((a) => covers(e, a)))) continue
+    out.push(`${path}: "${group.map(entityLabel).join(' ')}" names ${things.length} things in one clause without a verb the validator can bind: use a relational word with its claim, or split the sentence`)
+  }
+
+  // Wing words need a castles claim on that wing.
+  const words = new Set(tokenize(s.text).flatMap((i) => (i.kind === 'word' ? [i.word] : [])))
+  for (const w of ['kingside', 'queenside'] as const) {
+    if (words.has(w) && !known.some((c) => c.kind === 'castles' && c.wing === w)) out.push(`${path}: "${w}" needs a castles claim on the ${w}`)
   }
   return out
 }
