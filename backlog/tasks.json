@@ -1339,23 +1339,22 @@
     },
     {
       "id": "T-307",
-      "title": "Note schema + validator part 1: claim kinds with verifiers and text-to-claim binding",
+      "title": "Curated line-note schema + structural lint (squares, pieces, SAN, side, limits)",
       "milestone": "M3",
       "priority": 7,
       "depends_on": ["T-306"],
       "owner_agent": "chess-domain",
       "model": "opus",
-      "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
+      "why": "Owner-approved pivot (2026-12-25, D46): notes are curated per key Vienna line and reviewed one by one; the mechanical lint only catches structural errors cheaply.",
       "status": "todo",
       "branch": "task/T-307-note-validator",
-      "lead_decision": "2026-12-25 LEAD: approved design (a), the validator is rewritten around a CLOSED SET OF SENTENCE PATTERNS, not free-prose binding. Start from the pushed branch task/T-307-note-validator (reuse schema, claim verifiers, tests). Each sentence must match one pattern per claim kind (for example \"<Piece> on <sq> attacks <target>\", \"<SAN> develops the <piece>\", \"<piece> on <sq> is the only defender of <sq>\"); the pattern parser extracts the arguments and the claim must equal them exactly. \"plays\" is checked against the side to move of the position the move is made in. Popularity words (\"most popular\", \"rarely played\") and eval words must be adjacent to, and bound to, the one move or position they describe (their own pattern), never licensed sentence-wide. Anything outside the patterns is rejected, so a note is built from several short pattern sentences. Keep the voice natural by allowing a small set of connectives between pattern sentences, and a fixed pool of 2-3 phrasings per pattern. Add the two reviewer counter-examples (\"Black plays Bc4.\"; \"Bc4 aims at f7; g3 is the most popular move here.\") as must-reject tests.",
+      "lead_decision": "2026-12-25 LEAD (supersedes the sentence-pattern decision, D46): NO claims[] and NO text-to-claim binding. Notes are plain strings written by an agent from the fact packet and then reviewed one by one by an independent reviewer (55 move notes plus about 53 mistake/deviation entries, so 100 percent review is affordable). The code only lints structure. The branch task/T-307-note-validator may be reused for schema.ts and for any lint helpers worth keeping (square/SAN parsing, board lookups); delete the claim-kind verifiers and binding code, do not keep dead code.",
       "acceptance": [
-        "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
-        "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
-        "idea(ideaId) verifier: id exists, is attached to this position, and the sentence names no square, piece or move outside that idea's parameters",
-        "Hard binding rule: every square, piece name and SAN move in the text appears as an argument of a claim of that sentence; each relational word (attacks, guards, defends, pins, targets, wins, threatens, hits, eyes) binds to a claim of the matching kind whose subject (before the verb) and target (after the verb) are exactly those named",
-        "Consequences: every move in ifDeviates/commonMistakes has its own packet sub-entry; material/tactical claims about it are checked against that line",
-        "Unit tests with deliberately bad notes that must be rejected: prose contradicting a true claim (wrong piece, e.g. knight vs bishop pin; wrong target, f7 vs f6), hallucinated square, wrong attacker, relational word without claim, unsupported material claim in ifDeviates, unknown claim kind; plus good notes that pass",
+        "src/coach/notes/schema.ts is the SINGLE note schema (docs/milestones/M3-coach-voice.md amendment): positionKey, move (SAN), lineIdea (the long-term idea of this line, <= 40 words), why (<= 35 words), watchFor (<= 25 words), ifDeviates [{move, text}], commonMistakes [{move, text}], sourceIds, generator {model, date}, packetHash, contentHash, status, schemaVersion; all text fields are plain strings; unit tests reject missing or extra fields",
+        "src/coach/notes/lint.ts structural lint of one note against its position: every square named exists; every 'PIECE on SQUARE' / 'PIECE SQUARE' mention names a piece that is actually on that square in the position (or in the position after the stated move / after the stated line for ifDeviates and commonMistakes); every SAN move named is legal in the position it is said in (the played move, the packet's explorer alternatives and engine lines); a move attributed to a side ('White plays', 'Black plays', 'you play') is that side's turn in that position; no digits other than move numbers and counts of moves; section word limits",
+        "ifDeviates and commonMistakes entries are only allowed for moves that have their own sub-entry in the packet (so an engine eval exists for the claim made about them)",
+        "Unit tests with deliberately bad notes that must be rejected: nonexistent square; wrong piece on a square ('the knight on c4' when it is a bishop); illegal SAN; 'Black plays Bc4' when White is to move; over-length why; unknown field; plus good notes that pass",
+        "docs/COACH_NOTES_DESIGN.md (one page) states what the lint proves (structure and board lookups) and what it does not (that the advice is wise or that relational claims like attacks/defends are true); those are covered by the T-311 review of every note",
         "scripts/verify.sh exits 0"
       ],
       "review": {
@@ -1367,7 +1366,7 @@
     },
     {
       "id": "T-308",
-      "title": "Validator part 2: wording allowlists, tokenising, copy detection, length limits, hashes, notes:validate in verify",
+      "title": "Eval and frequency word allowlist, copy detection, freshness hashes, notes:validate in verify",
       "milestone": "M3",
       "priority": 8,
       "depends_on": ["T-307"],
@@ -1376,20 +1375,18 @@
       "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
       "status": "todo",
       "acceptance": [
-        "Evaluation words only from an allowlist mapped to centipawn bands (e.g. equal, slightly better, clearly better, big advantage) recorded in D45; unlisted evaluation words (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail; strategic/plan words ('wants to', 'plan', 'preparing') need an idea claim or detector output; explorer words ('most popular', 'rarely played') map to frequency bands defined from the snapshot and recorded in D45",
-        "Tokenising: SAN moves, squares and move numbers parsed first; any other digit, any proper noun not on the packet-built allowlist (opening names, piece names) or a year fails",
-        "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any cited data/raw/sources page fail",
-        "Limits: why <= 35 words, idea <= 35, watchFor <= 25; average sentence <= 20 words, none > 30",
+        "Evaluation words only from an allowlist mapped to centipawn bands (equal, slightly better, clearly better, big advantage) recorded in D46; unlisted evaluation words and absolutes (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail unless the packet's engine score supports them (band check against the eval of the move or line the text is about); frequency words ('most popular', 'rarely played', 'common') must match the explorer share bands recorded in D46",
+        "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any data/raw/sources page fail",
         "Freshness: fails if packetHash does not match the stored packet or contentHash does not match the text",
-        "Unit tests with bad notes rejected: unlisted evaluation word, absolute claim, digit/year/proper noun, copied 6-word run from a full source page, over-length section, stale packetHash, stale contentHash",
-        "`npm run notes:validate` validates every data/coach/*.json, and a vitest test runs the same validation over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); with no data/coach files yet the test passes on an empty set and a fixture note",
+        "Unit tests with bad notes rejected: unlisted evaluation word, 'winning' on a 20 cp position, wrong frequency word, copied 6-word run, stale packetHash, stale contentHash",
+        "`npm run notes:validate` runs lint + word rules + copy + freshness on every data/coach/*.json notes file, and a vitest test runs the same over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); passes on an empty set and a fixture note",
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0
     },
     {
       "id": "T-309",
-      "title": "Coach voice guide docs/COACH_VOICE.md with validator-checked examples",
+      "title": "Coach voice guide docs/COACH_VOICE.md with lint-checked examples",
       "milestone": "M3",
       "priority": 9,
       "depends_on": ["T-308"],
@@ -1398,8 +1395,8 @@
       "why": "Docs; examples are machine-checked so Sonnet is enough.",
       "status": "todo",
       "acceptance": [
-        "docs/COACH_VOICE.md covers: second person, present tense, concrete squares and pieces, one idea per sentence, no jargon without a gloss, no filler, and lists the claim kinds and allowed evaluation/frequency words with their bands",
-        "6 good and 3 bad examples, written by the lead/TPM on real Vienna positions; each good example is also stored as a fixture note (Sentence objects with claims) that passes the validator, and each bad example fails it for the stated reason (unit test)",
+        "docs/COACH_VOICE.md: second person, present tense, concrete squares and pieces, one idea per sentence, the long-term idea of a line stated first (what the line is FOR: pressure on f7, a quick f4 break, a fianchetto and long-diagonal play), no jargon without a gloss, no filler, plus the allowed evaluation/frequency words with their bands",
+        "6 good and 3 bad examples on real Vienna positions, written by the TPM/lead; each good example is stored as a fixture note that passes `npm run notes:validate`, and each bad example fails it (or is flagged as a style failure with the reason in the doc)",
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0
@@ -1438,7 +1435,7 @@
     },
     {
       "id": "T-311",
-      "title": "Vienna pilot notes: generation, validation and seeded reviewer audit",
+      "title": "Vienna pilot notes: lineIdea + move notes for the key lines, every note reviewed one by one",
       "milestone": "M3",
       "priority": 11,
       "depends_on": ["T-308", "T-309", "T-310"],
@@ -1447,10 +1444,10 @@
       "why": "Build-time note writing from packets plus the 10% audit; quality of the coach voice is the milestone's value.",
       "status": "todo",
       "acceptance": [
-        "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, with commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from packets following docs/COACH_VOICE.md",
-        "npm run notes:validate passes on every note; the number of drafts rejected and the rejection reasons per rule are recorded in docs/COACH_SCOPE.md",
-        "independent-reviewer (Opus) audits a SEEDED random sample (seed recorded) of at least 10% of notes, including at least 5 ifDeviates and at least 5 commonMistakes entries, with a per-claim-kind checklist (board facts re-checked, engine lines re-checked, idea text restated faithfully, no copied wording, advice sensible); findings per note recorded in docs/COACH_AUDIT.md; strategic advice the engine cannot judge is flagged for the owner",
-        "Notes with audit failures are regenerated (not silently edited) and re-validated",
+        "data/coach/vienna.json holds a note for every in-scope (position, move) from docs/COACH_SCOPE.md, each with a lineIdea (per POSITION: the long-term plan of that line in coach voice; the same text is repeated on every note of that position and the lint checks they are identical), why, watchFor; commonMistakes for the 20 top nodes and ifDeviates where the packet has alternatives; generator {model, date} filled; written in batches from the packets following docs/COACH_VOICE.md",
+        "npm run notes:validate passes on every note; the number of drafts rejected and the reasons are recorded in docs/COACH_SCOPE.md",
+        "independent-reviewer (Opus) reviews EVERY note (not a sample) against its packet and the board: facts re-checked, engine lines re-checked, strategic advice sensible and not overclaiming, no copied wording; verdict per note in docs/COACH_AUDIT.md; the reviewer lists separately any strategic advice the engine cannot judge for the owner",
+        "Notes that fail review are regenerated (not silently edited) and re-validated; the reject rate is recorded",
         "scripts/verify.sh exits 0"
       ],
       "attempts": 0
@@ -1466,8 +1463,8 @@
       "why": "UI wiring of validated static data; no new chess logic.",
       "status": "todo",
       "acceptance": [
-        "When data/coach has a note for the position + move played, the feedback card shows a 'Coach' section with why / idea / watch for; on a deviation from a noted move the matching ifDeviates text shows (e2e on a Vienna main-line move and a deviation)",
-        "The Ideas in this position panel and the line note strip show coach-voice text from the notes; source quotes no longer appear in the main text, only in a small collapsed 'Sources' footnote (details/summary or aria-expanded) (e2e)",
+        "When data/coach has a note for the position + move played, the feedback card shows a 'Coach' section with the line's long-term idea, why, and watch for; on a deviation from a noted move the matching ifDeviates text shows (e2e on a Vienna main-line move and a deviation)",
+        "A position that has a note shows its lineIdea as the line's plan even before you move (Ideas panel / line note strip rewritten from the notes); source quotes no longer appear in the main text, only in a small collapsed 'Sources' footnote (e2e)",
         "npm run check:citations still passes on the footnote data; idea and citation unit tests still pass",
         "Labels, latency budgets (feedback < 2 s, bot < 3 s) and npm run test:stability unchanged",
         "Screenshot docs/screenshots/m3-coach-card.png; scripts/verify.sh exits 0 and npm run test:e2e passes"
@@ -1476,20 +1473,20 @@
     },
     {
       "id": "T-313",
-      "title": "Fallback fact templates upgraded to the coach tone using the new detectors (validator rules apply)",
+      "title": "Stockfish-grounded mistake explanations and coach-tone fallback for positions without a note",
       "milestone": "M3",
       "priority": 13,
       "depends_on": ["T-305", "T-308"],
       "owner_agent": "chess-domain",
       "model": "opus",
-      "why": "Template text generated at runtime from detectors must satisfy the same claim/wording rules; easy to get subtly wrong.",
+      "why": "Owner wants mistakes explained from engine plus board facts even without a hand-written note (e.g. this move removes the only defender of f7).",
       "status": "todo",
       "acceptance": [
-        "For positions without a note, explain.ts/templates.ts produce coach-tone sentences (second person, concrete pieces and squares) from T-305 detectors, each emitted as a Sentence with claims",
-        "A unit test runs every template output from the existing golden positions plus at least 20 new positions through the T-307/T-308 validator; all pass",
-        "Golden test expectations change only in wording where the new templates replace old text; the evidence lists each changed golden case and confirms the label/classification is unchanged",
-        "e2e: a position without a note shows the upgraded fallback text",
-        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+        "For an inaccuracy, mistake or blunder (engine-classified, unchanged), the card adds ONE reason sentence only when a T-305 detector confirms it on the board after the move: a piece left hanging, the only defender of a piece or square removed or pinned, a capture threat allowed, a capture or mate in the engine line missed; otherwise it shows only the eval swing and the engine's better move (no guess)",
+        "Positions without a note get coach-tone fallback sentences (second person, concrete pieces and squares) built from detector output; every template sentence is run through the T-307/T-308 lint and word rules in a unit test over the existing golden positions plus at least 20 new positions",
+        "Golden test expectations change only in wording; the evidence lists each changed golden case and confirms labels and classification are unchanged",
+        "At least 8 real mistake positions (FEN, move, expected reason or 'no reason') are unit tested including negative cases where no reason may be given",
+        "e2e: a mistake in a position without a note shows the engine-based reason; scripts/verify.sh exits 0 and npm run test:e2e passes"
       ],
       "attempts": 0
     },
@@ -1504,8 +1501,8 @@
       "why": "Tests and docs over finished work.",
       "status": "todo",
       "acceptance": [
-        "e2e/m3-acceptance.spec.ts against the real engine: panel structure (badge, figurines, chevron expand, Analysis switch, depth text), Explore tab, arrows on/off, layout at 1280x720, 1440x900 and mobile, a Vienna main-line move shows a Coach section in plain language, a position without a note shows the upgraded fallback, sources only in a collapsed footnote",
-        "docs/COACH_SAMPLES.md: 10 real notes from data/coach/vienna.json (position described in words + FEN, move, the note) and the notes:validate output for the pilot",
+        "e2e/m3-acceptance.spec.ts against the real engine: panel structure (badge, figurines, chevron expand, Analysis switch, depth text), Explore tab, arrows on/off, layout at 1280x720, 1440x900 and mobile, a Vienna main-line move shows a Coach section with the line idea in plain language, a deviation shows ifDeviates, a mistake without a note shows the engine-based reason",
+        "docs/COACH_SAMPLES.md: 10 real notes from data/coach/vienna.json (position described in words + FEN, move, the note) and the review verdicts for them from docs/COACH_AUDIT.md",
         "Full unit + e2e suites pass (counts in evidence); latency budgets hold; npm run test:stability passes with labels unchanged",
         "Evidence lists every earlier test changed during M3 and why",
         "Reviewer follow-ups from T-301..T-313 are fixed or listed for the owner in docs/BRIEFING.md",

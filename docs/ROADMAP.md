@@ -12,3 +12,5 @@
 - M5 Repertoire intelligence: Chess.com import by username; find lines where you leave book or err; gaps (e.g. no answer to the Scandinavian); suggest what to add; coverage score from real reply frequencies (ChessReps "gaps").
 - M6 Arena: a human-like opponent drawn from real games near your rating (fixes the ~1320 Elo floor), engine verdict at the end; puzzles from where opponents leave your lines.
 - Later: hosted preview (personal Vercel, needs approval), more openings, accounts/sync (needs a backend decision; M4 stores progress locally first).
+
+Note (D46): M3 notes are curated per key line; the dynamic teacher that composes engine deltas, board facts, theory and the exact position is the long-term end state (needs an API key decision).
