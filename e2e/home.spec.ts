@@ -46,7 +46,8 @@ test('opening the app at / shows the Daily Lines home: openings with colour, Sta
   await expect(page.getByTestId('nav-daily')).toHaveAttribute('aria-current', 'page')
   // today's openings: name + the colour you play
   const first = page.locator('.daily-list li').first()
-  await expect(first).toContainText(/(Vienna Game|King's Indian Defence)/)
+  await expect(first).toContainText(/(Vienna Game|King's Indian Defence|Caro-Kann Defence)/) // Caro-Kann since T-410
+  await expect(page.locator('.daily-list li')).toHaveCount(3) // min(3, openings) with Vienna, KID and Caro-Kann
   await expect(page.locator('.daily-list')).toContainText(/you play (White|Black)/)
   await expect(page.getByTestId('daily-start')).toBeVisible()
   await expect(page.getByTestId('daily-start')).toContainText('Start')

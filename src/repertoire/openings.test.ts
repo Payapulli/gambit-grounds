@@ -4,6 +4,7 @@ import { normaliseFen, viennaBook } from '../openings/book'
 import type { ExplorerNode, ExplorerSnapshot } from '../openings/explorer'
 import viennaSnapshot from '../../data/raw/explorer/masters-vienna.json'
 import kidSnapshot from '../../data/raw/explorer/masters-kid.json'
+import caroKannSnapshot from '../../data/raw/explorer/masters-caro-kann.json'
 import { parseOpenings, REPERTOIRE_OPENINGS } from './openings'
 import { buildLineTree, engineFensNeeded, REPERTOIRE_ENGINE_BUDGET, standardUci } from './tree'
 import { rootToLeafPaths } from './testFixtures'
@@ -12,15 +13,18 @@ import type { OpeningConfig, RepertoireEngineRecord } from './types'
 const SNAPSHOTS: Record<string, ExplorerSnapshot> = {
   'data/raw/explorer/masters-vienna.json': viennaSnapshot as ExplorerSnapshot,
   'data/raw/explorer/masters-kid.json': kidSnapshot as ExplorerSnapshot,
+  'data/raw/explorer/masters-caro-kann.json': caroKannSnapshot as ExplorerSnapshot,
 }
 
 describe('data/repertoire/openings.json', () => {
-  it('lists Vienna (white, 1.e4 e5 2.Nc3) and KID (black, the masters-kid start); no Caro-Kann', () => {
+  // Until T-410 this test also asserted "no Caro-Kann"; T-410 adds it (M4: Caro-Kann is added by its own last task).
+  it('lists Vienna (white, 1.e4 e5 2.Nc3), KID (black, the masters-kid start) and Caro-Kann (black, 1.e4 c6), in that order', () => {
     expect(REPERTOIRE_OPENINGS.map((o) => [o.id, o.colour, o.start.join(' '), o.snapshot])).toEqual([
       ['vienna', 'white', 'e4 e5 Nc3', 'data/raw/explorer/masters-vienna.json'],
       ['kings-indian', 'black', 'd4 Nf6 c4 g6', 'data/raw/explorer/masters-kid.json'],
+      ['caro-kann', 'black', 'e4 c6', 'data/raw/explorer/masters-caro-kann.json'],
     ])
-    expect(REPERTOIRE_OPENINGS.some((o) => /caro/i.test(o.id) || /caro/i.test(o.name))).toBe(false)
+    expect(REPERTOIRE_OPENINGS.filter((o) => /caro/i.test(o.id) || /caro/i.test(o.name))).toHaveLength(1)
     for (const o of REPERTOIRE_OPENINGS) {
       const c = new Chess()
       const ucis = o.start.map((s) => c.move(s).lan)
@@ -102,7 +106,7 @@ describe.each(REPERTOIRE_OPENINGS.map((o) => [o.id, o] as const))('real snapshot
       expect(i.w).toBeGreaterThanOrEqual(0)
       expect(i.w).toBeLessThanOrEqual(1 + 1e-12)
     }
-    // The root is the opponent's move in both openings: the first items' reach sums to at most 1.
+    // The root is the opponent's move in every opening: the first items' reach sums to at most 1.
     const root = tree.nodes[tree.rootKey]
     expect(root.yours).toBe(false)
     const firstItems = root.moves.map((m) => tree.nodes[m.to]).filter((n) => n.main !== null)

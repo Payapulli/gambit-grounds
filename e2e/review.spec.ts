@@ -20,7 +20,7 @@ interface Item {
   main: string
   accepted: string[]
 }
-const TREE_IDS = ['vienna', 'kings-indian']
+const TREE_IDS = ['vienna', 'kings-indian', 'caro-kann'] // every opening of data/repertoire/openings.json (Caro-Kann since T-410)
 const ITEMS = new Map<string, Item>()
 for (const id of TREE_IDS) {
   const t = JSON.parse(readFileSync(`data/repertoire/${id}.tree.json`, 'utf8')) as { items: Item[] }

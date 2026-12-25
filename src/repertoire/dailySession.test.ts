@@ -5,11 +5,14 @@ import { LocalStorageProgressStore } from '../progress/localStorage'
 import { FakeStorage } from '../progress/testSupport'
 import { planSession } from './daily'
 import { finishDrill, getOrCreateDailySession, progressSnapshot, startDrill, type Clock } from './dailySession'
+import { REPERTOIRE_OPENINGS } from './openings'
 import type { LineTree } from './types'
 
 const loadTree = (id: string): LineTree =>
   JSON.parse(readFileSync(new URL(`../../data/repertoire/${id}.tree.json`, import.meta.url), 'utf8')) as LineTree
 const TREES = [loadTree('vienna'), loadTree('kings-indian')]
+/** Every opening of data/repertoire/openings.json (3 since T-410: Vienna, KID, Caro-Kann). */
+const ALL_TREES = REPERTOIRE_OPENINGS.map((o) => loadTree(o.id))
 
 /** A clock fixed at a LOCAL date and time (month 1-based). */
 const at = (y: number, mo: number, d: number, h = 12, mi = 0): Clock => () => new Date(y, mo - 1, d, h, mi)
@@ -82,6 +85,19 @@ describe('getOrCreateDailySession', () => {
     const later = getOrCreateDailySession(store, TREES, at(2026, 12, 25, 21))
     expect(later.completed).toBe(true)
     expect(later.date).toBe('2026-12-25')
+  })
+
+  it('with every configured opening (Vienna, KID, Caro-Kann) the daily session holds all 3 and completes only after the third', () => {
+    expect(ALL_TREES.map((t) => t.opening.id)).toEqual(['vienna', 'kings-indian', 'caro-kann'])
+    const store = new InMemoryProgressStore()
+    const s = getOrCreateDailySession(store, ALL_TREES, at(2026, 12, 25, 9))
+    expect(s.openings).toHaveLength(3)
+    expect(new Set(s.openings)).toEqual(new Set(['vienna', 'kings-indian', 'caro-kann']))
+    for (const [i, id] of s.openings.entries()) {
+      startDrill(store, id)
+      expect(finishDrill(store, id).completed).toBe(i === 2)
+    }
+    expect(getOrCreateDailySession(store, ALL_TREES, at(2026, 12, 25, 21)).completed).toBe(true)
   })
 
   it('startDrill and finishDrill refuse openings outside the session', () => {

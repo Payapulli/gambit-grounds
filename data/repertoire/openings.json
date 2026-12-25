@@ -14,6 +14,13 @@
       "colour": "black",
       "start": ["d4", "Nf6", "c4", "g6"],
       "snapshot": "data/raw/explorer/masters-kid.json"
+    },
+    {
+      "id": "caro-kann",
+      "name": "Caro-Kann Defence",
+      "colour": "black",
+      "start": ["e4", "c6"],
+      "snapshot": "data/raw/explorer/masters-caro-kann.json"
     }
   ]
 }
