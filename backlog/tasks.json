@@ -1535,7 +1535,22 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI wiring of validated static data; no new chess logic.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-312-coach-card",
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/74",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "0554ee38c891fc4863c0f69bc4914629f006b0e6",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "Attempt 1 at 777b128 CHANGES_REQUESTED: no real-data ifDeviates e2e (every ifDeviates move has its own note). Fixed: sibling notes' ifDeviates text now shows with a move's own note; unit + e2e added. Ideas panel deliberately unchanged (line note strip carries the coach lineIdea). Verdict posted as PR #74 comment."
+      },
+      "evidence": [
+        "Criterion 1: src/coach/coachNotes.ts coachCardFor + CoachSection in GamePage.tsx; e2e/coach-card.spec.ts plays 3.Bc4 on real Vienna notes and asserts coach-card (kind note), coach-line-idea, coach-why, coach-watch and coach-deviates visible; unit tests in src/coach/coachNotes.test.ts cover own note, sibling ifDeviates, unnoted move, rejected notes.",
+        "Criterion 2: e2e 'line idea shows before you move' after 1.e4 e5 2.Nc3 Nf6 (line-note-text contains Bc4); Sources is a collapsed Disclosure (footnote body hidden until toggle, holds Licence text, not in main text); older e2e updated for the new data only (no assertion weakened).",
+        "Criterion 3: npm run check:citations 110/110 PASS; verify.sh OK (1125+ tests incl. ideas and citation tests, notes:validate on 55 notes).",
+        "Criterion 4: npm run test:stability 3 passed, labels SAME; no label or latency code changed.",
+        "Criterion 5: docs/screenshots/m3-coach-card.png committed; scripts/verify.sh OK; npm run test:e2e 126 passed, 7 skipped."
+      ],
       "acceptance": [
         "When data/coach has a note for the position + move played, the feedback card shows a 'Coach' section with the line's long-term idea, why, and watch for; on a deviation from a noted move the matching ifDeviates text shows (e2e on a Vienna main-line move and a deviation)",
         "A position that has a note shows its lineIdea as the line's plan even before you move (Ideas panel / line note strip rewritten from the notes); source quotes no longer appear in the main text, only in a small collapsed 'Sources' footnote (e2e)",
@@ -1543,7 +1558,7 @@
         "Labels, latency budgets (feedback < 2 s, bot < 3 s) and npm run test:stability unchanged",
         "Screenshot docs/screenshots/m3-coach-card.png; scripts/verify.sh exits 0 and npm run test:e2e passes"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-313",
