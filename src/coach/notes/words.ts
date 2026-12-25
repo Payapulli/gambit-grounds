@@ -1,16 +1,34 @@
 /**
  * Evaluation, absolute and frequency word rules for coach notes (T-308, D46).
- * Deterministic: reads only the note's own fact packet. The bands and the
- * binding rule are recorded in docs/DECISIONS.md ("D46 word bands (T-308)")
- * and explained in docs/COACH_NOTES_DESIGN.md.
+ * Deterministic: reads only the note's own fact packet. The bands, the word
+ * classes and the binding rule are recorded in docs/DECISIONS.md ("D46 word
+ * bands (T-308)") and explained in docs/COACH_NOTES_DESIGN.md.
+ *
+ * WHY THIS IS STEM-BASED (review of 5f3060e): the first version matched exact
+ * words from short deny lists and looked for a negation in a fixed window of
+ * three words before a hit. Every word not on a list ("favours", "ahead",
+ * "masters", "standard", "main try") was silently treated as "no claim", and a
+ * negation further away ("Black fails to equalise", "far from equal") was
+ * missed. Now:
+ * - every word is classified by ordered STEM rules (prefix patterns such as
+ *   win*, los*, crush*, refut*, forc*, trap*, favo(u)r*, prefer*, domin*,
+ *   popular*, frequen*, standard*, theor*), so inflections and derived forms
+ *   fall in the same class as their stem;
+ * - the only words that can pass are the CLOSED allowlists below (the D46 eval
+ *   phrases, the absolutes with engine support, the D46 frequency words); every
+ *   other evaluation-like or frequency-like stem is an "unlisted" word and
+ *   always fails;
+ * - a checked word fails when its SENTENCE contains any negator, comparative,
+ *   hedge, modal or attempt verb, anywhere in the sentence (before or after).
  *
  * SUBJECT of a section (what an eval/frequency word is about):
  * - lineIdea / why / watchFor: the note's move. Eval = the packet's eval of the
- *   position after the move (eval.after); line = the moves leading to the
- *   position + the move + the engine's best line after it.
+ *   position after the move (eval.after.lines[0].score); line = the moves
+ *   leading to the position + the move + the engine's best line after it.
  * - an ifDeviates / commonMistakes entry: that entry's move X (a packet
  *   alternative). Eval = X's own fixed-budget search (alternative.eval /
  *   terminal); line = the moves leading to the position + X's stored line.
+ * Games of a move = its entry in packet.explorer.moves (looked up by SAN).
  * Packet evals are White's view; a side's value is the eval from that side's
  * view (negated for Black). "you" / "your" is the side that plays the NOTE's
  * move (also in entries: the entry move is played by the same side), "your
@@ -19,20 +37,24 @@
  * BINDING (conservative; reject rather than guess). Words are matched per
  * sentence (split at . ! ? ; :, move numbers are not boundaries).
  * - Position words (equal, slightly better, clearly better, big advantage and
- *   the absolutes win/lose/decisive/crushing/busted/refute): every move the
- *   sentence names must be on the subject's line; otherwise the word could be
- *   about another position and the sentence is rejected.
+ *   the absolutes win/lose/mate/refute): every move the sentence names must be
+ *   on the subject's line; otherwise the word could be about another position
+ *   and the sentence is rejected.
  * - Move words (frequency words, "best", "forced", "only move"): the sentence
  *   may name no move other than the subject move, and the nearest side word
  *   before the word must not be the subject's opponent.
- * - Side: "better" / "advantage" / win / lose words need a side: "for SIDE"
- *   right after the phrase, else the nearest side word before it in the
+ * - Side: "better" / "advantage" / win / lose / mate words need a side: "for
+ *   SIDE" right after the phrase, else the nearest side word before it in the
  *   sentence (White, Black, White's, Black's, you, your, opponent, ...). No
  *   side -> rejected. "refute" needs none: it is about the subject move's
  *   player.
- * - A checked word with a negation or comparative in the three words before
- *   it (not, no, never, less, more, without, isn't, ...) is rejected: the
- *   band check could not tell what is meant.
+ *
+ * CHARACTERS: note text may only use ASCII plus the typographic quotes and
+ * dashes ’ ‘ “ ” – —. Any other non-ASCII character (homoglyph letters such as
+ * Cyrillic "і", fullwidth letters, zero-width and other format characters,
+ * combining marks, non-breaking spaces, "…") is rejected, so a word cannot be
+ * split or disguised to slip past the stem rules. (Every character NFKC would
+ * change is non-ASCII, so this also rejects every NFKC-unstable text.)
  */
 import type { Score } from '../../engine/uci'
 import { SHARP_MIN_GAP_CP } from '../coachDetectors'
@@ -61,32 +83,92 @@ export const FREQ_BANDS = { commonFromPercent: 10, rareBelowPercent: 5 } as cons
 /** "forced" / "only move": the subject move is the engine's first line AND beats the second line by at least the D45 sharp gap. */
 export const ONLY_MOVE_GAP_CP = SHARP_MIN_GAP_CP
 
-// ---- word lists ----------------------------------------------------------------------
+// ---- word classes ----------------------------------------------------------------------
+
+type Rule =
+  | { kind: 'band'; band: Exclude<Band, 'lost'> }
+  | { kind: 'win' | 'lose' | 'mate' | 'mated' | 'refute' | 'forced' | 'best' | 'most' | 'common' | 'rare' }
+  | { kind: 'never' | 'unlistedEval' | 'unlistedFreq' }
+  /** A phrase that looks like a checked word but is not a claim ("edge of", "main idea"). */
+  | { kind: 'none' }
 
 const set = (...w: string[]) => new Set(w)
-const EQUAL = set('equal', 'equals', 'equality', 'equalise', 'equalises', 'equalised', 'equalising', 'equalize', 'equalizes', 'equalized', 'equalizing', 'equally')
-const WIN = set('win', 'wins', 'winning', 'won', 'winner', 'winners', 'decisive', 'decisively', 'crushing', 'crush', 'crushes', 'crushed')
-const LOSE = set('lose', 'loses', 'losing', 'lost', 'loser', 'losers', 'busted')
-const REFUTE = set('refute', 'refutes', 'refuted', 'refuting', 'refutation', 'refutations')
-/** Absolutes no packet fact can support: always rejected. */
-const NEVER = set('trap', 'traps', 'trapped', 'trapping', 'force', 'forces', 'forcing')
-const COMMON = set('popular', 'common', 'commonly', 'often', 'frequent', 'frequently', 'usual', 'usually', 'normally', 'typically')
-const RARE = set('rare', 'rarely', 'uncommon', 'unusual', 'seldom', 'sideline', 'sidelines')
-const MOST_NEXT = set('popular', 'common', 'played', 'frequent', 'usual', 'often')
-const MAIN_NEXT = set('move', 'line', 'lines')
-const UNLISTED_FREQ = set('sometimes', 'occasionally', 'mostly', 'generally', 'fashionable', 'unpopular', 'frequency', 'popularity')
-const UNLISTED_EVAL = set(
-  'better', 'worse', 'worst', 'advantage', 'advantages', 'advantageous', 'disadvantage', 'disadvantages', 'favourable', 'favorable',
-  'unfavourable', 'unfavorable', 'superior', 'inferior', 'preferable', 'comfortable', 'comfortably', 'balanced', 'level', 'unclear',
-  'dubious', 'sound', 'unsound', 'playable', 'mistake', 'mistakes', 'blunder', 'blunders', 'blundered', 'inaccuracy', 'inaccuracies',
-  'inaccurate', 'error', 'errors', 'draw', 'draws', 'drawn', 'drawish', 'excellent', 'brilliant', 'strongest', 'weakest',
+
+/** "most X" with X one of these: the D46 "most popular" (strictly most games). Any other "most" is an unlisted frequency/superlative word. */
+const MOST_NEXT = set('popular', 'common', 'played', 'frequent', 'frequently', 'usual', 'often')
+/** "main X" with X one of these: the D46 "main move/line" (strictly most games). */
+const MAIN_MOVE_NEXT = set('move', 'moves', 'line', 'lines', 'reply', 'replies', 'choice', 'choices', 'continuation', 'continuations', 'variation', 'variations')
+/** "main X" with X one of these is not a frequency claim ("the main idea of Bc4"). Any other "main X" ("main try") is an unlisted frequency word. */
+const MAIN_NOT_FREQ = set(
+  'idea', 'ideas', 'plan', 'plans', 'point', 'points', 'goal', 'goals', 'aim', 'aims', 'purpose', 'threat', 'threats', 'target', 'targets',
+  'theme', 'themes', 'task', 'job', 'difference', 'question', 'problem', 'trick', 'motif', 'piece', 'pieces',
 )
-const QUALITY = set('good', 'bad', 'strong', 'weak', 'poor', 'great', 'fine', 'nice', 'solid', 'accurate', 'precise')
 const MOVE_NOUNS = set('move', 'moves', 'reply', 'replies', 'choice', 'choices', 'option', 'options', 'continuation')
-const NEGATORS = set(
-  'not', 'no', 'never', 'hardly', 'barely', 'neither', 'nor', 'cannot', "can't", "isn't", "aren't", "wasn't", "weren't", "doesn't",
-  "don't", "didn't", "won't", "shouldn't", 'less', 'more', 'without', 'nothing',
+
+/** D46 frequency allowlist, share >= 10 %. */
+const COMMON = set('common', 'commonly', 'popular', 'often', 'usual', 'usually', 'frequent', 'frequently', 'normally', 'typical', 'typically')
+/** D46 frequency allowlist, share < 5 %. */
+const RARE = set('rare', 'rarely', 'uncommon', 'unusual', 'seldom', 'sideline', 'sidelines')
+
+/**
+ * Ordered single-word rules, tested on the word's stem (lowercase, a trailing
+ * "'s" removed). The first matching rule wins, so the allowed exact forms come
+ * before the stems that catch every other form of the same word.
+ */
+const SINGLE: Array<[RegExp, Rule]> = [
+  // Allowed, band-checked evaluation words and absolutes (the engine score must support them).
+  [/^(?:un|in)equal/, { kind: 'unlistedEval' }],
+  [/^equal/, { kind: 'band', band: 'equal' }], // equal, equals, equality, equalise/equalize (+ -s/-d/-ing), equally
+  [/^(?:win(?!g)|won$)/, { kind: 'win' }], // win, wins, winning, winner, won; not wing/wings
+  [/^decisiv/, { kind: 'win' }],
+  [/^crush/, { kind: 'win' }],
+  [/^busted$/, { kind: 'lose' }],
+  [/^bust/, { kind: 'unlistedEval' }], // bust, busts, busting: direction unclear
+  [/^los/, { kind: 'lose' }], // lose, loses, losing, lost, loser, loss
+  [/^refut/, { kind: 'refute' }],
+  [/^(?:check)?mat(?:e|es|ing)$/, { kind: 'mate' }],
+  [/^(?:check)?mated$/, { kind: 'mated' }],
+  [/^stalemat/, { kind: 'unlistedEval' }],
+  [/^forced$/, { kind: 'forced' }],
+  [/^forc/, { kind: 'never' }], // force, forces, forcing
+  [/^trap/, { kind: 'never' }],
+  [/^best$/, { kind: 'best' }],
+  // Unlisted frequency words (after the exact COMMON / RARE words, which are tested first).
+  [
+    /^(?:popular|unpopular|frequen|infrequen|common|usual|unusual|typical|atypical|normal|rar|seldom|standard|fashion|unfashion|trend|mainstream|regular|routine|theor|occasional|majority|minority|favou?rite)/,
+    { kind: 'unlistedFreq' },
+  ],
+  [
+    /^(?:widely|book|books|always|never|sometimes|mostly|generally|everyone|everybody|nobody|(?:grand)?masters?|gms|players?|experts?|professionals?|people|games|least|mainline|mainlines)$/,
+    { kind: 'unlistedFreq' },
+  ],
+  // Unlisted evaluation and move-quality words.
+  [
+    /^(?:better|wors|advantag|disadvantag|favou?r|prefer|domin|superior|inferior|comfort|unbalanc|imbalanc|unclear|dubious|unsound|playabl|unplayabl|mistak|blunder|inaccura|accura|error|erroneous|draw(?!back)|excellen|brillian|strong|weak|precis|promis|danger|risk|recommend|compensat|optimal|ideal)/,
+    { kind: 'unlistedEval' },
+  ],
+  [
+    /^(?:ahead|balanced|level|sound|good|bad|badly|poor|poorly|great|greatest|fine|nice|solid|solidly|correct|correctly|incorrect|incorrectly|wrong|plus|minus|likes|liked|dislikes|pleasant|unpleasant|easier|harder|slight|objectively)$/,
+    { kind: 'unlistedEval' },
+  ],
+]
+
+/**
+ * Negators, comparatives, hedges, modals and attempt verbs. A checked word in a
+ * sentence that holds any of these is rejected: the band check cannot tell
+ * whether the sentence asserts the band ("Black fails to equalise", "far from
+ * equal", "has not yet managed to equalise", "3.g3 is more common").
+ */
+const HEDGES = set(
+  'not', 'no', 'never', 'none', 'nothing', 'nobody', 'neither', 'nor', 'cannot', 'hardly', 'barely', 'scarcely', 'without',
+  'less', 'more', 'fewer', 'least', 'far', 'than', 'rather', 'unless', 'except', 'almost', 'nearly', 'perhaps', 'maybe', 'possibly',
+  'probably', 'likely', 'unlikely', 'arguably', 'seemingly', 'apparently', 'practically', 'virtually', 'somewhat', 'roughly',
+  'approximately', 'yet', 'hard', 'easy', 'easily', 'can', 'could', 'may', 'might', 'would', 'should', 'must', 'will', 'shall',
+  'try', 'tries', 'tried', 'trying',
 )
+const HEDGE_STEMS = /^(?:fail|struggl|lack|avoid|prevent|unabl|refus|deny|deni|escap|miss|attempt|hope|want|wish|seek|sought|manag|aim|intend|plan|need|difficult)/
+const isHedge = (lower: string): boolean => HEDGES.has(lower) || lower.endsWith("n't") || HEDGE_STEMS.test(lower)
+
 type SideRef = Turn | 'you' | 'other'
 const SIDE_WORDS: Record<string, SideRef> = {
   white: 'w', "white's": 'w', black: 'b', "black's": 'b', you: 'you', your: 'you', yours: 'you', "you're": 'you',
@@ -94,9 +176,13 @@ const SIDE_WORDS: Record<string, SideRef> = {
 }
 const SIDE_NAME: Record<Turn, string> = { w: 'White', b: 'Black' }
 const EVAL_SYMBOLS_RE = /[±∓⩲⩱∞]|\+-|-\+|\+\/-|-\/\+|\+=|=\+|[!?]{2}/
+/** Non-ASCII characters a note may use: typographic quotes and dashes. */
+const TYPOGRAPHIC = set('\u2018', '\u2019', '\u201C', '\u201D', '\u2013', '\u2014')
+/** Characters other rules already report (eval symbols, figurines, number signs). */
+const REPORTED_ELSEWHERE_RE = /[±∓⩲⩱∞\u2654-\u265F]|\p{N}/u
 
 const ALLOWED_EVAL = 'equal, slightly better, clearly better, big advantage'
-const ALLOWED_FREQ = 'most popular, common/popular/often/usually, rarely played/rare'
+const ALLOWED_FREQ = 'most popular, main move/line, common/popular/often/usually/frequently/normally/typically, rare/rarely/uncommon/unusual/seldom/sideline'
 
 // ---- subjects ------------------------------------------------------------------------
 
@@ -120,6 +206,11 @@ interface Subject {
 
 const plainOf = (s: string) => s.replace(/[+#]+$/, '')
 
+/** Games of `san` at the position (its packet.explorer.moves entry), or null when the explorer has none. */
+function gamesOf(p: Packet, san: string): number | null {
+  return p.explorer.moves.find((m) => plainOf(m.san) === plainOf(san))?.games ?? null
+}
+
 function mostGames(p: Packet, san: string, games: number | null): boolean {
   if (games === null || games <= 0) return false
   return p.explorer.moves.every((m) => plainOf(m.san) === plainOf(san) || m.games < games)
@@ -127,12 +218,12 @@ function mostGames(p: Packet, san: string, games: number | null): boolean {
 
 function mainSubject(p: Packet): Subject {
   const pv = p.eval.after.lines[0]?.pv ?? []
-  const games = p.explorer.played?.games ?? null
+  const games = gamesOf(p, p.move.san)
   return {
     san: p.move.san,
     plain: plainOf(p.move.san),
     player: p.move.side === 'white' ? 'w' : 'b',
-    score: p.eval.after.eval,
+    score: p.eval.after.lines[0]?.score ?? null,
     terminal: p.eval.after.terminal,
     engineRank: p.move.engineRank,
     gapBefore: p.sharp.before.gapCp,
@@ -145,7 +236,7 @@ function mainSubject(p: Packet): Subject {
 }
 
 function altSubject(p: Packet, a: Alternative): Subject {
-  const games = a.explorer?.games ?? null
+  const games = gamesOf(p, a.san)
   return {
     san: a.san,
     plain: plainOf(a.san),
@@ -181,18 +272,21 @@ function describe(s: Subject): string {
   return `the engine eval ${s.where} is mate in ${Math.abs(s.score.mate)} for ${s.score.mate > 0 ? 'White' : 'Black'}`
 }
 
-type Band = 'equal' | 'slight' | 'clear' | 'big' | 'lost'
+type Band = 'equal' | 'slight' | 'clear' | 'big' | 'lost' | 'mateFor' | 'mateAgainst'
 const BAND_TEXT: Record<Band, string> = {
   equal: `equal (|cp| < ${EVAL_BANDS.equalBelow})`,
   slight: `slightly better (${EVAL_BANDS.slightlyFrom} to ${EVAL_BANDS.clearlyFrom - 1} cp for that side)`,
   clear: `clearly better (${EVAL_BANDS.clearlyFrom} to ${EVAL_BANDS.bigFrom - 1} cp for that side)`,
   big: `big advantage (>= ${EVAL_BANDS.bigFrom} cp or a forced mate for that side)`,
   lost: `big advantage for the other side (<= -${EVAL_BANDS.bigFrom} cp or a forced mate against that side)`,
+  mateFor: 'a forced mate for that side',
+  mateAgainst: 'a forced mate against that side',
 }
 
 function inBand(band: Band, v: Val): boolean {
   if (!v) return false
   const cp = 'cp' in v ? v.cp : null
+  const mate = 'mate' in v ? v.mate : null
   switch (band) {
     case 'equal':
       return cp !== null && Math.abs(cp) < EVAL_BANDS.equalBelow
@@ -201,46 +295,43 @@ function inBand(band: Band, v: Val): boolean {
     case 'clear':
       return cp !== null && cp >= EVAL_BANDS.clearlyFrom && cp < EVAL_BANDS.bigFrom
     case 'big':
-      return cp !== null ? cp >= EVAL_BANDS.bigFrom : (v as { mate: string }).mate === 'for'
+      return cp !== null ? cp >= EVAL_BANDS.bigFrom : mate === 'for'
     case 'lost':
-      return cp !== null ? cp <= -EVAL_BANDS.bigFrom : (v as { mate: string }).mate === 'against'
+      return cp !== null ? cp <= -EVAL_BANDS.bigFrom : mate === 'against'
+    case 'mateFor':
+      return mate === 'for'
+    case 'mateAgainst':
+      return mate === 'against'
   }
 }
 
 // ---- matching ------------------------------------------------------------------------
 
-type Rule =
-  | { kind: 'band'; band: Exclude<Band, 'lost'> }
-  | { kind: 'win' | 'lose' | 'refute' | 'forced' | 'best' | 'most' | 'common' | 'rare' }
-  | { kind: 'never' | 'unlistedEval' | 'unlistedFreq' }
+const stemOf = (lower: string) => lower.replace(/'s?$/, '')
 
-/** The rule matched at word i of the sentence and its length in words, or null. */
+/** The rule matched at word i of the sentence and its length in words, or null (not an evaluation or frequency word). */
 function match(w: Tok[], i: number): { rule: Rule; len: number } | null {
-  const a = w[i].lower
-  const b = w[i + 1]?.lower
+  const a = stemOf(w[i].lower)
+  if (/\d/.test(a)) return null // squares, SAN moves and digits are the lint's job
+  const b = w[i + 1] ? stemOf(w[i + 1].lower) : undefined
   if (a === 'slightly' && b === 'better') return { rule: { kind: 'band', band: 'slight' }, len: 2 }
   if (a === 'clearly' && b === 'better') return { rule: { kind: 'band', band: 'clear' }, len: 2 }
   if (a === 'big' && b === 'advantage') return { rule: { kind: 'band', band: 'big' }, len: 2 }
   if (a === 'upper' && b === 'hand') return { rule: { kind: 'unlistedEval' }, len: 2 }
-  if (a === 'most' && b !== undefined && MOST_NEXT.has(b)) return { rule: { kind: 'most' }, len: 2 }
-  if (a === 'main' && b !== undefined && MAIN_NEXT.has(b)) return { rule: { kind: 'most' }, len: 2 }
-  if (a === 'mainline') return { rule: { kind: 'most' }, len: 1 }
+  if (a === 'edge' || a === 'top') return b === 'of' ? { rule: { kind: 'none' }, len: 2 } : { rule: { kind: 'unlistedEval' }, len: 1 }
+  if (a === 'most') return b !== undefined && MOST_NEXT.has(b) ? { rule: { kind: 'most' }, len: 2 } : { rule: { kind: 'unlistedFreq' }, len: 1 }
+  if (a === 'main') {
+    if (b !== undefined && MAIN_MOVE_NEXT.has(b)) return { rule: { kind: 'most' }, len: 2 }
+    if (b !== undefined && MAIN_NOT_FREQ.has(b)) return { rule: { kind: 'none' }, len: 2 }
+    return { rule: { kind: 'unlistedFreq' }, len: 1 }
+  }
+  if (a === 'mainline' || a === 'mainlines') return { rule: { kind: 'most' }, len: 1 }
   if (a === 'only') {
     for (let k = 1; k <= 3 && i + k < w.length; k++) if (MOVE_NOUNS.has(w[i + k].lower)) return { rule: { kind: 'forced' }, len: k + 1 }
   }
-  if (QUALITY.has(a) && b !== undefined && MOVE_NOUNS.has(b)) return { rule: { kind: 'unlistedEval' }, len: 2 }
-  if (a === 'edge') return b === 'of' ? null : { rule: { kind: 'unlistedEval' }, len: 1 }
-  if (EQUAL.has(a)) return { rule: { kind: 'band', band: 'equal' }, len: 1 }
-  if (WIN.has(a)) return { rule: { kind: 'win' }, len: 1 }
-  if (LOSE.has(a)) return { rule: { kind: 'lose' }, len: 1 }
-  if (REFUTE.has(a)) return { rule: { kind: 'refute' }, len: 1 }
-  if (a === 'forced') return { rule: { kind: 'forced' }, len: 1 }
-  if (a === 'best') return { rule: { kind: 'best' }, len: 1 }
-  if (NEVER.has(a)) return { rule: { kind: 'never' }, len: 1 }
   if (COMMON.has(a)) return { rule: { kind: 'common' }, len: 1 }
   if (RARE.has(a)) return { rule: { kind: 'rare' }, len: 1 }
-  if (UNLISTED_FREQ.has(a)) return { rule: { kind: 'unlistedFreq' }, len: 1 }
-  if (UNLISTED_EVAL.has(a)) return { rule: { kind: 'unlistedEval' }, len: 1 }
+  for (const [re, rule] of SINGLE) if (re.test(a)) return { rule, len: 1 }
   return null
 }
 
@@ -264,10 +355,19 @@ function sentences(text: string): Sentence[] {
   return out.filter((s) => s.words.length > 0)
 }
 
+const codePoint = (ch: string) => `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`
+
 function checkSection(section: string, text: string, subject: Subject | null, you: Turn, out: LintError[]): void {
   const err = (message: string) => out.push({ section, message })
   const resolve = (r: SideRef): Turn => (r === 'you' ? you : r === 'other' ? (you === 'w' ? 'b' : 'w') : r)
 
+  const odd = [...new Set([...text].filter((ch) => ch > '\u007F' && !TYPOGRAPHIC.has(ch) && !REPORTED_ELSEWHERE_RE.test(ch)))]
+  if (odd.length > 0) {
+    err(
+      `non-ASCII characters are not allowed (${odd.map(codePoint).join(', ')}): write plain ASCII letters; homoglyphs, zero-width and ` +
+        'other invisible characters could hide a word from the word rules (only the quotes and dashes \u2018 \u2019 \u201C \u201D \u2013 \u2014 are allowed)',
+    )
+  }
   const sym = EVAL_SYMBOLS_RE.exec(text)
   if (sym) err(`evaluation symbol "${sym[0]}" is not allowed; use the words ${ALLOWED_EVAL}`)
   const moves = moveTokens(text)
@@ -276,6 +376,7 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
   for (const s of sentences(text)) {
     const w = s.words
     const named = moves.filter((m) => m.start >= s.start && m.start < s.end)
+    const hedge = w.find((t) => isHedge(t.lower))
     const sideBefore = (i: number): { ref: Turn; word: string } | null => {
       for (let k = i - 1; k >= 0; k--) {
         const r = SIDE_WORDS[w[k].lower]
@@ -304,6 +405,7 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
       i += len
       const q = `"${phrase}"`
 
+      if (rule.kind === 'none') continue
       if (rule.kind === 'unlistedEval') {
         err(`${q} is not an allowed evaluation word; the allowed words are ${ALLOWED_EVAL} (D46 bands)`)
         continue
@@ -316,9 +418,11 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
         err(`${q} cannot be checked against the packet (no engine or explorer fact supports it), so it is never allowed`)
         continue
       }
-      const neg = w.slice(Math.max(0, at - 3), at).find((t) => NEGATORS.has(t.lower))
-      if (neg) {
-        err(`${q} after "${neg.text}": negated or comparative evaluation/frequency wording cannot be checked; state the band directly`)
+      if (hedge) {
+        err(
+          `${q} is in a sentence with "${hedge.text}": negated or comparative (or hedged, conditional) evaluation/frequency wording cannot be checked; ` +
+            'state the band directly in a sentence of its own',
+        )
         continue
       }
       if (!subject) {
@@ -326,7 +430,7 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
         continue
       }
 
-      const positionWord = rule.kind === 'band' || rule.kind === 'win' || rule.kind === 'lose' || rule.kind === 'refute'
+      const positionWord = ['band', 'win', 'lose', 'mate', 'mated', 'refute'].includes(rule.kind)
       if (positionWord) {
         const off = named.filter((m) => !subject.line.has(m.plain))
         if (off.length > 0) {
@@ -349,8 +453,11 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
       switch (rule.kind) {
         case 'band':
         case 'win':
-        case 'lose': {
-          const band: Band = rule.kind === 'band' ? rule.band : rule.kind === 'win' ? 'big' : 'lost'
+        case 'lose':
+        case 'mate':
+        case 'mated': {
+          const band: Band =
+            rule.kind === 'band' ? rule.band : rule.kind === 'win' ? 'big' : rule.kind === 'lose' ? 'lost' : rule.kind === 'mate' ? 'mateFor' : 'mateAgainst'
           if (band === 'equal') {
             if (!inBand('equal', valueFor(subject, 'w'))) err(`${q} needs the band ${BAND_TEXT.equal}; ${describe(subject)}`)
             break

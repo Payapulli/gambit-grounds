@@ -11,8 +11,12 @@
  *   4. split on whitespace.
  * A note text fails when any run of COPY_RUN_WORDS (6) consecutive normalised
  * words also appears as consecutive words anywhere in a page. Runs cross
- * sentence boundaries (punctuation is gone). Move tokens count as words, so a
- * six-ply move sequence copied from a page also fails.
+ * sentence boundaries (punctuation is gone). Move tokens count as words inside
+ * a run, but a 6-word window made ONLY of move-like words (SAN moves and
+ * squares, move numbers, the "o" of castling, a promotion piece letter) is not
+ * a copy: move sequences come from the packet's engine lines, and the same
+ * moves in the same order are not prose copied from a page. A window with at
+ * least one other word ("after 1 e4 e5 2 nc3") still counts.
  */
 import type { LintError } from './lint'
 import type { NoteRecord } from './schema'
@@ -47,13 +51,18 @@ export function buildCorpus(pages: ReadonlyArray<{ name: string; text: string }>
   return { pages: pages.map((p) => p.name), runs }
 }
 
+/** A normalised word that is part of move notation: a SAN move or square, a move number, the "o" of castling or a promotion piece. */
+const MOVE_WORD_RE = /^(?:\d+|o|[qrbn]|[kqrbn]?[a-h]?[1-8]?x?[a-h][1-8](?:[qrbn])?)$/
+export const isMoveWord = (w: string): boolean => MOVE_WORD_RE.test(w)
+
 /** The copied runs of `text` (each maximal run once), with the page it was found on. */
 export function copiedRuns(text: string, corpus: SourceCorpus): Array<{ run: string; page: string }> {
   const w = normaliseWords(text)
   const out: Array<{ run: string; page: string }> = []
   let i = 0
   while (i + COPY_RUN_WORDS <= w.length) {
-    const page = corpus.runs.get(w.slice(i, i + COPY_RUN_WORDS).join(' '))
+    const window = w.slice(i, i + COPY_RUN_WORDS)
+    const page = window.every(isMoveWord) ? undefined : corpus.runs.get(window.join(' '))
     if (!page) {
       i++
       continue

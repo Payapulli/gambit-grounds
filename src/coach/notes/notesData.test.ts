@@ -3,13 +3,26 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { PacketsFile } from './packetsFile'
-import { formatErrors, loadSourceCorpus, NOTES_DIR, PACKETS_DIR, SOURCES_DIR, validateNotesDir, validateNotesFile } from './validate'
+import {
+  COACH_DIR,
+  coachJsonKind,
+  formatErrors,
+  listJsonFiles,
+  loadSourceCorpus,
+  NOTES_DIR,
+  PACKETS_DIR,
+  SOURCES_DIR,
+  validateNotesDir,
+  validateNotesFile,
+} from './validate'
 
 /*
  * The notes:validate gate (T-308). `npm run notes:validate` runs exactly this
  * file; scripts/verify.sh runs it with every other vitest test. Every notes
- * file in data/coach/notes must pass lint + word rules + copy detection +
- * freshness; so must the fixture note in src/coach/notes/fixtures/notes.
+ * file ANYWHERE under data/coach (outside data/coach/packets) must pass lint +
+ * word rules + copy detection + freshness; so must the fixture note in
+ * src/coach/notes/fixtures/notes. Any other JSON under data/coach that is not a
+ * packets file fails the guard, so no note can hide in an unvalidated path.
  */
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const FIXTURES = fileURLToPath(new URL('./fixtures/notes/', import.meta.url))
@@ -17,10 +30,25 @@ const corpus = loadSourceCorpus(join(ROOT, SOURCES_DIR))
 const TIMEOUT_MS = 30_000
 
 describe('notes:validate', () => {
-  it(`every notes file in ${NOTES_DIR} passes (an empty set passes)`, () => {
-    const r = validateNotesDir(join(ROOT, NOTES_DIR), join(ROOT, PACKETS_DIR), corpus)
-    console.log(`notes:validate: ${NOTES_DIR}: ${r.files.length} file(s), ${r.notes} note(s), ${r.errors.length} error(s)`)
+  it(`every notes file under ${COACH_DIR} passes (an empty set passes)`, () => {
+    const r = validateNotesDir(join(ROOT, COACH_DIR), join(ROOT, PACKETS_DIR), corpus)
+    console.log(`notes:validate: ${COACH_DIR}: ${r.files.length} notes file(s) [${r.files.join(', ')}], ${r.notes} note(s), ${r.errors.length} error(s)`)
     expect(formatErrors(r.errors)).toEqual([])
+    expect(r.files).toContain(`${NOTES_DIR.slice(COACH_DIR.length + 1)}/vienna.json`)
+  }, TIMEOUT_MS)
+
+  it(`guard: every JSON file under ${COACH_DIR} is a packets file or a notes file, and ${PACKETS_DIR} holds no notes`, () => {
+    const kinds = (dir: string) =>
+      listJsonFiles(join(ROOT, dir)).map((f) => ({ f: `${dir}/${f}`, kind: coachJsonKind(JSON.parse(readFileSync(join(ROOT, dir, f), 'utf8'))) }))
+    const all = kinds(COACH_DIR)
+    const packetsPrefix = `${PACKETS_DIR}/`
+    const outside = all.filter((k) => !k.f.startsWith(packetsPrefix))
+    const inside = all.filter((k) => k.f.startsWith(packetsPrefix))
+    expect(outside.filter((k) => k.kind === 'other').map((k) => k.f)).toEqual([])
+    expect(inside.filter((k) => k.kind === 'notes').map((k) => k.f)).toEqual([])
+    // Every notes file outside the packets directory is one notes:validate checked.
+    const checked = validateNotesDir(join(ROOT, COACH_DIR), join(ROOT, PACKETS_DIR), corpus).files.map((f) => `${COACH_DIR}/${f}`)
+    expect(outside.filter((k) => k.kind === 'notes').map((k) => k.f)).toEqual(checked)
   }, TIMEOUT_MS)
 
   it('the fixture note (a real note on the stored 1.e4 e5 2.Nc3 Nc6 3.Bc4 packet) passes', () => {
