@@ -11,7 +11,7 @@
  * (src/coach/drillFeedback.ts). A pawn reaching the last rank is promoted to
  * a queen (no picker: opening lines end long before that).
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Game, type Color, type Square } from '../chess/game'
 import type { MoveClass } from '../coach/classify'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
@@ -27,18 +27,13 @@ import type { LineTree } from '../repertoire/types'
 import { Board } from './Board'
 import { LABEL_META, moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
+import { RESULT_META } from './resultMeta'
+import { ReviewScreen } from './ReviewScreen'
 import { kingSquare, parsePlacement } from './view'
 import './board.css'
 import './drill.css'
 
 type Drill = DrillController<DrillCardDetail>
-
-/** Result label, symbol and colour class; the word is always shown, colour is never the only signal. */
-export const RESULT_META: Record<AttemptResult, { name: string; symbol: string; className: string }> = {
-  correct: { name: 'Correct', symbol: '\u2713', className: 'drill-correct' },
-  playable: { name: 'Playable, not your line', symbol: '!?', className: 'drill-playable' },
-  mistake: { name: 'Mistake', symbol: '?', className: 'drill-mistake' },
-}
 
 const colourWord = (c: 'white' | 'black') => (c === 'white' ? 'White' : 'Black')
 
@@ -62,6 +57,9 @@ export function DailyPage() {
   const [session, setSession] = useState<DailySession | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [active, setActive] = useState<{ drill: Drill; judge: DrillFeedback; tree: LineTree } | null>(null)
+  const [reviewing, setReviewing] = useState(false)
+  /** Openings still to drill in a "practise again" run; the review follows the last one. */
+  const queue = useRef<LineTree[]>([])
 
   useEffect(() => {
     let live = true
@@ -93,13 +91,39 @@ export function DailyPage() {
   }
 
   const leave = () => {
+    queue.current = []
     setActive(null) // the effect cleanup disposes the drill and its engine
     setSession(store.getSession())
   }
 
+  /** A drill ended: go on with the practise-again queue, or show the review once the session is complete. */
+  const drillEnded = (sessionCompleted: boolean) => {
+    const next = queue.current.shift()
+    if (next) {
+      start(next)
+      return
+    }
+    if (sessionCompleted) {
+      setActive(null)
+      setSession(store.getSession())
+      setReviewing(true)
+    }
+  }
+
+  const practise = (ids: string[]) => {
+    const byTree = new Map((trees ?? []).map((t) => [t.opening.id, t]))
+    const list = ids.flatMap((id) => (byTree.has(id) ? [byTree.get(id) as LineTree] : []))
+    const first = list.shift()
+    if (!first) return
+    queue.current = list
+    setReviewing(false)
+    start(first)
+  }
+
   if (error) return <p role="alert" data-testid="daily-error">Daily Lines could not load: {error}</p>
   if (!trees || !session) return <p data-testid="daily-loading">Loading Daily Lines&hellip;</p>
-  if (active) return <DrillView drill={active.drill} tree={active.tree} onLeave={leave} />
+  if (active) return <DrillView key={`${active.tree.opening.id}-${active.drill.attempt}`} drill={active.drill} tree={active.tree} onLeave={leave} onEnded={drillEnded} />
+  if (reviewing) return <ReviewScreen session={session} trees={trees} onPractise={practise} onBack={() => setReviewing(false)} />
 
   const byId = new Map(trees.map((t) => [t.opening.id, t]))
   return (
@@ -128,6 +152,13 @@ export function DailyPage() {
           )
         })}
       </ul>
+      {session.completed && (session.drills?.length ?? 0) > 0 && (
+        <p>
+          <button type="button" data-testid="open-review" onClick={() => setReviewing(true)}>
+            Review today&apos;s session
+          </button>
+        </p>
+      )}
       <p>
         <a href="./" data-testid="to-explorer">
           Explorer mode
@@ -137,12 +168,19 @@ export function DailyPage() {
   )
 }
 
-function DrillView({ drill, tree, onLeave }: { drill: Drill; tree: LineTree; onLeave: () => void }) {
+function DrillView({ drill, tree, onLeave, onEnded }: { drill: Drill; tree: LineTree; onLeave: () => void; onEnded: (sessionCompleted: boolean) => void }) {
   useSyncExternalStore(
     (cb) => drill.subscribe(cb),
     () => drill.getVersion(),
   )
   const [selected, setSelected] = useState<Square | null>(null)
+  const ended = useRef(false)
+  const summary = drill.summary
+  useEffect(() => {
+    if (!summary || ended.current) return
+    ended.current = true
+    onEnded(summary.sessionCompleted)
+  }, [summary, onEnded])
   const fen = drill.fen
   const game = useMemo(() => new Game(fen), [fen])
   const placement = parsePlacement(fen)
