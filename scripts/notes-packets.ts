@@ -1,6 +1,6 @@
 /**
- * scripts/notes-packets (T-306): `npm run notes:packets [-- --set <name>] [-- --check]`
- * (set defaults to vienna; sets are listed in src/coach/notes/sets.ts).
+ * scripts/notes-packets (T-306): `npm run notes:packets [-- --set <name>] [-- --check] [-- --config <file>]`
+ * (set defaults to vienna; sets are listed in src/coach/notes/sets.ts; --config: a Playwright config, T-424).
  *
  * Builds the coach-note fact packets of one set, listed in data/coach/packets/inputs.json
  * with the REAL engine and writes data/coach/packets/<set>.json (packets with
@@ -25,7 +25,29 @@ import { parseSetArgs } from '../src/coach/notes/sets.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
-const parsed = parseSetArgs(process.argv.slice(2))
+// T-424: `--config <file>` (or `--config=<file>`) is passed on to Playwright as its config, so the run can start
+// its own dev server on a free port instead of reusing whatever serves port 5173 (playwright.config.ts uses
+// reuseExistingServer; a stale server from another checkout gives wrong packets, see the T-422 guard in the spec).
+const argv = process.argv.slice(2)
+let config: string | undefined
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === '--config') {
+    config = argv[i + 1]
+    if (!config) {
+      console.error('notes-packets: --config needs a Playwright config file')
+      process.exit(2)
+    }
+    argv.splice(i, 2)
+    break
+  }
+  if (argv[i].startsWith('--config=')) {
+    config = argv[i].slice('--config='.length)
+    argv.splice(i, 1)
+    break
+  }
+}
+
+const parsed = parseSetArgs(argv)
 if ('error' in parsed) {
   console.error(`notes-packets: ${parsed.error}`)
   process.exit(2)
@@ -36,7 +58,9 @@ const env: NodeJS.ProcessEnv = { ...process.env, NOTES_PACKETS: '1', NOTES_PACKE
 if (check) env.NOTES_PACKETS_CHECK = '1'
 else delete env.NOTES_PACKETS_CHECK
 
-const r = spawnSync('npx', ['playwright', 'test', 'e2e/notes-packets.spec.ts', '--reporter=list', '--workers=1'], {
+const pwArgs = ['playwright', 'test', 'e2e/notes-packets.spec.ts', '--reporter=list', '--workers=1']
+if (config) pwArgs.push('--config', config)
+const r = spawnSync('npx', pwArgs, {
   cwd: ROOT,
   env,
   stdio: 'inherit',

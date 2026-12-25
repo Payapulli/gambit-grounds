@@ -68,6 +68,14 @@ The generated part above is the Vienna set. Every other set has its own generate
 |---|---|---|---|---|---|---|---|---|---|
 | vienna | docs/COACH_SCOPE.md (above) | total >= 2000, share >= 10% | both sides | 28 | 55 | 20 | 41 | 174 | 108 |
 | kid | docs/COACH_SCOPE_KID.md | total >= 1000, share >= 10% | Black | 50 | 90 | 20 | 48 | 265 | 216 |
+| caro-kann | docs/COACH_SCOPE_CARO_KANN.md | total >= 2000, share >= 10% | Black | 36 | 67 | 20 | 43 | 197 | 159 |
+
+### Caro-Kann rule (T-424)
+
+- Note side: Black. The owner plays the Caro-Kann as Black, so only positions with Black to move are in scope and every note is about a Black move; White's main moves only lead to the positions. Set in src/coach/notes/sets.ts (`noteSide: 'b'`).
+- Total >= 2000 (the default). The M4b rule: total >= 2000 unless that gives fewer than 10 positions, then 1000. In the Caro-Kann snapshot (data/raw/explorer/masters-caro-kann.json), with Black to move: total >= 2000 gives 50 nodes, 36 positions, 67 notes; total >= 1000 would give 87 nodes, 61 positions, 107 notes (both by `npm run notes:scope -- --set caro-kann`). 36 is at least 10, so the 1000 fallback is not used.
+- All other values are the default rule: share >= 10%, commonMistakes for the 20 positions with the highest total, sub-entries for explorer moves with at least 20 games, at most 4 per packet.
+- Packets were built with `npm run notes:packets -- --set caro-kann --config <file>`, where the Playwright config starts its own dev server on a free port (T-424 added `--config`; the default playwright.config.ts reuses a server on port 5173, which in this run was a stale one the T-422 guard rejected).
 
 ### KID rule (T-422)
 

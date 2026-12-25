@@ -2480,8 +2480,9 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Same pipeline extension as T-422 for a new set; real-engine packets.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-424-caro-kann-packets",
+      "pr": 103,
       "requires": [
         "data/raw/explorer/masters-caro-kann.json"
       ],
@@ -2492,7 +2493,20 @@
         "Unit test: no White note moves in the caro-kann scope; scope doc up to date",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "ec2673d59fdd2a0748e8e87830adcb0051fc7a41",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "All 5 criteria met; all 67 packets Black to move, no White note moves, engine budget identical to KID (depth 16, 1.5M nodes, MultiPV 3); tests fail on a White note move or scope-doc drift; no test weakened; --config opt-in, array-spawned, default unchanged. Non-blocking: '--config=' empty falls back to default config; '--config --check' swallows the flag; commit a playwright.notes.config.ts for reproducible builds; e2e guard message names port 5173. Verdict posted on PR #103."
+      },
+      "evidence": [
+        "C1: sets.ts caro-kann set {snapshot masters-caro-kann.json, ideas data/ideas/caro-kann.json, noteSide 'b', minTotal 2000}; docs/COACH_SCOPE.md 'Caro-Kann rule (T-424)': 36 positions at 2000 (61 at 1000), so 2000 kept; sets.test.ts pins the rule (pass in verify).",
+        "C2: TPM `npm run notes:scope -- --set caro-kann --check` -> '50 nodes >= 2000 (85 node-notes) -> 36 positions, 67 notes/packets, 20 commonMistakes positions, 43 candidates, 197 sub-entries, 159 engine searches'; inputs.json and docs/COACH_SCOPE_CARO_KANN.md up to date; COACH_SCOPE.md counts table has a caro-kann row.",
+        "C3: TPM at ec2673d `npm run notes:packets -- --set caro-kann --check --config .tmp-pw-ck.config.ts` -> 1 passed (1.6m), 'set caro-kann, check passed (exit 0)'; `--set kid --check` -> passed (2.5m); `--set vienna --check` -> passed (1.2m). Own vite on 5873 (stale 5173 server avoided).",
+        "C4: scope.test.ts Caro-Kann block: every position Black to move, every note move Black, replay of all snapshot nodes >= 2000 in scope iff Black to move; scope doc compared byte for byte; `npx vitest run src/coach/notes` 338 passed (reviewer + builder).",
+        "C5: TPM `scripts/verify.sh` at ec2673d -> 83 files, 1502 tests passed, 'verify OK'."
+      ]
     },
     {
       "id": "T-425",

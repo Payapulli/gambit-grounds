@@ -72,6 +72,16 @@ export const SETS: Readonly<Record<string, SetConfig>> = {
     scopeDoc: 'docs/COACH_SCOPE_KID.md',
     rule: { ...DEFAULT_SET_RULE, minTotal: 1000, noteSide: 'b' },
   },
+  // T-424: the owner plays the Caro-Kann as Black: notes for Black's moves only. The default
+  // total >= 2000 already gives 36 positions (>= 10), so the 1000 fallback is not needed
+  // (docs/COACH_SCOPE.md, Caro-Kann rule); the other values are the default rule.
+  'caro-kann': {
+    name: 'caro-kann',
+    snapshot: 'data/raw/explorer/masters-caro-kann.json',
+    ideas: 'data/ideas/caro-kann.json',
+    scopeDoc: 'docs/COACH_SCOPE_CARO_KANN.md',
+    rule: { ...DEFAULT_SET_RULE, noteSide: 'b' },
+  },
 }
 
 export const DEFAULT_SET = 'vienna'
