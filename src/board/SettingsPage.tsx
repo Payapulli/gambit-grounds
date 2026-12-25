@@ -80,7 +80,9 @@ export function SettingsPage() {
 
   return (
     <div className="settings" data-testid="settings">
-      <h2>Settings</h2>
+      <h2 tabIndex={-1} data-page-heading>
+        Settings
+      </h2>
       <p className="muted">Your progress is stored only in this browser. Export a backup to keep it safe or move it to another browser.</p>
 
       <section aria-labelledby="export-heading">

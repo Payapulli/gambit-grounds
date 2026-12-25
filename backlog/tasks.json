@@ -2248,8 +2248,14 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI and accessibility work verified in the browser.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "72a81a42f7b6d996cf3ac03bee1d4bff7bfe14aa",
+        "notes": "Sonnet reviewer, first attempt, PR #98. All 6 criteria met (read-only review; Bash denied to reviewer). Nit: stray src/coach/notes/tmpT422debug.test.ts to be removed by lead."
+      },
+      "evidence": "scripts/verify.sh OK (1463 tests). e2e/m4b-a11y.spec.ts 2 passed (keyboard-only drill/review/repertoire, heading focus on route change, focus rings, axe clean at 1280x720 and 390x844 on Home/Review/Repertoire). Full e2e 164 passed / 8 skipped on fresh vite at port 5473 (stale vite on 5173 serves old checkout). Screenshots docs/screenshots/m4b-{home,review,repertoire}-390.png. isDailyUrl/isRepertoireUrl removed. PR #98.",
+      "branch": "task/T-417-daily-a11y",
       "acceptance": [
         "e2e test drives a full drill, the review and the repertoire drill-down with the keyboard only (Tab/Enter/Space/arrows; moves via the existing keyboard move entry or square focus), no mouse",
         "On route change (#/daily, #/repertoire, #/explorer) focus moves to the page heading; e2e asserts document.activeElement",

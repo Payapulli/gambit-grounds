@@ -1,5 +1,22 @@
 /* Daily Lines and the drill (T-406). Badge colours reuse the >= 4.5:1 pairs of the feedback labels. */
 
+/* T-417: visible keyboard focus on Daily Lines, Review, Repertoire and Settings controls; page headings take focus on route change without a ring. */
+.daily a:focus-visible,
+.repertoire a:focus-visible,
+.daily button:focus-visible,
+.repertoire button:focus-visible,
+.review button:focus-visible,
+.repertoire-toggle:focus-visible,
+.drill-summary button:focus-visible,
+.settings button:focus-visible {
+  outline: 3px solid #6cb4ff;
+  outline-offset: 2px;
+}
+
+[data-page-heading]:focus {
+  outline: none;
+}
+
 .daily-list {
   list-style: none;
   padding: 0;
