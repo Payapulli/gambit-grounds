@@ -1394,6 +1394,11 @@
         "sha": "5f3060e",
         "notes": "independent-reviewer (Opus), attempt 1 (on the old branch task/T-308-notes-validate, carried over to -v2 file by file after T-315): B1 negation window of 3 fixed words misses 'Black fails to equalise' / 'far from equal' / 'has not yet managed to equalise'; B2 unlisted frequency words pass ('Most masters play 3.Nge2', 'widely played', 'standard reply', 'main try' on a 9-game move); B3 unlisted eval words and stems pass ('favours White', 'ahead', 'fine', 'small plus', 'engine's top choice', 'prefers', 'busts', 'crushingly', 'mates'); B4 notes files outside data/coach/notes (e.g. data/coach/vienna.json, the T-311 path) are never validated. Cause: exact-word deny lists and a fixed look-back window. Non-blocking: non-ASCII/zero-width evasion, no on-disk failure test for validateNotesDir, packets JSON.parse not caught, copy detection may trip on main-line move strings, approved status not tied to a reviewed hash (T-311)."
       },
+      "previous_review_2": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "fcb6891",
+        "notes": "independent-reviewer (Opus), attempt 2: B4 closed, bands/copy/freshness/six named tests met. Blocking: (1) negation is still a deny list: 'nowhere near equal', 'anything but equal', 'falls short of equality', 'out of reach', 'stops Black from equalising', 'only looks equal', 'isnt equal' pass on a +10 cp packet; (2) words outside every stem rule still pass: 'engine's first choice' (rank null), 'the right move', 'Black is behind', 'hopeless', 'in trouble', 'Few choose Bc4' (most-played move), 'Many choose 3.Nge2' / 'classical reply' / 'established choice' (9 games). D46 says the allowlists are closed; COACH_NOTES_DESIGN admits the gap. Cause (lead): any rule that treats an unknown word as 'no claim' leaks; the fix is a closed vocabulary. Non-blocking: 'Black's opponent' resolved relative to 'you'; passive 'White is crushed'; conditionals/seems/looks not hedges; hyphen splits; a file with a top-level packets list anywhere under data/coach skips schema checks; copy corpus *.txt only."
+      },
       "acceptance": [
         "Evaluation words only from an allowlist mapped to centipawn bands (equal, slightly better, clearly better, big advantage) recorded in D46; unlisted evaluation words and absolutes (decisive, lost, busted, only move, best move, trap, refuted, winning, forced, crushing, and stems) fail unless the packet's engine score supports them (band check against the eval of the move or line the text is about); frequency words ('most popular', 'rarely played', 'common') must match the explorer share bands recorded in D46",
         "Copy detection: normalised (lowercase, punctuation stripped, whitespace split) runs of 6+ words that also appear in the FULL text of any data/raw/sources page fail",
@@ -1402,7 +1407,7 @@
         "`npm run notes:validate` runs lint + word rules + copy + freshness on every data/coach/*.json notes file, and a vitest test runs the same over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); passes on an empty set and a fixture note",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-309",

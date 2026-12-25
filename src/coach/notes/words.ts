@@ -19,7 +19,22 @@
  *   other evaluation-like or frequency-like stem is an "unlisted" word and
  *   always fails;
  * - a checked word fails when its SENTENCE contains any negator, comparative,
- *   hedge, modal or attempt verb, anywhere in the sentence (before or after).
+ *   hedge, modal or attempt verb, anywhere in the sentence (before or after),
+ *   or when the sentence is a question.
+ *
+ * CLOSED VOCABULARY (review of fcb6891): the stem rules alone still treated an
+ * unknown word as "no claim" ("nowhere near equal", "Black is in trouble",
+ * "Few choose Bc4"). Now EVERY plain word of a note text must be in the
+ * reviewed list ./vocabulary.ts, unless one of the rules here consumed it (a
+ * D46 band-checked word or phrase, or a fixed non-claim phrase such as "edge
+ * of"); tokens with digits (squares, SAN, move numbers) and castling are the
+ * lint's. Anything else fails as an unknown word. The vocabulary holds no
+ * negator, hedge, comparative or evaluation/frequency word
+ * (vocabulary.test.ts), so the sentence-scoped negation check is now a second
+ * line of defence. Only the exact allowlisted forms of the absolutes pass
+ * ("crushes", "crushing"); other forms ("crushed", "crushingly", "loss",
+ * "winner") are unlisted, so a passive "White is crushed" cannot pass as a
+ * win claim for White.
  *
  * SUBJECT of a section (what an eval/frequency word is about):
  * - lineIdea / why / watchFor: the note's move. Eval = the packet's eval of the
@@ -61,6 +76,7 @@ import { SHARP_MIN_GAP_CP } from '../coachDetectors'
 import { moveTokens, tokenize, type LintError, type Tok } from './lint'
 import type { Alternative, Packet, Terminal } from './packet'
 import type { NoteRecord } from './schema'
+import { isVocabularyWord } from './vocabulary'
 
 type Turn = 'w' | 'b'
 
@@ -116,23 +132,19 @@ const RARE = set('rare', 'rarely', 'uncommon', 'unusual', 'seldom', 'sideline', 
  * before the stems that catch every other form of the same word.
  */
 const SINGLE: Array<[RegExp, Rule]> = [
-  // Allowed, band-checked evaluation words and absolutes (the engine score must support them).
-  [/^(?:un|in)equal/, { kind: 'unlistedEval' }],
-  [/^equal/, { kind: 'band', band: 'equal' }], // equal, equals, equality, equalise/equalize (+ -s/-d/-ing), equally
-  [/^(?:win(?!g)|won$)/, { kind: 'win' }], // win, wins, winning, winner, won; not wing/wings
-  [/^decisiv/, { kind: 'win' }],
-  [/^crush/, { kind: 'win' }],
-  [/^busted$/, { kind: 'lose' }],
-  [/^bust/, { kind: 'unlistedEval' }], // bust, busts, busting: direction unclear
-  [/^los/, { kind: 'lose' }], // lose, loses, losing, lost, loser, loss
-  [/^refut/, { kind: 'refute' }],
-  [/^(?:check)?mat(?:e|es|ing)$/, { kind: 'mate' }],
-  [/^(?:check)?mated$/, { kind: 'mated' }],
-  [/^stalemat/, { kind: 'unlistedEval' }],
+  // Allowed, band-checked evaluation words and absolutes, EXACT forms only (the engine score must support them).
+  [/^(?:equal|equals|equality|equali[sz]e|equali[sz]es|equali[sz]ed|equali[sz]ing)$/, { kind: 'band', band: 'equal' }],
+  [/^(?:win|wins|winning|won|decisive|decisively|crush|crushes|crushing)$/, { kind: 'win' }],
+  [/^(?:lose|loses|losing|lost|busted)$/, { kind: 'lose' }],
+  [/^(?:mate|mates|mating|checkmate|checkmates|checkmating)$/, { kind: 'mate' }],
+  [/^(?:mated|checkmated)$/, { kind: 'mated' }],
+  [/^(?:refute|refutes|refuted|refuting|refutation)$/, { kind: 'refute' }],
   [/^forced$/, { kind: 'forced' }],
+  [/^best$/, { kind: 'best' }],
+  // Every other form of those stems is unlisted ("equally", "unequal", "winner", "crushed", "crushingly", "loss", "busts").
+  [/^(?:(?:un|in)?equal|win(?!g)|won|decisiv|crush|los|bust|refut|(?:check|stale)mat(?!erial))/, { kind: 'unlistedEval' }],
   [/^forc/, { kind: 'never' }], // force, forces, forcing
   [/^trap/, { kind: 'never' }],
-  [/^best$/, { kind: 'best' }],
   // Unlisted frequency words (after the exact COMMON / RARE words, which are tested first).
   [
     /^(?:popular|unpopular|frequen|infrequen|common|usual|unusual|typical|atypical|normal|rar|seldom|standard|fashion|unfashion|trend|mainstream|regular|routine|theor|occasional|majority|minority|favou?rite)/,
@@ -160,14 +172,23 @@ const SINGLE: Array<[RegExp, Rule]> = [
  * equal", "has not yet managed to equalise", "3.g3 is more common").
  */
 const HEDGES = set(
-  'not', 'no', 'never', 'none', 'nothing', 'nobody', 'neither', 'nor', 'cannot', 'hardly', 'barely', 'scarcely', 'without',
-  'less', 'more', 'fewer', 'least', 'far', 'than', 'rather', 'unless', 'except', 'almost', 'nearly', 'perhaps', 'maybe', 'possibly',
-  'probably', 'likely', 'unlikely', 'arguably', 'seemingly', 'apparently', 'practically', 'virtually', 'somewhat', 'roughly',
-  'approximately', 'yet', 'hard', 'easy', 'easily', 'can', 'could', 'may', 'might', 'would', 'should', 'must', 'will', 'shall',
-  'try', 'tries', 'tried', 'trying',
+  'not', 'no', 'never', 'none', 'nothing', 'nobody', 'nowhere', 'neither', 'nor', 'cannot', 'hardly', 'barely', 'scarcely', 'without',
+  'less', 'more', 'fewer', 'least', 'far', 'near', 'than', 'rather', 'unless', 'except', 'until', 'almost', 'nearly', 'perhaps', 'maybe',
+  'possibly', 'probably', 'likely', 'unlikely', 'arguably', 'seemingly', 'apparently', 'practically', 'virtually', 'somewhat',
+  'roughly', 'approximately', 'yet', 'hard', 'easy', 'easily', 'can', 'could', 'may', 'might', 'would', 'should', 'must', 'will',
+  'shall', 'try', 'tries', 'tried', 'trying', 'but', 'anything', 'anyone', 'anybody', 'only', 'just', 'even', 'short', 'out', 'away',
+  'reach', 'stop', 'stops', 'stopped', 'stopping',
 )
-const HEDGE_STEMS = /^(?:fail|struggl|lack|avoid|prevent|unabl|refus|deny|deni|escap|miss|attempt|hope|want|wish|seek|sought|manag|aim|intend|plan|need|difficult)/
-const isHedge = (lower: string): boolean => HEDGES.has(lower) || lower.endsWith("n't") || HEDGE_STEMS.test(lower)
+const HEDGE_STEMS = /^(?:fail|struggl|lack|avoid|prevent|unabl|refus|deny|deni|escap|miss|attempt|hope|wish|seek|sought|manag|difficult|look|seem|appear|fall|fell)/
+/**
+ * Goal words: allowed in the vocabulary as plan words ("the plan", "you aim at
+ * f7"), but a band-checked word in the same sentence still fails ("Black aims
+ * to equalise" says Black is not equal yet).
+ */
+const GOAL_STEMS = /^(?:aim|plan|intend|want|need)/
+/** A negator, hedge, modal, comparative or attempt verb: never in the vocabulary (vocabulary.test.ts). */
+export const isNegationOrHedge = (lower: string): boolean => HEDGES.has(lower) || lower.endsWith("n't") || HEDGE_STEMS.test(lower)
+const isHedge = (lower: string): boolean => isNegationOrHedge(lower) || GOAL_STEMS.test(lower)
 
 type SideRef = Turn | 'you' | 'other'
 const SIDE_WORDS: Record<string, SideRef> = {
@@ -326,8 +347,10 @@ function match(w: Tok[], i: number): { rule: Rule; len: number } | null {
     return { rule: { kind: 'unlistedFreq' }, len: 1 }
   }
   if (a === 'mainline' || a === 'mainlines') return { rule: { kind: 'most' }, len: 1 }
+  // "only move" / "only good move" (and reply/choice/...): nothing else may sit between "only" and the noun.
   if (a === 'only') {
-    for (let k = 1; k <= 3 && i + k < w.length; k++) if (MOVE_NOUNS.has(w[i + k].lower)) return { rule: { kind: 'forced' }, len: k + 1 }
+    if (b !== undefined && MOVE_NOUNS.has(b)) return { rule: { kind: 'forced' }, len: 2 }
+    if (b === 'good' && w[i + 2] && MOVE_NOUNS.has(w[i + 2].lower)) return { rule: { kind: 'forced' }, len: 3 }
   }
   if (COMMON.has(a)) return { rule: { kind: 'common' }, len: 1 }
   if (RARE.has(a)) return { rule: { kind: 'rare' }, len: 1 }
@@ -335,26 +358,40 @@ function match(w: Tok[], i: number): { rule: Rule; len: number } | null {
   return null
 }
 
+/** Words that start a word-rule phrase ("most popular", "main line", "only move", "slightly better", "edge of", ...). */
+export const PHRASE_STARTERS: ReadonlySet<string> = set('slightly', 'clearly', 'big', 'upper', 'edge', 'top', 'most', 'main', 'mainline', 'mainlines', 'only')
+
+/** The word-rule class of one lowercase word on its own ("band", "win", "unlistedEval", ...), "phrase" for a phrase starter, or null. */
+export function classifyWord(word: string): string | null {
+  const lower = word.toLowerCase()
+  if (PHRASE_STARTERS.has(stemOf(lower))) return 'phrase'
+  const tok: Tok = { kind: 'word', text: lower, lower, start: 0, end: lower.length }
+  return match([tok], 0)?.rule.kind ?? null
+}
+
 interface Sentence {
   start: number
   end: number
   words: Tok[]
+  question: boolean
 }
 
 function sentences(text: string): Sentence[] {
   const out: Sentence[] = []
-  let cur: Sentence = { start: 0, end: text.length, words: [] }
+  let cur: Sentence = { start: 0, end: text.length, words: [], question: false }
   for (const t of tokenize(text)) {
     if (t.kind === 'punct' && ['.', '!', '?', ';', ':'].includes(t.text)) {
       cur.end = t.end
+      cur.question = t.text === '?'
       out.push(cur)
-      cur = { start: t.end, end: text.length, words: [] }
+      cur = { start: t.end, end: text.length, words: [], question: false }
     } else if (t.kind === 'word') cur.words.push(t)
   }
   out.push(cur)
   return out.filter((s) => s.words.length > 0)
 }
 
+const CASTLING_RE = /^O-O(?:-O)?[+#]?$/
 const codePoint = (ch: string) => `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`
 
 function checkSection(section: string, text: string, subject: Subject | null, you: Turn, out: LintError[]): void {
@@ -373,36 +410,59 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
   const moves = moveTokens(text)
   for (const m of moves) if (text[m.end] === '!') err(`"${m.text}!": move annotation marks are evaluations and are not allowed`)
 
+  const unknown = new Set<string>()
   for (const s of sentences(text)) {
     const w = s.words
     const named = moves.filter((m) => m.start >= s.start && m.start < s.end)
-    const hedge = w.find((t) => isHedge(t.lower))
+
+    // Pass 1: the word-rule hits and the words they consume.
+    const hits: Array<{ at: number; len: number; rule: Rule }> = []
+    const consumed = new Set<number>()
+    for (let i = 0; i < w.length; ) {
+      const mt = match(w, i)
+      if (!mt) {
+        i++
+        continue
+      }
+      hits.push({ at: i, len: mt.len, rule: mt.rule })
+      for (let k = i; k < i + mt.len; k++) consumed.add(k)
+      i += mt.len
+    }
+    // Closed vocabulary: every other plain word must be listed (digits and castling are the lint's).
+    w.forEach((t, k) => {
+      if (consumed.has(k) || /\d/.test(t.text) || CASTLING_RE.test(t.text)) return
+      if (!isVocabularyWord(t.lower)) unknown.add(t.lower)
+    })
+    const hedge = w.find((t, k) => !consumed.has(k) && isHedge(t.lower))
+
+    /** The side word at k; "White's opponent" / "Black's opponent" is the other side of the NAMED side, not of "you". */
+    const sideAt = (k: number): { ref: Turn; word: string } | null => {
+      const r = SIDE_WORDS[w[k]?.lower ?? '']
+      if (!r) return null
+      const owner = k > 0 ? w[k - 1].lower : ''
+      if (r === 'other' && (owner === "white's" || owner === "black's")) {
+        return { ref: owner === "white's" ? 'b' : 'w', word: `${w[k - 1].text} ${w[k].text}` }
+      }
+      return { ref: resolve(r), word: w[k].text }
+    }
     const sideBefore = (i: number): { ref: Turn; word: string } | null => {
       for (let k = i - 1; k >= 0; k--) {
-        const r = SIDE_WORDS[w[k].lower]
-        if (r) return { ref: resolve(r), word: w[k].text }
+        const sd = sideAt(k)
+        if (sd) return sd
       }
       return null
     }
     const sideAfter = (j: number): { ref: Turn; word: string } | null => {
       if (w[j]?.lower !== 'for') return null
       const n = w[j + 1]?.lower
+      if ((n === 'your' || n === "white's" || n === "black's") && sideAt(j + 2)?.word.includes(' ')) return sideAt(j + 2)
       if (n === 'your' && w[j + 2] && SIDE_WORDS[w[j + 2].lower] === 'other') return { ref: resolve('other'), word: `your ${w[j + 2].text}` }
-      const r = n ? SIDE_WORDS[n] : undefined
-      return r ? { ref: resolve(r), word: w[j + 1].text } : null
+      return sideAt(j + 1)
     }
 
-    let i = 0
-    while (i < w.length) {
-      const mt = match(w, i)
-      if (!mt) {
-        i++
-        continue
-      }
-      const { rule, len } = mt
-      const phrase = text.slice(w[i].start, w[i + len - 1].end)
-      const at = i
-      i += len
+    // Pass 2: check each hit.
+    for (const { at, len, rule } of hits) {
+      const phrase = text.slice(w[at].start, w[at + len - 1].end)
       const q = `"${phrase}"`
 
       if (rule.kind === 'none') continue
@@ -423,6 +483,10 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
           `${q} is in a sentence with "${hedge.text}": negated or comparative (or hedged, conditional) evaluation/frequency wording cannot be checked; ` +
             'state the band directly in a sentence of its own',
         )
+        continue
+      }
+      if (s.question) {
+        err(`${q} is in a question: a question does not state the band; state it directly`)
         continue
       }
       if (!subject) {
@@ -508,6 +572,9 @@ function checkSection(section: string, text: string, subject: Subject | null, yo
         }
       }
     }
+  }
+  for (const u of unknown) {
+    err(`unknown word "${u}": add it to the vocabulary (src/coach/notes/vocabulary.ts) only if it carries no evaluation, frequency or negation meaning`)
   }
 }
 
