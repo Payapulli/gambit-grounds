@@ -1,6 +1,6 @@
 # M4b: polish, follow-ups and coach notes for all three openings
 
-Runs automatically after M4 (D48, owner: "work overnight on my feedback and whatever is left in the backlog"). Ends at an owner checkpoint. Nothing here needs a product decision; if a task would need one, mark it blocked with the question and carry on with the others (do not stop the milestone).
+Runs automatically after M4 (D48, owner: "work overnight on my feedback and whatever is left in the backlog"). The briefing is still written, but when the queue `auto_continue_to` names a next milestone (D49: M5) the loop rolls on instead of stopping; otherwise it ends at an owner checkpoint. Nothing here needs a product decision; if a task would need one, mark it blocked with the question and carry on with the others (do not stop the milestone).
 
 ## Part A: fix the known follow-ups (small tasks, one PR each)
 Collect the list yourself from: the "Known issues and reviewer follow-ups" of docs/BRIEFING-M3.md, the M4 briefing and the `review.notes` of T-401..T-411 in backlog/tasks.json, and the items below; skip anything already fixed. Do not widen scope beyond what is listed or found there.

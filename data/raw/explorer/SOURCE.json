@@ -26,6 +26,12 @@
       "max_ply": 16,
       "other_filters": "none (no date or rating filter)",
       "fetched": "2026-12-25"
+    },
+    "masters-roots.json": {
+      "start": "initial position; 1.e4; 1.d4; 1.d4 Nf6",
+      "note": "only these four nodes, all returned moves listed, no recursion",
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-25"
     }
   }
 }
