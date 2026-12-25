@@ -1675,8 +1675,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Core chess logic every M4 feature stands on: accepted-move rule, mate handling, transposition merge, reach probabilities; subtle rule edge cases.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-401-line-tree",
       "acceptance": [
         "src/repertoire/ has a pure builder buildLineTree(openingConfig, snapshot, book, engineRecord) with NO engine or network calls; types for the tree, nodes, moves, line items and the recorded engine format (per FEN: depth 16, 1.5M nodes, MultiPV 3, Clear Hash budget fields, top-3 lines with cp or mate) are exported; nodes are keyed by the FEN's first four fields like src/openings/book.ts",
         "Opening config is data (id, name, colour, start moves, snapshot file); data/repertoire/openings.json lists Vienna (white, from 1.e4 e5 2.Nc3) and KID (black, start as in masters-kid.json); Caro-Kann is NOT listed (T-410 adds it)",
