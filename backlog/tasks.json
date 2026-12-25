@@ -1388,8 +1388,14 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
-      "status": "in_progress",
+      "status": "blocked",
       "branch": "task/T-308-notes-validate-v2",
+      "blocker": "3 fix attempts used, all CHANGES_REQUESTED by the Opus reviewer (5f3060e, fcb6891, 50363a7). Work kept on pushed branch task/T-308-notes-validate-v2 at 50363a7 (verify OK 1108 tests, notes:validate PASS; copy detection, freshness, packets guard, closed vocabulary all done). Remaining gaps (review 3): B1 move words bound to the wrong move ('The usual reply to Bc4 is to take on e4', 'After 3.Nf3 the best reply is ...'); B2 'one move from equality', 'has to equalise'; B3 numeric/ranking claims from listed words ('rates the position at one pawn', 'ranks 3.Bc4 before 3.g3', 'is against 3.Bc4', 'in each game', 'again and again'). Owner decision needed: allow a 4th narrow attempt (recommended; the fixes are concrete), or accept the T-311 100% per-note review as the backstop for these residual phrasings.",
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "50363a7",
+        "notes": "independent-reviewer (Opus), attempt 3: all blocking items of reviews 1 and 2 closed (closed vocabulary, sentence-scoped hedges, opponent-side resolution, packets guard, full sources corpus); tests not weakened; fixture chess statements verified against the packet; six named rejection tests present. Blocking: B1 frequency/'best' words checked against the section move even when the sentence is about a reply or 'next' move (fix: reject move words with reply/replies/answer/response/next in the sentence); B2 'from equality' / 'has to equalise' imply not-yet-equal (fix: from, has/have/had to, half as hedges with a band word); B3 'rates/ranks' verbs, 'against', 'each', 'again' let numeric, ranking and frequency claims through (fix: drop them from the vocabulary). Non-blocking: COACH_NOTES_DESIGN paragraph on 'hardly ever'/'many/few' is stale; hyphen-split letters ('b-a-d'); 'close' as a hedge; 'major'/'minor'; position words along the best line vs eval after the move (T-311)."
+      },
       "previous_review": {
         "verdict": "CHANGES_REQUESTED",
         "sha": "5f3060e",
@@ -1408,7 +1414,7 @@
         "`npm run notes:validate` runs lint + word rules + copy + freshness on every data/coach/*.json notes file, and a vitest test runs the same over data/coach so scripts/verify.sh enforces it (verify.sh itself is not edited); passes on an empty set and a fixture note",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 2
+      "attempts": 3
     },
     {
       "id": "T-309",
