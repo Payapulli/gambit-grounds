@@ -25,13 +25,17 @@
  * its time cap makes a result depend on machine speed, so `--check` could not
  * reproduce it. The eval of a position is the score of its best line.
  *
- * Alternatives rule (D45 sub-bullet, T-306): the alternatives to the played
- * move are
+ * Alternatives rule (D45 sub-bullets, T-306, bounded in T-310): the
+ * alternatives to the played move are
  *   1. every other move the explorer snapshot lists at the position before the
- *      move (all of them, whatever their share), ordered by games (most
- *      first), ties by SAN; then
+ *      move with at least ALT_MIN_GAMES (20, ./scope.ts) master games, ordered
+ *      by games (most first), ties by SAN; then
  *   2. the first move of each engine top line of the position before the move
- *      (rank order) that is not the played move and not already in (1).
+ *      (rank order) that is not the played move and not already in (1); its
+ *      `explorer` entry is the snapshot's when the snapshot lists the move
+ *      (below ALT_MIN_GAMES), else null.
+ * Explorer moves below ALT_MIN_GAMES that are not engine top moves get no
+ * sub-entry (no search); their counts stay in `explorer.moves`.
  * Each alternative gets its own fixed-budget search of the position after it:
  * its eval (best line's score, White's view) and principal line (the
  * alternative followed by that best line's PV), for ifDeviates and
@@ -82,6 +86,7 @@ import {
 } from '../coachDetectors'
 import { TOP_LINES_BUDGET } from '../session'
 import { TOP_LINES_COUNT } from '../topLines'
+import { ALT_MIN_GAMES } from './scope'
 
 export const PACKET_SCHEMA_VERSION = 1
 
@@ -454,8 +459,10 @@ export interface PurePart {
   moveCaptureThreats: CaptureThreatTarget[]
   board: Packet['board']
   explorer: ExplorerFacts
-  /** Rule part 1: the other explorer moves, most games first. */
+  /** Rule part 1: the other explorer moves with >= ALT_MIN_GAMES games, most games first. */
   explorerAlternatives: ExplorerAlternative[]
+  /** The other explorer moves below ALT_MIN_GAMES (no sub-entry unless an engine top move), most games first. */
+  explorerMinor: ExplorerAlternative[]
   ideas: Packet['ideas']
   internal: Packet['internal']
 }
@@ -479,10 +486,11 @@ export function buildPurePart(input: PacketInput, deps: PacketDeps = {}): PurePa
 
   const { facts: explorerF, byUci } = explorerFacts(explorer.lookup(fenBefore), uci, fenBefore)
   const explorerAlternatives: ExplorerAlternative[] = []
+  const explorerMinor: ExplorerAlternative[] = []
   for (const [altUci, m] of byUci) {
     if (altUci === uci) continue
     const alt = new Chess(fenBefore).move(m.san)
-    explorerAlternatives.push({ san: alt.san, uci: altUci, fenAfter: alt.after, explorer: m })
+    ;(m.games >= ALT_MIN_GAMES ? explorerAlternatives : explorerMinor).push({ san: alt.san, uci: altUci, fenAfter: alt.after, explorer: m })
   }
   // byUci follows `moves` order (most games first, ties by SAN).
 
@@ -524,6 +532,7 @@ export function buildPurePart(input: PacketInput, deps: PacketDeps = {}): PurePa
     board: { before: boardFacts(fenBefore), after: boardFacts(fenAfter) },
     explorer: explorerF,
     explorerAlternatives,
+    explorerMinor,
     ideas: {
       before: ideasBefore.map((i) => ({
         ...ref(i),
@@ -569,15 +578,19 @@ export function engineView(fen: string, record: EngineRecord): EngineView {
   return { fen, depth: r.depth, eval: r.lines[0].score, terminal: null, lines: r.lines.map((l) => ({ ...l, pv: [...l.pv] })) }
 }
 
-function engineAlternatives(pure: PurePart, before: RecordedPosition | null): Array<{ san: string; uci: string; fenAfter: string; rank: number }> {
+function engineAlternatives(
+  pure: PurePart,
+  before: RecordedPosition | null,
+): Array<{ san: string; uci: string; fenAfter: string; rank: number; explorer: ExplorerMoveFact | null }> {
   if (!before) return []
   const listed = new Set([pure.move.uci, ...pure.explorerAlternatives.map((a) => a.uci)])
-  const out: Array<{ san: string; uci: string; fenAfter: string; rank: number }> = []
+  const minor = new Map(pure.explorerMinor.map((a) => [a.uci, a.explorer]))
+  const out: Array<{ san: string; uci: string; fenAfter: string; rank: number; explorer: ExplorerMoveFact | null }> = []
   before.lines.forEach((l, i) => {
     if (listed.has(l.uci)) return
     listed.add(l.uci)
     const m = new Chess(pure.move.fenBefore).move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), ...(l.uci.length > 4 ? { promotion: l.uci[4] } : {}) })
-    out.push({ san: m.san, uci: l.uci, fenAfter: m.after, rank: i + 1 })
+    out.push({ san: m.san, uci: l.uci, fenAfter: m.after, rank: i + 1, explorer: minor.get(l.uci) ?? null })
   })
   return out
 }
@@ -629,7 +642,7 @@ export function buildPacket(input: PacketInput, record: EngineRecord, deps: Pack
   }
   const alternatives = [
     ...pure.explorerAlternatives.map((a) => altOf(a, a.explorer)),
-    ...engineAlternatives(pure, before.lines.length > 0 ? { depth: before.depth ?? 0, lines: before.lines } : null).map((a) => altOf(a, null)),
+    ...engineAlternatives(pure, before.lines.length > 0 ? { depth: before.depth ?? 0, lines: before.lines } : null).map((a) => altOf(a, a.explorer)),
   ]
   return {
     schemaVersion: PACKET_SCHEMA_VERSION,

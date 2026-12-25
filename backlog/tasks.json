@@ -1,6 +1,6 @@
 {
   "active_milestone": "M3",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -1346,7 +1346,9 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The core safety gate of D45: closed claim list and the hard binding rule between prose and claims.",
-      "status": "todo",
+      "status": "blocked",
+      "branch": "task/T-307-note-validator",
+      "blocker": "3 review attempts used, all CHANGES_REQUESTED (Opus); last review at c4fd5b4. Free-prose binding keeps leaking: 'Black plays Bc4.' (side vs move unchecked) and 'Bc4 aims at f7; g3 is the most popular move here.' (licensed words sentence-wide) pass. Work kept on the pushed branch (full review notes in its tasks.json). Needs an owner/lead decision (see docs/PROGRESS.md 'Needs owner'): narrower sentence-pattern design (recommended), template-only notes, or a looser rule.",
       "acceptance": [
         "src/coach/notes/schema.ts is the SINGLE definition of the note schema exactly as in docs/milestones/M3-coach-voice.md Part B item 2 (Sentence {text, claims[]} with at least one claim; positionKey, move, why, idea, watchFor, ifDeviates, commonMistakes, sourceIds, generator {model,date}, packet, packetHash, contentHash, status, schemaVersion); schema unit tests reject missing fields and sentences without claims",
         "src/coach/notes/validate.ts verifies every claim of the closed list (attacks, defends, only-defender, pins, develops, controls-square, castles, opens-file, pawn-break, can-capture, threatens-capture, material-after-line, eval-band, frequency-band, idea, sharp) with a named verifier (chess.js / T-305 detector / packet engine data / explorer data); unknown claim kinds fail",
@@ -1356,7 +1358,12 @@
         "Unit tests with deliberately bad notes that must be rejected: prose contradicting a true claim (wrong piece, e.g. knight vs bishop pin; wrong target, f7 vs f6), hallucinated square, wrong attacker, relational word without claim, unsupported material claim in ifDeviates, unknown claim kind; plus good notes that pass",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "sha": "c4fd5b4d48ca9c54d07337623d05dd04a22878cd",
+        "notes": "independent-reviewer (Opus), attempt 3: B2 neutral play/can + side word assigns a move to the wrong side; B3 frequency/eval words licensed sentence-wide. Criteria 1,2,3,5,6,7 met; no test weakened."
+      },
+      "attempts": 3
     },
     {
       "id": "T-308",
@@ -1406,14 +1413,28 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Runs the engine pipeline at scale and must be deterministic; errors here poison every note.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-310-vienna-pilot-packets",
+      "pr": 62,
       "acceptance": [
         "A script computes the exact pilot scope from data/raw/explorer/masters-vienna.json: every node with total >= 2000; for each, every move with share >= 10% where share = (white+draws+black) of the move / node total; plus commonMistakes candidates for the 20 nodes with the highest total (candidates: the node's lesser-played moves plus the engine's worse moves, per the lead note 2026-12-25). The resulting counts of positions, notes and commonMistakes nodes are written to docs/COACH_SCOPE.md (planning estimate: about 55 positions and about 103 notes; the script's numbers are authoritative)",
         "Packets for every in-scope (position, move) and every ifDeviates/commonMistakes candidate are generated with npm run notes:packets and committed (e.g. data/coach/packets/vienna.json)",
         "npm run notes:packets -- --check passes on the committed packets (evidence: command output, run by the TPM with the real engine)",
         "scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2493408f1346edc411722729d42e3a824abbffa1",
+        "notes": "Re-review (Opus) APPROVE at 2493408 after a CI-only fix: PR #62's CI verify failed at e36cf3b while local verify passed; cause: whole-data tests in packet.test.ts (55 packets, ~2.5 s locally) passed vitest's 5 s default on the CI runner. 2493408 adds an explicit 30 s timeout to 3 tests, with no assertion changed (reviewer checked the diff f2061c5..2493408 outside docs/backlog and ruled out other CI-only causes); CI green at 2493408. Original review at f2061c5: independent-reviewer (Opus), first attempt. jq on the snapshot reproduces 55 nodes >= 2000 / 103 node-notes; 28 transposition groups are genuine; every packet's alternatives equal the bounded rule (0 mismatches, 0 duplicates, 222 sub-entries and 128 engine records at depth 16); no test weakened; deterministic; no invented chess claims. Non-blocking: ALT_MIN_GAMES=20 narrows candidates (lead accepts: cost of full set modest but notes cannot mention unsearched moves, so no false-claim risk; revisit in T-311 if coverage is thin); top-20 ranked by position (broader than by node); engine top moves listed as candidates may be good moves, so T-311 must only call a candidate a common mistake when its own eval is worse; scope.test.ts could compare exact uci sets. Verdict posted as PR #62 comment."
+      },
+      "evidence": [
+        "Criterion 1: `npm run notes:scope -- --check` -> '55 nodes >= 2000 (103 node-notes) -> 28 positions, 55 notes/packets, 20 commonMistakes positions, 53 commonMistakes candidates, 222 packet sub-entries, 128 engine searches'; inputs.json and docs/COACH_SCOPE.md up to date. src/coach/notes/scope.test.ts pins the counts in verify. Transpositions merged by positionKey (D45 T-310 sub-bullet); reviewer confirmed with jq.",
+        "Criterion 2: data/coach/packets/vienna.json (55 packets) + vienna.engine.json committed at f2061c5; reviewer jq check: every commonMistakes/ifDeviates candidate is a searched alternative (0 mismatches).",
+        "Criterion 3: TPM ran `npm run notes:packets -- --check` with real Stockfish at f2061c5 -> 'vienna: SAME (55 packets and the engine record identical to the stored files) NOTES PACKETS CHECK PASS', 1 passed (1.5m), exit 0.",
+        "Criterion 4: `scripts/verify.sh` at f2061c5 -> verify OK, 49 files, 845 tests passed.",
+        "CI fix 2493408: TPM `scripts/verify.sh` -> verify OK, 845 tests; `gh pr checks 62` -> verify pass (57s, run 51756076508)."
+      ]
     },
     {
       "id": "T-311",

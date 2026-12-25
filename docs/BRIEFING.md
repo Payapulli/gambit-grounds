@@ -1,34 +1,40 @@
-# Briefing: M2c (chess.com-style analysis screen) 2026-12-25
+# Briefing: M3 (coach voice + UI refresh), checkpoint 2026-12-25
+
+M3 is paused at a checkpoint because one product decision is needed (see "Decisions needed").
+The UI half (Part A) is finished. The coach-notes half (Part B) is finished up to the fact packets for the Vienna pilot, and stopped at the note validator.
 
 ## What is done
-- **Bot replies switch** (T-220): a real on/off switch; the eval bar is always shown (its hide control is gone).
-- **Move list** (T-221): compact two-column White/Black table with move-quality icons, a first/previous/next/last row under it, current move highlighted. "Back to latest" is gone.
-- **Top 3 engine lines** (T-222): deterministic search per position (depth 16 / 1.5M nodes), cached, never changes move labels or slows replies.
-- **Layout** (T-223): board + eval bar left, one right column, player strips ("You" / "Bot (Elo)"), flip button, gear menu for secondary controls. Works at 1280x720 and on mobile width; contrast check passes.
-- **Engine suggestions box and board arrows** (T-224): three rows with evals; click a row to play it (branches from earlier positions); worse moves dimmed; best arrow prominent, others subtle; Arrows switch in the gear menu.
-- **Acceptance suite** (T-225): `e2e/m2c-acceptance.spec.ts`; screenshots `docs/screenshots/m2c-layout-1280.png`, `m2c-layout-mobile.png`, `m2c-engine-lines.png`, `m2c-gear-menu.png`.
+- **Figurine move notation** (T-301): moves show piece icons (♘f3) in the move list and engine lines.
+- **Engine panel rebuild** (T-302): tabs, an Analysis on/off switch, search depth and the engine's name, eval badges per line, a chevron to expand a line.
+- **Explore tab** (T-303): the moves masters played in the current position, with game counts and percentages, from the saved Lichess masters snapshot.
+- **Arrows and dense layout** (T-304): restyled board arrows; the layout fits 1280x720, 1440x900 and mobile width.
+- **Coach detectors** (T-305): board facts a coach note may mention (hanging pieces, pins, threats, the "sharp position" flag). Pinned pieces are handled correctly. The thresholds are recorded in D45.
+- **Fact packets** (T-306, T-310): for each Vienna pilot position, a file with only checked facts: engine lines (Stockfish, fixed budget, repeatable), explorer counts, board facts, and quoted sources. 28 positions / 55 packets, rebuilt identically on every run.
+
+## Not done (waiting on the decision)
+- T-307 note validator: **blocked** after 3 failed reviews.
+- T-308 wording rules, T-309 coach voice guide, T-311 the actual Vienna coach notes, T-312 the Coach section in the app, T-313 fallback templates, T-314 M3 acceptance: all wait on T-307.
 
 ## How to try it
-`npm install`, then `npm run dev`, and open http://localhost:5173. Turn "Bot replies" off to see engine lines for both sides, click a line to play it, use the gear for arrows, flip the board, and use the buttons under the move list.
+`npm install`, then `npm run dev`, and open http://localhost:5173. Play a few moves of the Vienna (1.e4 e5 2.Nc3). Then look at the move icons, the engine panel (Analysis switch, depth, expand a line with the chevron), the Explore tab, and the arrows. Resize the window to check the layout.
+The coach notes themselves are not in the app yet. The fact packets they will be written from are in `data/coach/packets/vienna.json`, and the list of positions is in `docs/COACH_SCOPE.md`.
 
 ## Verified
-- `scripts/verify.sh`: OK, 715 unit tests.
-- Full Playwright run: 112 passed, 6 skipped (existing skips).
-- `npm run test:stability`: 3 passed; labels identical with top-3 search on and off; top-3 results identical across runs.
-- Latency with top-3 active: worst feedback 740 ms (< 2 s), worst bot reply 753 ms (< 3 s).
-- Earlier e2e files edited during M2c, only for removed or moved UI: acceptance, arrow-nav, board, branch, eval-bar, game-loop, m2-acceptance, m2b-acceptance, manual-mode, out-of-book-latency, plan-tag, production.
-- Independent review of T-220..T-225: APPROVE (see tasks.json).
+- `scripts/verify.sh`: OK, 845 unit tests (T-310 branch).
+- `npm run notes:packets -- --check`: all 55 packets rebuilt the same with the real engine. `npm run notes:scope -- --check`: up to date.
+- Citations check 69/69 (T-306).
+- Each of T-301..T-306 and T-310 got an independent reviewer APPROVE (recorded in backlog/tasks.json with evidence). Full Playwright runs passed during Part A. One test is known to be flaky (the m2-acceptance Averbakh test); it passes when run alone.
+- T-310's PR (#62) first failed CI because three whole-data tests ran past the 5-second default on the slower CI machine. They now have an explicit 30-second limit; no assertion changed. CI is green at 2493408.
 
-## Known issues / follow-ups not fixed (non-blocking)
-- Session header / D44 wording should refer to `cancelRequest` (T-222).
-- Script-mode `kick()` after `scriptFinished` (T-222).
-- No engine test for cancelling with a queued request (T-222).
-- The bot-turn sampling e2e in `lines-box.spec.ts` can pass vacuously if the bot replies between samples (T-224). Arrows draw under a pending promotion dialog.
-- Reviewer polish notes (T-225): in bot-mode layout screenshots the lines box is empty because they were captured before the search finished; the On/Off text by the switch looks misaligned; move-list columns are wider than "compact"; the switch test does not check that the bot stops replying.
-- Housekeeping: delete `.tmp-pr223*.md`, `.tmp-pr224.md`; discard regenerated PNGs under docs/screenshots (other than m2c-*).
+## Issues
+- The validator is the gate that stops invented chess claims from shipping. It reads free text by word order. Each fix closed one hole and another opened. Two examples that wrongly passed: "Black plays Bc4." (it never checked which side plays the move) and "Bc4 aims at f7; g3 is the most popular move here." (a true popularity fact about one move vouched for the whole sentence).
+- Housekeeping for the lead: delete `.tmp-pr307.md`, `.tmp-pr310.md`, `.tmp-pr310-review.md`. CI logs cannot be read from the loop (`gh run view --log-failed` is refused).
 
 ## Decisions needed
-- None blocking. Approve polishing the items above as a small M2d, or move on.
+Pick one for the coach-note validator (T-307):
+- **(a) Recommended:** a fourth attempt with a narrower design. Each coach sentence must fit a small fixed sentence pattern per claim type (for example "<piece> on <square> attacks <target>"). "Plays" is checked against the side to move. Popularity and evaluation words must sit next to the move they describe. The gate stays strict and the notes still read naturally.
+- **(b)** Notes built only from vetted templates. This is the safest option, but the voice is stiffer.
+- **(c)** A looser rule plus spot checks by the reviewer. Not recommended, because invented claims could ship.
 
-## Recommended next milestone
-M3 (Daily Lines / spaced repetition), after an optional small polish pass on the follow-ups above.
+## Recommended next step
+Approve (a). The loop then finishes M3 Part B (T-307, then T-308..T-314) and comes back to you at the planned voice checkpoint with sample Vienna notes, before scaling to the KID and Caro-Kann. Daily Lines stays M4.
