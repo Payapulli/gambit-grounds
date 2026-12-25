@@ -35,3 +35,6 @@ Goal: feedback that sounds like a personal trainer, for example "This is a sharp
 
 ## Out of scope
 Live LLM calls, API keys, KID/Caro-Kann notes (after the owner approves the pilot), Daily Lines (M4).
+
+## Amendment 2026-12-25 (D46): curated line notes
+Owner direction: key variations and lines get short hand-quality notes that state each line's long-term idea; Stockfish evals cover mistakes and blunders everywhere else; the fully dynamic teacher is the later end state. This SUPERSEDES the claims[] schema, claim-kind verifiers and text-to-claim binding in Part B items 2-3. What stays: fact packets (T-306/T-310), detectors (T-305), copy detection, hashes, eval-word allowlist, pilot scope (docs/COACH_SCOPE.md), the Coach section in the app and the owner checkpoint after the Vienna pilot. What changes: notes are plain strings with a lineIdea; code lints structure only; the independent reviewer checks every note, not a 10 percent sample; mistakes get an engine-and-detector-grounded reason sentence (T-313). See D46 and the rewritten acceptance criteria of T-307, T-308, T-309, T-311, T-312, T-313, T-314.
