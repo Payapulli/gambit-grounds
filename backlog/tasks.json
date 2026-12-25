@@ -1864,8 +1864,15 @@
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Multi-component orchestration of board, bot, session state, judging and storage on the existing GameSession; races with the engine have bitten before (T-222).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-406-drill-ui",
+      "pr": 82,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "547d20cd14165f9d7582e27cf6080bb3fc8fe681",
+        "reviewer": "independent-reviewer (opus)",
+        "notes": "All 6 criteria met; nothing blocking. Reviewer ran repertoire/progress/drillFeedback/testMode unit tests (143 passed) and e2e/drill.spec.ts (2 passed, moves judged 50/1319/822/824 ms). No test weakened. Non-blocking, carry to T-407/T-409: drillFeedback.ts:119-125 second waiter disposes the restarted engine (dispose only if this.engine is the failed one); prefetch/judge cancel ping-pong can exceed 2 s for very fast book moves; DailyPage.tsx:160 `void drill.play` and start() lack error handling; finish() store writes not atomic; add ?testDate to e2e/production.spec.ts. Verdict posted on PR #82."
+      },
       "acceptance": [
         "A drill starts from the opening's start position with the board oriented to your colour; opponent moves (including the opening's start moves and every reply) are played automatically from the day session's PRNG, not by the Stockfish bot",
         "After each of your moves the feedback card shows correct (green), 'playable, not your line' (amber) or mistake (red) from judgeMove, plus the expected move(s) in SAN when not correct, and the explanation text the app already produces for the played move; feedback appears within the existing 2 s budget",
@@ -1875,7 +1882,15 @@
         "Explorer mode is unchanged: existing e2e suites pass without edits to their assertions; npm run test:stability passes; scripts/verify.sh exits 0"
       ],
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        "Criterion 1: `npx playwright test e2e/drill.spec.ts` (TPM, 547d20c, real engine): 2 passed; the Vienna drill test asserts white orientation, the start plies e4 e5 Nc3 auto-played, opponent replies with no 'Bot is thinking'; unit tests src/repertoire/drill.test.ts (start moves to tree root, replies from the walker PRNG) pass.",
+        "Criterion 2: same e2e run: card label/badge colour for correct and for the deliberate g4 (judged Mistake, red) with expected SAN and non-empty explanation text; judged in 50 / 1317 / 821 / 820 ms (< 2000 ms asserted).",
+        "Criterion 3: drill.test.ts 'playable/mistake plays the main move and continues' and end-at-N / end-of-tree cases pass; behaviour documented in docs/DECISIONS.md 'D47 addendum (T-406)'.",
+        "Criterion 4: drill.spec.ts checks 11 analysis test ids (arrows, top lines, eval bar, engine panel) plus role=tab absent before every move and at the end; passes (the drill screen never shows them, stricter than required).",
+        "Criterion 5: drill.spec.ts reads localStorage 'gambit-grounds.progress' after the Vienna drill: attempts with openingId/itemKey/movePlayed/expected/result/timestamp, item boxes and due dates, opening + overall ratings, session drills; drill.test.ts compares against scheduleAttempt/updateRating with InMemoryProgressStore.",
+        "Criterion 6: `scripts/verify.sh` (TPM, 547d20c): verify OK, 70 files, 1345 tests; `npm run test:e2e`: 137 passed / 8 skipped (opt-in), no existing e2e assertion edited (diff adds only e2e/drill.spec.ts); `npm run test:stability`: 3 passed, labels identical top-3 on vs off.",
+        "Review: independent-reviewer (Opus) APPROVE at 547d20c, posted on PR #82."
+      ]
     },
     {
       "id": "T-407",
