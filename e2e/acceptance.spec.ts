@@ -78,7 +78,7 @@ test('Good: 1.e4 e5 2.Nf3 is the engine top move', async ({ page }) => {
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'g1', 'f3')
   await expect(label(page)).toHaveText('Good', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText("engine's top move")
+  await expect(page.getByTestId('feedback-text')).toContainText("engine's best move")
   await page.screenshot({ path: `${SHOTS}/feedback-good.png`, fullPage: true })
 })
 
@@ -88,7 +88,7 @@ test('Inaccuracy: 1.e4 e5 2.Qh5 (engine prefers Nf3)', async ({ page }) => {
   await expect(page.getByTestId('move-2')).toHaveText('e5')
   await mv(page, 'd1', 'h5')
   await expect(label(page)).toHaveText('Inaccuracy', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('Engine prefers Nf3')
+  await expect(page.getByTestId('feedback-text')).toContainText("The engine's move here is Nf3")
   await page.screenshot({ path: `${SHOTS}/feedback-inaccuracy.png`, fullPage: true })
 })
 
@@ -100,7 +100,7 @@ test('Mistake: 1.d4 d5 2.c4 Nf6 3.f3', async ({ page }) => {
   await expect(page.getByTestId('move-4')).toHaveText('Nf6')
   await mv(page, 'f2', 'f3')
   await expect(label(page)).toHaveText('Mistake', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('Engine prefers')
+  await expect(page.getByTestId('feedback-text')).toContainText("The engine's move here is")
   await page.screenshot({ path: `${SHOTS}/feedback-mistake.png`, fullPage: true })
 })
 
@@ -112,7 +112,7 @@ test('Blunder: 1.e4 e5 2.Qh5 Nc6 3.Qxe5+?? hangs the queen', async ({ page }) =>
   await expect(page.getByTestId('move-4')).toHaveText('Nc6')
   await mv(page, 'h5', 'e5')
   await expect(label(page)).toHaveText('Blunder', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('queen on e5 undefended')
+  await expect(page.getByTestId('feedback-text')).toContainText('Your queen on e5 is undefended')
   await expect(page.getByTestId('feedback-text')).toContainText('Nxe5')
   await page.screenshot({ path: `${SHOTS}/feedback-blunder.png`, fullPage: true })
 })
@@ -127,7 +127,7 @@ test('Blunder that allows mate, then play out to checkmate (fool\'s mate)', asyn
   await expect(page.getByTestId('game-over-reason')).toContainText(/checkmate/i)
   await page.getByTestId('move-3').click()
   await expect(label(page)).toHaveText('Blunder', { timeout: 5000 })
-  await expect(page.getByTestId('feedback-text')).toContainText('Allows mate in 1 (Qh4#)')
+  await expect(page.getByTestId('feedback-text')).toContainText('your opponent has mate in one with Qh4#')
 })
 
 test('non-Vienna 1.d4: plays normally, no book data message, engine labels, no error', async ({ page }) => {

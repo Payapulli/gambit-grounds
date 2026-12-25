@@ -64,7 +64,7 @@ describe('moveFeedback: never classifies without a score (T-106 follow-up)', () 
     )
     expect(explain).not.toHaveBeenCalled()
     expect(fb.kind).toBe('not-evaluated')
-    expect(fb.text).toBe(`No book data for this line. Occupies the centre square d4 and attacks e5. ${NOT_EVALUATED_TEXT}`)
+    expect(fb.text).toBe(`No book data for this line. You occupy the centre square d4 and attack e5. ${NOT_EVALUATED_TEXT}`)
     expect(NOT_EVALUATED_TEXT).toBe('Not evaluated: the engine returned no usable score for this move.')
   })
 
@@ -113,15 +113,16 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
   it('same or deeper search after the move: "Misses mate" is shown', () => {
     const fb = missedMate(20)
     expect(fb.kind === 'evaluated' && fb.label).toBe('blunder')
-    expect(fb.text).toContain('Misses mate in 1.')
-    expect(fb.text).toContain('Engine prefers Qxf7# (engine line: Qxf7#).')
+    expect(fb.text).toContain('Before your move, you had mate in one with Qxf7#.')
+    expect(fb.text).toContain("The engine's move here is Qxf7#, with the line Qxf7#.")
   })
 
   it('shallower search after the move: no "Misses mate" claim; plain reason-not-determined instead', () => {
     const fb = missedMate(12)
-    expect(fb.text).not.toContain('Misses mate')
+    expect(fb.text).not.toContain('you had mate')
+    // The label is withheld here (T-202), so no eval swing is shown either (T-313).
     expect(fb.text).toBe(
-      'No book data for this line. Defends the pawn on e4. Engine prefers Qxf7# (engine line: Qxf7#). Reason for the lower evaluation not determined.',
+      "No book data for this line. With this move you defend the pawn on e4. The engine's move here is Qxf7#, with the line Qxf7#. Reason for the lower evaluation not determined.",
     )
   })
 
@@ -134,9 +135,9 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
         analysis(afterOf(MATE_AVAILABLE, 'd3'), { cp: -600 }, ['Nxh5'], 10),
       ),
     )
-    expect(fb.text).not.toContain('Misses mate')
-    expect(fb.text).toContain('Leaves the queen on h5 undefended and it can be captured (Nxh5).')
-    expect(fb.text).toContain('Engine prefers Qxf7#')
+    expect(fb.text).not.toContain('you had mate')
+    expect(fb.text).toContain('Your queen on h5 is undefended, and your opponent takes it with Nxh5.')
+    expect(fb.text).toContain("The engine's move here is Qxf7#")
   })
 
   const allowedMate = (afterDepth: number) =>
@@ -145,18 +146,31 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
         SCHOLAR,
         'g6',
         analysis(SCHOLAR, { cp: 0 }, ['Qe7'], 18),
-        // test data: an engine-only mate score (no mate in one on the board after 3...g6)
-        analysis(afterOf(SCHOLAR, 'g6'), { mate: 3 }, ['Qf3'], afterDepth),
+        // test data: an engine mate score (no mate in one on the board after 3...g6). T-313: a mate
+        // claim needs the engine line to mate on the board, so the fixture line now ends in Qxf7#
+        // (checked by chess.js below); before T-313 it was the one-move line ['Qf3'].
+        analysis(afterOf(SCHOLAR, 'g6'), { mate: 3 }, ['Qf3', 'a6', 'a3', 'a5', 'Qxf7#'], afterDepth),
       ),
     )
 
   it('same depth: engine "Allows mate in 3" is shown', () => {
-    expect(allowedMate(18).text).toContain('Allows mate in 3.')
+    const c = new Chess(afterOf(SCHOLAR, 'g6'))
+    for (const s of ['Qf3', 'a6', 'a3', 'a5', 'Qxf7#']) c.move(s)
+    expect(c.isCheckmate()).toBe(true)
+    expect(allowedMate(18).text).toContain('After your move, your opponent has mate in three with Qf3.')
+  })
+
+  it('same depth, engine mate score but a line that does not mate on the board: no mate claim (T-313)', () => {
+    const fb = moveFeedback(
+      input(SCHOLAR, 'g6', analysis(SCHOLAR, { cp: 0 }, ['Qe7'], 18), analysis(afterOf(SCHOLAR, 'g6'), { mate: 3 }, ['Qf3'], 18)),
+    )
+    expect(fb.text).not.toContain('your opponent has mate')
+    expect(fb.text).toContain('Reason for the lower evaluation not determined.')
   })
 
   it('shallower search after the move: engine-only "Allows mate" is not shown', () => {
     const fb = allowedMate(9)
-    expect(fb.text).not.toContain('Allows mate')
+    expect(fb.text).not.toContain('your opponent has mate')
     expect(fb.text).toContain('Reason for the lower evaluation not determined.')
   })
 
@@ -169,7 +183,7 @@ describe('moveFeedback: mate claims and search depth (T-106 follow-up)', () => {
         analysis(afterOf(SCHOLAR, 'a6'), { mate: 1 }, ['Qxf7#'], 5),
       ),
     )
-    expect(fb.text).toContain('Allows mate in 1 (Qxf7#).')
+    expect(fb.text).toContain('After your move, your opponent has mate in one with Qxf7#.')
   })
 
   it('dropUnreliableMateFacts on a top move keeps "top move" and uses the neutral fallback', () => {
@@ -199,7 +213,7 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
     const fb = missed(12, { cp: 500 })
     expect(fb.kind).toBe('not-evaluated')
     expect('label' in fb).toBe(false)
-    expect(fb.text).not.toContain('Misses mate')
+    expect(fb.text).not.toContain('you had mate')
     expect(fb.text).toContain('Reason for the lower evaluation not determined.')
   })
 
@@ -213,7 +227,7 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
       ),
     )
     expect(fb.kind).toBe('not-evaluated')
-    expect(fb.text).not.toContain('Allows mate')
+    expect(fb.text).not.toContain('your opponent has mate')
   })
 
   it('chess.js-verified "Allows mate in 1", shallower search: the claim is kept, so its label stands', () => {
@@ -221,7 +235,7 @@ describe('moveFeedback: a label is never kept from a dropped mate claim (T-202)'
       input(SCHOLAR, 'a6', analysis(SCHOLAR, { cp: 0 }, ['g6'], 18), analysis(afterOf(SCHOLAR, 'a6'), { mate: 1 }, ['Qxf7#'], 5)),
     )
     expect(fb).toMatchObject({ kind: 'evaluated', label: 'blunder' })
-    expect(fb.text).toContain('Allows mate in 1 (Qxf7#).')
+    expect(fb.text).toContain('After your move, your opponent has mate in one with Qxf7#.')
   })
 
   it('both scores in cp, shallower search: the label is computed from the cp scores as usual', () => {
@@ -248,7 +262,7 @@ describe('moveFeedback: book', () => {
       kind: 'evaluated',
       label: 'book',
       opening: 'Vienna Game',
-      text: 'Book move: Vienna Game. Develops the knight to c3.',
+      text: 'Book move: Vienna Game. You develop your knight to c3.',
     })
     expect(bookFeedback('Nc3', book).text).toBe('Book move: Vienna Game.') // no position given: book sentence only
   })

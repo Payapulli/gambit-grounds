@@ -227,9 +227,11 @@ export function moveFeedback(input: FeedbackInput, explain: ExplainFn = explainM
     // score that the two searches cannot confirm against each other. There
     // is no cp score on the mate side to recompute it from, so the label is
     // withheld (shown as "Not evaluated"); the remaining verified facts stay.
-    // No trusted engine data either: soft off-plan wording only.
+    // No trusted engine data either: soft off-plan wording only, and no eval
+    // swing (T-313: its scores are the ones that cannot be confirmed).
     const plan = planTag(input.fenBefore, input.move, null)
-    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...withPlan(composeExplanation(facts), plan) }
+    const kept = facts.filter((f) => f.kind !== 'eval-swing')
+    return { kind: 'not-evaluated', playedSan: e.playedSan, book: input.book, ...withPlan(composeExplanation(kept), plan) }
   }
   // The tag is computed from the ideas data, independent of e.label.
   const plan = planTag(input.fenBefore, input.move, planEngineData(input))

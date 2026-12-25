@@ -5,6 +5,7 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { reportMove } from '../openings/book'
 import { bookInfoFromReport, type BookInfo, type EngineView, type Eval, type MoveClass } from './classify'
+import { coachToneErrors } from './coachToneLint'
 import type { PreviousMove } from './detectors'
 import { composeExplanation, explainMove, type Fact, type MoveExplanation } from './explain'
 import { renderTemplate, SHORT_LINE_MAX, TEMPLATE_IDS, type Sentence, type TemplateId } from './templates'
@@ -333,7 +334,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { cp: 110 }, line: ['Nf3'] },
     bookStatus: 'no-book-data',
     label: 'inaccuracy',
-    templates: ['book.none', 'reason.none', 'engine.prefers', 'engine.no-tactic'],
+    templates: ['book.none', 'reason.none', 'engine.swing', 'engine.prefers', 'engine.no-tactic'],
     facts: [{ kind: 'alternative', san: 'd6' }],
   },
   {
@@ -344,7 +345,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { cp: 150 }, line: ['Nf3'] },
     bookStatus: 'left-book',
     label: 'mistake',
-    templates: ['book.left', 'book.none', 'reason.none', 'engine.prefers', 'engine.no-tactic'],
+    templates: ['book.left', 'book.none', 'reason.none', 'engine.swing', 'engine.prefers', 'engine.no-tactic'],
     facts: [{ kind: 'no-pattern' }],
   },
   {
@@ -355,7 +356,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { cp: 300 }, line: ['Nxe4'] },
     bookStatus: 'no-book-data',
     label: 'blunder',
-    templates: ['book.none', 'detect.captures', 'tactic.hanging', 'engine.prefers'],
+    templates: ['book.none', 'detect.captures', 'tactic.hanging', 'engine.swing', 'engine.prefers'],
     facts: [{ kind: 'hanging', piece: 'n', square: 'e4', undefended: true, captureSan: 'Nxe4' }],
     check: (a) => expect(a.attackers('e4', 'b')).toEqual([]),
   },
@@ -367,7 +368,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { mate: -1 }, line: ['Qh4#'] },
     bookStatus: 'no-book-data',
     label: 'blunder',
-    templates: ['book.none', 'detect.opens-line', 'tactic.allows-mate', 'engine.prefers'],
+    templates: ['book.none', 'detect.opens-line', 'tactic.allows-mate', 'engine.swing', 'engine.prefers'],
     facts: [{ kind: 'allows-mate', moves: 1, mateMove: 'Qh4#' }],
   },
   {
@@ -389,7 +390,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { mate: 1 }, line: ['Qxf7#'] },
     bookStatus: 'left-book',
     label: 'blunder',
-    templates: ['book.left', 'book.none', 'detect.threat', 'tactic.allows-mate', 'engine.prefers'],
+    templates: ['book.left', 'book.none', 'detect.threat', 'tactic.allows-mate', 'engine.swing', 'engine.prefers'],
     facts: [
       { kind: 'threat', piece: 'q', square: 'h5', captureSan: 'Nxh5' },
       { kind: 'allows-mate', moves: 1, mateMove: 'Qxf7#' },
@@ -403,7 +404,7 @@ const CASES: GoldenCase[] = [
     after: { eval: { cp: 40 }, line: ['exf4'] },
     bookStatus: 'no-book-data',
     label: 'inaccuracy',
-    templates: ['book.none', 'detect.defends', 'tactic.missed-capture', 'engine.prefers'],
+    templates: ['book.none', 'detect.defends', 'tactic.missed-capture', 'engine.swing', 'engine.prefers'],
     facts: [{ kind: 'missed-capture', piece: 'p', square: 'e5', undefended: true, captureSan: 'fxe5' }],
   },
 ]
@@ -501,11 +502,26 @@ describe('golden explanations (T-207): Vienna, King\'s Indian and non-book moves
   }
 })
 
+describe('coach tone (T-313): every coach-tone sentence of every golden case passes the coach-note lint and word rules', () => {
+  for (const c of CASES) {
+    it(c.name, () => {
+      const fenBefore = play(c.moves).fen()
+      const fenAfter = new Chess(fenBefore).move(c.move).after
+      const before = view(fenBefore, c.before.eval, c.before.line)
+      const after = view(fenAfter, c.after.eval, c.after.line)
+      const { e } = run(c)
+      for (const r of coachToneErrors({ fenBefore, move: c.move, before, after }, e)) {
+        expect({ text: r.text, errors: r.errors }).toEqual({ text: r.text, errors: [] })
+      }
+    })
+  }
+})
+
 describe('long engine line (Inaccuracy or worse)', () => {
   it('main text shows the alternative with its first 3 moves; the full 5-move line is only in engine details', () => {
     const c = CASES.find((x) => x.move === 'h6')!
     const { e } = run(c)
-    expect(e.text).toContain('Engine prefers d6 (engine line: d6 Nf3 O-O).')
+    expect(e.text).toContain("The engine's move here is d6, with the line d6 Nf3 O-O.")
     expect(e.text).not.toContain('Be2')
     expect(e.engineDetails?.text).toBe('Engine line: d6 Nf3 O-O Be2 e5.')
     expect(e.engineDetails?.provenance.kind).toBe('engine')
@@ -521,14 +537,14 @@ describe('long engine line (Inaccuracy or worse)', () => {
     const out = composeExplanation(facts)
     const alts = out.sentences.filter((s) => s.templateId === 'engine.prefers')
     expect(alts).toHaveLength(1)
-    expect(alts[0].text).toBe('Engine prefers Nf3 (engine line: Nf3 Nc6 Bb5).')
+    expect(alts[0].text).toBe("The engine's move here is Nf3, with the line Nf3 Nc6 Bb5.")
     expect(out.text).not.toContain('d4')
     expect(out.engineDetails?.text).toBe('Engine line: Nf3 Nc6 Bb5 a6 Ba4.')
   })
 
   it('a line of exactly 3 moves stays in the main text and has no engine details', () => {
     const out = composeExplanation([{ kind: 'alternative', san: 'e4', line: ['e4', 'e5', 'Nf3'] }])
-    expect(out.text).toBe('Engine prefers e4 (engine line: e4 e5 Nf3).')
+    expect(out.text).toBe("The engine's move here is e4, with the line e4 e5 Nf3.")
     expect(out.engineDetails).toBeNull()
   })
 })
@@ -589,29 +605,34 @@ const TEMPLATE_STEMS = [
   'Book move',
   'Out of book (book moves here',
   'No book data for this line.',
-  'Gives checkmate',
-  'Gives check',
-  'Castles kingside',
-  'Castles queenside',
-  'Recaptures the',
-  'Captures the',
-  'Captures a pawn en passant',
-  'Threatens ',
-  'with a pawn (a pawn break)',
-  'Develops the',
-  'Defends the',
-  'Occupies the centre square',
-  'Attacks the centre',
-  'Opens the ',
+  'Your move gives checkmate',
+  'Your move gives check',
+  'You castle kingside',
+  'You castle queenside',
+  'You recapture the',
+  'You capture the',
+  'You capture a pawn en passant',
+  'You now threaten to take',
+  'Your pawn move attacks the',
+  'You develop your',
+  'With this move you attack',
+  'With this move you defend',
+  'You occupy the centre square',
+  'You attack the centre',
+  'You open the ',
   'No simple board pattern',
-  'Allows mate in',
-  'Misses mate in',
-  'undefended and it can be captured',
-  'attacked by a lower-value piece',
-  'Misses winning',
-  "Matches the engine's top move",
-  'Engine prefers',
-  'engine line:',
+  'your opponent has mate in',
+  'you had mate in',
+  'is undefended, and your opponent takes it',
+  'and your opponent takes it with',
+  'Before your move, you had',
+  'was the one defender of',
+  'pins it to your king',
+  'After your move, your opponent plays',
+  "the engine's best move here",
+  "The engine's move here is",
+  ', with the line ',
+  'Engine eval: ',
   'Reason for the lower evaluation',
   'Engine line:',
   'Not evaluated: the engine returned',
@@ -650,18 +671,23 @@ describe('source grep (T-207 acceptance)', () => {
       renderTemplate('detect.threat', { piece: 'p', square: 'e5', undefended: true, captureSan: 'fxe5' }),
       renderTemplate('detect.pawn-break', { targets: ['e5'] }),
       renderTemplate('detect.develops', { piece: 'n', square: 'c3' }),
+      renderTemplate('detect.attacks', { targets: [{ piece: 'p', square: 'e5', undefended: false }] }),
       renderTemplate('detect.defends', { targets: [{ piece: 'p', square: 'e5' }] }),
       renderTemplate('detect.centre', { occupies: 'e4', attacks: [] }),
       renderTemplate('detect.centre', { occupies: null, attacks: ['d5'] }),
       renderTemplate('detect.opens-line', { lines: [{ piece: 'b', square: 'f1', line: 'diagonal' }] }),
       renderTemplate('reason.none', {}),
-      renderTemplate('tactic.allows-mate', { moves: 1, mateMove: null }),
-      renderTemplate('tactic.misses-mate', { moves: 1 }),
-      renderTemplate('tactic.hanging', { piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6' }),
-      renderTemplate('tactic.hanging', { piece: 'q', square: 'a6', undefended: false, captureSan: 'bxa6' }),
+      renderTemplate('tactic.allows-mate', { moves: 1, move: 'Qh4#' }),
+      renderTemplate('tactic.misses-mate', { moves: 1, move: 'Qxf7#' }),
+      renderTemplate('tactic.hanging', { piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6', attacker: { piece: 'p', square: 'b7' } }),
+      renderTemplate('tactic.hanging', { piece: 'q', square: 'a6', undefended: false, captureSan: 'bxa6', attacker: { piece: 'p', square: 'b7' } }),
       renderTemplate('tactic.missed-capture', { piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6' }),
+      renderTemplate('tactic.only-defender', { defender: { piece: 'n', square: 'c6' }, target: { piece: 'p', square: 'e5' }, played: 'Nb4', reply: 'Nxe5' }),
+      renderTemplate('tactic.only-defender-pinned', { defender: { piece: 'n', square: 'c6' }, pinner: { piece: 'b', square: 'b5' }, target: { piece: 'p', square: 'e5' } }),
+      renderTemplate('tactic.threat-allowed', { reply: 'Qg5', piece: 'q', targets: [{ piece: 'n', square: 'e5' }] }),
       renderTemplate('engine.top', {}),
       renderTemplate('engine.prefers', { san: 'e4', line: ['e4', 'e5'] }),
+      renderTemplate('engine.swing', { before: '+0.3', after: '-1.2' }),
       renderTemplate('engine.no-tactic', {}),
       renderTemplate('engine.details', { line: ['e4', 'e5', 'Nf3', 'Nc6'] }),
       renderTemplate('status.not-evaluated', {}),

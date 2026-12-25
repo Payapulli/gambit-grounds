@@ -21,7 +21,14 @@ describe('feedback view helpers', () => {
 /** Every sentence lands in exactly one slot (nothing lost, nothing repeated). */
 function expectPartition(input: readonly Sentence[]) {
   const s = cardSlots(input)
-  const out = [...s.book, ...(s.reason ? [s.reason] : []), ...(s.idea ? [s.idea] : []), ...(s.alternative ? [s.alternative] : []), ...s.more]
+  const out = [
+    ...s.book,
+    ...(s.reason ? [s.reason] : []),
+    ...(s.idea ? [s.idea] : []),
+    ...(s.alternative ? [s.alternative] : []),
+    ...(s.swing ? [s.swing] : []),
+    ...s.more,
+  ]
   expect(out).toHaveLength(input.length)
   for (const x of input) expect(out).toContain(x)
   return s
@@ -45,7 +52,7 @@ describe('cardSlots (T-208): exactly one reason sentence', () => {
     expect(s.idea).toBeNull()
   })
 
-  it('Inaccuracy with tactics: the first tactic is the reason; other tactics and the verdict go to "More"; one alternative', () => {
+  it('Inaccuracy with tactics: the first tactic is the reason; only ONE tactic sentence is rendered (T-313); one alternative', () => {
     const facts: Fact[] = [
       { kind: 'no-book-data' },
       { kind: 'develops', piece: 'q', square: 'h5' },
@@ -53,10 +60,39 @@ describe('cardSlots (T-208): exactly one reason sentence', () => {
       { kind: 'hanging', piece: 'q', square: 'e5', undefended: true, captureSan: 'Nxe5' },
       { kind: 'alternative', san: 'Nf3', line: ['Nf3', 'Nc6', 'Bb5', 'a6'] },
     ]
-    const s = expectPartition(composeExplanation(facts).sentences)
+    const sentences = composeExplanation(facts).sentences
+    expect(sentences.filter((x) => x.templateId.startsWith('tactic.'))).toHaveLength(1)
+    const s = expectPartition(sentences)
     expect(s.reason?.templateId).toBe('tactic.allows-mate')
-    expect(ids(s.more)).toEqual(['detect.develops', 'tactic.hanging'])
+    expect(ids(s.more)).toEqual(['detect.develops'])
     expect(s.alternative?.templateId).toBe('engine.prefers')
+  })
+
+  it('T-313: an inaccuracy or worse without a confirmed reason shows only the eval swing and the better move; what the move does goes to "More"', () => {
+    const facts: Fact[] = [
+      { kind: 'no-book-data' },
+      { kind: 'develops', piece: 'q', square: 'h5' },
+      { kind: 'eval-swing', before: { cp: 30 }, after: { cp: -40 } },
+      { kind: 'alternative', san: 'Nf3', line: ['Nf3'] },
+      { kind: 'no-tactic' },
+    ]
+    const s = expectPartition(composeExplanation(facts).sentences)
+    expect(s.reason).toBeNull()
+    expect(s.swing?.text).toBe("Engine eval: +0.3 before your move, -0.4 after it (White's view).")
+    expect(s.alternative?.templateId).toBe('engine.prefers')
+    expect(ids(s.more)).toEqual(['detect.develops', 'engine.no-tactic'])
+  })
+
+  it('T-313: with a confirmed reason, the reason slot holds it and the swing has its own slot', () => {
+    const facts: Fact[] = [
+      { kind: 'no-book-data' },
+      { kind: 'hanging', piece: 'b', square: 'a6', undefended: true, captureSan: 'bxa6' },
+      { kind: 'eval-swing', before: { cp: 30 }, after: { cp: -300 } },
+      { kind: 'alternative', san: 'Nf3', line: ['Nf3'] },
+    ]
+    const s = expectPartition(composeExplanation(facts).sentences)
+    expect(s.reason?.text).toBe('Your bishop on a6 is undefended, and your opponent takes it with bxa6.')
+    expect(s.swing?.templateId).toBe('engine.swing')
   })
 
   it('Inaccuracy without a tactic: the detector fact is the reason; "reason not determined" goes to "More"', () => {

@@ -1149,8 +1149,10 @@ function FeedbackPanel({ session }: { session: GameSession }) {
 
 /**
  * Card body (T-208), slots from `cardSlots` (see REASON_PRIORITY in
- * feedbackView.ts): a small book-data line, exactly one reason sentence, an
- * "Idea" line (only when an idea sentence exists), at most one better
+ * feedbackView.ts): a small book-data line, at most one reason sentence (for
+ * an inaccuracy or worse only a detector-confirmed one, T-313), an
+ * "Idea" line (only when an idea sentence exists), the eval swing of an
+ * inaccuracy or worse, at most one better
  * alternative (its engine line is already capped at 3 moves by the
  * template), a collapsed "More about this move" region with every other
  * sentence (so nothing is lost), and the long engine line only inside a
@@ -1174,6 +1176,11 @@ function FeedbackBody(props: { sentences: Sentence[]; engineDetails: Sentence | 
         {slots.idea && (
           <p data-testid="feedback-idea">
             <strong>Idea:</strong> <GlossaryText text={slots.idea.text} />
+          </p>
+        )}
+        {slots.swing && (
+          <p className="muted" data-testid="feedback-swing">
+            {slots.swing.text}
           </p>
         )}
         {slots.alternative && (

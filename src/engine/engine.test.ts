@@ -662,11 +662,11 @@ describe('T-202 analysis limit: depth-limited with a wall-clock cap', () => {
     // label (which came from that mate score) is withheld.
     const shallow = moveFeedback({ ...fbInput, before: vb, after: va })
     expect(shallow.kind).toBe('not-evaluated')
-    expect(shallow.text).not.toContain('Misses mate')
+    expect(shallow.text).not.toContain('you had mate')
     // Control: the same scores from a full-depth after-search keep both.
     const full = moveFeedback({ ...fbInput, before: vb, after: { ...va, depth: 18, targetDepth: undefined } })
     expect(full).toMatchObject({ kind: 'evaluated', label: 'blunder' })
-    expect(full.text).toContain('Misses mate in 1')
+    expect(full.text).toContain('Before your move, you had mate in one')
   })
 })
 

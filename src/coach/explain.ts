@@ -6,17 +6,32 @@
  * - book data (explorer): in book / out of book / no book data;
  * - what the move does (detector): the first fact by priority from
  *   src/coach/detectors.ts, or an honest "no simple pattern" sentence;
- * - why it lost value (board fact / engine), for an inaccuracy or worse:
- *   allowed or missed mate, a piece left capturable, a missed capture;
- * - engine data: the top move, or at most one better alternative with a
+ * - why it lost value (board fact / engine), for an inaccuracy or worse
+ *   (T-313): at most ONE reason sentence, and only when chess.js or a T-305
+ *   detector confirms it on the board after the move or along the engine's
+ *   line: allowed or missed mate, the only defender removed or pinned, a piece
+ *   left hanging, a capture threat allowed, a missed capture. Otherwise the
+ *   card shows only the eval swing and the engine's better move;
+ * - engine data: the eval swing (inaccuracy or worse), the top move, or at most one better alternative with a
  *   line of at most SHORT_LINE_MAX moves. A longer engine line is placed
  *   only in `engineDetails`, never in the main text.
  * No freeform text, no LLM and no hand-written opening claims.
  */
 import { Chess } from 'chess.js'
 import type { Color, PieceSymbol, Square } from 'chess.js'
-import { classify, toPov, type BookInfo, type EngineView, type MoveClass } from './classify'
+import { evalLabel } from '../board/evalBar'
+import { classify, toPov, type BookInfo, type Eval, type EngineView, type MoveClass } from './classify'
+import { canCapture, hangingPieces as coachHangingPieces } from './coachDetectors'
 import { detectMoveFacts, DETECTOR_PRIORITY, type DetectorFact, type PreviousMove } from './detectors'
+import {
+  mateAlongLine,
+  onlyDefenderPinned,
+  onlyDefenderRemoved,
+  threatAllowed,
+  type OnlyDefenderFact,
+  type OnlyDefenderPinnedFact,
+  type ThreatAllowedFact,
+} from './engineReasons'
 import { hangingPieces, mateInOneMoves, PIECE_VALUE, winnableCaptures } from './facts'
 import { joinSentences, sentence, SHORT_LINE_MAX, type Sentence } from './templates'
 
@@ -30,17 +45,41 @@ export type Fact =
   | { kind: 'theory-deviation'; theoryMove: string; percent: number; played: string; database: string }
   | DetectorFact
   | { kind: 'no-pattern' }
-  | { kind: 'allows-mate'; moves: number; mateMove: string | null }
-  | { kind: 'misses-mate'; moves: number }
-  | { kind: 'hanging'; piece: PieceSymbol; square: Square; captureSan: string; undefended: boolean }
+  /** `line`: the engine's mating line after the move (only for mates in more than one, checked to mate by chess.js). */
+  | { kind: 'allows-mate'; moves: number; mateMove: string | null; line?: string[] }
+  /** `move`: the first move of the engine's mating line before the move (checked to mate by chess.js). */
+  | { kind: 'misses-mate'; moves: number; move?: string }
+  | { kind: 'hanging'; piece: PieceSymbol; square: Square; captureSan: string; undefended: boolean; attacker?: { piece: PieceSymbol; square: Square } }
   | { kind: 'missed-capture'; piece: PieceSymbol; square: Square; captureSan: string; undefended: boolean }
+  | OnlyDefenderFact
+  | OnlyDefenderPinnedFact
+  | ThreatAllowedFact
   | { kind: 'top-move' }
+  /** The engine evaluations before and after an inaccuracy or worse (White's view). */
+  | { kind: 'eval-swing'; before: Eval; after: Eval }
   | { kind: 'alternative'; san: string; line: string[] }
   | { kind: 'no-tactic' }
   | { kind: 'not-evaluated' }
 
+/**
+ * Facts that explain why a move lost value, in the order in which ONE of them
+ * is chosen as the card's reason sentence (T-313): mates first, then the
+ * reason about the move just played (it took away the only defender), then
+ * the board after it (a pinned only defender, a hanging piece, a capture
+ * threat allowed), then the engine's better move (a missed capture).
+ */
+export const REASON_ORDER: readonly Fact['kind'][] = [
+  'allows-mate',
+  'misses-mate',
+  'only-defender',
+  'only-defender-pinned',
+  'hanging',
+  'threat-allowed',
+  'missed-capture',
+]
+
 /** Facts that explain why a move lost value. */
-export const REASON_KINDS: ReadonlySet<Fact['kind']> = new Set(['allows-mate', 'misses-mate', 'hanging', 'missed-capture'])
+export const REASON_KINDS: ReadonlySet<Fact['kind']> = new Set(REASON_ORDER)
 
 const DETECTOR_KINDS: ReadonlySet<string> = new Set(DETECTOR_PRIORITY)
 
@@ -136,6 +175,55 @@ function detectorSentence(f: DetectorFact): Sentence {
   }
 }
 
+/** Render one reason fact (T-313), or null when the fact cannot be rendered or is not a reason. */
+function reasonSentence(f: Fact): Sentence | null {
+  switch (f.kind) {
+    case 'allows-mate': {
+      const move = f.mateMove ?? f.line?.[0] ?? null
+      if (!move) return null
+      return sentence(
+        'tactic.allows-mate',
+        { moves: f.moves, move },
+        f.mateMove ? { kind: 'board-fact', ref: 'facts.mateInOneMoves' } : { kind: 'engine', ref: 'after.pv' },
+      )
+    }
+    case 'misses-mate':
+      return sentence('tactic.misses-mate', { moves: f.moves, move: f.move ?? null }, { kind: 'engine', ref: 'before.pv' })
+    case 'hanging': {
+      if (!f.undefended && !f.attacker) return null
+      return sentence(
+        'tactic.hanging',
+        {
+          piece: f.piece,
+          square: f.square,
+          undefended: f.undefended,
+          captureSan: f.captureSan,
+          attacker: f.attacker ?? { piece: f.piece, square: f.square },
+        },
+        { kind: 'board-fact', ref: 'coachDetectors.hangingPieces' },
+      )
+    }
+    case 'missed-capture':
+      return sentence(
+        'tactic.missed-capture',
+        { piece: f.piece, square: f.square, undefended: f.undefended, captureSan: f.captureSan },
+        { kind: 'board-fact', ref: 'facts.winnableCaptures' },
+      )
+    case 'only-defender':
+      return sentence(
+        'tactic.only-defender',
+        { defender: f.defender, target: f.target, played: f.played, reply: f.reply },
+        { kind: 'board-fact', ref: 'coachDetectors.pressureOn' },
+      )
+    case 'only-defender-pinned':
+      return sentence('tactic.only-defender-pinned', { defender: f.defender, pinner: f.pinner, target: f.target }, { kind: 'board-fact', ref: 'coachDetectors.pins' })
+    case 'threat-allowed':
+      return sentence('tactic.threat-allowed', { reply: f.reply, piece: f.piece, targets: f.targets }, { kind: 'board-fact', ref: 'coachDetectors.captureThreats' })
+    default:
+      return null
+  }
+}
+
 /**
  * Render a list of facts as the card's sentences. Only the first detector
  * fact (by DETECTOR_PRIORITY) becomes the move's reason sentence; the rest
@@ -153,6 +241,10 @@ export function composeExplanation(facts: readonly Fact[]): Composed {
   const detectors = facts.filter(isDetectorFact)
   const primary = [...detectors].sort((a, b) => DETECTOR_PRIORITY.indexOf(a.kind) - DETECTOR_PRIORITY.indexOf(b.kind))[0]
   if (primary) reason.push(detectorSentence(primary))
+
+  // ONE reason sentence (T-313): the first reason fact in REASON_ORDER.
+  const why = REASON_ORDER.map((k) => facts.find((f) => f.kind === k)).find((f) => f !== undefined && reasonSentence(f) !== null)
+  if (why) tactics.push(reasonSentence(why)!)
 
   for (const f of facts) {
     switch (f.kind) {
@@ -180,38 +272,11 @@ export function composeExplanation(facts: readonly Fact[]): Composed {
       case 'no-pattern':
         if (!primary) reason.push(sentence('reason.none', {}, { kind: 'detector', ref: 'none' }))
         break
-      case 'allows-mate':
-        tactics.push(
-          sentence(
-            'tactic.allows-mate',
-            { moves: f.moves, mateMove: f.mateMove },
-            f.mateMove ? { kind: 'board-fact', ref: 'facts.mateInOneMoves' } : { kind: 'engine', ref: 'after.eval' },
-          ),
-        )
-        break
-      case 'misses-mate':
-        tactics.push(sentence('tactic.misses-mate', { moves: f.moves }, { kind: 'engine', ref: 'before.eval' }))
-        break
-      case 'hanging':
-        tactics.push(
-          sentence(
-            'tactic.hanging',
-            { piece: f.piece, square: f.square, undefended: f.undefended, captureSan: f.captureSan },
-            { kind: 'board-fact', ref: 'facts.hangingPieces' },
-          ),
-        )
-        break
-      case 'missed-capture':
-        tactics.push(
-          sentence(
-            'tactic.missed-capture',
-            { piece: f.piece, square: f.square, undefended: f.undefended, captureSan: f.captureSan },
-            { kind: 'board-fact', ref: 'facts.winnableCaptures' },
-          ),
-        )
-        break
       case 'top-move':
         engine.push(sentence('engine.top', {}, { kind: 'engine', ref: 'before.bestMove' }))
+        break
+      case 'eval-swing':
+        engine.push(sentence('engine.swing', { before: evalLabel(f.before), after: evalLabel(f.after) }, { kind: 'engine', ref: 'before.eval,after.eval' }))
         break
       case 'alternative':
         if (alternativeShown) break
@@ -266,54 +331,85 @@ export function explainMove(input: MoveExplanationInput): MoveExplanation {
   const prev = toPov(before.eval, mover)
   const cur = toPov(after.eval, mover)
 
-  // Allowed mate: engine mate score against the mover, or a chess.js-verified mate in 1.
+  // T-313: every reason below is confirmed on the board (chess.js and the
+  // T-305 detectors in coachDetectors.ts / engineReasons.ts) or along the
+  // engine line given to this function; an engine score alone is no reason.
+
+  // Allowed mate: a chess.js-verified mate in 1, or the engine's line after
+  // the move, replayed with chess.js, mates in exactly the engine's count.
   const mates = mateInOneMoves(fenAfter)
   if ('mate' in cur && cur.mate < 0) {
     const n = -cur.mate
     const reply = after.bestMove && mates.includes(after.bestMove.san) ? after.bestMove.san : mates[0]
-    reasons.push({ kind: 'allows-mate', moves: n, mateMove: n === 1 && reply ? reply : null })
+    if (n === 1 && reply) reasons.push({ kind: 'allows-mate', moves: 1, mateMove: reply })
+    else if (n > 1 && mateAlongLine(fenAfter, after.pv) === n) reasons.push({ kind: 'allows-mate', moves: n, mateMove: null, line: after.pv.slice(0, 2 * n - 1) })
   } else if (mates.length > 0) {
     reasons.push({ kind: 'allows-mate', moves: 1, mateMove: mates[0] })
   }
 
   // Missed mate (Lichess "MateLost"). Never claimed when the engine's best
   // move was played (the lower evaluation after it then comes from the later
-  // search, not from a miss).
+  // search, not from a miss). The engine's line before the move must mate on
+  // the board in the engine's count.
   if (
     !playedIsBest &&
     'mate' in prev &&
     prev.mate > 0 &&
     !('mate' in cur && cur.mate > 0) &&
-    !('mateGiven' in cur)
+    !('mateGiven' in cur) &&
+    best !== null &&
+    mateAlongLine(fenBefore, before.pv) === prev.mate
   ) {
-    reasons.push({ kind: 'misses-mate', moves: prev.mate })
+    reasons.push({ kind: 'misses-mate', moves: prev.mate, move: best.san })
   }
 
-  // Hanging piece: only when the engine's reply actually captures it, and not
-  // when the move itself captured a piece of equal or greater value (a trade).
   const reply = after.bestMove
+  if (!playedIsBest) {
+    // The move took away the only defender of the square the engine's reply goes to,
+    // or that square's only defender is now pinned to its king.
+    const od = onlyDefenderRemoved(fenBefore, played, reply)
+    if (od) reasons.push(od)
+    const pinned = onlyDefenderPinned(fenBefore, played, reply)
+    if (pinned) reasons.push(pinned)
+  }
+
+  // Hanging piece: only when the engine's reply actually captures it, the
+  // T-305 detector (coachDetectors.hangingPieces) confirms it on the board
+  // after the move, the reply itself satisfies the claim (undefended, or
+  // taken by a lower-value piece), and the move did not itself capture a piece
+  // of equal or greater value (a trade).
   if (reply) {
     const h = hangingPieces(fenAfter, mover).find((x) => reply.uci.slice(2, 4) === x.square)
     const isTrade = h !== undefined && played.captured !== undefined && PIECE_VALUE[played.captured] >= PIECE_VALUE[h.piece]
-    if (h && !isTrade) {
-      // Name the engine's own reply when it satisfies the template's claim
-      // (undefended, or the reply itself uses a lower-value piece).
-      const replyPiece = new Chess(fenAfter).get(reply.uci.slice(0, 2) as Square)?.type
+    const confirmed = h !== undefined && coachHangingPieces(fenAfter, mover).some((x) => x.square === h.square && x.piece === h.piece)
+    if (h && !isTrade && confirmed) {
+      const from = reply.uci.slice(0, 2) as Square
+      const replyPiece = new Chess(fenAfter).get(from)?.type
       const replyFits = replyPiece !== undefined && (h.undefended || PIECE_VALUE[replyPiece] < PIECE_VALUE[h.piece])
-      reasons.push({
-        kind: 'hanging',
-        piece: h.piece,
-        square: h.square,
-        captureSan: replyFits ? reply.san : h.captureSan,
-        undefended: h.undefended,
-      })
+      if (replyFits && replyPiece) {
+        reasons.push({
+          kind: 'hanging',
+          piece: h.piece,
+          square: h.square,
+          captureSan: reply.san,
+          undefended: h.undefended,
+          ...(h.undefended ? {} : { attacker: { piece: replyPiece, square: from } }),
+        })
+      }
     }
   }
 
-  // Missed capture: the engine's best move wins a piece that the played move did not take.
+  // A capture threat the move allowed: the engine's reply newly threatens a piece.
+  if (!playedIsBest) {
+    const t = threatAllowed(fenBefore, played, reply)
+    if (t) reasons.push(t)
+  }
+
+  // Missed capture: the engine's best move wins a piece that the played move
+  // did not take (a legal capture by coachDetectors.canCapture).
   if (best && !playedIsBest && played.to !== best.uci.slice(2, 4)) {
     const w = winnableCaptures(fenBefore).find((x) => x.square === best.uci.slice(2, 4))
-    if (w) {
+    if (w && canCapture(fenBefore).some((c) => c.san === best.san)) {
       const bestMove = new Chess(fenBefore).move({ from: best.uci.slice(0, 2), to: best.uci.slice(2, 4), promotion: best.uci[4] })
       // "with a lower-value piece" must hold for the engine's own capture.
       const claimHolds = w.undefended || PIECE_VALUE[bestMove.piece] < PIECE_VALUE[w.piece]
@@ -334,8 +430,9 @@ export function explainMove(input: MoveExplanationInput): MoveExplanation {
     facts.push({ kind: 'top-move' }, ...reasons)
   } else {
     facts.push(...reasons)
-    if (best) facts.push({ kind: 'alternative', san: best.san, line: before.pv })
   }
+  facts.push({ kind: 'eval-swing', before: before.eval, after: after.eval })
+  if (!playedIsBest && best) facts.push({ kind: 'alternative', san: best.san, line: before.pv })
   if (reasons.length === 0) facts.push({ kind: 'no-tactic' })
   return finish(label, played.san, facts)
 }

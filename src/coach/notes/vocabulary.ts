@@ -92,6 +92,9 @@ export const VOCABULARY_WORDS: readonly string[] = [
   'quickly', 'build', 'builds', 'close', 'closes', 'swap', 'swaps', 'begin', 'begins', 'continue', 'continues', 'points', 'aiming',
   'adopt', 'adopts', 'transpose', 'transposes', 'promote', 'promotes', 'accept', 'accepts', 'accepted', 'decline', 'declines',
   'declined',
+  // T-313 (D48): a board fact (no piece of the owner attacks the square, coachDetectors.hangingPieces / Target.undefended),
+  // used by the coach-tone reason templates; no evaluation, frequency, negation or hedge meaning.
+  'undefended',
 ]
 
 export const VOCABULARY: ReadonlySet<string> = new Set(VOCABULARY_WORDS)

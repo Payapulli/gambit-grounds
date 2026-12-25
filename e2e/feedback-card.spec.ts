@@ -42,14 +42,14 @@ test('Good move card: badge + move, one reason, no alternative, no idea line, no
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Nf3')
   await expectOneReasonSentence(page)
   // The engine verdict is kept, in the collapsed "More about this move" region.
-  await expect(page.getByTestId('feedback-reason')).not.toContainText("engine's top move")
+  await expect(page.getByTestId('feedback-reason')).not.toContainText("engine's best move")
   const moreToggle = page.getByTestId('feedback-more-toggle')
   await expect(moreToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByTestId('feedback-more-body')).toBeHidden()
   await moreToggle.click()
   await expect(moreToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('feedback-more-body')).toBeVisible()
-  await expect(page.getByTestId('feedback-more-body')).toContainText("engine's top move")
+  await expect(page.getByTestId('feedback-more-body')).toContainText("engine's best move")
   await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
   await expect(page.getByTestId('feedback-alternative')).toHaveCount(0)
   await expect(page.getByTestId('engine-details')).toHaveCount(0)
@@ -60,14 +60,19 @@ test('Inaccuracy card: one alternative with at most 3 moves; long line only in c
   await mv(page, 'd1', 'h5')
   await expect(page.getByTestId('feedback-label')).toHaveText(/^(Inaccuracy|Mistake|Blunder)$/, { timeout: 5000 })
   await expect(page.getByTestId('feedback-move')).toHaveText('2. Qh5')
-  await expectOneReasonSentence(page)
-  await expect(page.getByTestId('feedback-reason')).not.toContainText('Engine prefers')
+  // T-313: an inaccuracy or worse shows a reason only when a detector confirms one (then
+  // exactly one sentence); otherwise only the eval swing and the engine's better move.
+  const reason = page.getByTestId('feedback-reason')
+  expect(await reason.count()).toBeLessThanOrEqual(1)
+  if ((await reason.count()) === 1) await expectOneReasonSentence(page)
+  await expect(page.getByTestId('feedback-swing')).toContainText('Engine eval:')
+  await expect(page.getByTestId('feedback-text')).not.toContainText('Engine prefers')
   await expect(page.getByTestId('feedback-idea')).toHaveCount(0)
 
   const alt = page.getByTestId('feedback-alternative')
   await expect(alt).toHaveCount(1)
-  await expect(alt).toContainText('Engine prefers Nf3')
-  const line = /\(engine line: ([^)]*)\)/.exec((await alt.textContent()) ?? '')?.[1] ?? ''
+  await expect(alt).toContainText("The engine's move here is Nf3")
+  const line = /with the line ([^.]*)\./.exec((await alt.textContent()) ?? '')?.[1] ?? ''
   const moves = line.split(' ').filter(Boolean)
   expect(moves.length).toBeGreaterThan(0)
   expect(moves.length).toBeLessThanOrEqual(3)
