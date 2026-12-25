@@ -9,6 +9,7 @@ import type { EcoNames } from '../openings/eco'
 import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_STEP } from '../engine/strength'
 import type { Sentence } from '../coach/templates'
+import { coachCardFor, lineIdeaFor, sourcesForPosition } from '../coach/coachNotes'
 import { ideasForPanel, lineNoteFor } from '../ideas/panel'
 import type { Source } from '../ideas/schema'
 import { Board } from './Board'
@@ -905,19 +906,53 @@ function TopLinesProbe({ fen, state, result }: { fen: string; state: TopLinesSta
   return <div hidden aria-hidden="true" data-testid="top-lines-probe" data-fen={fen} data-state={state} data-lines={lines} />
 }
 
+/** Sources as a small collapsed footnote (T-312): never in the main text. */
 function SourceList({ sources, testId }: { sources: readonly Source[]; testId: string }) {
+  if (sources.length === 0) return null
   return (
-    <ul className="idea-sources" data-testid={testId}>
-      {sources.map((s, i) => (
-        <li key={i}>
-          Source:{' '}
-          <a href={s.url} target="_blank" rel="noreferrer noopener">
-            {s.attribution}
-          </a>
-          , read {s.accessed}. Licence: {s.licence}.
-        </li>
-      ))}
-    </ul>
+    <Disclosure label="Sources" testId={`${testId}-footnote`}>
+      <ul className="idea-sources" data-testid={testId}>
+        {sources.map((s, i) => (
+          <li key={i}>
+            Source:{' '}
+            <a href={s.url} target="_blank" rel="noreferrer noopener">
+              {s.attribution}
+            </a>
+            , read {s.accessed}. Licence: {s.licence}.
+          </li>
+        ))}
+      </ul>
+    </Disclosure>
+  )
+}
+
+/** The Coach section of the feedback card (T-312): line idea, why, watch for, or the ifDeviates text. */
+function CoachSection({ fenBefore, san }: { fenBefore: string; san: string }) {
+  const card = coachCardFor(fenBefore, san)
+  if (!card) return null
+  return (
+    <section className="coach-card" aria-label="Coach" data-testid="coach-card" data-kind={card.why ? 'note' : card.ifDeviates ? 'deviation' : 'line'}>
+      <h3>Coach</h3>
+      <p data-testid="coach-line-idea">
+        <strong>The plan:</strong> {card.lineIdea}
+      </p>
+      {card.why && (
+        <p data-testid="coach-why">
+          <strong>Why:</strong> {card.why}
+        </p>
+      )}
+      {card.watchFor && (
+        <p data-testid="coach-watch">
+          <strong>Watch for:</strong> {card.watchFor}
+        </p>
+      )}
+      {card.ifDeviates && (
+        <p data-testid="coach-deviates">
+          <strong>You left the main idea:</strong> {card.ifDeviates}
+        </p>
+      )}
+      <SourceList sources={card.sources} testId="coach-sources" />
+    </section>
   )
 }
 
@@ -947,6 +982,17 @@ function IdeasPanel({ fen }: { fen: string }) {
 
 /** "Line note" (T-213): shown only when the viewed position has a note. */
 function LineNoteStrip({ fen }: { fen: string }) {
+  const idea = lineIdeaFor(fen)
+  if (idea) {
+    // A position with a coach note: its long-term idea in coach voice (T-312).
+    return (
+      <section className="line-note" aria-labelledby="line-note-heading" data-testid="line-note" data-note-id="coach">
+        <h2 id="line-note-heading">Line note</h2>
+        <p data-testid="line-note-text">{idea}</p>
+        <SourceList sources={sourcesForPosition(fen)} testId="line-note-sources" />
+      </section>
+    )
+  }
   const note = lineNoteFor(fen)
   if (!note) return null
   return (
@@ -1094,6 +1140,7 @@ function FeedbackPanel({ session }: { session: GameSession }) {
             <p data-testid="feedback-opening">Opening: {fb.feedback.opening}</p>
           )}
           <FeedbackBody key={ply} sentences={fb.feedback.sentences} engineDetails={fb.feedback.engineDetails} />
+          {ply !== null && <CoachSection key={`coach-${ply}`} fenBefore={session.game.moves()[ply - 1].before} san={san} />}
         </>
       )}
     </section>

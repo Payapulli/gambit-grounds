@@ -33,7 +33,8 @@ test('Ideas panel and Line note follow the viewed position', async ({ page }) =>
   expect(n).toBeLessThanOrEqual(3)
   await expect(page.getByTestId('idea-sources').first()).toContainText('Licence:')
   await expect(page.getByTestId('idea-sources').first().locator('a').first()).toHaveAttribute('href', /^https:\/\//)
-  await expect(page.getByTestId('line-note')).toHaveCount(0)
+  // T-312: this position has coach notes, so the strip shows the coach's line idea instead of the Wikipedia line note.
+  await expect(page.getByTestId('line-note')).toHaveAttribute('data-note-id', 'coach')
   await page.screenshot({ path: 'docs/screenshots/m2-ideas-panel.png', fullPage: true })
 
   // Arrow keys: back to the position after 1.e4 e5 (the line note returns), then Home (empty).
