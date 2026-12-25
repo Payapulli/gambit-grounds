@@ -1535,7 +1535,8 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Owner wants KID and Caro-Kann next. D46 notes need far less engine data than the claim validator did; packets are 2 MB mostly from per-alternative searches. Slim them and make the pipeline reusable per opening.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-315-slim-packets",
       "acceptance": [
         "Per-alternative engine searches (sub-entries) only where a note can use them: the commonMistakes positions (top 20 by games, as in docs/COACH_SCOPE.md) and the positions whose notes may carry ifDeviates; cap alternatives at 4 per position (explorer moves by games, plus the engine's best move if not among them); other positions keep only the parent top-3 lines and explorer counts",
         "Remove duplicated or unused fields from packets (for example data repeated in before/after blocks, or fields no lint, writer or reviewer step reads); a short list of what was dropped and why is in docs/COACH_NOTES_DESIGN.md",
@@ -1543,7 +1544,22 @@
         "The packet builder, the scope rule and the generator scripts take the opening as a parameter (a set name plus its explorer snapshot, e.g. vienna, kid, caro-kann) instead of Vienna-only constants; adding an opening needs only its explorer snapshot, its ideas file and a set config entry; a unit test builds a small packet set for the KID snapshot (data/raw/explorer/masters-kid.json) from recorded engine output or a tiny fixture without touching vienna",
         "No change to the app runtime or to labels and classification; scripts/verify.sh exits 0"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "b55e063627b3d9fb8bc1797da22ba16478df5717",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "No blocking findings, first attempt. Dropped fields (board/eval fen copies, eval.*.eval, board.before.pieces, explorer.played, explorer.moves[].uci, alternatives[].explorer/fenAfter/depth) have no remaining readers; hash.ts/lint.ts/schema.ts untouched. Test changes follow the removed fields and the cap of 4 (scope.test [5,5,5] -> [4,4,4]); new stricter tests added; nothing weakened. ifDeviates positions = positions with >= 2 note moves (share >= 10%), documented in scope.ts, COACH_SCOPE.md, COACH_NOTES_DESIGN.md. When the engine best move is already among the explorer picks, the 4th slot takes the next engine line (keeps the cap; documented). Vienna only in the sets.ts entry and DEFAULT_SET. KID test uses masters-kid.json + kings-indian.json + a fixture engine, no Stockfish, no vienna files. No app runtime files changed. serialise only changes whitespace; hash is over canonical JSON. Non-blocking: buildPacket/engineFens still default to all-positions alternatives and the combined explorer book when deps are omitted (a later opening could misuse it); KID set reuses Vienna thresholds until its scope task."
+      },
+      "evidence": [
+        "scripts/verify.sh at b55e063 (reviewed HEAD): verify OK, 52 test files, 916 tests passed",
+        "Criterion 1: pickAlternativeUcis in src/coach/notes/scope.ts shared by scope and builder; scope.test.ts asserts the cap [4,4,4] and the picks; builder report: sub-entries 222 -> 174, engine searches 128 -> 108, commonMistakes candidates 53 -> 41; `npm run notes:scope -- --check` up to date",
+        "Criterion 2: dropped-field list with reasons in docs/COACH_NOTES_DESIGN.md (lines 28-34); reviewer grep found no remaining readers",
+        "Criterion 3: `wc -c data/coach/packets/vienna.json` = 610763 bytes (was 2024269; vienna.engine.json 218801 -> 73294); TPM ran `npm run notes:packets -- --check` with the real engine at b55e063: 'vienna: SAME (55 packets and the engine record identical) NOTES PACKETS CHECK PASS' (builder ran it 3 more times, same result); vitest rebuild-from-recorded-engine test passes; lint.test.ts unchanged and passing",
+        "Criterion 4: src/coach/notes/sets.ts (vienna + kid entries: snapshot, ideas file, scope doc, thresholds), setDeps.ts; scripts take `--set <name>` (default vienna); `npx vitest run src/coach/notes` 6 files / 120 tests passed incl. sets.test.ts (7 tests) building a KID packet set from masters-kid.json with a fixture engine",
+        "Criterion 5: `git diff --name-only 9cac422 8fcca2f -- src` lists only src/coach/notes/* files (no src/board, src/engine, session or classification change); verify.sh OK"
+      ],
+      "pr": "https://github.com/Payapulli/gambit-grounds/pull/68"
     }
   ]
 }

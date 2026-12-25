@@ -1,7 +1,8 @@
 /**
- * scripts/notes-packets (T-306): `npm run notes:packets [-- --check]`.
+ * scripts/notes-packets (T-306): `npm run notes:packets [-- --set <name>] [-- --check]`
+ * (set defaults to vienna; sets are listed in src/coach/notes/sets.ts).
  *
- * Builds the coach-note fact packets listed in data/coach/packets/inputs.json
+ * Builds the coach-note fact packets of one set, listed in data/coach/packets/inputs.json
  * with the REAL engine and writes data/coach/packets/<set>.json (packets with
  * their sha256 packetHash) and <set>.engine.json (the recorded engine output
  * they were built from). With `--check` nothing is written: the packets are
@@ -20,18 +21,18 @@
  */
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { parseSetArgs } from '../src/coach/notes/sets.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
-const args = process.argv.slice(2)
-const unknown = args.filter((a) => a !== '--check')
-if (unknown.length > 0) {
-  console.error(`notes-packets: unknown argument(s) ${unknown.join(' ')} (only --check is supported)`)
+const parsed = parseSetArgs(process.argv.slice(2))
+if ('error' in parsed) {
+  console.error(`notes-packets: ${parsed.error}`)
   process.exit(2)
 }
-const check = args.includes('--check')
+const { set, check } = parsed
 
-const env: NodeJS.ProcessEnv = { ...process.env, NOTES_PACKETS: '1' }
+const env: NodeJS.ProcessEnv = { ...process.env, NOTES_PACKETS: '1', NOTES_PACKETS_SET: set }
 if (check) env.NOTES_PACKETS_CHECK = '1'
 else delete env.NOTES_PACKETS_CHECK
 
@@ -45,5 +46,5 @@ if (r.error) {
   process.exit(1)
 }
 const code = r.status ?? 1
-console.log(`notes-packets: ${check ? 'check' : 'write'} ${code === 0 ? 'passed' : 'FAILED'} (exit ${code})`)
+console.log(`notes-packets: set ${set}, ${check ? 'check' : 'write'} ${code === 0 ? 'passed' : 'FAILED'} (exit ${code})`)
 process.exit(code)

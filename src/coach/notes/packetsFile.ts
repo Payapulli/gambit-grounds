@@ -38,9 +38,28 @@ export function packetsFile(set: string, packets: readonly Packet[]): PacketsFil
   }
 }
 
-/** Canonical (sorted-key) JSON, two-space indented, with a final newline. */
+/** A value whose one-line JSON fits in this many characters (with its indent) is written on one line. */
+export const INLINE_MAX = 240
+
+function layout(v: unknown, indent: string): string {
+  const flat = JSON.stringify(v)
+  if (typeof v !== 'object' || v === null || indent.length + flat.length <= INLINE_MAX) return flat
+  const inner = `${indent}  `
+  if (Array.isArray(v)) return `[\n${v.map((x) => `${inner}${layout(x, inner)}`).join(',\n')}\n${indent}]`
+  const o = v as Record<string, unknown>
+  return `{\n${Object.keys(o)
+    .map((k) => `${inner}${JSON.stringify(k)}: ${layout(o[k], inner)}`)
+    .join(',\n')}\n${indent}}`
+}
+
+/**
+ * Canonical (sorted-key) JSON with a final newline. Objects and arrays whose
+ * one-line form is short (INLINE_MAX) stay on one line, longer ones are
+ * indented by two spaces. Only the layout differs from plain pretty-printing:
+ * the data, the hash and the comparisons (canonicalJson) are the same.
+ */
 export function serialise(value: unknown): string {
-  return `${JSON.stringify(JSON.parse(canonicalJson(value)), null, 2)}\n`
+  return `${layout(JSON.parse(canonicalJson(value)), '')}\n`
 }
 
 /** JSON paths where `a` and `b` differ (at most `limit`). */

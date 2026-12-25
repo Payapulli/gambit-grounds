@@ -9,7 +9,7 @@ A coach note is short plain text about one move in one key position of a line. A
 For one note against its own packet, with chess.js board lookups only (no engine, same answer every run):
 1. **It belongs to the packet**: same position and move; every `sourceId` is an idea or line note attached to that packet.
 2. **Limits**: lineIdea at most 40 words, why 35, watchFor 25, each ifDeviates / commonMistakes text 30. A word is a space-separated run that holds a letter or digit.
-3. **Entries only for searched moves**: an ifDeviates or commonMistakes entry must be for a packet alternative, i.e. a move with its own fixed-budget engine search. Explorer moves below 20 games that are not engine top moves are rejected, as are the note's own move and moves not in the packet.
+3. **Entries only for searched moves**: an ifDeviates or commonMistakes entry must be for a packet alternative, i.e. a move with its own fixed-budget engine search. Explorer moves that are not one of the (at most four) packet alternatives are rejected, as are the note's own move and moves not in the packet.
 4. **Squares exist**: every letter+digit run must be a1 to h8 ("i9", "e0", "h10" fail).
 5. **Digits**: allowed only in squares, SAN moves and move numbers ("3." or "3...", followed by a move). Everything else fails: evals ("+0.5"), percentages, years, game counts and counts of moves ("2 moves"); write counts as words ("two moves"). Non-ASCII digits and number signs ("３", "½", "²") and figurine symbols ("♗c4") always fail.
 6. **SAN moves are legal where they are said**: each named move must be one of the (move, position) pairs the packet provides for that section, compared without "+"/"#" and with chess.js disambiguation ("Nge2", not "Ne2"). A stated "+" or "#" must be right. A move number must be the move's real number and side ("3." is White, "3..." is Black, "...Nf6" is Black).
@@ -21,6 +21,19 @@ For one note against its own packet, with chess.js board lookups only (no engine
 Between the piece word and "on"/"at" the lint skips linking words and adverbs (is, are, was, stands, sits, remains, now, still, already, firmly, not, ...).
 
 **Bare pawn moves**: a token like "f4" is a SQUARE (only checked to exist) unless it directly follows a move number ("3.f4"), an attached ellipsis ("...f5"), a play or reply verb ("plays f4", "answers f5", "answers with f5"), a possessive ("Black's h6"; but "your e4 pawn" and "Black's d5 square" stay square mentions), or continues such a move in an "and"/"or" list ("plays Nf6 and h6"); then it is a move and rules 6-7 apply. Piece moves (Nf3), captures (exd5), castling, promotions and anything with "+"/"#" are always moves.
+
+## Slim packets and sets (T-315)
+Sub-entries (per-alternative engine searches) exist only where a note can use them: positions with commonMistakes (the 20 highest totals) or ifDeviates (at least two note moves). Other positions keep the parent top-3 lines and the explorer counts. At most 4 alternatives per packet: the first three other explorer moves with at least 20 games (most games first), plus the engine's best move that is not the note's move and not already taken (when there is none, the next explorer move). A note can therefore only name an ifDeviates / commonMistakes move that is one of these alternatives (rule 3).
+
+Fields dropped from the packet, and why (lint, schema and tests were grepped first: none reads them):
+- `board.before.fen`, `board.after.fen`, `eval.before.fen`, `eval.after.fen`: repeat `move.fenBefore` / `move.fenAfter`.
+- `eval.before.eval`, `eval.after.eval`: equal `lines[0].score`.
+- `board.before.pieces` (per-piece attackers/defenders table): the board after the move has it; the before board is the same board minus one move, and its pins, hanging pieces, pressure and the rest stay.
+- `explorer.played`: the same entry is in `explorer.moves`. `explorer.moves[].uci`: SAN is the key everywhere and chess.js gives the UCI.
+- `alternatives[].explorer`: repeats the `explorer.moves` entry with the same SAN. `alternatives[].fenAfter`: chess.js gives it from `move.fenBefore` and the SAN. `alternatives[].depth`: the depth is in the engine record.
+- Also: the data files use a denser layout (`serialise`: short objects and arrays on one line). Only the layout changed; hash and comparisons use canonical JSON.
+
+Sets: `src/coach/notes/sets.ts` is the one place that names an opening: set name, explorer snapshot, ideas file, scope doc and scope thresholds. Adding an opening needs its snapshot, its ideas file and one entry there. `npm run notes:scope -- --set <name> [--check]` and `npm run notes:packets -- --set <name> [--check]` (default `vienna`) read it; the builder gets the set's explorer, ideas and thresholds through `src/coach/notes/setDeps.ts`. The KID entry exists and is unit-tested with a fixture engine; no KID packets are generated yet.
 
 ## What the lint does NOT prove
 - That the advice is wise, the plan is right, or the explanation is the real reason for a move.

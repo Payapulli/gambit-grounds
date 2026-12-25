@@ -36,7 +36,7 @@ describe('packetHash', () => {
     ['eval.before.lines[0].score (nested)', (p) => (p.eval.before.lines[0].score = { cp: ('cp' in p.eval.before.lines[0].score ? p.eval.before.lines[0].score.cp : 0) + 1 })],
     ['board.after.pressure.f7.onlyDefender (nested)', (p) => (p.board.after.pressure.f7.onlyDefender = null)],
     ['alternatives[0].line (array item)', (p) => (p.alternatives[0].line = [...p.alternatives[0].line, 'h4'])],
-    ['explorer.played.games', (p) => (p.explorer.played!.games += 1)],
+    ['explorer.moves[0].games', (p) => (p.explorer.moves[0].games += 1)],
     ['internal: an extra source', (p) => p.internal.sources.push({ owner: 'idea', ownerId: 'x', opening: 'x', url: 'https://example.org', quote: 'x', supports: 'plan' })],
     ['array order (alternatives reversed)', (p) => p.alternatives.reverse()],
   ]

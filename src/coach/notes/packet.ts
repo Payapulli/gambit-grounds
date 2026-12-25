@@ -25,17 +25,19 @@
  * its time cap makes a result depend on machine speed, so `--check` could not
  * reproduce it. The eval of a position is the score of its best line.
  *
- * Alternatives rule (D45 sub-bullets, T-306, bounded in T-310): the
- * alternatives to the played move are
- *   1. every other move the explorer snapshot lists at the position before the
- *      move with at least ALT_MIN_GAMES (20, ./scope.ts) master games, ordered
- *      by games (most first), ties by SAN; then
- *   2. the first move of each engine top line of the position before the move
- *      (rank order) that is not the played move and not already in (1); its
- *      `explorer` entry is the snapshot's when the snapshot lists the move
- *      (below ALT_MIN_GAMES), else null.
- * Explorer moves below ALT_MIN_GAMES that are not engine top moves get no
- * sub-entry (no search); their counts stay in `explorer.moves`.
+ * Alternatives rule (D45 sub-bullets, T-306, bounded in T-310 and T-315):
+ * packets of positions that can carry commonMistakes or ifDeviates
+ * (`deps.alternativesAt`, from ./scope.ts subEntryPositionKeys; every position
+ * when not given) get at most `rule.maxAlternatives` (4) alternatives to the
+ * played move, chosen by ./scope.ts pickAlternativeUcis:
+ *   - the other explorer moves of the position before the move with at least
+ *     `rule.altMinGames` (20) master games, most games first (ties by SAN),
+ *     the first cap - 1 of them; plus
+ *   - the engine's best top-line move that is not the played move and not
+ *     already taken (when there is none, the next explorer move).
+ * Other positions have `alternatives: []`: only the parent top-3 lines and the
+ * explorer counts. Explorer moves that get no sub-entry keep their counts in
+ * `explorer.moves`.
  * Each alternative gets its own fixed-budget search of the position after it:
  * its eval (best line's score, White's view) and principal line (the
  * alternative followed by that best line's PV), for ifDeviates and
@@ -86,7 +88,7 @@ import {
 } from '../coachDetectors'
 import { TOP_LINES_BUDGET } from '../session'
 import { TOP_LINES_COUNT } from '../topLines'
-import { ALT_MIN_GAMES } from './scope'
+import { ALT_MIN_GAMES, MAX_ALTERNATIVES, pickAlternativeUcis } from './scope'
 
 export const PACKET_SCHEMA_VERSION = 1
 
@@ -163,10 +165,20 @@ export interface PacketInput {
 }
 
 export interface PacketDeps {
+  /** The set's explorer snapshot (default: the app's combined book). */
   explorer?: ExplorerBook
   eco?: EcoNames
+  /** The set's ideas (default: every idea of data/ideas). */
   ideas?: readonly Idea[]
   lineNotes?: readonly LineNote[]
+  /** Alternatives thresholds of the set (default: the Vienna pilot's, ./scope.ts). */
+  rule?: { altMinGames: number; maxAlternatives: number }
+  /** positionKeys whose packets get per-alternative searches; default: all positions. */
+  alternativesAt?: ReadonlySet<string>
+}
+
+function ruleOf(deps: PacketDeps): { altMinGames: number; maxAlternatives: number } {
+  return deps.rule ?? { altMinGames: ALT_MIN_GAMES, maxAlternatives: MAX_ALTERNATIVES }
 }
 
 // ---- packet shape ----------------------------------------------------------------
@@ -183,9 +195,11 @@ export interface PieceFact {
   defenders: Square[]
 }
 
-/** T-305 board detectors for one position. */
+/**
+ * T-305 board detectors for one position. The FEN is not repeated here (it is
+ * `move.fenBefore` / `move.fenAfter`).
+ */
 export interface BoardFacts {
-  fen: string
   sideToMove: Side
   inCheck: boolean
   /** Every piece on the board, by square. */
@@ -207,8 +221,6 @@ export interface BoardFacts {
 
 export interface ExplorerMoveFact {
   san: string
-  /** UCI as in the snapshot (Lichess writes castling as king-takes-rook, e.g. e1h1). */
-  uci: string
   games: number
   white: number
   draws: number
@@ -224,8 +236,6 @@ export interface ExplorerFacts {
   total: number
   /** Every move of the node, most games first (ties by SAN). */
   moves: ExplorerMoveFact[]
-  /** The played move's entry, or null when the snapshot does not list it. */
-  played: ExplorerMoveFact | null
 }
 
 export interface IdeaRef {
@@ -272,17 +282,22 @@ export interface EngineView {
   lines: RecordedLine[]
 }
 
+/** The search of a position as the packet stores it (EngineView without the FEN and the duplicate `eval`, the best line's score). */
+export interface PacketEngineView {
+  /** null for a position without legal moves. */
+  depth: number | null
+  terminal: Terminal | null
+  /** Top lines, best first; the position's eval is `lines[0].score` (White's view). */
+  lines: RecordedLine[]
+}
+
 export interface Alternative {
   san: string
   /** chess.js UCI (castling e1g1). */
   uci: string
-  fenAfter: string
-  /** The snapshot entry, or null when the move is not in the explorer list. */
-  explorer: ExplorerMoveFact | null
   /** 1-based rank among the engine top lines of the position before, or null. */
   engineRank: number | null
-  /** Fixed-budget search of the position after the alternative. */
-  depth: number | null
+  /** Score of the best line of the fixed-budget search of the position after the alternative (White's view). */
   eval: Score | null
   terminal: Terminal | null
   /** SAN from the position before: the alternative, then the best line after it. */
@@ -305,14 +320,16 @@ export interface Packet {
   }
   opening: { before: { eco: string; name: string } | null; after: { eco: string; name: string } | null }
   engine: { name: string; package: string; budget: PacketEngineBudget }
-  eval: { before: EngineView; after: EngineView }
+  eval: { before: PacketEngineView; after: PacketEngineView }
   /** Existing detectors (src/coach/detectors.ts) for the move, DETECTOR_PRIORITY order. */
   moveFacts: DetectorFact[]
   /** Pieces the moved piece newly threatens (coachDetectors.captureThreats). */
   moveCaptureThreats: CaptureThreatTarget[]
-  board: { before: BoardFacts; after: BoardFacts }
+  /** The per-piece table is only on the board after the move (it is the board before plus one move). */
+  board: { before: Omit<BoardFacts, 'pieces'>; after: BoardFacts }
   sharp: { before: SharpResult; after: SharpResult }
   explorer: ExplorerFacts
+  /** At most the set's cap; empty for positions without commonMistakes / ifDeviates (see the header). */
   alternatives: Alternative[]
   ideas: {
     before: BeforeIdeaRef[]
@@ -384,7 +401,6 @@ export function boardFacts(fen: string): BoardFacts {
     })
   }
   return {
-    fen,
     sideToMove: SIDE[c.turn()],
     inCheck: c.inCheck(),
     pieces,
@@ -401,9 +417,15 @@ export function boardFacts(fen: string): BoardFacts {
   }
 }
 
-function explorerFacts(t: TheoryResult, playedUci: string, fenBefore: string): { facts: ExplorerFacts; byUci: Map<string, ExplorerMoveFact> } {
+function withoutPieces(b: BoardFacts): Omit<BoardFacts, 'pieces'> {
+  const rest: Partial<BoardFacts> = { ...b }
+  delete rest.pieces
+  return rest as Omit<BoardFacts, 'pieces'>
+}
+
+function explorerFacts(t: TheoryResult, fenBefore: string): { facts: ExplorerFacts; byUci: Map<string, ExplorerMoveFact> } {
   const moves: ExplorerMoveFact[] = t.moves
-    .map((m) => ({ san: m.san, uci: m.uci, games: m.games, white: m.white, draws: m.draws, black: m.black, percent: m.percent }))
+    .map((m) => ({ san: m.san, games: m.games, white: m.white, draws: m.draws, black: m.black, percent: m.percent }))
     .sort((a, b) => b.games - a.games || (a.san < b.san ? -1 : a.san > b.san ? 1 : 0))
   // Key each snapshot move by the chess.js UCI of its SAN (Lichess castling UCI differs).
   const byUci = new Map<string, ExplorerMoveFact>()
@@ -417,7 +439,7 @@ function explorerFacts(t: TheoryResult, playedUci: string, fenBefore: string): {
     byUci.set(uciOf(played), m)
   }
   return {
-    facts: { database: THEORY_DATABASE, inTree: t.inTree, total: t.total, moves, played: byUci.get(playedUci) ?? null },
+    facts: { database: THEORY_DATABASE, inTree: t.inTree, total: t.total, moves },
     byUci,
   }
 }
@@ -459,9 +481,9 @@ export interface PurePart {
   moveCaptureThreats: CaptureThreatTarget[]
   board: Packet['board']
   explorer: ExplorerFacts
-  /** Rule part 1: the other explorer moves with >= ALT_MIN_GAMES games, most games first. */
+  /** The other explorer moves with >= altMinGames games, most games first (the pool of the alternatives rule). */
   explorerAlternatives: ExplorerAlternative[]
-  /** The other explorer moves below ALT_MIN_GAMES (no sub-entry unless an engine top move), most games first. */
+  /** The other explorer moves below altMinGames (no sub-entry unless the engine's pick), most games first. */
   explorerMinor: ExplorerAlternative[]
   ideas: Packet['ideas']
   internal: Packet['internal']
@@ -484,13 +506,14 @@ export function buildPurePart(input: PacketInput, deps: PacketDeps = {}): PurePa
   const fenAfter = played.after
   const uci = uciOf(played)
 
-  const { facts: explorerF, byUci } = explorerFacts(explorer.lookup(fenBefore), uci, fenBefore)
+  const { facts: explorerF, byUci } = explorerFacts(explorer.lookup(fenBefore), fenBefore)
+  const minGames = ruleOf(deps).altMinGames
   const explorerAlternatives: ExplorerAlternative[] = []
   const explorerMinor: ExplorerAlternative[] = []
   for (const [altUci, m] of byUci) {
     if (altUci === uci) continue
     const alt = new Chess(fenBefore).move(m.san)
-    ;(m.games >= ALT_MIN_GAMES ? explorerAlternatives : explorerMinor).push({ san: alt.san, uci: altUci, fenAfter: alt.after, explorer: m })
+    ;(m.games >= minGames ? explorerAlternatives : explorerMinor).push({ san: alt.san, uci: altUci, fenAfter: alt.after, explorer: m })
   }
   // byUci follows `moves` order (most games first, ties by SAN).
 
@@ -529,7 +552,7 @@ export function buildPurePart(input: PacketInput, deps: PacketDeps = {}): PurePa
     opening: { before: ecoOf(fenBefore), after: ecoOf(fenAfter) },
     moveFacts: detectMoveFacts(fenBefore, played.san, previous),
     moveCaptureThreats: captureThreats(fenBefore, played.san),
-    board: { before: boardFacts(fenBefore), after: boardFacts(fenAfter) },
+    board: { before: withoutPieces(boardFacts(fenBefore)), after: boardFacts(fenAfter) },
     explorer: explorerF,
     explorerAlternatives,
     explorerMinor,
@@ -578,40 +601,46 @@ export function engineView(fen: string, record: EngineRecord): EngineView {
   return { fen, depth: r.depth, eval: r.lines[0].score, terminal: null, lines: r.lines.map((l) => ({ ...l, pv: [...l.pv] })) }
 }
 
-function engineAlternatives(
-  pure: PurePart,
-  before: RecordedPosition | null,
-): Array<{ san: string; uci: string; fenAfter: string; rank: number; explorer: ExplorerMoveFact | null }> {
+interface AltPick {
+  san: string
+  uci: string
+  fenAfter: string
+}
+
+/**
+ * The alternatives of the packet (header rule): none unless the position is a
+ * commonMistakes / ifDeviates position (`deps.alternativesAt`) and its engine
+ * lines are known.
+ */
+function chooseAlternatives(input: PacketInput, pure: PurePart, before: RecordedPosition | null, deps: PacketDeps): AltPick[] {
   if (!before) return []
-  const listed = new Set([pure.move.uci, ...pure.explorerAlternatives.map((a) => a.uci)])
-  const minor = new Map(pure.explorerMinor.map((a) => [a.uci, a.explorer]))
-  const out: Array<{ san: string; uci: string; fenAfter: string; rank: number; explorer: ExplorerMoveFact | null }> = []
-  before.lines.forEach((l, i) => {
-    if (listed.has(l.uci)) return
-    listed.add(l.uci)
-    const m = new Chess(pure.move.fenBefore).move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), ...(l.uci.length > 4 ? { promotion: l.uci[4] } : {}) })
-    out.push({ san: m.san, uci: l.uci, fenAfter: m.after, rank: i + 1, explorer: minor.get(l.uci) ?? null })
+  if (deps.alternativesAt && !deps.alternativesAt.has(input.positionKey)) return []
+  const pool = new Map<string, AltPick>(pure.explorerAlternatives.map((a) => [a.uci, a]))
+  const ucis = pickAlternativeUcis([...pool.keys()], before.lines.map((l) => l.uci), pure.move.uci, ruleOf(deps).maxAlternatives)
+  return ucis.map((u) => {
+    const known = pool.get(u)
+    if (known) return known
+    const m = new Chess(pure.move.fenBefore).move({ from: u.slice(0, 2), to: u.slice(2, 4), ...(u.length > 4 ? { promotion: u[4] } : {}) })
+    return { san: m.san, uci: u, fenAfter: m.after }
   })
-  return out
 }
 
 /**
  * Full FENs the engine must analyse for this packet, sorted. With an empty
- * record this is the position before, after, and after each explorer
- * alternative; once the position before is recorded it also includes the
- * positions after the engine-only alternatives. The generator records them
- * and calls this again until nothing is missing.
+ * record this is the position before and after the move; once the position
+ * before is recorded, it also includes the position after each chosen
+ * alternative (which of them depends on the engine's best move). The
+ * generator records them and calls this again until nothing is missing.
  */
 export function engineFens(input: PacketInput, record: Pick<EngineRecord, 'positions'>, deps: PacketDeps = {}): string[] {
   const pure = buildPurePart(input, deps)
   const before = has(record.positions, pure.move.fenBefore) ? record.positions[pure.move.fenBefore] : null
-  const fens = [
-    pure.move.fenBefore,
-    pure.move.fenAfter,
-    ...pure.explorerAlternatives.map((a) => a.fenAfter),
-    ...engineAlternatives(pure, before).map((a) => a.fenAfter),
-  ]
+  const fens = [pure.move.fenBefore, pure.move.fenAfter, ...chooseAlternatives(input, pure, before, deps).map((a) => a.fenAfter)]
   return [...new Set(fens)].sort()
+}
+
+function packetView(v: EngineView): PacketEngineView {
+  return { depth: v.depth, terminal: v.terminal, lines: v.lines }
 }
 
 /** The packet for `input`: pure part plus the engine part from `record`. */
@@ -626,31 +655,25 @@ export function buildPacket(input: PacketInput, record: EngineRecord, deps: Pack
     const i = before.lines.findIndex((l) => l.uci === uci)
     return i === -1 ? null : i + 1
   }
-  const altOf = (a: { san: string; uci: string; fenAfter: string }, explorer: ExplorerMoveFact | null): Alternative => {
+  const altOf = (a: AltPick): Alternative => {
     const v = engineView(a.fenAfter, record)
     return {
       san: a.san,
       uci: a.uci,
-      fenAfter: a.fenAfter,
-      explorer,
       engineRank: rankOf(a.uci),
-      depth: v.depth,
       eval: v.eval,
       terminal: v.terminal,
       line: v.lines.length > 0 ? [a.san, ...v.lines[0].pv] : [a.san],
     }
   }
-  const alternatives = [
-    ...pure.explorerAlternatives.map((a) => altOf(a, a.explorer)),
-    ...engineAlternatives(pure, before.lines.length > 0 ? { depth: before.depth ?? 0, lines: before.lines } : null).map((a) => altOf(a, a.explorer)),
-  ]
+  const alternatives = chooseAlternatives(input, pure, before.lines.length > 0 ? { depth: before.depth ?? 0, lines: before.lines } : null, deps).map(altOf)
   return {
     schemaVersion: PACKET_SCHEMA_VERSION,
     positionKey: pure.positionKey,
     move: { ...pure.move, engineRank: rankOf(pure.move.uci) },
     opening: pure.opening,
     engine: { name: record.engine.name, package: record.engine.package, budget: { ...PACKET_ENGINE_BUDGET } },
-    eval: { before, after },
+    eval: { before: packetView(before), after: packetView(after) },
     moveFacts: pure.moveFacts,
     moveCaptureThreats: pure.moveCaptureThreats,
     board: pure.board,
