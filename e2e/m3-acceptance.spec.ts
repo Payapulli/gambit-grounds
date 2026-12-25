@@ -51,10 +51,12 @@ test('Explore tab lists explorer moves and playing one advances the board', asyn
   await mv(page, 'b1', 'c3')
   await page.getByRole('tab', { name: 'Explore' }).click()
   const rows = page.getByTestId('explore-row')
-  expect(await rows.count()).toBeGreaterThanOrEqual(2)
+  await expect(rows.nth(1)).toBeVisible()
   await expect(page.getByTestId('explore-source')).toContainText(/Lichess masters/)
+  const san = (await rows.first().locator('.san').getAttribute('data-san'))!
   await rows.first().getByRole('button').click()
-  await expect(page.getByTestId('explore-list')).toBeVisible()
+  await expect(page.getByTestId('move-4')).toBeVisible()
+  await expect(page.getByTestId('move-4').locator('.san')).toHaveAttribute('data-san', san)
 })
 
 test('arrows: best arrow drawn, toggle removes and restores it', async ({ page }) => {
@@ -90,6 +92,9 @@ test('layout mobile 390x844: stacked, no horizontal scroll', async ({ page }) =>
   await expect(page.getByTestId('board')).toBeVisible()
   const d = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }))
   expect(d.sw).toBeLessThanOrEqual(d.cw)
+  const col = (await page.locator('.board-column').boundingBox())!
+  const panel = (await page.locator('.side-panel').boundingBox())!
+  expect(panel.y).toBeGreaterThanOrEqual(col.y + col.height - 1)
 })
 
 test('Vienna main line: Coach section shows the line idea; the deviation text is shown', async ({ page }) => {
@@ -105,7 +110,10 @@ test('Vienna main line: Coach section shows the line idea; the deviation text is
   const idea = (await page.getByTestId('coach-line-idea').textContent()) ?? ''
   expect(idea.length).toBeGreaterThan(20) // plain-language sentence, not a bare move list
   expect(idea).toMatch(/[a-z]{3,} [a-z]{2,} [a-z]{2,}/)
+  // The sibling notes (g3, f4, Nf3) say what 3.Bc4 means compared with their move. Every ifDeviates
+  // move in this position has its own note, so a pure deviation has no real-data example.
   await expect(page.getByTestId('coach-deviates')).toBeVisible()
+  await expect(page.getByTestId('coach-deviates')).toContainText('Bc4')
   await page.screenshot({ path: `${SHOTS}/m3-acceptance-coach.png`, fullPage: true })
 })
 
