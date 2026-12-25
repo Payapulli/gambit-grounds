@@ -21,6 +21,7 @@
     "notes:packets": "node scripts/notes-packets.ts",
     "notes:scope": "node scripts/notes-scope.ts",
     "notes:validate": "node scripts/notes-validate.ts",
+    "notes:samples": "node scripts/gen-coach-samples.cjs",
     "ideas:sanity":"IDEAS_SANITY=1 playwright test e2e/ideas-sanity.spec.ts --reporter=list",
     "license:sync": "node -e \"require('fs').copyFileSync('node_modules/stockfish/Copying.txt','LICENSE')\""
   },
