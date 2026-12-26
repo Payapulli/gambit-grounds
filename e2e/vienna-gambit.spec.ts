@@ -71,7 +71,20 @@ test('Daily Lines: 3.f4 (Vienna Gambit) is accepted, explained honestly, and the
   await expect(page.getByTestId('drill-expected')).toHaveCount(0)
   await expect(page.getByTestId('drill-ply-5')).toHaveAttribute('data-san', 'f4')
   await expect(page.getByTestId('drill-ply-5')).toHaveAttribute('data-by', 'you')
-  await expect(page.locator('[data-testid^="drill-ply-"][data-by="expected"]')).toHaveCount(0)
+  // Non-vacuous since T-601 removed the "expected" ply kind: every ply is start, opponent or you, the only ply of
+  // yours is 3.f4, and the item's main move was not played in its place.
+  const bys = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-by'), e.getAttribute('data-san')]))
+  expect(bys.length).toBeGreaterThanOrEqual(5)
+  for (const [by] of bys) expect(['start', 'opponent', 'you']).toContain(by)
+  expect(bys.filter(([by]) => by === 'you').map(([, san]) => san)).toEqual(['f4'])
+  expect(bys[4]).toEqual(['you', 'f4'])
+  expect(bys.slice(0, 5).map(([, san]) => san)).not.toContain(item!.main)
+
+  // T-607: the card shows the engine eval of 3.f4 and of the engine's best move, in pawns and win chance.
+  const evals = page.getByTestId('drill-evals')
+  await expect(evals).toHaveAttribute('data-available', 'true')
+  await expect(page.getByTestId('drill-eval-played')).toHaveText(/^Your move 3\. f4: (?:[+-]\d+\.\d|0\.0|-?M\d+) \(win chance for you \d{1,3}%\)$/)
+  await expect(page.getByTestId('drill-eval-best')).toHaveText(/^Engine's best move 3\. \S+: (?:[+-]\d+\.\d|0\.0|-?M\d+) \(win chance for you \d{1,3}%\)$/)
 
   // Honest: the engine's real verdict is stated; never Mistake or Blunder.
   await expect(page.getByTestId('drill-engine-class')).not.toContainText(/Mistake|Blunder/)

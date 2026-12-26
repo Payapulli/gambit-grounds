@@ -13,8 +13,10 @@
  *       ALT_MAX_CP_LOSS centipawns of the best line from the side-to-move
  *       view (the same rule as the tree's ACCEPT_MAX_CP_LOSS and the top-lines
  *       dimming: a mating best line keeps only mating lines), and
- *   (b) the explorer candidates of the position with share >= 5 % (the tree
- *       node's `candidates`, already filtered by CANDIDATE_MIN_SHARE_PCT),
+ *   (b) the explorer candidates of the position (the tree node's
+ *       `candidates`: every move with share >= 5 %, CANDIDATE_MIN_SHARE_PCT,
+ *       plus since T-606 any owner-preferred move whatever its share; a
+ *       preferred move is accepted, so it is a correct move and removed below),
  *   minus the correct moves and minus the move you played (shown on its own).
  * - Order: engine moves in engine order, then explorer-only moves by share
  *   (most played first; ties by SAN).

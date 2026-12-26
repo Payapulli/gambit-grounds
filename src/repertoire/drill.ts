@@ -18,7 +18,10 @@
  *   bot is never asked for a move.
  * - JUDGING: your move is legal-checked, then judged once the judge answers:
  *   correct = an accepted move of the item; otherwise playable or mistake by
- *   the engine class (book/good = playable). A move the engine could not
+ *   the engine's win-chance drop only (T-607, D51 addendum): an explorer book
+ *   move (share >= 5 % at the item) or engine class book/good/inaccuracy =
+ *   playable, engine class mistake/blunder = mistake. The engine top-3 rank
+ *   only decides which moves the tree accepts and follows. A move the engine could not
  *   evaluate (class null) that is not accepted counts as `playable` (a
  *   repertoire miss, never called a mistake without an engine verdict). The
  *   board accepts no move while a move is being judged.
@@ -71,8 +74,10 @@ import {
   scheduleAttempt,
   updateOverallRating,
   updateRating,
+  uciToSan,
 } from './strength'
 import { otherPlayableMoves, type AlternativeMove } from './alternatives'
+import { isExplorerBookMove } from './tree'
 import type { Colour, LineItem, LineTree, RepertoireEngineRecord, TreeMove } from './types'
 
 /** The move to judge, in the position before it. */
@@ -396,8 +401,11 @@ export class DrillController<D> {
    */
   private record(item: LineItem, fenBefore: string, uci: string, answer: JudgeAnswer<D> | null): DrillMoveResult<D> {
     const engineClass = answer ? answer.engineClass : null
+    const playedSan = uciToSan(item.fen, uci)
+    // T-607: an explorer book move (share >= 5 % at the item) is playable whatever the engine class.
+    const explorerBook = isExplorerBookMove(this.tree.nodes[item.key], playedSan)
     // Not evaluated: never a mistake without an engine verdict (see header).
-    const j = judgeMove(item, uci, engineClass ?? 'good')
+    const j = judgeMove(item, uci, engineClass ?? 'good', explorerBook)
     const expected = expectedMoves(item)
     const timestamp = this.clock().getTime()
     // A missed move stops the line; its alternatives come from recorded data only (T-601).

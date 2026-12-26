@@ -19,9 +19,10 @@
  *   says (the accepted rule is the repertoire's definition, section 3).
  * - ENGINE-DISAGREES ITEMS (`engineDisagrees: true`, `accepted: []`): no move
  *   is `correct` there, not even the item's `main` (the most played move the
- *   engine did not accept). Every move is judged by `engineClass` alone:
- *   'book' or 'good' => `playable` (score 0.5, a repertoire miss for
- *   scheduling), 'inaccuracy' / 'mistake' / 'blunder' => `mistake`. So such an
+ *   engine did not accept). Every move is judged by `engineClass` (and, since
+ *   T-607, the explorer-book flag): 'book', 'good' or (T-607) 'inaccuracy' =>
+ *   `playable` (score 0.5, a repertoire miss for scheduling), 'mistake' /
+ *   'blunder' => `mistake`. So such an
  *   item can never rise above box 1 and is always weak; this is deliberate (we
  *   do not call a move "your line" when the engine rejects it) and makes the
  *   item visible as a problem in the repertoire screen.
@@ -58,8 +59,16 @@ export { MAX_BOX, MIN_BOX, MIN_RATING, START_RATING }
 /** Score of one item attempt for rating purposes (section 3). */
 export const RESULT_SCORE: Readonly<Record<AttemptResult, number>> = { correct: 1, playable: 0.5, mistake: 0 }
 
-/** Engine classes that make a non-accepted move `playable` (good level); every other class is a `mistake`. */
-export const PLAYABLE_CLASSES: readonly MoveClass[] = ['book', 'good']
+/**
+ * Engine classes (classify.ts, Lichess win-chance drop) that make a non-accepted
+ * move `playable` (T-607, D51 addendum): book, good and inaccuracy ("playable, a
+ * little worse"). Until T-607 only book and good were here, so an inaccuracy was
+ * a `mistake`.
+ */
+export const PLAYABLE_CLASSES: readonly MoveClass[] = ['book', 'good', 'inaccuracy']
+
+/** Engine classes that make a non-accepted move a `mistake`: mistake and blunder only (T-607). */
+export const MISTAKE_CLASSES: readonly MoveClass[] = ['mistake', 'blunder']
 
 /** Days until next due for boxes 1..5 (index = box - 1). */
 export const LEITNER_INTERVALS_DAYS: readonly number[] = [1, 3, 7, 14, 30]
@@ -166,14 +175,16 @@ export function uciToSan(fen: string, uci: string): string {
 /**
  * Judge your move at a line item. `engineClass` is the existing `classify`
  * result for the played move. correct = an accepted move of the item (even if
- * it is not the main move); playable = not accepted but book/good; mistake =
- * inaccuracy, mistake or blunder. See the header for `engineDisagrees` items.
+ * it is not the main move); playable = not accepted but an explorer book move
+ * (`explorerBook`: a candidate with share >= 5 % at the item, T-607) or engine
+ * class book/good/inaccuracy; mistake = engine class mistake or blunder only
+ * (T-607, D51 addendum). See the header for `engineDisagrees` items.
  */
-export function judgeMove(item: LineItem, playedUci: string, engineClass: MoveClass): Judgement {
+export function judgeMove(item: LineItem, playedUci: string, engineClass: MoveClass, explorerBook = false): Judgement {
   const playedSan = uciToSan(item.fen, playedUci)
   let result: AttemptResult
   if (item.accepted.includes(playedSan)) result = 'correct'
-  else if (PLAYABLE_CLASSES.includes(engineClass)) result = 'playable'
+  else if (explorerBook || PLAYABLE_CLASSES.includes(engineClass)) result = 'playable'
   else result = 'mistake'
   return { result, score: RESULT_SCORE[result], playedSan }
 }

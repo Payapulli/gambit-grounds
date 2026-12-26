@@ -242,20 +242,70 @@ describe('DrillController (T-406)', () => {
     expect(r.alternatives).toEqual([])
   })
 
-  it('a non-accepted move the engine rates good or book is playable; blunder/inaccuracy are mistakes; unevaluated is playable', async () => {
+  // T-607 (D51): inaccuracy is playable ("a little worse"); only mistake and blunder are mistakes.
+  it('a non-accepted move the engine rates good, book or inaccuracy is playable; mistake/blunder are mistakes; unevaluated is playable', async () => {
     const cases: [MoveClass | null, string][] = [
       ['good', 'playable'],
       ['book', 'playable'],
       [null, 'playable'],
-      ['inaccuracy', 'mistake'],
+      ['inaccuracy', 'playable'],
+      ['mistake', 'mistake'],
       ['blunder', 'mistake'],
     ]
     for (const [cls, want] of cases) {
-      const { judge, begin } = setup()
+      const { store, judge, begin } = setup()
       const d = begin(VIENNA)
       const bad = nonAccepted(VIENNA, d.fen)
       judge.classes.set(bad, cls)
-      expect((await d.play(bad))?.result, String(cls)).toBe(want)
+      const r = (await d.play(bad))!
+      expect(r.result, String(cls)).toBe(want)
+      // the stored attempt and the drill record carry the same result, scored with the unchanged M4 values
+      expect(r.score).toBe(want === 'playable' ? 0.5 : 0)
+      expect(store.getAttempts()[0].result).toBe(want)
+      expect(store.getSession()!.drills![0].moves[0].result).toBe(want)
+      expect(store.getItemState('vienna', r.item.key)).toEqual(scheduleAttempt(null, want as 'playable' | 'mistake', TODAY))
+    }
+  })
+
+  it('an inaccuracy updates the opening rating as playable (score 0.5), a blunder as mistake (score 0) (T-607)', async () => {
+    for (const [cls, score] of [
+      ['inaccuracy', 0.5],
+      ['blunder', 0],
+    ] as const) {
+      const { store, judge, begin } = setup()
+      const d = begin(VIENNA)
+      const bad = nonAccepted(VIENNA, d.fen)
+      judge.classes.set(bad, cls)
+      const r = (await d.play(bad))!
+      expect(store.getRatings().openings.vienna).toEqual(updateRating(initialRating(), [{ difficulty: r.difficulty, score }]))
+    }
+  })
+
+  it('a non-accepted explorer move with share >= 5 % is playable even when the engine calls it a mistake; below 5 % it stays a mistake (T-607)', async () => {
+    // SYNTHETIC tree copy: one quiet non-candidate move of the first position is given exactly 5 % (and, in a second copy,
+    // one game less than 5 %) of the node's games as a non-accepted candidate. Test data for the rule, not a chess claim.
+    const first = setup().begin(VIENNA).fen
+    const item = itemAt(VIENNA, first)
+    const node = VIENNA.nodes[item.key]
+    const legal = new Chess(first).moves({ verbose: true })
+    const quiet = legal.find((m) => !m.captured && !node.candidates.some((c) => c.san === m.san) && !item.accepted.includes(m.san))!
+    const uci = `${quiet.from}${quiet.to}`
+    const atFive = Math.ceil((node.total * 5) / 100)
+    for (const [games, want] of [
+      [atFive, 'playable'],
+      [atFive - 1, 'mistake'],
+    ] as const) {
+      const tree = structuredClone(VIENNA)
+      tree.nodes[item.key].candidates.push({ san: quiet.san, uci, games, share: games / node.total, engineRank: null, scoreStm: null, accepted: false })
+      const store = new InMemoryProgressStore()
+      getOrCreateDailySession(store, [tree, KID], clock)
+      const judge = new FakeJudge()
+      judge.classes.set(uci, 'mistake')
+      const d = DrillController.begin('vienna', { store, tree, judge, clock })
+      expect(d.fen).toBe(first)
+      const r = (await d.play(uci))!
+      expect(r.engineClass).toBe('mistake')
+      expect(r.result, `${games} of ${node.total} games`).toBe(want)
     }
   })
 
