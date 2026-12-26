@@ -1,7 +1,11 @@
+import { assertGameSummary } from './validation'
 import { parseProgress, serializeProgress } from './exportImport'
 import type { CorruptionInfo, ImportResult, ProgressStore, StoreHealth } from './store'
 import {
   emptyDocument,
+  emptyImportedGames,
+  type GameSummary,
+  type ImportedGames,
   type Attempt,
   type DailySession,
   type ItemState,
@@ -152,6 +156,33 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setStreak(streak: StreakState): void {
     this.doc.streak = clone(streak)
+    this.changed()
+  }
+
+  getImportedGames(): ImportedGames {
+    return clone(this.doc.importedGames)
+  }
+
+  mergeImportedGames(username: string, batch: GameSummary[], lastImport: string): { added: number; duplicate: number } {
+    const clean = batch.map((g, i) => assertGameSummary(g, `batch[${i}]`))
+    const seen = new Set(this.doc.importedGames.games.map((g) => g.url))
+    let duplicate = 0
+    const fresh: GameSummary[] = []
+    for (const g of clean) {
+      if (seen.has(g.url)) {
+        duplicate++
+      } else {
+        seen.add(g.url)
+        fresh.push(g)
+      }
+    }
+    this.doc.importedGames = { username, lastImport, games: [...this.doc.importedGames.games, ...fresh] }
+    this.changed()
+    return { added: fresh.length, duplicate }
+  }
+
+  clearImportedGames(): void {
+    this.doc.importedGames = emptyImportedGames()
     this.changed()
   }
 

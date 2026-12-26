@@ -1,6 +1,10 @@
 import {
   ATTEMPT_RESULTS,
   CURRENT_SCHEMA_VERSION,
+  GAME_RESULTS,
+  GAME_URL_PREFIX,
+  MAX_SAN_PLIES,
+  TIME_CLASSES,
   MAX_BOX,
   MAX_TARGET_LENGTH,
   MIN_BOX,
@@ -10,6 +14,8 @@ import {
   type DailySession,
   type DrillMoveRecord,
   type DrillRecord,
+  type GameSummary,
+  type ImportedGames,
   type ItemState,
   type ProgressDocument,
   type RatingState,
@@ -213,6 +219,55 @@ function streak(v: unknown, path: string): StreakState {
   }
 }
 
+function gameSummary(v: unknown, path: string): GameSummary {
+  const o = obj(v, path)
+  const url = str(field(o, 'url', path), `${path}.url`)
+  if (!url.startsWith(GAME_URL_PREFIX)) fail(`${path}.url`, `expected a url starting with ${GAME_URL_PREFIX}`)
+  const userColor = str(field(o, 'userColor', path), `${path}.userColor`)
+  if (userColor !== 'white' && userColor !== 'black') fail(`${path}.userColor`, 'expected white or black')
+  const res = str(field(o, 'result', path), `${path}.result`)
+  if (!(GAME_RESULTS as readonly string[]).includes(res)) fail(`${path}.result`, 'expected win, draw or loss')
+  const timeClass = str(field(o, 'timeClass', path), `${path}.timeClass`)
+  if (!(TIME_CLASSES as readonly string[]).includes(timeClass)) {
+    fail(`${path}.timeClass`, 'expected bullet, blitz, rapid or daily')
+  }
+  const rating = field(o, 'opponentRating', path)
+  const sanPlies = strArr(field(o, 'sanPlies', path), `${path}.sanPlies`)
+  if (sanPlies.length > MAX_SAN_PLIES) fail(`${path}.sanPlies`, `too many plies (${sanPlies.length}, max ${MAX_SAN_PLIES})`)
+  return {
+    url,
+    userColor: userColor as GameSummary['userColor'],
+    result: res as GameSummary['result'],
+    timeClass: timeClass as GameSummary['timeClass'],
+    date: date(field(o, 'date', path), `${path}.date`),
+    opponentRating: rating === null ? null : num(rating, `${path}.opponentRating`, 0),
+    sanPlies,
+  }
+}
+
+function importedGames(v: unknown, path: string): ImportedGames {
+  const o = obj(v, path)
+  const lastImport = str(field(o, 'lastImport', path), `${path}.lastImport`)
+  if (lastImport !== '' && (!/^\d{4}-\d{2}-\d{2}T/.test(lastImport) || Number.isNaN(Date.parse(lastImport)))) {
+    fail(`${path}.lastImport`, 'expected an ISO timestamp')
+  }
+  return {
+    username: str(field(o, 'username', path), `${path}.username`),
+    lastImport,
+    games: arr(field(o, 'games', path), `${path}.games`).map((g, i) => gameSummary(g, `${path}.games[${i}]`)),
+  }
+}
+
+/** Validates one game summary (before merging a batch into the store); throws an Error with a clear message. */
+export function assertGameSummary(v: unknown, path = 'game'): GameSummary {
+  try {
+    return gameSummary(v, path)
+  } catch (e) {
+    if (e instanceof Invalid) throw new Error(e.message)
+    throw e
+  }
+}
+
 const FORBIDDEN_KEYS: readonly string[] = ['__proto__', 'constructor', 'prototype']
 
 /** Rejects prototype-pollution keys anywhere in the value (JSON.parse creates "__proto__" as an own key). */
@@ -287,6 +342,7 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
         },
         session: sessionRaw === null ? null : session(sessionRaw, 'document.session'),
         streak: streak(field(o, 'streak', 'document'), 'document.streak'),
+        importedGames: importedGames(field(o, 'importedGames', 'document'), 'document.importedGames'),
       },
     }
   } catch (e) {

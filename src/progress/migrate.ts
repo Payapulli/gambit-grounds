@@ -50,10 +50,16 @@ function v1ToV2(doc: Record<string, unknown>): Record<string, unknown> {
   return { ...doc, session: null }
 }
 
+/** v2 -> v3 (T-501): adds the empty importedGames section; every other field is untouched. */
+function v2ToV3(doc: Record<string, unknown>): Record<string, unknown> {
+  return { ...doc, importedGames: { username: '', lastImport: '', games: [] } }
+}
+
 /** Ordered by `from`; each step must lead to the next one's `from`. */
 export const MIGRATIONS: readonly Migration[] = [
   { from: 0, to: 1, migrate: v0ToV1 },
   { from: 1, to: 2, migrate: v1ToV2 },
+  { from: 2, to: 3, migrate: v2ToV3 },
 ]
 
 export type MigrationResult = { ok: true; doc: Record<string, unknown> } | { ok: false; error: string }

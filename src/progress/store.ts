@@ -1,4 +1,4 @@
-import type { Attempt, DailySession, ItemState, RatingState, Ratings, StreakState } from './types'
+import type { Attempt, DailySession, GameSummary, ImportedGames, ItemState, RatingState, Ratings, StreakState } from './types'
 
 /** Outcome of importProgress: stored data is unchanged unless ok is true. */
 export type ImportResult = { ok: true } | { ok: false; error: string }
@@ -47,6 +47,16 @@ export interface ProgressStore {
   // streak
   getStreak(): StreakState
   setStreak(streak: StreakState): void
+
+  // imported games (schema v3)
+  getImportedGames(): ImportedGames
+  /**
+   * Adds the summaries whose url is not stored yet (also deduplicated within the batch) and records
+   * `username` and `lastImport` (ISO). Throws, changing nothing, when a summary is malformed.
+   */
+  mergeImportedGames(username: string, batch: GameSummary[], lastImport: string): { added: number; duplicate: number }
+  /** Removes only the imported games section; repertoire progress is untouched. */
+  clearImportedGames(): void
 
   getHealth(): StoreHealth
   subscribeHealth(listener: () => void): () => void
