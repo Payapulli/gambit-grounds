@@ -81,11 +81,12 @@ test('M5 flow: import, summary, left line opens the Explorer, gap view with engi
   for (const vp of sizes) {
     await page.setViewportSize({ width: vp.width, height: vp.height })
     await page.getByTestId('gaps-summary-games').scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `${SHOTS}/m5-games-and-gaps${vp.suffix}.png`, fullPage: true })
-    await page.getByTestId('left-row-0').scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `${SHOTS}/m5-left-lines${vp.suffix}.png`, fullPage: true })
-    await page.getByTestId('gap-list').scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `${SHOTS}/m5-gaps${vp.suffix}.png`, fullPage: true })
+    await page.getByTestId('gaps-summary-games').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: `${SHOTS}/m5-games-and-gaps${vp.suffix}.png` })
+    await page.getByTestId('left-row-0').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: `${SHOTS}/m5-left-lines${vp.suffix}.png` })
+    await page.getByTestId('gap-list').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: `${SHOTS}/m5-gaps${vp.suffix}.png` })
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
   }
