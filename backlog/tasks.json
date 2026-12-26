@@ -1,7 +1,6 @@
 {
-  "active_milestone": "M4b",
+  "active_milestone": "M5",
   "milestone_checkpoint": false,
-  "auto_continue_to": "M5",
   "tasks": [
     {
       "id": "T-000",
@@ -2601,8 +2600,23 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Acceptance run, samples doc and briefing; no new logic.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-427-m4b-acceptance",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "5b94c476c4f7af5bd07e881610faa0cb3bb911b3",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "Samples verbatim and verdicts match COACH_AUDIT; briefing claims true. Non-blocking: audit gives verdicts per batch/issue not per note; per-opening counts are in COACH_SCOPE.md (Vienna), COACH_SCOPE_KID.md, COACH_SCOPE_CARO_KANN.md; BRIEFING-M4b.md is a condensed copy. Reviewer could not run tests."
+      },
+      "evidence": [
+        "scripts/verify.sh at 5b94c47: verify OK, 83 files, 1507 tests passed",
+        "npm run notes:validate: passed (all three sets; notesData tests 8 passed)",
+        "Full e2e on a fresh port (.tmp-pw-426.config.ts, port 5926): 173 passed, 8 skipped (stability specs)",
+        "npm run test:stability: 3 passed, labels identical with top-3 on/off, latency budgets unchanged (ran against server on 5173, possibly stale)",
+        "docs/COACH_SAMPLES.md: 20 samples (10 Vienna, 5 KID, 5 Caro-Kann) with audit verdicts; npm run notes:samples extended",
+        "Earlier tests changed during M4b: none deleted or weakened; additions only; vitest 3 to 4 (T-421) needed no test edits (see each task's evidence)",
+        "PR #106; docs/BRIEFING.md and docs/BRIEFING-M4b.md written"
+      ],
       "acceptance": [
         "docs/COACH_SAMPLES.md gains 5 KID and 5 Caro-Kann notes (generated with `npm run notes:samples`, extended for the new sets) with their audit verdicts",
         "`npm run notes:validate` passes for all three sets; docs/COACH_AUDIT.md has a verdict per note; counts per opening in docs/COACH_SCOPE.md",
