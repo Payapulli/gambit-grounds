@@ -17,3 +17,6 @@ Source: owner's first hands-on test of M4 (docs/FEEDBACK.md). Tasks T-601..T-605
 
 ## Out of scope
 Hosted storage, Arena, new openings, coach-note changes.
+
+## Amendment 2026-12-26 (D52): correct and continue
+The owner does not want a blunder to stay on the board: the app should correct him and then he plays the correct line. T-609 replaces T-601's "the line stops, your move stays" with: your move is shown and explained, then visibly taken back, the correct move is played and you continue the correct line. T-601's card content stays. Judging: T-607.

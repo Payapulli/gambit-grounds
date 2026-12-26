@@ -2991,7 +2991,8 @@
       "depends_on": [
         "T-601",
         "T-602",
-        "T-603"
+        "T-603",
+        "T-609"
       ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
@@ -3016,7 +3017,8 @@
         "T-604",
         "T-606",
         "T-607",
-        "T-608"
+        "T-608",
+        "T-609"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3090,6 +3092,28 @@
         "Reuse the existing eval bar component and engine analysis path from the Play screen (src/board/GamePage.tsx, evalBar); it shows the engine evaluation of the position on the board, from White's view, flipped with the board orientation, updating after every ply (yours and the opponent's)",
         "It never reveals your answer: while you are choosing a move it shows the evaluation of the CURRENT position only (not the best move and not any candidate); after you move it updates to the position after your move; the number is hidden until the move is judged if that is simpler, but the bar itself is always visible",
         "Works at 1280x720 and 390x844, accessible label (for example 'Evaluation: White +0.3'); uses the engine budget D44 without blocking the board; tests (unit for the mapping, e2e that the bar is present and changes); screenshots in the M4c set; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-609",
+      "title": "Correct-and-continue: a mistake or blunder is taken back, explained, and you then play the correct line",
+      "milestone": "M4c",
+      "priority": 3,
+      "depends_on": [
+        "T-601",
+        "T-607"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner (2026-12-26): he does not want a blunder to stay on the board; the app should correct him and then he plays the correct line. This REPLACES the T-601 'line stops, your move stays' rule, keeping its card content. The original bug was a SILENT swap; here the correction is shown and explained.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Behaviour: when your move is judged Mistake or Blunder (T-607 meaning), or Playable but not in the repertoire, the board shows your move, the card explains it (engine reason sentence, engine eval of your move vs the best move, correct move(s) and the other playable moves, as T-601), and on Continue your move is TAKEN BACK and the correct main move is played; you then keep playing the rest of the correct line to its end. The line never continues from the wrong move",
+        "The take-back is visible and labelled ('Your move was taken back: play continues with Bc4'); never a silent swap; the corrected move is NOT counted as played by you",
+        "Scoring unchanged from M4/T-607: the missed item keeps its Mistake or Playable result (once per item); after the correction the remaining items of the line are scored as usual; one wrong move per item ends that item's chance (no endless retries)",
+        "Fail-first tests: after a blunder the board returns to the position before it and the main move is on the board; the drill reaches the end of the correct line; unit tests for the controller path, e2e playing a blunder then finishing the line; reload mid-correction resumes (T-602 state); verify.sh and CI green; T-601's 'line stops' wording in docs is updated to this behaviour"
       ],
       "attempts": 0
     }
