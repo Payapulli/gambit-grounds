@@ -9,23 +9,44 @@ import { Chess } from 'chess.js'
  * no fake judge). The day is fixed with the dev-only ?testDate, so the day's
  * session (and the planned path) is deterministic; localStorage starts empty.
  *
- * The test plays the tree's main move at every one of its moves except the
- * second, where it plays a deliberate move that is not accepted. Before every
- * move it checks that no engine arrows, top lines, eval bar (numbers) or
- * Explore tab exist; after every move it checks the judgement (colour class,
- * label, expected moves) and that it arrived within the 2 s feedback budget.
- * At the end it reads the stored progress document.
+ * The first test plays the tree's main move at every one of its moves to the
+ * end of the line. The second (T-601, D50) plays the main move first and then
+ * a deliberate move that is not accepted: that move stays on the board, the
+ * line stops there, and the card shows the correct moves and the other
+ * playable moves (recorded engine top lines within 50 cp, explorer
+ * candidates >= 5 %). Before every move each test checks that no engine
+ * arrows, top lines, eval bar (numbers) or Explore tab exist; after every move
+ * it checks the judgement (colour class, label, expected moves) and that it
+ * arrived within the 2 s feedback budget. At the end it reads the stored
+ * progress document.
  */
 interface Item {
   key: string
   main: string
   accepted: string[]
 }
+type Score = { cp: number } | { mate: number }
 interface Tree {
   items: Item[]
   opening: { start: string[] }
+  nodes: Record<string, { candidates: { san: string; share: number }[] }>
+}
+interface EngineRecord {
+  positions: Record<string, { lines: { san: string; scoreStm: Score }[] }>
 }
 const VIENNA = JSON.parse(readFileSync('data/repertoire/vienna.tree.json', 'utf8')) as Tree
+const VIENNA_ENGINE = JSON.parse(readFileSync('data/repertoire/vienna.engine.json', 'utf8')) as EngineRecord
+/** Side-to-move value for the 50 cp rule (no mates occur at these positions; a mate is ranked beyond any cp). */
+const stm = (s: Score) => ('cp' in s ? s.cp : s.mate > 0 ? 1e6 - s.mate : -1e6 - s.mate)
+/** The other playable moves the card must list, straight from the data files (milestone rule, not the app code). */
+function wantAlternatives(item: Item, played: string): string[] {
+  const correct = item.accepted.length ? item.accepted : [item.main]
+  const lines = VIENNA_ENGINE.positions[item.key]?.lines ?? []
+  const best = lines[0] ? stm(lines[0].scoreStm) : 0
+  const engine = lines.filter((l) => best - stm(l.scoreStm) <= 50).map((l) => l.san)
+  const explorer = VIENNA.nodes[item.key].candidates.filter((c) => c.share >= 0.05).map((c) => c.san)
+  return [...new Set([...engine, ...explorer])].filter((s) => !correct.includes(s) && s !== played)
+}
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
 const DATE = '2026-12-25'
@@ -49,7 +70,18 @@ async function expectNoAnalysisTools(page: Page): Promise<void> {
   await expect(page.getByRole('tab')).toHaveCount(0)
 }
 
-test('Vienna drill with the real engine: auto-played replies, judged moves, stored attempts, scheduling and ratings', async ({ page }) => {
+for (const missAt of [null, 1] as const) {
+  const title =
+    missAt === null
+      ? 'Vienna drill with the real engine: every main move, the line runs to its end; auto-played replies, judged moves, stored attempts, scheduling and ratings'
+      : 'Vienna drill with the real engine: a missed second move stays on the board, the line stops, the card shows the correct and other playable moves (T-601)'
+  test(title, async ({ page }) => {
+    await runDrill(page, missAt)
+  })
+}
+
+/** One drill; `missAt` = 0-based index of your deliberate non-accepted move, or null for none. */
+async function runDrill(page: Page, missAt: number | null): Promise<void> {
   test.setTimeout(180_000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
@@ -79,7 +111,7 @@ test('Vienna drill with the real engine: auto-played replies, judged moves, stor
     expect(item, `position ${fen} is a line item`).toBeDefined()
     const chess = new Chess(fen)
     let uci: string
-    if (k === 1) {
+    if (k === missAt) {
       const legal = chess.moves({ verbose: true })
       const pick = DELIBERATE.map((u) => legal.find((m) => `${m.from}${m.to}` === u)).find((m) => m && !item!.accepted.includes(m.san) && m.san !== item!.main)
       expect(pick, 'a deliberate non-accepted move').toBeDefined()
@@ -101,21 +133,35 @@ test('Vienna drill with the real engine: auto-played replies, judged moves, stor
     // Criterion 2: the judgement on the card.
     const card = page.getByTestId('drill-feedback')
     const result = (await card.getAttribute('data-state')) as string
-    if (k === 1) expect(['playable', 'mistake']).toContain(result)
+    if (k === missAt) expect(['playable', 'mistake']).toContain(result)
     else expect(result).toBe('correct')
     await expect(page.getByTestId('drill-result-label')).toHaveText(RESULT_LABEL[result])
     await expect(card.locator(`.label-badge.${RESULT_CLASS[result]}`)).toHaveCount(1)
     await expect(page.getByTestId('feedback-text')).not.toBeEmpty()
-    const expected = item!.accepted.length ? item!.accepted : [item!.main]
+    const expected = item!.accepted.length ? [item!.main, ...item!.accepted.filter((s) => s !== item!.main)] : [item!.main]
     if (result === 'correct') {
       await expect(page.getByTestId('drill-expected')).toHaveCount(0)
+      await expect(page.getByTestId('drill-alternatives')).toHaveCount(0)
     } else {
-      // Criterion 3: the expected move is shown and the drill continues with the main move.
+      // T-601: your move stays on the board as the last ply and nothing is played after it.
+      const plies = page.locator('[data-testid^="drill-ply-"]')
+      await expect(plies.last()).toHaveAttribute('data-san', san)
+      await expect(plies.last()).toHaveAttribute('data-by', 'you')
+      await expect(page.locator('[data-testid^="drill-ply-"][data-by="expected"]')).toHaveCount(0)
+      const after = new Chess(fen)
+      after.move(san)
+      expect(await boardFen(page)).toBe(after.fen())
+      await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'done')
+      await expect(page.getByTestId('drill-stopped')).toBeVisible()
+      // The correct moves (main first) and the other playable moves, from the data files.
       await expect(page.getByTestId('drill-expected')).toHaveAttribute('data-expected', expected.join(' '))
-      await expect(page.getByTestId('drill-expected')).toContainText(`continues with ${item!.main}`)
-      const ply = page.locator(`[data-testid^="drill-ply-"][data-by="expected"]`)
-      await expect(ply).toHaveAttribute('data-san', item!.main)
-      await page.screenshot({ path: 'docs/screenshots/m4-drill.png' })
+      await expect(page.getByTestId('drill-expected')).toContainText(item!.main)
+      const want = wantAlternatives(item!, san)
+      const shown = await page.getByTestId('drill-alternative').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
+      expect([...shown].sort()).toEqual([...want].sort())
+      expect(new Set(shown).size).toBe(shown.length)
+      for (const s of shown) await expect(page.locator(`[data-testid="drill-alternative"][data-san="${s}"]`)).toContainText(/engine [+-]?\d+\.\d|M\d|\d+(\.\d)?% of games/)
+      await page.screenshot({ path: 'docs/screenshots/m4c-drill-miss.png' })
       // The drill's own UI (judged card with its amber or red badge, status, moves) has no axe violations.
       // The shared Board is excluded: its squares (Explorer code, unchanged here) trip label-content-name-mismatch.
       const axe = await new AxeBuilder({ page }).include('[data-testid="drill"] .side-panel').analyze()
@@ -124,10 +170,15 @@ test('Vienna drill with the real engine: auto-played replies, judged moves, stor
     played.push({ itemKey: item!.key, san, result, expected })
   }
 
-  // The drill ended after N of your moves or at the end of the tree (3..10 here).
   await expect(page.getByTestId('drill-summary')).toBeVisible()
-  expect(played.length).toBeGreaterThanOrEqual(3)
-  expect(played.length).toBeLessThanOrEqual(10)
+  if (missAt === null) {
+    // The drill ended after N of your moves or at the end of the tree (3..10 here).
+    expect(played.length).toBeGreaterThanOrEqual(3)
+    expect(played.length).toBeLessThanOrEqual(10)
+  } else {
+    // T-601: the drill ended at the missed move; nothing after it was asked or scored.
+    expect(played.length).toBe(missAt + 1)
+  }
   await expectNoAnalysisTools(page)
 
   // Criterion 5: the stored progress document.
@@ -156,7 +207,7 @@ test('Vienna drill with the real engine: auto-played replies, judged moves, stor
   await page.getByTestId('drill-back').click()
   await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
   await expect(page.getByTestId('start-vienna')).toContainText('Practise again')
-})
+}
 
 test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {
   await page.goto('/#/explorer')

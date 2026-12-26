@@ -22,12 +22,17 @@
  *   evaluate (class null) that is not accepted counts as `playable` (a
  *   repertoire miss, never called a mistake without an engine verdict). The
  *   board accepts no move while a move is being judged.
- * - CONTINUATION: a correct move continues in its own branch (an accepted
- *   non-main move follows that branch, T-405). A playable move or a mistake
- *   is NOT kept on the board: the drill shows the expected move(s), plays the
- *   item's MAIN move in its place and continues along that expected line.
- * - END: after N of your moves (the plan's target length) or where the tree
- *   ends, whichever is first.
+ * - CONTINUATION (T-601, D50; supersedes the T-406 rule that played the
+ *   item's main move in place of a missed one): a correct move continues in
+ *   its own branch (an accepted non-main move follows that branch, T-405). A
+ *   playable move or a mistake STAYS on the board and the drill stops there:
+ *   nothing is played after it, and the result carries the correct moves
+ *   (main first) and the other playable moves (alternatives.ts, from the
+ *   recorded engine top lines and the explorer candidates).
+ * - END: after N of your moves (the plan's target length), where the tree
+ *   ends, or at your first missed move, whichever is first. A stopped line
+ *   scores the missed item (and the items before it); the items it never
+ *   reached are not scored.
  * - SAVING: every judged move is saved at once as an Attempt (openingId,
  *   itemKey, movePlayed SAN, expected = the item's accepted moves, or its
  *   main move when none is accepted, result, timestamp). Scheduling and
@@ -61,7 +66,8 @@ import {
   updateOverallRating,
   updateRating,
 } from './strength'
-import type { Colour, LineItem, LineTree, TreeMove } from './types'
+import { otherPlayableMoves, type AlternativeMove } from './alternatives'
+import type { Colour, LineItem, LineTree, RepertoireEngineRecord, TreeMove } from './types'
 
 /** The move to judge, in the position before it. */
 export interface JudgeRequest {
@@ -88,7 +94,7 @@ export interface DrillJudge<D> {
 }
 
 /** Who put a ply on the board. */
-export type PlyBy = 'start' | 'opponent' | 'you' | 'expected'
+export type PlyBy = 'start' | 'opponent' | 'you'
 
 export interface DrillPly {
   san: string
@@ -110,8 +116,12 @@ export interface DrillMoveResult<D> {
   playedUci: string
   /** The item's accepted moves (or its main move when none is accepted), main first. */
   expected: string[]
-  /** The move the drill continued with (yours when correct, else the item's main move). */
-  continuedWith: string
+  /** The move the drill continued with (yours, when correct); null when the line stopped at your move. */
+  continuedWith: string | null
+  /** True when the line stopped at this move (a playable move or a mistake, T-601). */
+  stopped: boolean
+  /** Other playable moves of the position (empty for a correct move), see alternatives.ts. */
+  alternatives: AlternativeMove[]
   result: AttemptResult
   score: number
   engineClass: MoveClass | null
@@ -137,15 +147,21 @@ export interface DrillOptions<D> {
   clock: Clock
   /** Opponent-reply PRNG override for tests (default: the session's seeded stream of this attempt). */
   rng?: Rng
+  /**
+   * The opening's recorded engine data (data/repertoire/<id>.engine.json), for
+   * the other playable moves after a miss. Without it only explorer moves are listed.
+   */
+  engine?: Pick<RepertoireEngineRecord, 'positions'>
 }
 
 function uciOf(m: { from: string; to: string; promotion?: string }): string {
   return `${m.from}${m.to}${m.promotion ?? ''}`
 }
 
-/** Expected moves of an item as shown and saved: the accepted moves, else (engineDisagrees) the main move. */
+/** Expected moves of an item as shown and saved: the accepted moves (main first), else (engineDisagrees) the main move. */
 export function expectedMoves(item: LineItem): string[] {
-  return item.accepted.length > 0 ? [...item.accepted] : [item.main]
+  if (item.accepted.length === 0) return [item.main]
+  return item.accepted.includes(item.main) ? [item.main, ...item.accepted.filter((s) => s !== item.main)] : [...item.accepted]
 }
 
 export class DrillController<D> {
@@ -161,6 +177,7 @@ export class DrillController<D> {
   private readonly chess = new Chess()
   private readonly items: Map<string, LineItem>
   private readonly wMax: number
+  private readonly engine: Pick<RepertoireEngineRecord, 'positions'> | null
   private readonly plies: DrillPly[] = []
   private readonly judged: DrillMoveResult<D>[] = []
   private phaseValue: DrillPhase = 'your-turn'
@@ -195,6 +212,7 @@ export class DrillController<D> {
     this.targetLength = session.plans[openingId].targetLength
     this.items = new Map(opts.tree.items.map((it) => [it.key, it]))
     this.wMax = maxReachWeight(opts.tree.items)
+    this.engine = opts.engine ?? null
     for (const san of opts.tree.opening.start) this.push(san, 'start')
     this.runOpponent()
   }
@@ -295,8 +313,10 @@ export class DrillController<D> {
       throw e
     }
     this.pendingMove = null
-    this.push(res.continuedWith, res.result === 'correct' ? 'you' : 'expected')
-    this.runOpponent()
+    // Your move stays on the board either way (T-601).
+    this.push(san, 'you')
+    if (res.stopped) this.stop()
+    else this.runOpponent()
     return res
   }
 
@@ -335,11 +355,23 @@ export class DrillController<D> {
     const j = judgeMove(item, uci, engineClass ?? 'good')
     const expected = expectedMoves(item)
     const timestamp = this.clock().getTime()
-    // Continue: your move when correct (its branch), else the item's main move.
-    // playYourMove returns null without moving the walker, so a throw here leaves it unchanged.
-    let edge: TreeMove | null = j.result === 'correct' ? this.walker.playYourMove(uci) : null
-    if (edge === null) edge = this.walker.playYourMove(item.main)
-    if (edge === null) throw new Error(`main move ${item.main} is not an edge of ${item.key}`)
+    // A missed move stops the line; its alternatives come from recorded data only (T-601).
+    const alternatives =
+      j.result === 'correct'
+        ? []
+        : otherPlayableMoves({
+            correct: expected,
+            played: j.playedSan,
+            candidates: this.tree.nodes[item.key]?.candidates ?? [],
+            engine: this.engine?.positions[item.key] ?? null,
+          })
+    // Continue only after a correct move, in its own branch. playYourMove returns null
+    // without moving the walker; every accepted move is an edge of the tree.
+    let edge: TreeMove | null = null
+    if (j.result === 'correct') {
+      edge = this.walker.playYourMove(uci)
+      if (edge === null) throw new Error(`accepted move ${j.playedSan} is not an edge of ${item.key}`)
+    }
     this.store.addAttempt({
       openingId: this.openingId,
       itemKey: item.key,
@@ -355,7 +387,9 @@ export class DrillController<D> {
       playedSan: j.playedSan,
       playedUci: uci,
       expected,
-      continuedWith: edge.san,
+      continuedWith: edge ? edge.san : null,
+      stopped: edge === null,
+      alternatives,
       result: j.result,
       score: j.score,
       engineClass,
@@ -392,6 +426,13 @@ export class DrillController<D> {
       this.phaseValue = 'done'
       this.finish()
     }
+    this.notify()
+  }
+
+  /** The line stopped at your missed move: the drill ends now, nothing more is played (T-601). */
+  private stop(): void {
+    this.phaseValue = 'done'
+    this.finish()
     this.notify()
   }
 

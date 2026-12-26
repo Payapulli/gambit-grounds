@@ -23,8 +23,9 @@ import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/
 import { DrillController, type DrillMoveResult } from '../repertoire/drill'
 import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
-import { loadRepertoireTrees } from '../repertoire/trees'
-import type { LineTree } from '../repertoire/types'
+import { alternativeLabel } from '../repertoire/alternatives'
+import { loadRepertoireEngine, loadRepertoireTrees } from '../repertoire/trees'
+import type { LineTree, RepertoireEngineRecord } from '../repertoire/types'
 import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
 import { LABEL_META, moveName } from './feedbackView'
@@ -69,12 +70,20 @@ export function DailyPage() {
   )
   /** Openings still to drill in a "practise again" run; the review follows the last one. */
   const queue = useRef<LineTree[]>([])
+  /** Recorded engine data per opening id (null when absent). */
+  const engines = useRef<Map<string, Pick<RepertoireEngineRecord, 'positions'> | null>>(new Map())
 
   useEffect(() => {
     let live = true
     loadRepertoireTrees()
-      .then((t) => {
+      .then(async (t) => {
+        // Recorded engine data for the other playable moves after a miss (T-601); a missing file only drops the engine part.
+        const records = await Promise.all(t.map((x) => loadRepertoireEngine(x.opening.id).catch(() => null)))
+        return { t, records }
+      })
+      .then(({ t, records }) => {
         if (!live) return
+        engines.current = new Map(t.map((x, i) => [x.opening.id, records[i]]))
         setTrees(t)
         if (t.length > 0) setSession(getOrCreateDailySession(store, t, clock))
       })
@@ -97,7 +106,7 @@ export function DailyPage() {
     const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
     let drill: Drill
     try {
-      drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock })
+      drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine: engines.current.get(tree.opening.id) ?? undefined })
     } catch (e) {
       judge.dispose()
       throw e
@@ -308,7 +317,9 @@ function DrillView({
     drill.phase === 'judging'
       ? `Checking ${drill.pending?.san ?? 'your move'}\u2026`
       : drill.phase === 'done'
-        ? 'Drill complete.'
+        ? drill.lastResult?.stopped
+          ? 'Drill over: the line stops at your move.'
+          : 'Drill complete.'
         : 'Your move: play your repertoire move.'
 
   return (
@@ -346,7 +357,6 @@ function DrillView({
             {drill.line.map((p, i) => (
               <li key={i} data-testid={`drill-ply-${i + 1}`} data-san={p.san} data-by={p.by}>
                 {moveName(i + 1, p.san)}
-                {p.by === 'expected' && <span className="muted"> (expected move)</span>}
               </li>
             ))}
           </ol>
@@ -389,15 +399,30 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
         <strong data-testid="drill-result-label">{meta.name}</strong>
         <span data-testid="drill-played">{moveName(plyOf(r.fenBefore), r.playedSan)}</span>
       </p>
-      {r.result !== 'correct' && (
-        <p data-testid="drill-expected" data-expected={r.expected.join(' ')}>
-          Expected: <strong>{r.expected.join(' or ')}</strong>. The drill continues with {r.continuedWith}.
-        </p>
-      )}
       <p className="muted" data-testid="drill-engine-class">
         Engine verdict on your move: {engineName(r.engineClass)}
       </p>
       {fb && <FeedbackBody key={r.index} sentences={fb.sentences} engineDetails={fb.engineDetails} />}
+      {r.stopped && (
+        <>
+          <p data-testid="drill-stopped">The line stops here: your move stays on the board.</p>
+          <p data-testid="drill-expected" data-expected={r.expected.join(' ')}>
+            {r.expected.length === 1 ? 'Correct move' : 'Correct moves'}: <strong>{r.expected.map((s) => moveName(plyOf(r.fenBefore), s)).join(' or ')}</strong>
+          </p>
+          {r.alternatives.length > 0 && (
+            <div data-testid="drill-alternatives">
+              <p>Other playable moves:</p>
+              <ul className="drill-alternatives">
+                {r.alternatives.map((a) => (
+                  <li key={a.san} data-testid="drill-alternative" data-san={a.san} data-source={a.source}>
+                    <strong>{moveName(plyOf(r.fenBefore), a.san)}</strong> <span className="muted">({alternativeLabel(a)})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
     </>
   )
 }

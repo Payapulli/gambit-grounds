@@ -2932,8 +2932,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Replaces the D47/T-406 'play the main move in your place' behaviour that owner called busted; needs engine-grounded alternatives.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-601-wrong-move-stays",
       "acceptance": [
         "Fail-first test: today a playable or mistake move is replaced on the board by the item's main move; after this task the move YOU played stays on the board and the drill continues no further along that line",
         "The drill for that opening ends at once with the move marked (Mistake, Playable, or Correct) and a result card showing: your move, why it fell short (existing engine+detector reason sentence), the correct move(s) (the item's accepted moves, main first, SAN) and the other playable moves: engine top 3 within 50 cp and explorer share >=5% that are not already listed, each with a one-line label (engine eval or explorer share), no text beyond engine analysis, explorer data or cited sources (D17/D45/D46)",

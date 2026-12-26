@@ -140,22 +140,106 @@ describe('DrillController (T-406)', () => {
     expect(store.getRatings().openings.vienna).toBeUndefined()
   })
 
-  it('a mistake shows the expected moves and continues along the main (expected) line', async () => {
-    const { store, judge, begin } = setup()
-    const d = begin(VIENNA)
-    const fen = d.fen
-    const item = itemAt(VIENNA, fen)
-    const bad = nonAccepted(VIENNA, fen)
-    judge.classes.set(bad, 'mistake')
-    const r = (await d.play(bad))!
+  // T-601 (D50, supersedes the D47/T-406 continuation): a missed move stays on the board and the line stops.
+  for (const cls of ['mistake', 'good'] as const) {
+    const want = cls === 'mistake' ? 'mistake' : 'playable'
+    it(`a ${want} move stays on the board, the drill stops there and ends with the move marked (T-601)`, async () => {
+      const { store, judge, begin } = setup()
+      const d = begin(VIENNA)
+      const fen = d.fen
+      const item = itemAt(VIENNA, fen)
+      const bad = nonAccepted(VIENNA, fen)
+      judge.classes.set(bad, cls)
+      const plies = d.line.length
+      const r = (await d.play(bad))!
+      expect(r.result).toBe(want)
+      expect(r.expected).toEqual(item.accepted)
+      expect(r.expected[0]).toBe(item.main)
+      expect(r.continuedWith).toBeNull()
+      expect(r.stopped).toBe(true)
+      // your move is the last ply on the board; nothing was played after it
+      expect(d.line).toHaveLength(plies + 1)
+      expect(d.line[plies]).toMatchObject({ uci: bad, san: r.playedSan, by: 'you', before: fen })
+      expect(d.line.filter((p) => p.before === fen).map((p) => p.by)).toEqual(['you'])
+      expect(d.fen).toBe(d.line[plies].after)
+      expect(d.phase).toBe('done')
+      expect(d.yourMoves).toBe(1)
+      // the missed item is scored; nothing after it is
+      expect(store.getAttempts()).toHaveLength(1)
+      expect(store.getAttempts()[0]).toMatchObject({ result: want, expected: item.accepted, movePlayed: r.playedSan })
+      const s = store.getSession()!
+      expect(s.completedOpenings).toEqual(['vienna'])
+      expect(s.drills![0].moves.map((m) => [m.itemKey, m.result])).toEqual([[item.key, want]])
+      expect(s.drills![0].line.at(-1)).toBe(r.playedSan)
+      expect(store.getItemState('vienna', item.key)).toEqual(scheduleAttempt(null, want, TODAY))
+      const wantRating = updateRating(initialRating(), [{ difficulty: r.difficulty, score: r.score }])
+      expect(store.getRatings().openings.vienna).toEqual(wantRating)
+      expect(Object.keys(store.getItemStates('vienna'))).toEqual([item.key])
+      // the board takes no more moves
+      expect(await d.play(uciOfSan(d.fen, new Chess(d.fen).moves()[0]))).toBeNull()
+      expect(store.getAttempts()).toHaveLength(1)
+    })
+  }
+
+  it('a missed move lists the correct moves (main first) and the other playable moves from engine and explorer data (T-601)', async () => {
+    const store = new InMemoryProgressStore()
+    getOrCreateDailySession(store, TREES, clock)
+    const judge = new FakeJudge()
+    // the first position you face (same day, same plan), for a fake recorded engine search there
+    const first = (() => {
+      const s2 = new InMemoryProgressStore()
+      getOrCreateDailySession(s2, TREES, clock)
+      return DrillController.begin('vienna', { store: s2, tree: VIENNA, judge: new FakeJudge(), clock }).fen
+    })()
+    const item = itemAt(VIENNA, first)
+    const node = VIENNA.nodes[item.key]
+    const legal = new Chess(first).moves({ verbose: true })
+    const notCand = legal.filter((m) => !node.candidates.some((c) => c.san === m.san))
+    const [e1, e2, e3] = notCand
+    const cp = (n: number) => ({ cp: n })
+    const sign = VIENNA.opening.colour === 'white' ? 1 : -1
+    const line = (m: (typeof legal)[number], stm: number) => ({ uci: `${m.from}${m.to}`, san: m.san, scoreStm: cp(stm), score: cp(sign * stm), pv: [m.san] })
+    const mainMove = legal.find((m) => m.san === item.main)!
+    const engine = {
+      positions: {
+        [item.key]: { fen: first, depth: 16, lines: [line(mainMove, 40), line(e1, 0), line(e2, -11), line(e3, -30)] },
+      },
+    }
+    const d = DrillController.begin('vienna', { store, tree: VIENNA, judge, clock, engine })
+    expect(d.fen).toBe(first)
+    // play a move that is neither accepted, a candidate nor an engine line
+    const bad = notCand.find((m) => ![e1, e2, e3].includes(m))!
+    judge.classes.set(`${bad.from}${bad.to}`, 'blunder')
+    const r = (await d.play(`${bad.from}${bad.to}`))!
     expect(r.result).toBe('mistake')
-    expect(r.score).toBe(0)
-    expect(r.expected).toEqual(item.accepted)
-    expect(r.continuedWith).toBe(item.main)
-    const mine = d.line.find((p) => p.before === fen)!
-    expect(mine).toMatchObject({ san: item.main, by: 'expected' })
-    expect(store.getAttempts()[0]).toMatchObject({ result: 'mistake', expected: item.accepted, movePlayed: r.playedSan })
-    expect(d.phase === 'your-turn' || d.phase === 'done').toBe(true)
+    expect(r.expected[0]).toBe(item.main)
+    const sans = r.alternatives.map((a) => a.san)
+    // engine lines within 50 cp of the best (40): e1 (0, loss 40) yes; e2 (-11, loss 51) no; e3 no; the main move is already listed
+    expect(sans[0]).toBe(e1.san)
+    expect(sans).not.toContain(e2.san)
+    expect(sans).not.toContain(e3.san)
+    expect(sans).not.toContain(item.main)
+    // explorer candidates not accepted follow, most played first, each with its share
+    const others = node.candidates.filter((c) => !item.accepted.includes(c.san))
+    expect(sans.slice(1)).toEqual([...others].sort((a, b) => b.share - a.share || b.games - a.games).map((c) => c.san))
+    for (const a of r.alternatives.slice(1)) {
+      const c = node.candidates.find((x) => x.san === a.san)!
+      expect(a.sharePct).toBe(Math.round(c.share * 1000) / 10)
+    }
+    expect(r.alternatives[0]).toMatchObject({ evalLabel: '0.0', sharePct: null, source: 'engine' })
+    // no duplicates, never the played move, never a correct move
+    expect(new Set(sans).size).toBe(sans.length)
+    expect(sans).not.toContain(r.playedSan)
+    for (const c of r.expected) expect(sans).not.toContain(c)
+  })
+
+  it('a correct move has no alternatives list and continues (T-601)', async () => {
+    const { begin } = setup()
+    const d = begin(VIENNA)
+    const r = (await d.play(uciOfSan(d.fen, itemAt(VIENNA, d.fen).main)))!
+    expect(r.result).toBe('correct')
+    expect(r.stopped).toBe(false)
+    expect(r.alternatives).toEqual([])
   })
 
   it('a non-accepted move the engine rates good or book is playable; blunder/inaccuracy are mistakes; unevaluated is playable', async () => {

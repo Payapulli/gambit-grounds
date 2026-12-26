@@ -6,8 +6,8 @@ import { Chess } from 'chess.js'
 /*
  * T-411: M4 acceptance with the REAL engine (no test bot in the drills).
  * One Daily session per viewport over every opening (Vienna, King's Indian,
- * Caro-Kann): a full drill of accepted moves with one deliberate mistake at
- * your second move; then the Review shows each mistake and its expected move;
+ * Caro-Kann): a drill of accepted moves with one deliberate mistake at your
+ * second move, where the line stops (T-601, D50); then the Review shows each mistake and its expected move;
  * the Repertoire screen shows the changed strength and rating; a reload keeps
  * the progress; export, clear and import restore it. Explorer mode still
  * works and its feedback labels are unchanged (also npm run test:stability).
@@ -119,7 +119,10 @@ for (const vp of [
         await shot('drill')
       }
       const d = await playDrill(page, 1)
-      expect(d.moves).toBeGreaterThanOrEqual(3)
+      // T-601 (D50): the line stops at the missed move, so the drill ends at your 2nd move.
+      expect(d.moves).toBe(2)
+      // (the last drill completes the session and opens the Review at once, so its card is gone)
+      if (n < ids.length - 1) await expect(page.getByTestId('drill-stopped')).toBeVisible()
       expect(d.mistake, `${id} mistake`).toBeDefined()
       mistakes[id] = d.mistake!
       total += d.moves

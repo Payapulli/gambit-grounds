@@ -4,9 +4,21 @@
  * its own lazily loaded chunk: Explorer mode never loads them.
  */
 import { REPERTOIRE_OPENINGS } from './openings'
-import type { LineTree } from './types'
+import type { LineTree, RepertoireEngineRecord } from './types'
 
 const TREE_FILES = import.meta.glob<{ default: unknown }>('../../data/repertoire/*.tree.json')
+const ENGINE_FILES = import.meta.glob<{ default: unknown }>('../../data/repertoire/*.engine.json')
+
+/**
+ * The recorded engine data of one opening (data/repertoire/<id>.engine.json),
+ * lazily loaded; null when the opening has none (T-601: the other playable
+ * moves after a miss then list explorer moves only).
+ */
+export async function loadRepertoireEngine(openingId: string): Promise<Pick<RepertoireEngineRecord, 'positions'> | null> {
+  const load = ENGINE_FILES[`../../data/repertoire/${openingId}.engine.json`]
+  if (!load) return null
+  return (await load()).default as RepertoireEngineRecord
+}
 
 /** The trees in openings.json order; throws when an opening has no committed tree or the tree belongs to another opening. */
 export async function loadRepertoireTrees(): Promise<LineTree[]> {
