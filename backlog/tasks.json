@@ -3091,8 +3091,15 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner: 'anything outside the top 3 engine moves is an inaccuracy? that is fundamentally wrong'. In the drill, anything not accepted and not class book/good is called a mistake (strength.ts PLAYABLE_CLASSES), which merges inaccuracy with mistake.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-607-judging-rework",
+      "pr": 127,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "9462780124f270ff0ed429554aa82633e50e2a02",
+        "notes": "Opus independent-reviewer: all 4 criteria met, no tests weakened. Non-blocking: a book move (>=5% explorer share) is Playable even if the engine calls it a mistake (recorded in D51); book moves now wait for two engine searches; saved moves show no evals. Reviewer could not run tests itself; CI was in progress."
+      },
+      "evidence": "PR #127 at 9462780. scripts/verify.sh OK: lint, typecheck, 96 files / 1704 unit tests. e2e drill-judging, drill, vienna-gambit, review, m4-acceptance: 15 of 15 pass (builder run, port 6617). D51 audit addendum in docs/DECISIONS.md. Reviewer APPROVE on Opus, posted on PR.",
       "acceptance": [
         "Audit first and write the finding into docs/DECISIONS.md (D51): the Play and Explorer screens already classify by the Lichess win-chance drop (src/coach/classify.ts), not by top-3 rank; the DRILL treats every class other than book/good as 'mistake'. List exactly which classes map to which drill result today",
         "New drill results by the engine's win-chance drop only: Correct = in the repertoire (accepted by the tree or a preferred line, T-606); Playable = book move (explorer share >=5%) or engine class good or INACCURACY (shown as 'playable, a little worse' with the eval difference); Mistake = engine class mistake or blunder only. Top-3 rank is used only to decide which moves the tree follows, never to punish a move",
