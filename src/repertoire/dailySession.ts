@@ -10,10 +10,14 @@
  *   today: it keeps its stored date until finished (midnight during a
  *   session). An unstarted session of an earlier date, or an unfinished one
  *   two or more days old, is replaced by today's.
+ * - A new session's paths use the left-line bonus (T-509) from the userLeft
+ *   counts of the imported games stored at planning time (storedLeftCounts).
  */
+import { userLeftCounts } from '../import/leftCounts'
+import { checkStems } from '../import/match'
 import type { ProgressStore } from '../progress/store'
 import type { DailySession, ItemState } from '../progress/types'
-import { planSession, type ProgressSnapshot } from './daily'
+import { planSession, type LeftCountsByOpening, type ProgressSnapshot } from './daily'
 import { daysBetween, localDateString } from './strength'
 import type { LineTree } from './types'
 
@@ -27,6 +31,23 @@ export function progressSnapshot(store: ProgressStore, trees: readonly LineTree[
   const out: Record<string, Record<string, ItemState>> = {}
   for (const t of trees) out[t.opening.id] = store.getItemStates(t.opening.id)
   return out
+}
+
+/**
+ * userLeft counts of the stored imported games for the left-line bonus
+ * (T-509). `{}` (no bonus) when no games are stored, or when `trees` is not the
+ * full set of matched openings (matching needs the Vienna, Caro-Kann and King's
+ * Indian trees; checkStems), so the daily session never fails because of it.
+ */
+export function storedLeftCounts(store: ProgressStore, trees: readonly LineTree[]): LeftCountsByOpening {
+  const games = store.getImportedGames().games
+  if (games.length === 0) return {}
+  try {
+    checkStems(trees)
+  } catch {
+    return {}
+  }
+  return userLeftCounts(games, trees)
 }
 
 /** True when any drill of the session has been started. */
@@ -46,7 +67,7 @@ export function getOrCreateDailySession(
     if (stored.date === today) return stored
     if (!stored.completed && sessionStarted(stored) && daysBetween(stored.date, today) === 1) return stored
   }
-  const fresh = planSession(trees, progressSnapshot(store, trees), today)
+  const fresh = planSession(trees, progressSnapshot(store, trees), today, storedLeftCounts(store, trees))
   store.setSession(fresh)
   return fresh
 }
