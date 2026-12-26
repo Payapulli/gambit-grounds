@@ -59,7 +59,7 @@ test('opening the app at / shows the Daily Lines home: openings with colour, Sta
   await expect(page.getByTestId('board')).toHaveCount(0)
 })
 
-test('a completed session shows the done-today state with Practise again, and counts the streak', async ({ page }) => {
+test('a completed session shows the done-today state without Practise again, and counts the streak', async ({ page }) => {
   await seed(page, HOME)
   await expect(page.getByTestId('daily-start')).toBeVisible()
   // mark today's (planned) session as completed, as finishing every drill would
@@ -75,9 +75,7 @@ test('a completed session shows the done-today state with Practise again, and co
   await expect(page.getByTestId('daily-done-today')).toContainText('Done for today')
   await expect(page.getByTestId('daily-start')).toHaveCount(0)
   await expect(page.getByTestId('daily-streak')).toHaveAttribute('data-value', '4')
-  await page.getByTestId('daily-practise-again').click()
-  await expect(page.getByTestId('drill')).toBeVisible()
-  await expect(page.getByTestId('drill')).toHaveAttribute('data-attempt', '1')
+  await expect(page.getByTestId('daily-practise-again')).toHaveCount(0) // T-602: one fixed line per day
 })
 
 test('the streak is 0 after a missed day', async ({ page }) => {

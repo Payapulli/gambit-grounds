@@ -80,6 +80,27 @@ for (const missAt of [null, 1] as const) {
   })
 }
 
+test('a reload mid-drill resumes the same board and the same opponent replies (T-602)', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`/?daily&testDate=${DATE}`)
+  await page.getByTestId('start-vienna').click()
+  const status = page.getByTestId('drill-status')
+  await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
+  const fen = await boardFen(page)
+  const item = ITEMS.get(key(fen))!
+  const m = new Chess(fen).move(item.main)
+  await page.getByTestId(`square-${m.from}`).click()
+  await page.getByTestId(`square-${m.to}`).click()
+  await expect(page.getByTestId('drill-progress')).toContainText('Your moves: 1 of', { timeout: 15_000 })
+  await expect(status).toHaveAttribute('data-phase', /your-turn|done/, { timeout: 15_000 })
+  const sansBefore = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san')))
+  await page.reload()
+  await expect(page.getByTestId('drill-progress')).toContainText('Your moves: 1 of', { timeout: 15_000 })
+  const sansAfter = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san')))
+  expect(sansAfter).toEqual(sansBefore)
+})
+
 /** One drill; `missAt` = 0-based index of your deliberate non-accepted move, or null for none. */
 async function runDrill(page: Page, missAt: number | null): Promise<void> {
   test.setTimeout(180_000)
@@ -203,10 +224,10 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   // the overall rating changes only when the whole session is done (KID not played)
   expect(doc.ratings.overall).toEqual({ rating: 1000, attempted: 0 })
 
-  // Back on the list the opening is done and offers practise again.
+  // Back on the list the opening is done; no practise again (T-602).
   await page.getByTestId('drill-back').click()
   await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
-  await expect(page.getByTestId('start-vienna')).toContainText('Practise again')
+  await expect(page.getByTestId('start-vienna')).not.toContainText('Practise again')
 }
 
 test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {

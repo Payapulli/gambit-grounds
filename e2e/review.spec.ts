@@ -134,27 +134,11 @@ test('Review after the session: the deliberate mistake, the expected move, its e
   expect(before.attempts).toHaveLength(total)
   expect(before.session.drills).toHaveLength(ids.length)
 
-  // Practise again: attempt 1 of the missed opening only (the other had no missed move).
-  await expect(page.getByTestId(`review-practise-${first}`)).toBeVisible()
-  await page.getByTestId('review-practise-again').click()
-  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', first)
-  await expect(page.getByTestId('drill')).toHaveAttribute('data-attempt', '1')
-  const again = await playDrill(page, null)
-  expect(again.moves).toBeGreaterThanOrEqual(3)
-
-  // Back on the Review, updated: two attempts of the opening, every move of it now right.
-  await expect(review).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByTestId(`review-opening-${first}`)).toHaveAttribute('data-attempts', '2')
-  await expect(page.getByTestId(`review-opening-${first}`).getByTestId('review-move-1')).toHaveAttribute('data-result', 'correct')
+  // T-602: the day has one fixed line per opening; the Review offers no practise again.
   await expect(page.getByTestId('review-practise-again')).toHaveCount(0)
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('gambit-grounds.progress') ?? 'null'))
-  expect(after.attempts).toHaveLength(total + again.moves)
-  expect(after.session.attemptCounters[first]).toBe(2)
-  expect(after.session.drills).toHaveLength(ids.length + 1)
-  expect(after.session.drills[ids.length]).toMatchObject({ openingId: first, attempt: 1 })
-  // saved and scheduled like any drill: the practised items are in the schedule
-  for (const m of after.session.drills[ids.length].moves as { itemKey: string }[]) expect(after.items[first][m.itemKey]).toBeDefined()
-  // the overall rating changed once, at session completion; practising again leaves it
+  expect(after.attempts).toHaveLength(total)
+  expect(after.session.drills).toHaveLength(ids.length)
   expect(after.ratings.overall).toEqual(before.ratings.overall)
 
   // Reachable from the Daily list once the session is complete.
