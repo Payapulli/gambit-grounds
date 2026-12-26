@@ -2875,7 +2875,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Changes the spaced-repetition selection; must not disturb M4 drill, rating and determinism rules.",
-      "status": "todo",
+      "status": "in_progress",
+      "branch": "task/T-509-daily-weight-bonus",
       "acceptance": [
         "In src/repertoire/daily.ts the branch weight of a line where the user left the repertoire in imported games is multiplied by 1 + min(timesLeft, 5) / 5 (timesLeft = userLeft count at that line's position, from T-503 over the stored summaries); the exact attachment point (which branch/position gets the bonus) is documented in the D49 T-509 addendum",
         "Unit tests: bonus 1.0 with no imported games (selection byte-identical to before for the existing deterministic daily fixtures), 1.2 at 1, 2.0 at 5 and at 9; a test that a line left 5 times is drawn more often than without the bonus over a fixed seed range",
