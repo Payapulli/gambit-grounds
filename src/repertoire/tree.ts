@@ -121,6 +121,16 @@ function atLeastPct(games: number, total: number, pct: number): boolean {
   return total > 0 && games * 100 >= pct * total
 }
 
+/**
+ * True when `san` is an explorer book move at `node` (T-607): one of its
+ * candidates with share >= CANDIDATE_MIN_SHARE_PCT (exact integer test on the
+ * node total). A preferred candidate below 5 % does not count (it is accepted anyway).
+ */
+export function isExplorerBookMove(node: Pick<TreeNode, 'candidates' | 'total'> | undefined, san: string): boolean {
+  if (!node) return false
+  return node.candidates.some((c) => c.san === san && atLeastPct(c.games, node.total, CANDIDATE_MIN_SHARE_PCT))
+}
+
 function byGamesThenSan<T extends { games: number; san: string }>(a: T, b: T): number {
   return b.games - a.games || (a.san < b.san ? -1 : a.san > b.san ? 1 : 0)
 }

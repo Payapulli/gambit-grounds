@@ -8,10 +8,11 @@
  *
  * - prefetch(fen): analyse your position while you think, so the feedback
  *   after your move needs one more search (the "existing 2 s budget").
- * - judge(req): book move -> book feedback at once (class 'book'); otherwise
- *   analyses before/after (+ the plan tag's MultiPV check when needed) and
- *   moveFeedback. Engine class = the feedback label, or null when the move
- *   could not be evaluated.
+ * - judge(req): analyses before/after are always run (T-607: the card shows
+ *   the engine eval of your move and of the best line); a book move gets book
+ *   feedback (class 'book', the engine numbers do not change it); otherwise
+ *   (+ the plan tag's MultiPV check when needed) moveFeedback. Engine class =
+ *   the feedback label, or null when the move could not be evaluated.
  * - The engine runs one request at a time (a new request stops the running
  *   one), so requests are serialised here: a request for the position being
  *   prefetched shares that search. A cancelled or failed search is retried
@@ -24,7 +25,8 @@ import { viennaBook, type OpeningBook } from '../openings/book'
 import { explorerBook, theoryNote, type ExplorerBook } from '../openings/explorer'
 import type { DrillJudge, JudgeAnswer, JudgeRequest } from '../repertoire/drill'
 import { withPreferredBook } from '../repertoire/preferredNote'
-import { bookInfoFromReport, type BookInfo } from './classify'
+import { bookInfoFromReport, engineView, type BookInfo } from './classify'
+import type { DrillEvals } from './drillEvals'
 import { bookFeedback, moveFeedback, needsTopMoves, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
 import { ANALYSIS_BUDGET, type CoachEngine } from './session'
@@ -32,6 +34,8 @@ import { ANALYSIS_BUDGET, type CoachEngine } from './session'
 /** What the drill card shows for a judged move. */
 export interface DrillCardDetail {
   feedback: MoveFeedback
+  /** Engine eval after your move and of the best line before it (T-607); null when the engine gave none. */
+  evals: DrillEvals | null
 }
 
 export interface DrillFeedbackOptions {
@@ -69,17 +73,19 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   async judge(req: JudgeRequest): Promise<JudgeAnswer<DrillCardDetail>> {
     const move = { from: req.uci.slice(0, 2), to: req.uci.slice(2, 4), promotion: req.uci[4] }
     const info = this.bookInfo(req.fenBefore, move, req.san)
+    // The two searches are always run (T-607): the card shows both evals even for a book move,
+    // whose class still comes from the book alone.
+    const before = await this.analyse(req.fenBefore)
+    const after = await this.analyse(fenAfter(req.fenBefore, req.uci))
     let fb: MoveFeedback
     if (info.status === 'in-book') {
       fb = bookFeedback(req.san, info, { fenBefore: req.fenBefore, move: req.san, previous: req.previous })
     } else {
-      const before = await this.analyse(req.fenBefore)
-      const after = await this.analyse(fenAfter(req.fenBefore, req.uci))
       const input: FeedbackInput = { fenBefore: req.fenBefore, playedSan: req.san, move: req.san, book: info, before, after, previous: req.previous }
       if (needsTopMoves(input)) input.topMoves = await this.topMoves(req.fenBefore)
       fb = moveFeedback(input)
     }
-    return { engineClass: fb.kind === 'evaluated' ? fb.label : null, detail: { feedback: fb } }
+    return { engineClass: fb.kind === 'evaluated' ? fb.label : null, detail: { feedback: fb, evals: drillEvals(req.fenBefore, before, after) } }
   }
 
   dispose(): void {
@@ -163,6 +169,15 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
     failed.dispose()
     this.engine = null
   }
+}
+
+/** The card evals from the two searches (T-607); null when either has no usable score (never guessed). */
+export function drillEvals(fenBefore: string, before: Analysis | null, after: Analysis | null): DrillEvals | null {
+  if (!before || !after) return null
+  const vb = engineView(before)
+  const va = engineView(after)
+  if (!vb || !va) return null
+  return { mover: fenBefore.split(' ')[1] === 'b' ? 'b' : 'w', best: vb.eval, played: va.eval, bestSan: vb.bestMove?.san ?? null }
 }
 
 function fenAfter(fen: string, uci: string): string {

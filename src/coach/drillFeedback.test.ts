@@ -46,15 +46,35 @@ class FakeEngine implements CoachEngine {
 const KID_ROOT = fenAfter(['d4', 'Nf6', 'c4', 'g6'])
 
 describe('DrillFeedback (T-406)', () => {
-  it('a Vienna book move is judged from the book at once: class book, no engine search', async () => {
-    const engines: FakeEngine[] = []
-    const f = new DrillFeedback({ createEngine: () => (engines.push(new FakeEngine(new Map())), engines[engines.length - 1]) })
+  it('a Vienna book move is judged from the book: class book whatever the engine says; the engine is asked only for the card evals (T-607)', async () => {
     const fen = fenAfter(['e4', 'e5', 'Nc3', 'Nf6'])
+    const after = fenAfter(['e4', 'e5', 'Nc3', 'Nf6', 'Bc4'])
+    // the fake engine would call Bc4 a blunder; the book verdict stands
+    const engines: FakeEngine[] = []
+    const f = new DrillFeedback({ createEngine: () => (engines.push(new FakeEngine(new Map([[fen, 30], [after, -400]]))), engines[engines.length - 1]) })
     const a = await f.judge({ fenBefore: fen, uci: 'f1c4', san: 'Bc4' })
     expect(a.engineClass).toBe('book')
     expect(a.detail.feedback.kind).toBe('evaluated')
     expect(a.detail.feedback.sentences.length).toBeGreaterThan(0)
-    expect(engines).toHaveLength(0)
+    expect(engines).toHaveLength(1)
+    expect(engines[0].calls).toEqual([fen, after])
+    expect(a.detail.evals).toEqual({ mover: 'w', best: { cp: 30 }, played: { cp: -400 }, bestSan: new Chess(fen).moves()[0] })
+  })
+
+  it('the card evals of an engine-judged move are the two searches of the verdict (no extra search) (T-607)', async () => {
+    const after = fenAfter(['d4', 'Nf6', 'c4', 'g6', 'a3'])
+    const e = new FakeEngine(new Map([[KID_ROOT, 25], [after, -80]]))
+    const f = new DrillFeedback({ createEngine: () => e })
+    const a = await f.judge({ fenBefore: KID_ROOT, uci: 'a2a3', san: 'a3' })
+    expect(a.detail.evals).toEqual({ mover: 'w', best: { cp: 25 }, played: { cp: -80 }, bestSan: new Chess(KID_ROOT).moves()[0] })
+    expect(e.calls.filter((c) => !c.startsWith('multipv:'))).toEqual([KID_ROOT, after])
+  })
+
+  it('no evals when the engine gives no result (shown as not available, never guessed) (T-607)', async () => {
+    const dead = new DrillFeedback({ createEngine: () => new FakeEngine(new Map(), 99) })
+    const a = await dead.judge({ fenBefore: fenAfter(['e4', 'e5', 'Nc3', 'Nf6']), uci: 'f1c4', san: 'Bc4' })
+    expect(a.engineClass).toBe('book')
+    expect(a.detail.evals).toBeNull()
   })
 
   it('out of book: the existing classification and explanation; prefetch shares the search of the position', async () => {
@@ -124,7 +144,8 @@ describe('DrillFeedback (T-406)', () => {
     const f = new DrillFeedback({ createEngine: () => e, book: empty })
     const a = await f.judge({ fenBefore: preferredFen, uci: 'd2d3', san: 'd3' })
     expect(a.engineClass).toBe('book')
-    expect(e.calls).toHaveLength(0)
+    // T-607: the engine IS asked now (for the card evals) and says -400, yet the class stays book
+    expect(a.detail.evals?.played).toEqual({ cp: -400 })
     // the same drop on a move that is not on a preferred line keeps the engine verdict
     const b = await f.judge({ fenBefore: KID_ROOT, uci: 'a2a3', san: 'a3' })
     expect(b.engineClass).toBe('blunder')

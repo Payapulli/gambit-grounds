@@ -28,6 +28,7 @@ import {
   localDateString,
   MAX_BOX,
   maxReachWeight,
+  MISTAKE_CLASSES,
   MIN_BOX,
   MIN_RATING,
   NEW_ITEM_STRENGTH,
@@ -36,6 +37,7 @@ import {
   openingStrength,
   OVERDUE_FLOOR_FRACTION,
   OVERDUE_PENALTY_PER_DAY,
+  PLAYABLE_CLASSES,
   RESULT_SCORE,
   scheduleAttempt,
   START_RATING,
@@ -196,10 +198,41 @@ describe('judgeMove', () => {
     expect(judgeMove(fixtureItem(), 'g1f3', 'book').result).toBe('playable')
   })
 
-  it('mistake = not accepted and inaccuracy, mistake or blunder, score 0', () => {
-    for (const cls of ['inaccuracy', 'mistake', 'blunder'] as const) {
+  // T-607 (D51): the drill judges by the engine's win-chance drop only; an inaccuracy is no longer a mistake.
+  it('playable = not accepted and engine class inaccuracy ("a little worse"), score 0.5 (T-607)', () => {
+    expect(judgeMove(fixtureItem(), 'a2a3', 'inaccuracy')).toEqual({ result: 'playable', score: 0.5, playedSan: 'a3' })
+  })
+
+  it('mistake = not accepted and engine class mistake or blunder only, score 0 (T-607)', () => {
+    for (const cls of ['mistake', 'blunder'] as const) {
       expect(judgeMove(fixtureItem(), 'a2a3', cls)).toEqual({ result: 'mistake', score: 0, playedSan: 'a3' })
     }
+  })
+
+  it('every engine class maps to exactly one drill result (T-607): book/good/inaccuracy playable, mistake/blunder mistake', () => {
+    expect([...PLAYABLE_CLASSES].sort()).toEqual(['book', 'good', 'inaccuracy'])
+    expect([...MISTAKE_CLASSES].sort()).toEqual(['blunder', 'mistake'])
+    const all = ['book', 'good', 'inaccuracy', 'mistake', 'blunder'] as const
+    const got = all.map((c) => [c, judgeMove(fixtureItem(), 'a2a3', c).result])
+    expect(got).toEqual([
+      ['book', 'playable'],
+      ['good', 'playable'],
+      ['inaccuracy', 'playable'],
+      ['mistake', 'mistake'],
+      ['blunder', 'mistake'],
+    ])
+  })
+
+  it('a non-accepted explorer book move (share >= 5 %) is playable whatever the engine class (T-607); accepted still wins', () => {
+    for (const cls of ['mistake', 'blunder'] as const) {
+      expect(judgeMove(fixtureItem(), 'a2a3', cls, true)).toEqual({ result: 'playable', score: 0.5, playedSan: 'a3' })
+      expect(judgeMove(fixtureItem(), 'a2a3', cls, false).result).toBe('mistake')
+    }
+    expect(judgeMove(fixtureItem(), 'f1c4', 'blunder', true).result).toBe('correct')
+  })
+
+  it('scores keep their M4 values (T-607 changes only the class mapping)', () => {
+    expect(RESULT_SCORE).toEqual({ correct: 1, playable: 0.5, mistake: 0 })
   })
 
   it('engineDisagrees item (accepted: []): even the main move is judged by the engine class only', () => {

@@ -156,7 +156,15 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
     const result = (await card.getAttribute('data-state')) as string
     if (k === missAt) expect(['playable', 'mistake']).toContain(result)
     else expect(result).toBe('correct')
-    await expect(page.getByTestId('drill-result-label')).toHaveText(RESULT_LABEL[result])
+    // T-607: a playable inaccuracy reads "Playable, a little worse"; only mistake/blunder can be a Mistake.
+    const engineClass = await page.getByTestId('drill-engine-class').getAttribute('data-engine-class')
+    await expect(page.getByTestId('drill-result-label')).toHaveText(result === 'playable' && engineClass === 'inaccuracy' ? 'Playable, a little worse' : RESULT_LABEL[result])
+    if (result === 'mistake') expect(['mistake', 'blunder']).toContain(engineClass)
+    if (engineClass === 'inaccuracy' && result !== 'correct') expect(result).toBe('playable')
+    // T-607: the engine eval of your move and of the best move are always on the card.
+    await expect(page.getByTestId('drill-evals')).toHaveAttribute('data-available', 'true')
+    await expect(page.getByTestId('drill-eval-played')).toContainText(`Your move`)
+    await expect(page.getByTestId('drill-eval-best')).toContainText(/best move|Best line/)
     await expect(card.locator(`.label-badge.${RESULT_CLASS[result]}`)).toHaveCount(1)
     await expect(page.getByTestId('feedback-text')).not.toBeEmpty()
     const expected = item!.accepted.length ? [item!.main, ...item!.accepted.filter((s) => s !== item!.main)] : [item!.main]

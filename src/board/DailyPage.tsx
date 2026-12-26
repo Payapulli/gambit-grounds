@@ -31,7 +31,8 @@ import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
 import { LABEL_META, moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
-import { RESULT_META } from './resultMeta'
+import { drillEvalText } from '../coach/drillEvals'
+import { RESULT_META, resultName } from './resultMeta'
 import { ReviewScreen } from './ReviewScreen'
 import { StorageNotices } from './StorageNotices'
 import { kingSquare, parsePlacement } from './view'
@@ -424,12 +425,13 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
         <span className={`label-badge ${meta.className}`} aria-hidden="true">
           {meta.symbol}
         </span>
-        <strong data-testid="drill-result-label">{meta.name}</strong>
+        <strong data-testid="drill-result-label">{resultName(r.result, r.engineClass)}</strong>
         <span data-testid="drill-played">{moveName(plyOf(r.fenBefore), r.playedSan)}</span>
       </p>
-      <p className="muted" data-testid="drill-engine-class">
+      <p className="muted" data-testid="drill-engine-class" data-engine-class={r.engineClass ?? 'none'}>
         Engine verdict on your move: {engineName(r.engineClass)}
       </p>
+      <DrillEvalsView r={r} />
       {note && (
         <p data-testid="drill-preferred-note">
           {note}
@@ -457,6 +459,27 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
         </>
       )}
     </>
+  )
+}
+
+/** The engine eval of your move and of the best move (T-607), so the verdict can be checked. */
+function DrillEvalsView({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
+  const ev = r.detail?.evals ?? null
+  if (!ev) {
+    return (
+      <p className="muted" data-testid="drill-evals" data-available="false">
+        Engine evaluation: not available for this move.
+      </p>
+    )
+  }
+  const t = drillEvalText(ev, r.playedSan, (san) => moveName(plyOf(r.fenBefore), san))
+  return (
+    <div data-testid="drill-evals" data-available="true">
+      <p data-testid="drill-eval-played">{t.played}</p>
+      <p data-testid="drill-eval-best">{t.best}</p>
+      {t.difference && <p data-testid="drill-eval-difference">{t.difference}</p>}
+      <p className="muted">{t.scale}</p>
+    </div>
   )
 }
 

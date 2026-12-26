@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs'
+import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import type { Score } from '../engine/uci'
+import { normaliseFen } from '../openings/book'
 import { alternativeLabel, otherPlayableMoves, withinEngineLimit } from './alternatives'
-import type { Candidate } from './types'
+import { expectedMoves } from './drill'
+import { judgeMove } from './strength'
+import type { Candidate, LineTree, RepertoireEngineRecord } from './types'
 
 const cand = (san: string, share: number, games: number): Candidate => ({ san, uci: san, games, share, engineRank: null, scoreStm: null, accepted: false })
 /** A White-to-move line: stm view = White view. */
@@ -47,6 +52,25 @@ describe('otherPlayableMoves (T-601)', () => {
     expect(withinEngineLimit({ cp: 20 }, { mate: 4 })).toBe(true)
     expect(withinEngineLimit({ cp: 20 }, { cp: -30 })).toBe(true)
     expect(withinEngineLimit({ cp: 20 }, { cp: -31 })).toBe(false)
+  })
+
+  it('a preferred move (Vienna Gambit 3.f4, T-606) is listed as a correct move and never as an other playable move (real tree and engine data)', () => {
+    const tree = JSON.parse(readFileSync(new URL('../../data/repertoire/vienna.tree.json', import.meta.url), 'utf8')) as LineTree
+    const record = JSON.parse(readFileSync(new URL('../../data/repertoire/vienna.engine.json', import.meta.url), 'utf8')) as Pick<RepertoireEngineRecord, 'positions'>
+    const c = new Chess()
+    for (const s of ['e4', 'e5', 'Nc3', 'Nf6']) c.move(s)
+    const item = tree.items.find((i) => i.key === normaliseFen(c.fen()))!
+    expect(item.preferred?.some((p) => p.san === 'f4')).toBe(true)
+    const node = tree.nodes[item.key]
+    expect(node.candidates.some((x) => x.san === 'f4')).toBe(true)
+    const correct = expectedMoves(item)
+    expect(correct).toContain('f4')
+    expect(judgeMove(item, 'f2f4', 'good').result).toBe('correct')
+    const out = otherPlayableMoves({ correct, played: 'a3', candidates: node.candidates, engine: record.positions[item.key] ?? null })
+    expect(out.map((a) => a.san)).not.toContain('f4')
+    // non-vacuous: f4 IS a candidate, so without it in the correct list it would be listed
+    const without = otherPlayableMoves({ correct: [item.main], played: 'a3', candidates: node.candidates, engine: record.positions[item.key] ?? null })
+    expect(without.map((a) => a.san)).toContain('f4')
   })
 
   it('labels show only engine eval and explorer share', () => {
