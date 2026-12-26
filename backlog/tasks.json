@@ -2625,6 +2625,219 @@
         "scripts/verify.sh exits 0 and CI green"
       ],
       "attempts": 0
+    },
+    {
+      "id": "T-501",
+      "title": "Imported games store section: importedGames in the progress document (schema v3, migration, validation, clear)",
+      "milestone": "M5",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Versioned storage plumbing on an existing interface with an existing migration pattern.",
+      "status": "done",
+      "branch": "task/T-501-imported-games-store",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "323033d503c230834753ea665f4008a649fafa52",
+        "notes": "independent-reviewer (Sonnet), PR #107, first attempt. All 5 criteria met; no existing tests weakened; noNetwork.test.ts unchanged. Non-blocking: mergeImportedGames does not validate username/lastImport format at write time (caller in T-507 must pass ISO)."
+      },
+      "evidence": "PR #107; scripts/verify.sh OK (84 files, 1541 tests) at 323033d; src/progress/importedGames.test.ts covers v2->v3 migration (v2 fields byte-identical), dedupe by url with added/duplicate counts, clear-imported-only, export/import round trip, malformed-section validation (non-array games, >24 plies, bad result/timeClass, bad url), corrupt section and storage-full robustness, on both stores. noNetwork.test.ts untouched, no network code. e2e not run (home/repertoire specs seed v2 and load via migration; CI runs them).",
+      "acceptance": [
+        "src/progress/types.ts gains a versioned `importedGames` section: { username, lastImport (ISO), games: GameSummary[] } where GameSummary = { url, userColor ('white'|'black'), result ('win'|'draw'|'loss'), timeClass ('bullet'|'blitz'|'rapid'|'daily'), date (ISO day), opponentRating (number|null), sanPlies (string[], max 24) }; no PGN, no opponent name; CURRENT_SCHEMA_VERSION becomes 3 with a v2 -> v3 migration that adds an empty section (unit test: a v2 fixture migrates and keeps every v2 field byte-identical)",
+        "ProgressStore gains methods to read the section, merge a batch of summaries deduplicated by url (returns added/duplicate counts), and clear only the imported data (repertoire progress untouched); unit tests for dedupe, clear-imported-only, and round-trip through export/import",
+        "Validation rejects a malformed section (non-array games, sanPlies longer than 24, unknown result/timeClass, url not starting with https://www.chess.com/) with a clear error, like the existing validation; robustness tests cover a corrupt section and storage-full on save",
+        "src/progress/noNetwork.test.ts is unchanged and passes; no network code is added under src/progress",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-502",
+      "title": "Chess.com import client and PGN parser (src/import/chesscom.ts)",
+      "milestone": "M5",
+      "priority": 2,
+      "depends_on": [
+        "T-501"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "HTTP plumbing and PGN header parsing with chess.js; well-specified, no chess judgement.",
+      "status": "todo",
+      "acceptance": [
+        "importGames({ username, fetch, sleep, now, window }) in src/import/chesscom.ts: validates the username (letters, digits, `_`, `-` only; lower-cased in the URL), GETs https://api.chess.com/pub/player/<username>/games/archives, then monthly archives newest first, sequentially with a ~300 ms delay between requests (injected sleep), default window the last 6 months, `loadOlder` continues with the next 6 months, hard cap 1500 games total; reports progress (archives done / total, games parsed) through a callback",
+        "Errors: 404 -> 'unknown user' error, 429 -> a rate-limit error that the caller can retry (no automatic hammering), network failure -> a network error; each is a typed error with a plain-English message; unit tests for each with a mocked fetch",
+        "Parsing: per game the user's colour (case-insensitive username match), result mapped to win/draw/loss (incl. resigned, timeout, abandoned, checkmated, agreed, stalemate, repetition, insufficient, timevsinsufficient), time class, date, opponent rating, url, the first 24 plies as SAN via chess.js from the PGN; games with rules other than 'chess' (variants) and games whose PGN fails to parse are skipped and counted separately; unit tests on SYNTHETIC archive JSON fixtures under src/import/fixtures/ (standard, chess960 variant, malformed PGN, resigned, abandoned, draw) using only fake names like `test_user_white`; no fixture is a real game",
+        "Results are merged into the store via the T-501 methods (dedupe by url) and username + lastImport are saved; a unit test imports the same archive twice and gets zero added the second time",
+        "No network call in any unit test (fetch is injected); scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-503",
+      "title": "Game matching against the repertoire: stems, deterministic tree assignment, one outcome per game (src/import/match.ts)",
+      "milestone": "M5",
+      "priority": 3,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Ply counting, stems, transpositions and the single-outcome rule are tricky chess-rules edge cases that later gap logic builds on.",
+      "status": "todo",
+      "acceptance": [
+        "Pure matchGame(summary, trees) in src/import/match.ts with stems Vienna (user White) 1.e4 e5 2.Nc3, Caro-Kann (user Black) 1.e4 c6, KID (user Black) 1.d4 Nf6 2.c4 g6 (stems are read from or checked against data/repertoire/openings.json and the tree roots, not just hard-coded; a unit test fails if a stem does not reach its tree's root position)",
+        "Tree assignment exactly as in the M5 brief: user White -> Vienna; user Black -> Caro-Kann if White's ply 1 is e4, KID if d4, else noRepertoire with reason 'first move'",
+        "Walk from ply 1 along stem then tree, up to ply 20 or the tree's end; outcomes inBook, userLeft {ply, positionKey, played, expected[]}, opponentLeft {ply, positionKey (position AFTER the deviating move), played}, noRepertoire {reason}, treeEnded (counted as inBook); the first deviation decides; exactly one outcome per game (property-style test over all hand-built games)",
+        "Unit tests on hand-built games for every outcome, including White playing 2.Nf3 instead of 2.Nc3 (userLeft at ply 3), Black answering 1.e4 with e5 (userLeft at ply 2), opponent 1...d5 vs the Vienna (opponentLeft at ply 2), White 1.d4 game (noRepertoire), 1.c4 vs user Black (noRepertoire), a game shorter than the walk (inBook), and a transposition test; how transpositions are handled (by position key, not move order) is written into D49 in docs/DECISIONS.md",
+        "Real tree data loads in a test (all three openings) and an aggregated matchGames(summaries) returns per-opening counts; scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-504",
+      "title": "Gap detection, seeded gaps and coverage scores (src/import/gaps.ts), formulas in D49",
+      "milestone": "M5",
+      "priority": 4,
+      "depends_on": [
+        "T-503"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Weakness modelling: seeded gaps from masters data along the main path and coverage formulas must match the brief exactly.",
+      "status": "todo",
+      "acceptance": [
+        "Pure gaps(matchResults, trees, roots, ecoNames): groups opponentLeft and noRepertoire games by position key; each gap has position (FEN + move list), games count, user score (win 1, draw 0.5, loss 0), master share of the deviating move where known, and a name from data/openings/eco-names.json where the position is listed; ranking by user game count, then master share",
+        "Seeded gaps from data/raw/explorer/masters-roots.json (stem nodes) and each tree snapshot (tree nodes) at each opening's first three OPPONENT decision nodes on the main path (user's main move, opponent's most played covered reply): every master reply with share >= 3% not in the stem/reply table, flagged notSeen until a game reaches it; unit test on the real data shows after 1.e4 as White the seeded set includes c5, e6, c6, d6, g6, and after 1.d4 Nf6 as Black it includes Nf3, Bg5, Bf4 (asserted from the data files, not hard-coded expectations beyond the brief's examples)",
+        "Scores: in-book rate per opening (inBook incl. treeEnded / games assigned to that opening), outside-repertoire rate (noRepertoire / all imported), reply coverage per opening (average covered master share at the first three opponent decision nodes on the main path) and overall coverage (plain average of the three); score as White and as Black; each formula unit tested on hand-built data",
+        "D49 in docs/DECISIONS.md gains a T-504 addendum with the exact formula definitions, the 3% threshold, and any added constant; the computed coverage per opening on the real data is recorded in evidence",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-505",
+      "title": "Privacy guard: fail the build if a real-looking Chess.com account or game is committed",
+      "milestone": "M5",
+      "priority": 5,
+      "depends_on": [
+        "T-502"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "A repository-scanning test; routine.",
+      "status": "todo",
+      "acceptance": [
+        "A vitest test (src/import/privacy.test.ts or similar; scripts/verify.sh is not edited) scans every git-tracked text file (src, e2e, docs, data, scripts) for Chess.com account and game references: chess.com/member/<name>, api.chess.com/pub/player/<name>, chess.com/game/live/<id> or chess.com/game/daily/<id>, and PGN [White \"...\"]/[Black \"...\"] tags in fixtures; every name must match an allowlist of obviously fake names (e.g. /^test_user_[a-z0-9_]+$/) or the placeholder `<username>`, and every game id must come from fixtures under src/import/fixtures/ or e2e/fixtures/ that are marked synthetic",
+        "Negative control: the test is shown to FAIL when a temporary file with a realistic-looking name (e.g. chess.com/member/magnus_example_real) is added (recorded in evidence, file removed afterwards)",
+        "The check covers docs/screenshots file names and docs/*.md text; it does not read node_modules, dist or .git",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-506",
+      "title": "Open the Explorer at a given position from another screen",
+      "milestone": "M5",
+      "priority": 6,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Routing and initial-state wiring in the existing Explorer page.",
+      "status": "todo",
+      "acceptance": [
+        "A link like `#/explorer?line=e4,e5,Nc3,Nf6` (exact format chosen by the builder and documented in src/route.ts) opens the Explorer with those moves played from the start position, the move list filled, the board at the last move, and the Coach/feedback tools working for the next move; illegal or malformed lines fall back to the start position with a short notice",
+        "Bot replies setting and side are set sensibly (the user's colour passed in the link; documented); existing `#/explorer` and other routes behave as before (existing route tests unchanged and passing)",
+        "Unit tests for parsing; one e2e opening a 4-ply line and checking the move list and that feedback appears after one more move",
+        "scripts/verify.sh exits 0 and full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-507",
+      "title": "Games and gaps screen: import UI, summary, left-lines list, gaps list, clear data",
+      "milestone": "M5",
+      "priority": 7,
+      "depends_on": [
+        "T-502",
+        "T-504",
+        "T-506"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "UI composition over pure modules built earlier.",
+      "status": "todo",
+      "acceptance": [
+        "New lazy route `#/gaps` (and `?gaps` without a hash), its own chunk (build output shows a separate chunk; main bundle size change recorded), linked from the Home screen next to Repertoire and from the nav",
+        "Username box + Import button with a progress bar and counts (archives, games, skipped variants, failed parses); 404, 429 and network errors show a plain message and a Retry button; a 'Load older' button; empty state before any import",
+        "Summary: games imported, per-opening reply coverage with a bar, in-book rate, outside-repertoire rate, score as White and as Black; 'Where you left your lines' list (position, what you played, what the repertoire expected, how many times) where each row opens the Explorer at that position (T-506); 'Gaps' list (name, games, your score, 'not yet seen in your games' flag); 'Clear imported games' asks for confirmation and leaves repertoire progress untouched",
+        "e2e with chess.com mocked by Playwright route interception from synthetic fixtures (fake names only; no request reaches chess.com, asserted by a catch-all route that fails the test): import, summary numbers match the fixture, left-line row opens the Explorer at the right position, 404 user message, 429 then Retry succeeds, clear with confirmation, reload keeps the imported data; layout checked at 1280x720 and 390x844",
+        "scripts/verify.sh exits 0 and full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-508",
+      "title": "Gap view: board, your record and the engine's top 3 replies ('ideas to consider')",
+      "milestone": "M5",
+      "priority": 8,
+      "depends_on": [
+        "T-507"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Reuses the existing top-3 engine API and figurine text; UI work. Reviewer checks engine disposal on leaving the view.",
+      "status": "todo",
+      "acceptance": [
+        "Clicking a gap opens a view with the position on the board (user's colour at the bottom), the user's record there (games, W/D/L, score) or 'not yet seen in your games', and the engine's top 3 candidate moves for the user's side at the existing fixed top-3 budget (no new engine, no new budget), each with eval badge and figurine move text, under the label 'Ideas to consider, not a repertoire yet'",
+        "Nothing is added to the repertoire; no runtime-generated prose beyond existing templates; the engine search is cancelled and the worker released when leaving the view (unit or e2e check, as in T-416)",
+        "e2e (network mocked, real engine allowed as in existing e2e) opens a seeded gap and an imported gap and sees 3 engine rows; screenshot docs/screenshots/m5-gap-view.png at 1280x720 and m5-gap-view-mobile.png at 390x844 with synthetic data only",
+        "scripts/verify.sh exits 0 and full e2e passes"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-509",
+      "title": "Daily Lines weight bonus for lines left in real games",
+      "milestone": "M5",
+      "priority": 9,
+      "depends_on": [
+        "T-501",
+        "T-503"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Changes the spaced-repetition selection; must not disturb M4 drill, rating and determinism rules.",
+      "status": "todo",
+      "acceptance": [
+        "In src/repertoire/daily.ts the branch weight of a line where the user left the repertoire in imported games is multiplied by 1 + min(timesLeft, 5) / 5 (timesLeft = userLeft count at that line's position, from T-503 over the stored summaries); the exact attachment point (which branch/position gets the bonus) is documented in the D49 T-509 addendum",
+        "Unit tests: bonus 1.0 with no imported games (selection byte-identical to before for the existing deterministic daily fixtures), 1.2 at 1, 2.0 at 5 and at 9; a test that a line left 5 times is drawn more often than without the bonus over a fixed seed range",
+        "No other change to drill, judging, Leitner, strength or Elo; existing daily/dailySession/drill/strength tests unchanged and passing",
+        "scripts/verify.sh exits 0"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-510",
+      "title": "M5 acceptance suite, screenshots and owner briefing",
+      "milestone": "M5",
+      "priority": 10,
+      "depends_on": [
+        "T-505",
+        "T-507",
+        "T-508",
+        "T-509"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "End-to-end test assembly and documentation.",
+      "status": "todo",
+      "acceptance": [
+        "e2e/m5-acceptance.spec.ts with chess.com mocked from synthetic fixtures covers: import, summary, left-lines list opening the Explorer position, gap view with engine ideas, clear with confirmation, reload keeps data, 404 user, 429 then retry; a catch-all route fails on any real chess.com request",
+        "Screenshots docs/screenshots/m5-*.png (games-and-gaps summary, left lines, gaps, gap view) at 1280x720 and 390x844, synthetic data only; the privacy test (T-505) passes over them",
+        "Full unit and e2e suites pass (counts in evidence); npm run test:stability unchanged; evidence lists every earlier test changed during M5 and why",
+        "docs/BRIEFING.md: what is done, how to try it with his own username in the browser (exact command and URL; the loop never imports real games), what was verified, known gaps, decisions needed, recommended next milestone; copied to docs/BRIEFING-M5.md; M5 ends at an OWNER CHECKPOINT (milestone_checkpoint true)",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
     }
   ]
 }

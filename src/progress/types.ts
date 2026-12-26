@@ -8,7 +8,7 @@
  */
 
 /** Bump together with a new entry in migrate.ts MIGRATIONS. */
-export const CURRENT_SCHEMA_VERSION = 2
+export const CURRENT_SCHEMA_VERSION = 3
 
 /** correct = accepted move; playable = fine but not your line; mistake = engine-classified error. */
 export type AttemptResult = 'correct' | 'playable' | 'mistake'
@@ -134,6 +134,42 @@ export interface StreakState {
   lastCompletedDate: string | null
 }
 
+export const GAME_RESULTS = ['win', 'draw', 'loss'] as const
+export const TIME_CLASSES = ['bullet', 'blitz', 'rapid', 'daily'] as const
+export type GameResult = (typeof GAME_RESULTS)[number]
+export type TimeClass = (typeof TIME_CLASSES)[number]
+
+/** Max plies kept per imported game. */
+export const MAX_SAN_PLIES = 24
+/** Every stored game url starts with this (public Chess.com game links). */
+export const GAME_URL_PREFIX = 'https://www.chess.com/'
+
+/** Derived per-game summary (schema v3, D49): no PGN and no opponent name. */
+export interface GameSummary {
+  /** Public game url, the dedupe key. */
+  url: string
+  userColor: 'white' | 'black'
+  result: GameResult
+  timeClass: TimeClass
+  /** ISO day YYYY-MM-DD. */
+  date: string
+  opponentRating: number | null
+  /** First plies in SAN, at most MAX_SAN_PLIES. */
+  sanPlies: string[]
+}
+
+/** Imported Chess.com games (schema v3). Empty state: username '', lastImport '' and no games. */
+export interface ImportedGames {
+  username: string
+  /** ISO timestamp of the last import, '' before any import. */
+  lastImport: string
+  games: GameSummary[]
+}
+
+export function emptyImportedGames(): ImportedGames {
+  return { username: '', lastImport: '', games: [] }
+}
+
 /** The whole persisted document. */
 export interface ProgressDocument {
   schemaVersion: number
@@ -143,6 +179,7 @@ export interface ProgressDocument {
   ratings: Ratings
   session: DailySession | null
   streak: StreakState
+  importedGames: ImportedGames
 }
 
 export function emptyDocument(): ProgressDocument {
@@ -153,5 +190,6 @@ export function emptyDocument(): ProgressDocument {
     ratings: { overall: { rating: START_RATING, attempted: 0 }, openings: {} },
     session: null,
     streak: { current: 0, longest: 0, lastCompletedDate: null },
+    importedGames: emptyImportedGames(),
   }
 }
