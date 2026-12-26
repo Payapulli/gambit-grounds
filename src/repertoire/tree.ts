@@ -17,6 +17,15 @@
  *   most played accepted move; if none is accepted, the most played candidate,
  *   flagged `engineDisagrees`. The tree continues after every accepted move
  *   and after the main move; other candidates are listed but not followed.
+ * - PREFERRED moves (T-606, openings.json `prefer`): every move of yours on
+ *   a preferred line is accepted at its position whatever the engine says
+ *   (added as a candidate even below 5 %), marked `preferred`, and followed
+ *   like any accepted move. MAIN stays the most played ENGINE-accepted move;
+ *   only when the engine accepts none is it the most played preferred move.
+ *   A preferred move outside the recorded top lines is scored from the
+ *   recorded search (same D44 budget) of the position after it, so the item
+ *   carries the engine's real verdict (`LineItem.preferred`). Every preferred
+ *   line must be followed by the tree move by move, else the build throws.
  * - OPPONENT positions: replies = explorer moves with share >= 2 % AND >= 20
  *   games; weight = games / sum of the reply games.
  * - A move to a position that is not a snapshot node ends the line there
@@ -39,8 +48,10 @@ import { explorerUciToStandard } from '../chess/explorerUci'
 import type { Score } from '../engine/uci'
 import { normaliseFen } from '../openings/book'
 import type { ExplorerSnapshot, ExplorerNode } from '../openings/explorer'
+import { preferredLineMoves } from './openings'
 import type {
   Candidate,
+  PreferredMove,
   Colour,
   LineItem,
   LineTree,
@@ -222,6 +233,59 @@ export function judgeCandidates(fen: string, node: ExplorerNode, engine: Reperto
   return out.sort(byGamesThenSan)
 }
 
+/**
+ * The candidate of preferred move `san` at your position `fen` (T-606),
+ * added to `candidates` when it is below the candidate share (games from the
+ * snapshot, 0 when absent). A preferred move outside the recorded top lines
+ * gets its score from the recorded search of the position AFTER it (negated
+ * to your view); when that record is missing it is listed in `missing`
+ * (collect mode) or the build throws.
+ */
+function preferredCandidate(
+  fen: string,
+  san: string,
+  snap: ExplorerNode,
+  engine: RepertoireEnginePosition,
+  candidates: Candidate[],
+  record: RepertoireEngineRecord,
+  collectMissing: boolean,
+  missing: string[],
+): Candidate {
+  const c = new Chess(fen)
+  const m = c.move(san) // legal: validated by preferredLineMoves on the same line
+  let cand = candidates.find((x) => x.uci === m.lan)
+  if (!cand) {
+    const snapMove = snap.moves.find((x) => standardUci(fen, x.uci) === m.lan)
+    const games = snapMove ? gamesOf(snapMove) : 0
+    const rank = engine.lines.findIndex((l) => l.uci === m.lan)
+    cand = {
+      san: m.san,
+      uci: m.lan,
+      games,
+      share: snap.total > 0 ? games / snap.total : 0,
+      engineRank: rank >= 0 ? rank + 1 : null,
+      scoreStm: rank >= 0 ? engine.lines[rank].scoreStm : null,
+      accepted: false,
+    }
+    candidates.push(cand)
+  }
+  if (cand.engineRank === null) {
+    const after = c.fen()
+    const r = recordedPosition(after, record)
+    if (!r) {
+      if (!collectMissing) throw new Error(`no recorded engine data for ${after}, the position after the preferred move ${san} (opening tree)`)
+      if (c.moves().length > 0) missing.push(after)
+    } else if (r.lines.length > 0) {
+      cand.scoreStm = negate(r.lines[0].scoreStm)
+    }
+  }
+  return cand
+}
+
+function negate(s: Score): Score {
+  return isMate(s) ? { mate: s.mate === 0 ? 0 : -s.mate } : { cp: s.cp === 0 ? 0 : -s.cp }
+}
+
 // ---- builder -----------------------------------------------------------------------
 
 interface Walk {
@@ -247,6 +311,18 @@ function walk(
   const order: string[] = []
   const onPath = new Set<string>()
   const missing: string[] = []
+  // T-606: your preferred moves per position key (SAN).
+  const preferredAt = new Map<string, Set<string>>()
+  for (const line of config.prefer ?? []) {
+    for (const p of preferredLineMoves(config, line)) {
+      if (!p.yours) continue
+      const s = preferredAt.get(p.key) ?? new Set<string>()
+      s.add(p.san)
+      preferredAt.set(p.key, s)
+    }
+  }
+  /** Engine top lines per your node with a preferred move (for the item's PreferredMove data). */
+  const engineTopAt = new Map<string, { san: string; scoreStm: Score }[]>()
 
   const visit = (fen: string, line: string[]): void => {
     const key = normaliseFen(fen)
@@ -279,7 +355,8 @@ function walk(
 
     const outgoing: { m: TreeMove; fen: string }[] = []
     if (node.yours) {
-      const hasCandidate = snap.moves.some((m) => atLeastPct(gamesOf(m), snap.total, CANDIDATE_MIN_SHARE_PCT))
+      const preferred = preferredAt.get(key)
+      const hasCandidate = snap.moves.some((m) => atLeastPct(gamesOf(m), snap.total, CANDIDATE_MIN_SHARE_PCT)) || preferred !== undefined
       if (hasCandidate) {
         const engine = recordedPosition(fen, record)
         if (!engine) {
@@ -289,8 +366,19 @@ function walk(
           return
         }
         node.candidates = judgeCandidates(fen, snap, engine)
+        // Main move: the engine's choice (most played engine-accepted move) before any preferred move is added.
+        const engineMain = node.candidates.find((c) => c.accepted)
+        if (preferred) {
+          engineTopAt.set(key, engine.lines.map((l) => ({ san: l.san, scoreStm: l.scoreStm })))
+          for (const san of preferred) {
+            const c = preferredCandidate(fen, san, snap, engine, node.candidates, record, collectMissing, missing)
+            c.preferred = true
+            c.accepted = true
+          }
+          node.candidates.sort(byGamesThenSan)
+        }
         const accepted = node.candidates.filter((c) => c.accepted)
-        const main = accepted[0] ?? node.candidates[0]
+        const main = engineMain ?? accepted[0] ?? node.candidates[0]
         node.main = main.san
         node.engineDisagrees = accepted.length === 0
         const follow = [main, ...accepted.filter((c) => c !== main)]
@@ -339,7 +427,7 @@ function walk(
   for (const key of order) {
     const n = nodes[key]
     if (!n.yours || n.main === null) continue
-    items.push({
+    const item: LineItem = {
       key,
       fen: n.fen,
       line: n.line,
@@ -350,9 +438,47 @@ function walk(
       w: n.w,
       name: n.name,
       eco: n.eco,
-    })
+    }
+    const top = engineTopAt.get(key)
+    const pref = n.candidates.filter((c) => c.preferred)
+    if (top && pref.length > 0) {
+      item.preferred = pref.map((c): PreferredMove => {
+        const to = n.moves.find((m) => m.uci === c.uci)?.to
+        return {
+          san: c.san,
+          engineAccepted: c.engineRank !== null && c.scoreStm !== null && acceptedScore(c.scoreStm, top[0].scoreStm),
+          engineRank: c.engineRank,
+          scoreStm: c.scoreStm,
+          engineTop: top,
+          games: c.games,
+          share: c.share,
+          name: to && nodes[to] ? nodes[to].name : null,
+        }
+      })
+    }
+    items.push(item)
   }
-  return { tree: { opening: config, rootKey, nodes, items }, missing }
+  const tree: LineTree = { opening: config, rootKey, nodes, items }
+  if (missing.length === 0) checkPreferredLines(tree)
+  return { tree, missing }
+}
+
+/**
+ * Every preferred line must be followed by the tree move by move (T-606):
+ * your moves are accepted edges, the opponent's moves are snapshot replies.
+ * Throws naming the line and the first move that is not an edge.
+ */
+function checkPreferredLines(tree: LineTree): void {
+  const o = tree.opening
+  for (const line of o.prefer ?? []) {
+    let key = tree.rootKey
+    for (const p of preferredLineMoves(o, line)) {
+      const n = tree.nodes[key]
+      const edge = n?.moves.find((m) => m.san === p.san && !m.repeats)
+      if (!edge) throw new Error(`opening ${o.id}: prefer line "${line}" leaves the tree at ${p.san} (not a ${p.yours ? 'followed move' : 'snapshot reply'} there)`)
+      key = edge.to
+    }
+  }
 }
 
 /**

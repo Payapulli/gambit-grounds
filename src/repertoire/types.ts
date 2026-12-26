@@ -25,6 +25,13 @@ export interface OpeningConfig {
   start: string[]
   /** Repo-relative path of the explorer snapshot the tree is built from. */
   snapshot: string
+  /**
+   * Owner-chosen repertoire lines (T-606): SAN lines from the INITIAL
+   * position, each starting with `start`. Every move of YOUR colour on a
+   * preferred line is a preferred move at its position: always accepted, its
+   * subtree is built like any other branch. Optional; absent = none.
+   */
+  prefer?: string[]
 }
 
 export interface OpeningsFile {
@@ -96,9 +103,38 @@ export interface Candidate {
   share: number
   /** 1-based rank among the recorded engine lines, or null when not in the top lines. */
   engineRank: number | null
-  /** The engine score of this move from the side-to-move view, or null when not in the top lines. */
+  /**
+   * The engine score of this move from the side-to-move view, or null when not
+   * in the top lines. For a PREFERRED move outside the top lines: the score of
+   * the recorded search of the position after it, negated (null if that
+   * position has no legal move).
+   */
   scoreStm: Score | null
+  /** Accepted by the engine rule, or a preferred move (T-606). */
   accepted: boolean
+  /** Set (true) only on an owner-preferred move (openings.json `prefer`, T-606). */
+  preferred?: true
+}
+
+/**
+ * A preferred move of a line item, with the engine's real verdict, so the app
+ * can show it honestly (T-606). Scores are from the mover's (your) view.
+ */
+export interface PreferredMove {
+  san: string
+  /** True when the engine rule alone would also accept the move. */
+  engineAccepted: boolean
+  /** 1-based rank among the recorded engine lines, or null when not in them. */
+  engineRank: number | null
+  /** See Candidate.scoreStm. */
+  scoreStm: Score | null
+  /** The recorded engine top lines at the item (best first). */
+  engineTop: { san: string; scoreStm: Score }[]
+  /** Explorer games of the move at the item and games / node total. */
+  games: number
+  share: number
+  /** Name of the position after the move (book name, else snapshot name), or null. */
+  name: string | null
 }
 
 /** One edge of the tree. */
@@ -169,6 +205,8 @@ export interface LineItem {
   w: number
   name: string | null
   eco: string | null
+  /** Owner-preferred moves at this item (T-606); absent when there are none. */
+  preferred?: PreferredMove[]
 }
 
 export interface LineTree {

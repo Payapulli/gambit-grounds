@@ -1,6 +1,9 @@
 /**
- * scripts/repertoire-build (T-402): `npm run repertoire:build -- --opening <id> [--check]`
- * (ids are listed in data/repertoire/openings.json).
+ * scripts/repertoire-build (T-402): `npm run repertoire:build -- --opening <id> [--check] [--config <playwright config>]`
+ * (ids are listed in data/repertoire/openings.json). `--config` (T-606) runs
+ * the spec with another Playwright config, e.g. one whose dev server uses a
+ * free port: the default config REUSES any server already on port 5173, which
+ * may belong to another checkout and then serves that checkout's code.
  *
  * Records the REAL engine's top-3 lines (D44 budget) for every position of the
  * opening that the line tree needs, and writes data/repertoire/<id>.engine.json
@@ -21,9 +24,12 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 let opening = ''
 let check = false
+/** Optional Playwright config (e.g. a dev server on another port when 5173 belongs to another checkout). */
+let config = ''
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--check') check = true
   else if (args[i] === '--opening' && i + 1 < args.length) opening = args[++i]
+  else if (args[i] === '--config' && i + 1 < args.length) config = args[++i]
   else if (args[i] === '--') continue
   else {
     console.error(`repertoire-build: unknown argument ${args[i]}`)
@@ -39,7 +45,8 @@ const env: NodeJS.ProcessEnv = { ...process.env, REPERTOIRE_BUILD: '1', REPERTOI
 if (check) env.REPERTOIRE_BUILD_CHECK = '1'
 else delete env.REPERTOIRE_BUILD_CHECK
 
-const r = spawnSync('npx', ['playwright', 'test', 'e2e/repertoire-build.spec.ts', '--reporter=list', '--workers=1'], {
+const pwArgs = ['playwright', 'test', 'e2e/repertoire-build.spec.ts', '--reporter=list', '--workers=1', ...(config ? ['--config', config] : [])]
+const r = spawnSync('npx', pwArgs, {
   cwd: ROOT,
   env,
   stdio: 'inherit',
