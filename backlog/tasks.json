@@ -2764,7 +2764,14 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "A repository-scanning test; routine.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-505-privacy-guard",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "51801e623042d39d5c7145ca5f60dcbee0ca3551",
+        "notes": "PR #111, independent-reviewer (Sonnet, read-only, Bash denied; TPM ran verify.sh), first attempt. Non-blocking: file-name scan only catches URL-like names; backlog/tasks.json and the test itself are skipped; game ids <=7 digits count as synthetic."
+      },
+      "evidence": "scripts/verify.sh OK (88 files, 1633 tests) on 51801e6. src/import/privacy.test.ts: 5 unit tests plus repo scan of tracked and untracked non-ignored files (docs/*.md and src/import/fixtures asserted in the scanned set; node_modules, dist, .git excluded). Negative control: temp docs/tmp-negctl.md containing chess.com/member/magnus_example_real made the repo test fail (finding file docs/tmp-negctl.md, value magnus_example_real); file then overwritten with harmless text because rm was denied (untracked, not committed).",
       "acceptance": [
         "A vitest test (src/import/privacy.test.ts or similar; scripts/verify.sh is not edited) scans every git-tracked text file (src, e2e, docs, data, scripts) for Chess.com account and game references: chess.com/member/<name>, api.chess.com/pub/player/<name>, chess.com/game/live/<id> or chess.com/game/daily/<id>, and PGN [White \"...\"]/[Black \"...\"] tags in fixtures; every name must match an allowlist of obviously fake names (e.g. /^test_user_[a-z0-9_]+$/) or the placeholder `<username>`, and every game id must come from fixtures under src/import/fixtures/ or e2e/fixtures/ that are marked synthetic",
         "Negative control: the test is shown to FAIL when a temporary file with a realistic-looking name (e.g. chess.com/member/magnus_example_real) is added (recorded in evidence, file removed afterwards)",
