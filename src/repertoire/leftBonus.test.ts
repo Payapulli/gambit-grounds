@@ -238,7 +238,19 @@ describe('path choice with the bonus', () => {
     const progress: Record<string, Record<string, ItemState>> = {}
     for (const t of ALL_TREES) {
       const states: Record<string, ItemState> = {}
-      t.items.forEach((item, i) => {
+      // T-606: items reached only through an owner-preferred move the engine rule does not accept
+      // (the Vienna Gambit branches) are new; the fixture is indexed over the other items, as before.
+      const byKey = new Map(t.items.map((it) => [it.key, it]))
+      const viaPreferredOnly = (item: (typeof t.items)[number]): boolean => {
+        const c = new Chess()
+        for (const san of item.line) {
+          const at = byKey.get(normaliseFen(c.fen()))
+          if (at?.preferred?.some((p) => p.san === san && !p.engineAccepted)) return true
+          c.move(san)
+        }
+        return false
+      }
+      t.items.filter((item) => !viaPreferredOnly(item)).forEach((item, i) => {
         if (i % 3 === 0) states[item.key] = { box: 1 + (i % 5), lastSeen: '2026-12-20', nextDue: addDays('2026-12-20', i % 9) }
       })
       progress[t.opening.id] = states

@@ -21,6 +21,7 @@ import { LocalStorageProgressStore } from '../progress/localStorage'
 import type { AttemptResult, DailySession } from '../progress/types'
 import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/dailySession'
 import { DrillController, type DrillMoveResult } from '../repertoire/drill'
+import { preferredNote } from '../repertoire/preferredNote'
 import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
 import { alternativeLabel } from '../repertoire/alternatives'
@@ -390,6 +391,8 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
   const meta = RESULT_META[r.result]
   const fb = r.detail?.feedback ?? null
   const engineName = (c: MoveClass | null) => (c ? LABEL_META[c].name : 'not evaluated')
+  // An owner-preferred move the engine rule alone would not accept: its real engine verdict (T-606).
+  const note = preferredNote(r.item, r.playedSan)
   return (
     <>
       <p className="feedback-head">
@@ -402,6 +405,11 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
       <p className="muted" data-testid="drill-engine-class">
         Engine verdict on your move: {engineName(r.engineClass)}
       </p>
+      {note && (
+        <p data-testid="drill-preferred-note">
+          {note}
+        </p>
+      )}
       {fb && <FeedbackBody key={r.index} sentences={fb.sentences} engineDetails={fb.engineDetails} />}
       {r.stopped && (
         <>

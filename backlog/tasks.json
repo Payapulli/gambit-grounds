@@ -2998,7 +2998,8 @@
       "depends_on": [
         "T-601",
         "T-602",
-        "T-603"
+        "T-603",
+        "T-609"
       ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
@@ -3021,7 +3022,10 @@
       "priority": 5,
       "depends_on": [
         "T-604",
-        "T-606"
+        "T-606",
+        "T-607",
+        "T-608",
+        "T-609"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3045,14 +3049,166 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner tried 1.e4 e5 2.Nc3 Nf6 3.f4 in Daily Lines and was told it is a mistake. The tree accepts only moves in Stockfish's top 3 within 50 cp (D44, T-401), and f4 is not in the depth-16 top 3 (Nf3, Bc4, d4), although the masters play it in 18.5% of games (1262 of 6834) and the Vienna Gambit is the line he is learning. The engine alone must not decide what is in HIS repertoire.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-606-owner-repertoire-moves",
       "acceptance": [
         "Data: data/repertoire/openings.json gains an optional per-opening `prefer` list of SAN lines from the start position, e.g. vienna: ['e4 e5 Nc3 Nf6 f4'] (and the matching Vienna Gambit main replies as needed); a preferred move is ALWAYS accepted for its item (main move stays the engine's choice unless the owner's preferred line is the only one) and its subtree is built from the masters snapshot like any other branch (explorer share >=5% for opponent replies); the loader validates every preferred line is legal and inside the opening",
         "Honesty: a preferred move that Stockfish ranks lower is still shown with the engine's real evaluation and a plain note ('a main-line gambit choice; Stockfish at depth 16 prefers Nf3, Bc4 or d4 by about N cp') so nothing is hidden; it is never labelled Mistake or Blunder in Daily Lines and never counted as a miss; the Explorer free-play judgement is unchanged except that moves on a preferred line show as 'book'",
         "Fail-first test: 1.e4 e5 2.Nc3 Nf6 3.f4 is currently not accepted (tree item accepted list is [Bc4, Nf3]); after this task accepted includes f4 and the tree continues into the Vienna Gambit (3...exf4 4.Nf3 etc. as the snapshot supports, with Stockfish replies from the engine pipeline at the D44 budget, run by the loop where the engine runs; if the engine data cannot be produced by an agent, say so and the lead produces it)",
         "Also add the Vienna Gambit's other masters-popular owner lines found in the snapshot (share >=8%), but do NOT invent move names: use the snapshot's opening names only",
         "Regenerated tree/engine data is committed; counts reported in evidence; unit tests and an e2e (play 3.f4 in Daily Lines, it is accepted and the drill continues); verify.sh and CI green"
+      ],
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a29b9ca868429694bbc0e2cdd0c856e3c5e32e00",
+        "notes": "Opus independent-reviewer, first attempt. All 5 criteria met. Low follow-ups: note wording lists d4 although it scores the same as f4; gambit items have weight 0 so the planner never schedules them (owner may want them drilled); no Explorer-level test beyond the withPreferredBook unit test. leftBonus.test.ts fixture change judged not a weakening (golden hashes unchanged). Reply threshold kept at the tree rule (>=2%, 20 games); 3...exf4 has 1 game in the snapshot. Reviewer did not run commands; lead ran verify."
+      },
+      "evidence": "scripts/verify.sh OK after merging origin/main: 93 files, 1675 unit tests. Fail-first test src/repertoire/viennaGambit.test.ts failed on the old data (accepted [Bc4, Nf3]) and passes. Vienna tree 332 -> 375 nodes, 94 -> 103 items; engine 94 -> 106 positions (real Stockfish depth 16); KID and Caro-Kann unchanged; build --check passes. e2e/vienna-gambit.spec.ts plays 3.f4 (accepted, drill continues) plus existing drill, repertoire and M4 acceptance specs 12 passed (run on port 6606; a stale vite on 5173 from another worktree was avoided). Screenshot docs/screenshots/m4c-vienna-gambit.png. PR #124. No tests deleted or weakened."
+    },
+    {
+      "id": "T-607",
+      "title": "Daily Lines judging rework: not being in the engine top 3 is never a mistake",
+      "milestone": "M4c",
+      "priority": 3,
+      "depends_on": [
+        "T-601",
+        "T-606"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner: 'anything outside the top 3 engine moves is an inaccuracy? that is fundamentally wrong'. In the drill, anything not accepted and not class book/good is called a mistake (strength.ts PLAYABLE_CLASSES), which merges inaccuracy with mistake.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Audit first and write the finding into docs/DECISIONS.md (D51): the Play and Explorer screens already classify by the Lichess win-chance drop (src/coach/classify.ts), not by top-3 rank; the DRILL treats every class other than book/good as 'mistake'. List exactly which classes map to which drill result today",
+        "New drill results by the engine's win-chance drop only: Correct = in the repertoire (accepted by the tree or a preferred line, T-606); Playable = book move (explorer share >=5%) or engine class good or INACCURACY (shown as 'playable, a little worse' with the eval difference); Mistake = engine class mistake or blunder only. Top-3 rank is used only to decide which moves the tree follows, never to punish a move",
+        "The result card always shows the engine eval of your move and of the best move in plain pawns/win-chance, so the verdict can be checked",
+        "Fail-first tests: an inaccuracy is no longer a Mistake in the drill (scoring RESULT_SCORE, Leitner box rule and rating formulas keep their M4 values; playable keeps its existing score); a blunder still is; the Vienna Gambit 3.f4 is Correct; unit + e2e; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-608",
+      "title": "Eval bar on the Daily Lines board",
+      "milestone": "M4c",
+      "priority": 5,
+      "depends_on": [
+        "T-604"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner asked for an eval bar on Daily Lines (the Play screen already has one).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Reuse the existing eval bar component and engine analysis path from the Play screen (src/board/GamePage.tsx, evalBar); it shows the engine evaluation of the position on the board, from White's view, flipped with the board orientation, updating after every ply (yours and the opponent's)",
+        "It never reveals your answer: while you are choosing a move it shows the evaluation of the CURRENT position only (not the best move and not any candidate); after you move it updates to the position after your move; the number is hidden until the move is judged if that is simpler, but the bar itself is always visible",
+        "Works at 1280x720 and 390x844, accessible label (for example 'Evaluation: White +0.3'); uses the engine budget D44 without blocking the board; tests (unit for the mapping, e2e that the bar is present and changes); screenshots in the M4c set; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-609",
+      "title": "Correct-and-continue: a mistake or blunder is taken back, explained, and you then play the correct line",
+      "milestone": "M4c",
+      "priority": 3,
+      "depends_on": [
+        "T-601",
+        "T-607"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner (2026-12-26): he does not want a blunder to stay on the board; the app should correct him and then he plays the correct line. This REPLACES the T-601 'line stops, your move stays' rule, keeping its card content. The original bug was a SILENT swap; here the correction is shown and explained.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Behaviour: when your move is judged Mistake or Blunder (T-607 meaning), or Playable but not in the repertoire, the board shows your move, the card explains it (engine reason sentence, engine eval of your move vs the best move, correct move(s) and the other playable moves, as T-601), and on Continue your move is TAKEN BACK and the correct main move is played; you then keep playing the rest of the correct line to its end. The line never continues from the wrong move",
+        "The take-back is visible and labelled ('Your move was taken back: play continues with Bc4'); never a silent swap; the corrected move is NOT counted as played by you",
+        "Scoring unchanged from M4/T-607: the missed item keeps its Mistake or Playable result (once per item); after the correction the remaining items of the line are scored as usual; one wrong move per item ends that item's chance (no endless retries)",
+        "Fail-first tests: after a blunder the board returns to the position before it and the main move is on the board; the drill reaches the end of the correct line; unit tests for the controller path, e2e playing a blunder then finishing the line; reload mid-correction resumes (T-602 state); verify.sh and CI green; T-601's 'line stops' wording in docs is updated to this behaviour"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-701",
+      "title": "Real-game signal per line: stats from imported games on every node of the repertoire tree",
+      "milestone": "M5b",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "opus",
+      "why": "Owner wants the repertoire map coloured from his Chess.com games (accuracy in each line). Pure data layer first.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Pure functions in src/import/ (no UI): for every node of each opening tree, from the imported games matched in M5 (T-503): gamesReached, followedCount (you played the repertoire move), deviatedCount, scorePercent (wins+half draws), and for games where YOU deviated the engine centipawn loss of your deviating move (Stockfish at the D44 budget, run lazily for at most the 3 most recent deviations per node, cached in the store by position key so it never reruns)",
+        "realHealth(node) in 0..100 = 50% followed share + 50% (100 minus min(100, average deviation loss in cp divided by 2)); needs gamesReached >= 3, otherwise null ('not enough games'); score percent is shown as a stat but is NOT part of the colour (results are noisy)",
+        "Aggregation up the tree (a parent's health is the reach-weighted average of its children) with unit tests on synthetic games only; privacy guard stays green (no real usernames or games anywhere in the repo)",
+        "verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-702",
+      "title": "Repertoire map: an opening tree with a board, coloured by how well you know each line",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-701"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner chose option B (opening map) for the Repertoire page and wants colour from the Chess.com import too. Replaces the current table-style Repertoire page.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "/?repertoire shows a visual tree of the chosen opening (an opening picker on top) next to a board; branches are coloured green >=70, amber 40-69, red <40, grey no data; a legend is always visible",
+        "Colour mode switch with three modes: Drilled (the existing strength from Daily Lines), Real games (T-701 realHealth) and Combined (default: average of the two where both exist, else the one that exists, grey if neither); the mode names are plain words and one short line under the switch says what the colour means",
+        "Click a branch: the board shows that position, a small panel shows your drill strength, games reached, how often you followed the line, average cost when you left it, score percent, and two buttons: 'Drill this line' (pins it into tomorrow's Daily Lines, same mechanism as T-703) and 'Open in Explorer'",
+        "Works at 1280x720 and 390x844 (tree scrolls, board above on mobile); with no imported games Real and Combined show an inline 'Import your games to colour this' button to the games page; no explanatory essays, the page should be self-evident",
+        "Existing repertoire e2e updated (none deleted or weakened); screenshots with synthetic data only; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-703",
+      "title": "Leak finder: the five biggest holes in your preparation, each one click into Daily Lines",
+      "milestone": "M5b",
+      "priority": 3,
+      "depends_on": [
+        "T-701"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner chose option B (leak finder) for the Games and gaps page. Replaces the current page layout; keeps the import box and coverage number.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "/?gaps: import box at top (as now); then 'Your biggest holes' = top 5 gaps ranked by timesFaced x (1 minus how prepared you are) using the M5 gap detection; each card: the position on a mini board, who plays what against you, how many times it happened in YOUR games and the masters share, the engine's best 3 replies, and an 'Add to Daily Lines' button",
+        "'Add to Daily Lines' pins that line as the focus line of its opening for the next daily session (the session planner takes pinned lines, one fixed line per opening per day, T-602); the button then shows 'Pinned for tomorrow' and can be undone; a pinned line is never silently dropped",
+        "Left lines (games where you left your line) appear as a second smaller list under the holes with 'Open in Explorer'; the coverage score sits in the header as one number",
+        "Empty and loading states are one short sentence with the next step; works at 1280x720 and 390x844; unit tests for ranking and pinning, e2e with mocked Chess.com (no real username); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-704",
+      "title": "M5b acceptance suite, screenshots and owner briefing",
+      "milestone": "M5b",
+      "priority": 4,
+      "depends_on": [
+        "T-702",
+        "T-703"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "End-to-end assembly and documentation.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e/m5b-acceptance.spec.ts with mocked Chess.com: import, map colours in all three modes, node panel, pin a gap, next day's session contains the pinned line",
+        "Screenshots docs/screenshots/m5b-*.png synthetic only; docs/BRIEFING.md and docs/BRIEFING-M5b.md; M5b ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
       ],
       "attempts": 0
     }
