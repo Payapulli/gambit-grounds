@@ -227,3 +227,182 @@
   flex: 1 1 100%;
   font-weight: 600;
 }
+
+/* Daily Lines redesign (T-604): start screen, focused drill screen, finish screen. Existing tokens only (board.css :root and the panel greys above). */
+.daily .daily-lead {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #b5e08a;
+  margin: 4px 0 8px;
+}
+
+.daily-stats {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+  max-width: 40rem;
+}
+
+.daily-stats > div {
+  flex: 1 1 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+}
+
+.daily-stats dt {
+  color: #c8c8c8;
+  font-size: 0.85rem;
+}
+
+.daily-stats dd {
+  margin: 2px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.daily-stats dd.daily-streak {
+  font-size: 1.4rem;
+  padding-top: 0.4rem;
+}
+
+.daily-status {
+  font-weight: 700;
+  color: #c8c8c8;
+}
+
+.daily-status-in-progress {
+  color: #f7c631;
+}
+
+.daily-status-done {
+  color: #b5e08a;
+}
+
+.daily-primary,
+.drill-exit,
+.daily-secondary {
+  font: inherit;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.daily-primary {
+  min-width: 12rem;
+  padding: 12px 28px;
+  font-size: 1.2rem;
+  color: #0f1f05;
+  background: var(--accent);
+  border: 0;
+  border-bottom: 4px solid #5d8a32;
+}
+
+.daily-primary:hover {
+  background: #93c85c;
+}
+
+.daily-secondary,
+.drill-exit {
+  padding: 8px 14px;
+  color: var(--text);
+  background: #3d3a37;
+  border: 1px solid #555;
+}
+
+.daily-review-list {
+  margin: 4px 0 8px;
+  padding-left: 1.2rem;
+}
+
+.drill button:focus-visible,
+.drill [tabindex='-1']:focus-visible {
+  outline: 3px solid #6cb4ff;
+  outline-offset: 2px;
+}
+
+.drill [tabindex='-1']:focus {
+  outline: none;
+}
+
+.drill-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.drill-prompt {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.drill-head .drill-title {
+  margin: 0;
+  font-weight: 400;
+  color: #c8c8c8;
+}
+
+/* Progress strip: one dot per move of yours, never the moves. */
+.drill-dots {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.drill-dot {
+  flex: 1 1 0;
+  max-width: 28px;
+  height: 10px;
+  border-radius: 5px;
+  background: #3d3a37;
+  border: 1px solid #555;
+}
+
+.drill-dot-done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.drill-dot-done.drill-dot-playable {
+  background: #f7c631;
+  border-color: #f7c631;
+}
+
+.drill-dot-done.drill-dot-mistake {
+  background: #c9302c;
+  border-color: #e06c66;
+}
+
+.drill-dot-current {
+  background: transparent;
+  border: 2px solid #fff;
+}
+
+.drill .drill-count {
+  margin: 0 0 6px;
+}
+
+.drill-card-empty {
+  display: none;
+}
+
+.drill-summary .daily-primary {
+  margin-top: 8px;
+}
+
+@media (max-width: 1023px) {
+  .daily-stats dd {
+    font-size: 1.6rem;
+  }
+  .drill-prompt {
+    font-size: 1.1rem;
+  }
+}

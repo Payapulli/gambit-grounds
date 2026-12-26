@@ -1,7 +1,13 @@
 /**
  * Daily Lines (T-406): today's session and the drill on the existing board.
- * It is the home screen (`#/daily`, also `/?daily`): today's openings, Start,
- * the streak, and the "done today" state (no practise again, T-602).
+ * It is the home screen (`#/daily`, also `/?daily`). T-604 redesign, three
+ * screens like a daily puzzle: a START screen (your overall rating, the
+ * streak, today's openings with their status, one Start / Continue button;
+ * never the line), a focused DRILL screen (the board, one prompt, a strip of
+ * dots for your moves, Exit; after the last move the result card with Next)
+ * and a FINISH screen once every opening is done (rating change, what to
+ * review, "Come back tomorrow for new lines"); reopening the page the same day
+ * shows the finish screen (no practise again, T-602).
  *
  * The drill shows no free analysis tools at all: no engine arrows, no top
  * lines, no eval bar and no Explore tab (M4 section 2). The only engine
@@ -22,6 +28,8 @@ import type { AttemptResult, DailySession } from '../progress/types'
 import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/dailySession'
 import { DrillController, type DrillMoveResult } from '../repertoire/drill'
 import { preferredNote } from '../repertoire/preferredNote'
+import { hasProgress, nextOpeningId, progressDots, sessionProgress, type OpeningProgress } from '../repertoire/dailyView'
+import { reviewOpenings, signedRatingChange } from '../repertoire/review'
 import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
 import { alternativeLabel } from '../repertoire/alternatives'
@@ -82,8 +90,6 @@ export function DailyPage() {
     (cb) => guard.subscribe(cb),
     () => guard.getVersion(),
   )
-  /** Openings still to drill after the current one; the review follows the last one. */
-  const queue = useRef<LineTree[]>([])
   /** Recorded engine data per opening id (null when absent). */
   const engines = useRef<Map<string, Pick<RepertoireEngineRecord, 'positions'> | null>>(new Map())
 
@@ -102,16 +108,12 @@ export function DailyPage() {
         if (t.length === 0) return
         const s = getOrCreateDailySession(store, t, clock)
         setSession(s)
-        // A drill left half-way is resumed on the same board (T-602); the rest of today's openings follow it.
+        // A drill left half-way is resumed on the same board (T-602); Next then goes on with the rest of today's openings.
         const resumeId = s.openings.find((id) => !s.completedOpenings.includes(id) && (s.drillProgress?.[id]?.moves.length ?? 0) > 0)
         const resumeTree = t.find((x) => x.opening.id === resumeId)
         if (resumeId && resumeTree) {
           try {
             setActive(makeDrill(resumeTree, store, clock, engines.current.get(resumeId) ?? undefined))
-            queue.current = s.openings.slice(s.openings.indexOf(resumeId) + 1).flatMap((id) => {
-              const tree = t.find((x) => x.opening.id === id)
-              return tree && !s.completedOpenings.includes(id) ? [tree] : []
-            })
           } catch {
             /* the list is shown; Start retries the resume with its own error handling */
           }
@@ -123,6 +125,13 @@ export function DailyPage() {
     }
   }, [store, clock])
 
+  // Back from a drill (Exit, or Next after the last opening): the screen's heading takes focus.
+  const wasActive = useRef(false)
+  useEffect(() => {
+    if (wasActive.current && !active) document.getElementById('daily-heading')?.focus()
+    wasActive.current = active !== null
+  }, [active])
+
   // Leaving the page releases the drill's engine.
   useEffect(
     () => () => {
@@ -132,55 +141,47 @@ export function DailyPage() {
     [active],
   )
 
-  const begin = (tree: LineTree) => {
-    const cur = store.getSession()
-    // A finished opening whose moves were never saved (before T-602) cannot be shown as a drill: open the review (no re-roll).
-    if (cur?.completedOpenings.includes(tree.opening.id) && !cur.drillProgress?.[tree.opening.id]) {
-      setReviewing(true)
-      return
-    }
-    setActive(makeDrill(tree, store, clock, engines.current.get(tree.opening.id) ?? undefined))
-  }
-  /** Starts a drill; a failure is shown with Retry instead of escaping the click handler. */
+  /** Starts (or resumes) a drill; a failure is shown with Retry instead of escaping the click handler. */
   const start = (tree: LineTree) => {
-    void guard.run(`${tree.opening.name} could not start`, () => begin(tree))
+    void guard.run(`${tree.opening.name} could not start`, () => setActive(makeDrill(tree, store, clock, engines.current.get(tree.opening.id) ?? undefined)))
   }
   /** Plays your drill move; a failure is shown with Retry (the controller rolls the move back). */
   const playMove = (drill: Drill, uci: string) => {
     void guard.run('Your move could not be checked', drillMoveOp(drill, uci))
   }
 
+  /** Exit: back to the start screen; your moves are already saved, so Continue picks up where you were. */
   const leave = () => {
     guard.dismiss()
-    queue.current = []
     setActive(null) // the effect cleanup disposes the drill and its engine
     setSession(store.getSession())
   }
 
-  /** A drill ended: go on with the practise-again queue, or show the review once the session is complete. */
+  /** A drill ended: the result card stays up until Next; the streak counts the day when this was the last opening. */
   const drillEnded = (sessionCompleted: boolean) => {
     if (sessionCompleted) store.setStreak(recordCompletion(store.getStreak(), localDateString(clock())))
-    const next = queue.current.shift()
-    if (next) {
-      start(next)
-      return
-    }
-    if (sessionCompleted) {
-      setActive(null)
-      setSession(store.getSession())
-      setReviewing(true)
-    }
   }
 
-  /** Runs today's openings one after the other (the first now, the rest queued); there is no way to re-roll a line (T-602). */
-  const run = (ids: string[]) => {
-    const byTree = new Map((trees ?? []).map((t) => [t.opening.id, t]))
-    const list = ids.flatMap((id) => (byTree.has(id) ? [byTree.get(id) as LineTree] : []))
-    const first = list.shift()
-    if (!first) return
-    queue.current = list
-    setReviewing(false)
-    start(first)
+  /** Next on the result card: the next opening of today (in order), or the finish screen after the last one. */
+  const next = () => {
+    const s = store.getSession()
+    const id = s ? nextOpeningId(s) : undefined
+    const tree = trees?.find((t) => t.opening.id === id)
+    if (tree) {
+      start(tree)
+      return
+    }
+    leave()
+  }
+
+  /** Start / Continue: opens the first opening of today that is not done; there is no way to re-roll a line (T-602). */
+  const run = () => {
+    const id = nextOpeningId(session!)
+    const tree = trees?.find((t) => t.opening.id === id)
+    if (tree) {
+      setReviewing(false)
+      start(tree)
+    }
   }
 
   const failure = guard.failure
@@ -224,6 +225,11 @@ export function DailyPage() {
           tree={active.tree}
           onPlay={(uci) => playMove(active.drill, uci)}
           onLeave={leave}
+          onNext={next}
+          hasNext={() => {
+            const s = store.getSession()
+            return s !== null && nextOpeningId(s) !== undefined
+          }}
           onEnded={drillEnded}
         />
       </>
@@ -231,15 +237,36 @@ export function DailyPage() {
   }
   if (reviewing) return <>{notices}<ReviewScreen session={session} trees={trees} onBack={() => setReviewing(false)} /></>
 
-  const byId = new Map(trees.map((t) => [t.opening.id, t]))
   const streak = displayStreakAt(store.getStreak(), clock())
-  const todo = session.openings.filter((id) => !session.completedOpenings.includes(id))
-  return (
-    <section className="daily" aria-labelledby="daily-heading" data-testid="daily-lines">
-      {notices}
-      <h2 id="daily-heading" tabIndex={-1} data-page-heading>
-        Daily Lines
-      </h2>
+  const rating = displayRating(store.getRatings().overall.rating)
+  const names = new Map(trees.map((t) => [t.opening.id, t]))
+  const rows = sessionProgress(session)
+  const list = (
+    <ul className="daily-list" aria-label="Today's openings">
+      {rows.map((r) => {
+        const tree = names.get(r.openingId)
+        return tree ? <OpeningRow key={r.openingId} row={r} tree={tree} /> : null
+      })}
+    </ul>
+  )
+  const stats = (
+    <dl className="daily-stats">
+      <div>
+        <dt>Rating</dt>
+        <dd data-testid="daily-rating" data-value={rating}>
+          {rating}
+        </dd>
+      </div>
+      <div>
+        <dt>Streak</dt>
+        <dd className="daily-streak" data-testid="daily-streak" data-value={streak}>
+          {streak} {streak === 1 ? 'day' : 'days'}
+        </dd>
+      </div>
+    </dl>
+  )
+  const intro = (
+    <>
       <p className="muted" data-testid="daily-intro">
         Daily Lines is a short daily practice: replay lines from your repertoire move by move. Today&apos;s openings and your streak are below.
       </p>
@@ -247,48 +274,96 @@ export function DailyPage() {
         Session of {session.date}
         {session.completed ? ': done' : ''}
       </p>
-      <p className="daily-streak" data-testid="daily-streak" data-value={streak}>
-        Streak: {streak} {streak === 1 ? 'day' : 'days'}
-      </p>
-      {session.completed ? (
-        <p data-testid="daily-done-today">
+    </>
+  )
+
+  if (session.completed) {
+    const toReview = reviewOpenings(session.openings, session.drills ?? []).filter((r) => r.needsPractice)
+    const change = session.overallChange
+    return (
+      <section className="daily daily-finish" aria-labelledby="daily-heading" data-testid="daily-lines">
+        {notices}
+        <h2 id="daily-heading" tabIndex={-1} data-page-heading>
+          Daily Lines: done for today
+        </h2>
+        <p className="daily-lead" data-testid="daily-done-today">
           Done for today. Well played. Come back tomorrow for new lines.
         </p>
-      ) : (
-        <p>
-          <button type="button" data-testid="daily-start" onClick={() => run(todo)}>
-            Start
-            <span className="visually-hidden"> today&apos;s lines</span>
-          </button>
-        </p>
-      )}
-      <ul className="daily-list">
-        {session.openings.map((id) => {
-          const tree = byId.get(id)
-          if (!tree) return null
-          const done = session.completedOpenings.includes(id)
-          return (
-            <li key={id} data-testid={`daily-opening-${id}`} data-done={done ? 'true' : 'false'}>
-              <span className="daily-name">
-                {tree.opening.name} <span className="muted">(you play {colourWord(tree.opening.colour)}, up to {session.plans[id].targetLength} moves)</span>
-              </span>
-              {done && <span className="daily-done">Done</span>}
-              <button type="button" data-testid={`start-${id}`} onClick={() => start(tree)}>
-                {done ? 'View result' : 'Start'}
-                <span className="visually-hidden"> {tree.opening.name}</span>
+        {intro}
+        {stats}
+        {change && (
+          <p data-testid="daily-rating-change" data-value={displayRating(change.after) - displayRating(change.before)}>
+            Rating change today: <strong>{signedRatingChange(change.before, change.after)}</strong>
+          </p>
+        )}
+        {list}
+        <section aria-labelledby="daily-review-heading" data-testid="daily-review-summary">
+          <h3 id="daily-review-heading">What to review</h3>
+          {toReview.length === 0 ? (
+            <p className="muted">Nothing to review: every move you played was a repertoire move.</p>
+          ) : (
+            <ul className="daily-review-list">
+              {toReview.map((r) => {
+                const n = r.latest.moves.filter((m) => m.result !== 'correct').length
+                return (
+                  <li key={r.openingId} data-testid={`daily-review-${r.openingId}`}>
+                    {names.get(r.openingId)?.opening.name ?? r.openingId}: {n} {n === 1 ? 'move' : 'moves'} to review
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {(session.drills?.length ?? 0) > 0 && (
+            <p>
+              <button type="button" className="daily-secondary" data-testid="open-review" onClick={() => setReviewing(true)}>
+                Review today&apos;s session
               </button>
-            </li>
-          )
-        })}
-      </ul>
-      {session.completed && (session.drills?.length ?? 0) > 0 && (
-        <p>
-          <button type="button" data-testid="open-review" onClick={() => setReviewing(true)}>
-            Review today&apos;s session
-          </button>
-        </p>
-      )}
+            </p>
+          )}
+        </section>
+      </section>
+    )
+  }
+
+  const continuing = hasProgress(session)
+  return (
+    <section className="daily daily-start" aria-labelledby="daily-heading" data-testid="daily-lines">
+      {notices}
+      <h2 id="daily-heading" tabIndex={-1} data-page-heading>
+        Daily Lines
+      </h2>
+      {intro}
+      {stats}
+      {list}
+      <p>
+        <button type="button" className="daily-primary" data-testid="daily-start" onClick={run}>
+          {continuing ? 'Continue' : 'Start'}
+          <span className="visually-hidden"> today&apos;s lines</span>
+        </button>
+      </p>
     </section>
+  )
+}
+
+/** One of today's openings: its name, the colour you play, its status and (when done) its result. Never the moves. */
+function OpeningRow({ row, tree }: { row: OpeningProgress; tree: LineTree }) {
+  const status =
+    row.status === 'done'
+      ? row.total > 0
+        ? `Done: ${row.correct} of ${row.total} correct`
+        : 'Done'
+      : row.status === 'in-progress'
+        ? 'In progress'
+        : 'Not started'
+  return (
+    <li data-testid={`daily-opening-${row.openingId}`} data-done={row.status === 'done' ? 'true' : 'false'} data-status={row.status}>
+      <span className="daily-name">
+        <strong>{tree.opening.name}</strong> <span className="muted">you play {colourWord(tree.opening.colour)}</span>
+      </span>
+      <span className={`daily-status daily-status-${row.status}`} data-testid={`daily-status-${row.openingId}`}>
+        {status}
+      </span>
+    </li>
   )
 }
 
@@ -297,12 +372,16 @@ function DrillView({
   tree,
   onPlay,
   onLeave,
+  onNext,
+  hasNext,
   onEnded,
 }: {
   drill: Drill
   tree: LineTree
   onPlay: (uci: string) => void
   onLeave: () => void
+  onNext: () => void
+  hasNext: () => boolean
   onEnded: (sessionCompleted: boolean) => void
 }) {
   useSyncExternalStore(
@@ -310,6 +389,9 @@ function DrillView({
     () => drill.getVersion(),
   )
   const [selected, setSelected] = useState<Square | null>(null)
+  // A new drill (Start, Continue, Next) takes focus on its prompt, so a keyboard user is not left on a button that has gone.
+  const promptRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => promptRef.current?.focus(), [])
   // A finished drill shown again (T-602) must not end a second time (streak, review).
   const ended = useRef(drill.restored)
   const summary = drill.summary
@@ -344,17 +426,44 @@ function DrillView({
     drill.phase === 'judging'
       ? `Checking ${drill.pending?.san ?? 'your move'}\u2026`
       : drill.phase === 'correcting'
-        ? `Your move is not the repertoire move. Press Continue to take it back and play ${drill.correctionSan ?? 'the correct move'}.`
+        ? `Not the repertoire move. Press Continue to take it back and play ${drill.correctionSan ?? 'the correct move'}.`
         : drill.phase === 'done'
-          ? 'Drill complete.'
-          : 'Your move: play your repertoire move.'
+          ? 'Line complete.'
+          : 'Your move'
+  const over = drill.phase === 'done'
+  const dots = progressDots(drill.yourMoves, drill.targetLength, over)
 
   return (
     <div className="game drill" data-testid="drill" data-opening={drill.openingId} data-attempt={drill.attempt}>
       <div className="board-column">
-        <p className="drill-title" data-testid="drill-title">
-          {tree.opening.name}: you play {colourWord(drill.colour)}
-        </p>
+        <div className="drill-head">
+          <div className="drill-prompt-box">
+            <p ref={promptRef} tabIndex={-1} className="drill-prompt" role="status" data-testid="drill-status" data-phase={drill.phase}>
+              {status}
+            </p>
+            <p className="drill-title" data-testid="drill-title">
+              {tree.opening.name}: you play {colourWord(drill.colour)}
+            </p>
+          </div>
+          {!drill.summary && (
+            <button type="button" className="drill-exit" data-testid="drill-leave" onClick={onLeave}>
+              Exit
+              <span className="visually-hidden"> (your progress is kept)</span>
+            </button>
+          )}
+        </div>
+        <ol className="drill-dots" aria-label={`Your moves: ${drill.yourMoves} of up to ${drill.targetLength} played`} data-testid="drill-dots">
+          {dots.map((d, i) => {
+            const res = d === 'done' ? drill.results[i]?.result : undefined
+            return (
+              <li key={i} className={`drill-dot drill-dot-${d}${res ? ` drill-dot-${res}` : ''}`} data-state={d} data-result={res} aria-current={d === 'current' ? 'step' : undefined}>
+                <span className="visually-hidden">
+                  Move {i + 1}: {d === 'done' ? (res === 'correct' ? 'correct' : 'missed') : d === 'current' ? 'current' : 'upcoming'}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
         <div className="board-slot">
           <Board
             placement={placement}
@@ -371,11 +480,8 @@ function DrillView({
           />
         </div>
       </div>
-      <aside className="side-panel">
-        <p className="bot-status" role="status" data-testid="drill-status" data-phase={drill.phase}>
-          {status}
-        </p>
-        <p className="muted" data-testid="drill-progress">
+      <aside className="side-panel" aria-label="Drill">
+        <p className="muted drill-count" data-testid="drill-progress">
           Your moves: {drill.yourMoves} of up to {drill.targetLength}
         </p>
         {drill.takeBack && (
@@ -389,21 +495,15 @@ function DrillView({
             Continue
           </button>
         )}
-        <nav aria-label="Drill moves" className="moves">
-          <ol className="drill-moves" data-testid="drill-moves">
-            {drill.line.map((p, i) => (
-              <li key={i} data-testid={`drill-ply-${i + 1}`} data-san={p.san} data-by={p.by}>
-                {moveName(i + 1, p.san)}
-              </li>
-            ))}
-          </ol>
-        </nav>
-        {drill.summary && <DrillSummaryView drill={drill} onLeave={onLeave} />}
-        {!drill.summary && (
-          <button type="button" data-testid="drill-leave" onClick={onLeave}>
-            Leave drill
-          </button>
-        )}
+        {/* The moves played so far, for screen readers only: the board shows them, and nothing of the line ahead is ever listed. */}
+        <ol className="drill-moves visually-hidden" aria-label="Moves played so far" data-testid="drill-moves">
+          {drill.line.map((p, i) => (
+            <li key={i} data-testid={`drill-ply-${i + 1}`} data-san={p.san} data-by={p.by}>
+              {moveName(i + 1, p.san)}
+            </li>
+          ))}
+        </ol>
+        {drill.summary && <DrillSummaryView drill={drill} onNext={onNext} nextLabel={hasNext() ? 'Next opening' : 'Finish'} />}
       </aside>
     </div>
   )
@@ -414,10 +514,10 @@ function DrillCard({ drill }: { drill: Drill }) {
   const judging = drill.phase === 'judging'
   const state = judging ? 'judging' : r ? r.result : 'none'
   return (
-    <section className="feedback drill-card" aria-labelledby="drill-card-heading" aria-live="polite" aria-busy={judging} data-testid="drill-feedback" data-state={state}>
+    // Nothing to show before your first move: the card stays mounted (it is a live region) but takes no room.
+    <section className={`feedback drill-card${state === 'none' ? ' drill-card-empty' : ''}`} aria-labelledby="drill-card-heading" aria-live="polite" aria-busy={judging} data-testid="drill-feedback" data-state={state}>
       <h2 id="drill-card-heading">Move feedback</h2>
       {judging && <p className="muted" data-testid="drill-judging">Checking your move&hellip;</p>}
-      {!judging && !r && <p className="muted">Play your move to be judged.</p>}
       {!judging && r && <JudgedMove r={r} awaiting={drill.phase === 'correcting'} />}
     </section>
   )
@@ -493,7 +593,8 @@ function DrillEvalsView({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
   )
 }
 
-function DrillSummaryView({ drill, onLeave }: { drill: Drill; onLeave: () => void }) {
+/** The result card after an opening (T-601 content) with the Next button. */
+function DrillSummaryView({ drill, onNext, nextLabel }: { drill: Drill; onNext: () => void; nextLabel: string }) {
   const s = drill.summary!
   const count = (x: AttemptResult) => s.record.moves.filter((m) => m.result === x).length
   const before = displayRating(s.record.ratingBefore)
@@ -512,8 +613,8 @@ function DrillSummaryView({ drill, onLeave }: { drill: Drill; onLeave: () => voi
           Overall rating: {displayRating(s.overallChange.after)} ({signed(displayRating(s.overallChange.after) - displayRating(s.overallChange.before))})
         </p>
       )}
-      <button type="button" data-testid="drill-back" onClick={onLeave}>
-        Back to Daily Lines
+      <button type="button" className="daily-primary" data-testid="drill-next" onClick={onNext}>
+        {nextLabel}
       </button>
     </section>
   )

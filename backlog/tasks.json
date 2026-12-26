@@ -3017,8 +3017,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner wants it to feel like chess.com Daily Puzzles: start screen with rating, then play lines, then done for the day.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-604-daily-redesign",
       "acceptance": [
         "Start screen at /?daily: overall rating (the number only, from the store), streak, today's openings with status (not started, in progress, done with result), and one clear Start or Continue button; it never shows the line or moves before you play",
         "Drill screen: large board in focus, one prompt ('Your move' with the opening name and colour), a progress strip of your moves in the line (done, current, upcoming as dots, not the moves), an Exit that keeps progress; no side clutter; works at 1280x720 and 390x844",
