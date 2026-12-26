@@ -2663,13 +2663,14 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "HTTP plumbing and PGN header parsing with chess.js; well-specified, no chess judgement.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-502-chesscom-import",
       "review": {
         "verdict": "APPROVE",
-        "sha": "a90ec20",
-        "notes": "Local independent-reviewer (Sonnet), code read only; verify.sh run by lead: OK (85 files, 1573 tests). Branch not pushed (push denied), so no PR or PR-stage review yet; evidence and done pending."
+        "sha": "6c588f7c93e39f978a3ba98aa9887e58f8ad754d",
+        "notes": "PR #108 independent-reviewer (Sonnet) at head 6c588f7 (code unchanged since a90ec20; earlier local read-only review also APPROVE). Reviewer ran verify.sh: exit 0. Non-blocking: a 429 mid-import stores nothing (merge only at end), UI task should say so."
       },
+      "evidence": "PR #108; scripts/verify.sh OK (85 files, 1573 tests) at 6c588f7, run by lead and by reviewer. src/import/chesscom.test.ts (32 tests, mocked fetch, no network) covers username validation, request order/300 ms sleep/6-month window/loadOlder/1500 cap (keeps newest), progress callback, 404/429/network typed errors, result mapping, colour match, variant and malformed-PGN skips counted, 24-ply SAN, merge via store and zero added on second identical import. Fixtures under src/import/fixtures/ are synthetic (test_user_white etc.). e2e not run (no UI change).",
       "acceptance": [
         "importGames({ username, fetch, sleep, now, window }) in src/import/chesscom.ts: validates the username (letters, digits, `_`, `-` only; lower-cased in the URL), GETs https://api.chess.com/pub/player/<username>/games/archives, then monthly archives newest first, sequentially with a ~300 ms delay between requests (injected sleep), default window the last 6 months, `loadOlder` continues with the next 6 months, hard cap 1500 games total; reports progress (archives done / total, games parsed) through a callback",
         "Errors: 404 -> 'unknown user' error, 429 -> a rate-limit error that the caller can retry (no automatic hammering), network failure -> a network error; each is a typed error with a plain-English message; unit tests for each with a mocked fetch",
