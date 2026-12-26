@@ -219,6 +219,9 @@ T-602 UPDATE (2026-12-26): builder left UNCOMMITTED, UNTESTED source edits (Bash
 
 PASS 2026-12-26 (M4c, later): `git push origin <branch>` worked; T-602 branch (bcd9b2c + records) pushed and APPROVE posted on PR #125; awaiting runner merge. Next pass: T-607 (opus) from updated origin/main, then T-603.
 
+T-603 DONE 2026-12-26: PR #126, independent-reviewer (Sonnet) APPROVE at e97ae82 (one fix round for low edge cases, not a CHANGES_REQUESTED); verdict posted on PR; evidence recorded; awaiting runner merge. Next pass: T-607 (opus) from updated origin/main, then T-609, T-604.
+(History) T-603 IN PROGRESS (2026-12-26, branch task/T-603-rating-once, attempts 0 used; PR #125 / T-602 merged): TPM built directly: commit 8bb3f3c pushed (finish() guard against a second end event + test for reload mid-drill, reload after end, double end, day change); verify OK 1688 tests. independent-reviewer (Sonnet) launched, no verdict yet. Next pass: on APPROVE `gh pr create`, PR comment, record review {verdict, sha, notes} + evidence, mark done; then T-607 (opus). Needs lead: runs.jsonl line {"task":"T-603","outcome":"in_progress","attempts":0}.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 

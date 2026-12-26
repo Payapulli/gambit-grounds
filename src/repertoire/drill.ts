@@ -492,7 +492,11 @@ export class DrillController<D> {
 
   /** Drill end: scheduling, opening rating, session bookkeeping, overall rating at session completion. */
   private finish(): void {
-    if (this.restoring && this.restoreFinished()) return
+    // A second end event never rates again (T-603).
+    if (this.summaryValue !== null) return
+    // The stored session is the truth: an opening already finished there (another tab, or a drill with no
+    // judged moves) is never rated or recorded a second time.
+    if (this.restoreFinished()) return
     // One store write for the items, the rating and the session; a throw restores memory and writes nothing (T-415).
     this.store.transaction(() => this.finishInTransaction())
   }
