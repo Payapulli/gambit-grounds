@@ -371,6 +371,21 @@ describe('DrillController (T-406)', () => {
     expect(store.getAttempts()).toEqual([])
   })
 
+  it('a reload mid-drill resumes the same board with the same replies, and saves nothing twice (T-602)', async () => {
+    const { store, judge, begin } = setup()
+    const d = begin(VIENNA)
+    await d.play(uciOfSan(d.fen, itemAt(VIENNA, d.fen).main))
+    const fen = d.fen
+    const attempts = store.getAttempts().length
+    expect(attempts).toBeGreaterThan(0)
+    d.dispose()
+    const r = begin(VIENNA) // the page was reloaded
+    expect(r.attempt).toBe(0)
+    expect(r.fen).toBe(fen)
+    expect(store.getAttempts()).toHaveLength(attempts)
+    expect(judge).toBeDefined()
+  })
+
   it('the drill completing the session updates the overall rating once with every drill pooled; practise again does not', async () => {
     const { store, judge, begin } = setup()
     const v = begin(VIENNA)
@@ -392,14 +407,14 @@ describe('DrillController (T-406)', () => {
     // the mistake item is in box 1, due tomorrow
     expect(store.getItemState('vienna', v.results[0].item.key)).toMatchObject({ box: 1, nextDue: addDays(TODAY, 1) })
 
-    // practise again: attempt 1, opening rating changes, overall does not
+    // reopening a finished opening (T-602): attempt 0, its result shown again, nothing rated or saved twice
+    const ratingsBefore = JSON.stringify(store.getRatings())
+    const attemptsBefore = store.getAttempts().length
     const again = begin(VIENNA)
-    expect(again.attempt).toBe(1)
-    const viennaBefore = store.getRatings().openings.vienna
-    await playMainToEnd(again, VIENNA)
-    expect(store.getRatings().overall).toEqual(want)
-    expect(store.getRatings().openings.vienna).not.toEqual(viennaBefore)
-    expect(store.getSession()!.drills).toHaveLength(3)
-    expect(store.getSession()!.attemptCounters.vienna).toBe(2)
+    expect(again.attempt).toBe(0)
+    expect(again.restored).toBe(true)
+    expect(JSON.stringify(store.getRatings())).toBe(ratingsBefore)
+    expect(store.getAttempts()).toHaveLength(attemptsBefore)
+    expect(store.getSession()!.drills).toHaveLength(2)
   })
 })

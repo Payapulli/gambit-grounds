@@ -43,18 +43,24 @@
  *   rating before/after) is appended to the session. The OVERALL rating is
  *   updated once per session (D47 T-404 addendum), at the drill that
  *   completes the session, with the items of every drill recorded in the
- *   session pooled (updateOverallRating); drills after completion (practise
- *   again) change the opening rating but not the overall one. A drill left
+ *   session pooled (updateOverallRating); (historic: drills after completion (practise
+ *   again) change the opening rating but not the overall one.) A drill left
  *   unfinished keeps its saved attempts but schedules nothing.
+ * - ONE LINE PER DAY (T-602, D50): the attempt index is always 0, so the
+ *   replies are the session plan's and never re-rolled. Your judged moves are
+ *   saved in the session (drillProgress) after every move; `begin` on an
+ *   opening with saved moves replays them (no new attempts, no new scheduling)
+ *   and resumes on the same board, or, for a finished opening, shows its stored
+ *   result (`restored`). There is no practise again in the daily flow.
  * - RACES: a judge answer that arrives after the controller was disposed (the
  *   drill was left) is ignored: nothing is saved and the board is unchanged.
  */
 import { Chess } from 'chess.js'
 import type { MoveClass } from '../coach/classify'
 import type { ProgressStore } from '../progress/store'
-import type { AttemptResult, DailySession, DrillMoveRecord, DrillRecord } from '../progress/types'
+import type { AttemptResult, DailySession, DrillMoveRecord, DrillProgressMove, DrillRecord } from '../progress/types'
 import { createDrillWalker, type DrillWalker, type Rng } from './daily'
-import { finishDrill, startDrill, type Clock } from './dailySession'
+import { finishDrill, saveDrillProgress, startDrill, type Clock } from './dailySession'
 import {
   initialRating,
   itemDifficulty,
@@ -184,6 +190,8 @@ export class DrillController<D> {
   private pendingMove: DrillPly | null = null
   private summaryValue: DrillSummary | null = null
   private disposed = false
+  private restoring = false
+  private restoredDone = false
   private version = 0
   private readonly listeners = new Set<() => void>()
 
@@ -197,10 +205,18 @@ export class DrillController<D> {
     if (opts.tree.opening.id !== openingId) throw new Error(`tree is ${opts.tree.opening.id}, not ${openingId}`)
     const attempt = startDrill(opts.store, openingId)
     const session = opts.store.getSession() as DailySession
-    return new DrillController(openingId, attempt, session, opts)
+    return new DrillController(openingId, attempt, session, opts, session.drillProgress?.[openingId]?.moves ?? null)
   }
 
-  private constructor(openingId: string, attempt: number, session: DailySession, opts: DrillOptions<D>) {
+  /**
+   * True for a drill rebuilt from the saved progress (T-602) that was already
+   * finished: its result is shown again and nothing is scheduled or rated twice.
+   */
+  get restored(): boolean {
+    return this.restoredDone
+  }
+
+  private constructor(openingId: string, attempt: number, session: DailySession, opts: DrillOptions<D>, saved: readonly DrillProgressMove[] | null) {
     this.openingId = openingId
     this.attempt = attempt
     this.store = opts.store
@@ -213,8 +229,37 @@ export class DrillController<D> {
     this.items = new Map(opts.tree.items.map((it) => [it.key, it]))
     this.wMax = maxReachWeight(opts.tree.items)
     this.engine = opts.engine ?? null
+    this.restoring = saved !== null && saved.length > 0
     for (const san of opts.tree.opening.start) this.push(san, 'start')
     this.runOpponent()
+    if (saved && saved.length > 0) this.replay(saved)
+    this.restoring = false
+  }
+
+  /**
+   * Replays your saved moves (T-602): the replies are reproduced by the walker
+   * (attempt 0, same plan and stream), the judgements by the saved engine
+   * classes. Nothing is saved again. Stops at the first saved move that no
+   * longer fits (e.g. the repertoire changed); the drill then continues from there.
+   */
+  private replay(saved: readonly DrillProgressMove[]): void {
+    for (const m of saved) {
+      if (this.phaseValue !== 'your-turn' || !this.walker.yourTurn) break
+      const item = this.items.get(this.walker.key)
+      if (!item) break
+      const fenBefore = this.chess.fen()
+      let san: string
+      let res: DrillMoveResult<D>
+      try {
+        san = new Chess(fenBefore).move({ from: m.uci.slice(0, 2), to: m.uci.slice(2, 4), promotion: m.uci[4] }).san
+        res = this.record(item, fenBefore, m.uci, { engineClass: m.engineClass as MoveClass | null, detail: null as unknown as D })
+      } catch {
+        break
+      }
+      this.push(san, 'you')
+      if (res.stopped) this.stop()
+      else this.runOpponent()
+    }
   }
 
   // ---- observation ------------------------------------------------------------
@@ -372,14 +417,6 @@ export class DrillController<D> {
       edge = this.walker.playYourMove(uci)
       if (edge === null) throw new Error(`accepted move ${j.playedSan} is not an edge of ${item.key}`)
     }
-    this.store.addAttempt({
-      openingId: this.openingId,
-      itemKey: item.key,
-      movePlayed: j.playedSan,
-      expected,
-      result: j.result,
-      timestamp,
-    })
     const res: DrillMoveResult<D> = {
       index: this.judged.length + 1,
       item,
@@ -396,6 +433,23 @@ export class DrillController<D> {
       difficulty: itemDifficulty(item.moveNumber, item.w, this.wMax),
       detail: (answer?.detail ?? null) as D,
       timestamp,
+    }
+    if (!this.restoring) {
+      // The attempt and your move list are saved together, after every move (T-602).
+      this.store.transaction(() => {
+        this.store.addAttempt({
+          openingId: this.openingId,
+          itemKey: item.key,
+          movePlayed: j.playedSan,
+          expected,
+          result: j.result,
+          timestamp,
+        })
+        saveDrillProgress(this.store, this.openingId, [
+          ...this.judged.map((r) => ({ uci: r.playedUci, engineClass: r.engineClass as string | null })),
+          { uci, engineClass: engineClass as string | null },
+        ])
+      })
     }
     this.judged.push(res)
     return res
@@ -438,8 +492,29 @@ export class DrillController<D> {
 
   /** Drill end: scheduling, opening rating, session bookkeeping, overall rating at session completion. */
   private finish(): void {
+    if (this.restoring && this.restoreFinished()) return
     // One store write for the items, the rating and the session; a throw restores memory and writes nothing (T-415).
     this.store.transaction(() => this.finishInTransaction())
+  }
+
+  /**
+   * A replayed drill whose end was already saved: take the summary from the
+   * stored record instead of scheduling and rating again. False when the
+   * opening is not finished in the stored session (then the end runs for real).
+   */
+  private restoreFinished(): boolean {
+    const s = this.store.getSession()
+    if (!s || !s.completedOpenings.includes(this.openingId)) return false
+    const drills = s.drills ?? []
+    let idx = -1
+    drills.forEach((d, i) => {
+      if (d.openingId === this.openingId) idx = i
+    })
+    if (idx < 0) return false
+    const overallChange = s.overallChange && idx === drills.length - 1 && s.completed ? s.overallChange : null
+    this.summaryValue = { record: drills[idx], overallChange, sessionCompleted: s.completed }
+    this.restoredDone = true
+    return true
   }
 
   private finishInTransaction(): void {

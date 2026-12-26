@@ -80,15 +80,25 @@ function storedSession(store: ProgressStore, openingId: string): DailySession {
 }
 
 /**
- * Starts a drill of `openingId`: returns its attempt index (0 = first try,
- * then 1, 2, ... for "practise again") and persists the incremented counter.
+ * Starts (marks as started) the day's drill of `openingId`. The attempt index
+ * is ALWAYS 0 (T-602, D50): the line and the opponent's replies of the day
+ * are the session plan's and never re-rolled, so a reload or restart repeats
+ * them. The counter only records "started" (1) and is not incremented again.
  */
 export function startDrill(store: ProgressStore, openingId: string): number {
   const s = storedSession(store, openingId)
-  const attempt = s.attemptCounters[openingId] ?? 0
-  s.attemptCounters[openingId] = attempt + 1
+  if ((s.attemptCounters[openingId] ?? 0) < 1) {
+    s.attemptCounters[openingId] = 1
+    store.setSession(s)
+  }
+  return 0
+}
+
+/** Saves your judged moves of the opening's drill (T-602), replacing the stored list. */
+export function saveDrillProgress(store: ProgressStore, openingId: string, moves: { uci: string; engineClass: string | null }[]): void {
+  const s = storedSession(store, openingId)
+  s.drillProgress = { ...(s.drillProgress ?? {}), [openingId]: { moves: moves.map((m) => ({ ...m })) } }
   store.setSession(s)
-  return attempt
 }
 
 /** Marks the opening's drill finished; the session is completed when every opening is. */

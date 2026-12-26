@@ -61,15 +61,13 @@ describe('getOrCreateDailySession', () => {
     expect(after.date).toBe('2026-12-25')
     expect(after.plans).toEqual(s.plans)
     expect(startDrill(store, s.openings[1])).toBe(0)
-    expect(startDrill(store, s.openings[1])).toBe(1) // practise again
+    expect(startDrill(store, s.openings[1])).toBe(0) // a restart never re-rolls (T-602)
     const done = finishDrill(store, s.openings[1])
     expect(done.completed).toBe(true)
     expect(getOrCreateDailySession(store, TREES, at(2026, 12, 26, 0, 20)).date).toBe('2026-12-26')
   })
 
-  it('practise again twice gives attempts 1 then 2, whose walkers are seeded differently (attempt 1 vs 2 isolates the seed, T-419)', () => {
-    // Both practise-again drills draw every reply (no plan) and play the main
-    // move, so the only difference between them is the attempt in the seed.
+  it('starting a drill again and again always gives attempt 0 and the same replies (T-602: one fixed line per opening per day)', () => {
     const playMain = (w: ReturnType<typeof createDrillWalker>): string[] => {
       while (!w.done) {
         if (w.opponentToMove) expect(w.opponentReply()).not.toBeNull()
@@ -86,22 +84,20 @@ describe('getOrCreateDailySession', () => {
         const tree = TREES.find((t) => t.opening.id === id) as LineTree
         expect(startDrill(store, id)).toBe(0) // first try
         finishDrill(store, id)
-        const a1 = startDrill(store, id) // practise again
-        const a2 = startDrill(store, id) // practise again, once more
-        expect([a1, a2]).toEqual([1, 2])
-        expect(store.getSession()?.attemptCounters[id]).toBe(3)
+        const a1 = startDrill(store, id) // reload
+        const a2 = startDrill(store, id) // reload again
+        expect([a1, a2]).toEqual([0, 0])
+        expect(store.getSession()?.attemptCounters[id]).toBe(1)
         const stored = store.getSession() as DailySession
-        expect(replySeed(stored.date, id, a1)).not.toBe(replySeed(stored.date, id, a2))
         const m1 = playMain(createDrillWalker(tree, stored, id, a1))
         const m2 = playMain(createDrillWalker(tree, stored, id, a2))
-        // each attempt is reproducible from the stored session
-        expect(playMain(createDrillWalker(tree, stored, id, a1))).toEqual(m1)
+        // the day's line is reproducible from the stored session
         if (m1.join(' ') !== m2.join(' ')) differing++
+        // and a different attempt WOULD give different seeds (the seed still isolates attempts)
+        expect(replySeed(stored.date, id, 0)).not.toBe(replySeed(stored.date, id, 1))
       }
     }
-    // 20 pairs (10 dates x 2 openings): the drawn replies differ on at least one, in fact on many
-    expect(differing).toBeGreaterThanOrEqual(1)
-    expect(differing).toBeGreaterThanOrEqual(5)
+    expect(differing).toBe(0)
   })
 
   it('an unstarted session of yesterday, or an unfinished one two days old, is replaced', () => {

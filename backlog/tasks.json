@@ -2960,15 +2960,22 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Refresh currently bumps the attempt counter, which re-rolls the opponent replies (owner: 'it shouldn't be playing new responses'). Persisted resumable drill state.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-602-resume-fixed-line",
+      "pr": 125,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "bcd9b2cb1eb566148bf9324b8af2131154b7482d",
+        "notes": "Sonnet reviewer. Review 1 at 058e0e7 CHANGES_REQUESTED (no drillProgress validation tests); fixed in bcd9b2c, re-review APPROVE. Attempt replies fixed at attempt 0, progress saved per move and resumed, Practise again removed, optional schema field migrates safely."
+      },
+      "evidence": "bcd9b2c: scripts/verify.sh OK (1687 tests); e2e drill, home, review, vienna-gambit, m4-acceptance pass at afa1de9 (port 6602); unit and e2e resume-after-reload tests; new robustness tests for session.drillProgress (valid round-trip, bad uci, bad engineClass, unknown opening, __proto__); old practise-again tests replaced, not deleted.",
       "acceptance": [
         "Fail-first test: starting a drill, reloading and starting again today gives different opponent replies (attempt counter bump); after this task the day's line for each opening is fixed (the session plan line, attempt 0) and reloading never re-rolls it",
         "The in-progress drill (plies so far, your moves judged so far) is saved in the progress store after every move; on reload the Daily Lines page resumes the same board position and prompts for the next move; completed drills show their result card again, not a fresh drill",
         "'Practise again' is removed from the daily flow (the day has one fixed line per opening); nothing in the UI offers to re-roll replies; the Explorer remains the place for free play",
         "Store schema change (if any) migrates safely; storage-robustness tests updated, none deleted or weakened; verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-603",
