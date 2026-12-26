@@ -43,8 +43,8 @@
  *   rating before/after) is appended to the session. The OVERALL rating is
  *   updated once per session (D47 T-404 addendum), at the drill that
  *   completes the session, with the items of every drill recorded in the
- *   session pooled (updateOverallRating); drills after completion (practise
- *   again) change the opening rating but not the overall one. A drill left
+ *   session pooled (updateOverallRating); (historic: drills after completion (practise
+ *   again) change the opening rating but not the overall one.) A drill left
  *   unfinished keeps its saved attempts but schedules nothing.
  * - ONE LINE PER DAY (T-602, D50): the attempt index is always 0, so the
  *   replies are the session plan's and never re-rolled. Your judged moves are

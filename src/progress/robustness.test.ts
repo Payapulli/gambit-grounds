@@ -193,6 +193,31 @@ describe('import hardening', () => {
   })
 })
 
+describe('session.drillProgress validation (T-602)', () => {
+  const withProgress = (dp: unknown) => JSON.stringify({ ...goodDoc(), session: { ...session, drillProgress: dp } })
+  const good = { vienna: { moves: [{ uci: 'e2e4', engineClass: 'book' }, { uci: 'e7e5', engineClass: null }] } }
+
+  it('a valid drillProgress round-trips', () => {
+    const store = new InMemoryProgressStore()
+    expect(store.importProgress(withProgress(good)).ok).toBe(true)
+    expect(store.getSession()?.drillProgress).toEqual(good)
+  })
+  it('a document without drillProgress (older saves) is still valid', () => {
+    expect(parseProgress(JSON.stringify({ ...goodDoc(), session })).ok).toBe(true)
+  })
+  it('rejects bad uci, bad engineClass, unknown opening keys and forbidden keys', () => {
+    const cases: Record<string, unknown> = {
+      'bad uci': { vienna: { moves: [{ uci: 'zz', engineClass: null }] } },
+      'bad engineClass': { vienna: { moves: [{ uci: 'e2e4', engineClass: 'great' }] } },
+      'unknown opening key': { nope: { moves: [] } },
+    }
+    for (const [label, dp] of Object.entries(cases)) expect(parseProgress(withProgress(dp)).ok, label).toBe(false)
+    const proto = parseProgress(withProgress(JSON.parse('{"__proto__":{"moves":[]}}')))
+    expect(proto.ok).toBe(false)
+    if (!proto.ok) expect(proto.error).toMatch(/forbidden key/)
+  })
+})
+
 describe('transaction', () => {
   it('persists all changes in one write', () => {
     let writes = 0
