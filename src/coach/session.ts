@@ -707,6 +707,12 @@ export class GameSession {
   }
 
   newGame(color: Color): void {
+    this.resetGame(color)
+    this.changed()
+  }
+
+  /** newGame without notifying or kicking: the caller must call changed() once the position is final. */
+  private resetGame(color: Color): void {
     this.invalidate()
     this.gameRef = new Game()
     this.color = color
@@ -730,7 +736,6 @@ export class GameSession {
         lane.engine?.newGame() // ucinewgame
       }
     }
-    this.changed()
   }
 
   /**
@@ -738,14 +743,14 @@ export class GameSession {
    * link). The whole line is checked on a scratch game first with the chess
    * rules code; if any move is illegal nothing changes and false is returned.
    * Otherwise it behaves like newGame(color) followed by those moves, with the
-   * view at the last move. Played moves get no feedback card; the coach and
-   * feedback tools work for the next move. The bot reply setting is unchanged:
+   * view at the last move. The coach and feedback tools work for the next move. The bot reply setting is unchanged:
    * if it is the bot's turn after the line, a reply follows as usual.
    */
   loadLine(color: Color, sans: readonly string[]): boolean {
     const probe = new Game()
     for (const san of sans) if (!probe.move(san)) return false
-    this.newGame(color)
+    // Reset, play the line, then notify/kick once: kicking before the moves are in would start work (and a bot reply) for the start position.
+    this.resetGame(color)
     for (const san of sans) this.gameRef.move(san)
     this.changed()
     return true
