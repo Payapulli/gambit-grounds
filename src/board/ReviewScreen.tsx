@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
 import { createBrowserEngine } from '../engine/browser'
 import type { DailySession } from '../progress/types'
-import { explainTargets, reviewOpenings, reviewPlies, signedRatingChange, type ReviewJudged } from '../repertoire/review'
+import { explainTargets, reviewCoachNotes, reviewOpenings, reviewPlies, signedRatingChange, type ReviewJudged } from '../repertoire/review'
 import type { LineTree } from '../repertoire/types'
 import { moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
@@ -48,7 +48,9 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
     const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
     void (async () => {
       for (const t of tasks) {
+        const noted = reviewCoachNotes(t.j)
         for (const { san, uci } of explainTargets(t.j)) {
+          if (noted.has(san)) continue // the coach note is shown instead
           let next: Explanation = { state: 'unavailable' }
           if (uci) {
             try {
@@ -148,8 +150,10 @@ function overallState(list: Explanation[]): Explanation['state'] {
 function MissedMove({ j, ply, explained, rowId }: { j: ReviewJudged; ply: number; explained: Record<string, Explanation>; rowId: string }) {
   const meta = RESULT_META[j.result]
   const targets = explainTargets(j)
+  const notes = reviewCoachNotes(j)
   const list = targets.map((t) => explained[explKey(rowId, j.n, t.san)] ?? ({ state: 'loading' } as Explanation))
-  const state = overallState(list)
+  const engineList = targets.flatMap((t, i) => (notes.has(t.san) ? [] : [list[i]]))
+  const state = engineList.length === 0 ? 'ready' : overallState(engineList)
   return (
     <div className="review-missed" data-testid={`review-missed-${j.n}`}>
       <p data-testid="review-expected" data-expected={j.expected.join(' ')}>
@@ -158,6 +162,18 @@ function MissedMove({ j, ply, explained, rowId }: { j: ReviewJudged; ply: number
       <div data-testid="review-explanation" aria-live="polite" aria-busy={state === 'loading'} data-state={state}>
         {targets.map((t, i) => {
           const e = list[i]
+          const note = notes.get(t.san)
+          if (note) {
+            return (
+              <div key={t.san} data-testid={`review-coach-note-${t.san}`} data-state="ready">
+                {targets.length > 1 && <p className="muted">If you play <strong>{t.san}</strong>:</p>}
+                <p data-testid={`review-coach-why-${t.san}`}>{note.why}</p>
+                <p data-testid={`review-coach-watch-${t.san}`}>
+                  <strong>Watch for:</strong> {note.watchFor}
+                </p>
+              </div>
+            )
+          }
           return (
             <div key={t.san} data-testid={`review-explanation-${t.san}`} data-state={e.state}>
               {targets.length > 1 && <p className="muted">If you play <strong>{t.san}</strong>:</p>}

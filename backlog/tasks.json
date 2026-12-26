@@ -2557,8 +2557,22 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Loading static data into existing UI components.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-426-app-wiring",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "59249c9",
+        "reviewer": "independent-reviewer (sonnet)",
+        "notes": "All three criteria met; tests only added; aria-live intact; no new chess text. Reviewer could not re-run tests (Bash denied), relied on lead's verify/e2e. Nits: review.ts imports coach/coachNotes; notes JSON bundled eagerly."
+      },
+      "evidence": [
+        "scripts/verify.sh at 59249c9: verify OK, 83 files, 1507 tests passed",
+        "Full e2e on a fresh port (.tmp-pw-426.config.ts): 173 passed, 8 skipped; e2e/coach-card.spec.ts (Vienna) unchanged and passing",
+        "Criterion 1: coachNotes.ts FILES = vienna, kid, caro-kann; e2e/coach-card-kid-caro.spec.ts (KID 3...Bg7, Caro-Kann 3...Bf5) asserts coach-why contains note.why read from data/coach/notes/*.json; unit tests in coachNotes.test.ts",
+        "Criterion 2: reviewCoachNotes in src/repertoire/review.ts + ReviewScreen.tsx show why/watchFor for noted expected moves, engine explanation otherwise; unit tests in review.test.ts; e2e/review-coach-note.spec.ts covers all three openings",
+        "Bundle: after build dist index js 1,041.36 kB (191.77 kB gzip); new JSON adds 178,714 B raw (kid 96,764 + caro-kann 81,950); before-build not measured. npm run test:stability not run this pass.",
+        "PR #105; independent-reviewer APPROVE at 59249c9 posted as PR comment"
+      ],
       "acceptance": [
         "src/coach/coachNotes.ts loads vienna, kid and caro-kann notes; the Coach section shows the note of a KID and of a Caro-Kann in-scope move (e2e for each, asserting text from the notes file)",
         "The Daily Lines review shows the coach note for the expected move when one exists (all three openings) and falls back to the existing explanation otherwise; unit test on the review view model plus one e2e",

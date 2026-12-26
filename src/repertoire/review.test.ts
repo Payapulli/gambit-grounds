@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import type { DrillRecord } from '../progress/types'
-import { explainTargets, reviewOpenings, reviewPlies, signedRatingChange, uciForSan } from './review'
+import { explainTargets, reviewCoachNotes, reviewOpenings, reviewPlies, signedRatingChange, uciForSan } from './review'
 
 const key = (sans: string[]) => {
   const c = new Chess()
@@ -88,5 +88,18 @@ describe('explainTargets', () => {
   })
   it('keeps an illegal move with a null UCI', () => {
     expect(explainTargets({ expected: ['Nc3', 'Qh5x'], fenBefore })[1]).toEqual({ san: 'Qh5x', uci: null })
+  })
+})
+
+describe('reviewCoachNotes (T-426)', () => {
+  const ckFen = 'rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 1 3'
+  it('returns the note text for expected moves that have one, and omits the others', () => {
+    const m = reviewCoachNotes({ expected: ['Bf5', 'c5', 'a6'], fenBefore: ckFen })
+    expect(m.get('Bf5')?.why).toContain('Bf5 develops your bishop')
+    expect(m.get('Bf5')?.watchFor).toContain('4.g4')
+    expect(m.has('a6')).toBe(false)
+  })
+  it('is empty for a position without notes', () => {
+    expect(reviewCoachNotes({ expected: ['Nc3'], fenBefore: new Chess().fen() }).size).toBe(0)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coachCardFor, lineIdeaFor, loadCoachNotes, sourcesForPosition } from './coachNotes'
+import { coachCardFor, lineIdeaFor, loadCoachNotes, moveNoteText, sourcesForPosition } from './coachNotes'
 import type { NoteRecord } from './notes/schema'
 
 const POS = 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 3 3'
@@ -54,5 +54,20 @@ describe('real Vienna notes', () => {
     const c = coachCardFor(POS, 'Bc4')
     expect(c?.why).toBeTruthy()
     expect(sourcesForPosition(POS).length).toBeGreaterThan(0)
+  })
+})
+
+describe('KID and Caro-Kann notes are loaded (T-426)', () => {
+  const kidFen = 'rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 2 3'
+  const ckFen = 'rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 1 3'
+  it('finds the KID note for Bg7', () => {
+    expect(coachCardFor(kidFen, 'Bg7')?.why).toContain('Bg7 develops your bishop')
+  })
+  it('finds the Caro-Kann note for Bf5', () => {
+    expect(coachCardFor(ckFen, 'Bf5')?.why).toContain('Bf5 develops your bishop and eyes the pawn on c2')
+  })
+  it('moveNoteText gives why and watchFor of the move, null for an unnoted move', () => {
+    expect(moveNoteText(ckFen, 'Bf5')?.watchFor).toContain('4.g4')
+    expect(moveNoteText(ckFen, 'a6')).toBeNull()
   })
 })

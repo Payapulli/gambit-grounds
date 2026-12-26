@@ -5,6 +5,8 @@
  */
 import { Chess } from 'chess.js'
 import type { AttemptResult, DrillMoveRecord, DrillRecord } from '../progress/types'
+import { moveNoteText } from '../coach/coachNotes'
+import type { NoteRecord } from '../coach/notes/schema'
 import { displayRating } from './strength'
 
 /** One ply of a reviewed line. */
@@ -69,6 +71,23 @@ export function uciForSan(fen: string, san: string): string | null {
 /** Every distinct accepted move of a judged move (not only the first), in order, each with its UCI; moves illegal in the position are kept with uci null. */
 export function explainTargets(j: Pick<ReviewJudged, 'expected' | 'fenBefore'>): { san: string; uci: string | null }[] {
   return [...new Set(j.expected)].map((san) => ({ san, uci: uciForSan(j.fenBefore, san) }))
+}
+
+/** A coach note shown in the review in place of the engine explanation of one expected move (T-426). */
+export interface ReviewCoachNote {
+  san: string
+  why: string
+  watchFor: string
+}
+
+/** The coach note of each expected move of a judged move that has one (position before the move, the expected SAN); the others are absent. */
+export function reviewCoachNotes(j: Pick<ReviewJudged, 'expected' | 'fenBefore'>, notes?: readonly NoteRecord[]): Map<string, ReviewCoachNote> {
+  const out = new Map<string, ReviewCoachNote>()
+  for (const { san } of explainTargets(j)) {
+    const n = notes ? moveNoteText(j.fenBefore, san, notes) : moveNoteText(j.fenBefore, san)
+    if (n) out.set(san, { san, ...n })
+  }
+  return out
 }
 
 export interface ReviewOpening {
