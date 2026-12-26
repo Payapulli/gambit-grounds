@@ -2988,8 +2988,14 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Owner: refresh must not bring up/move the ELO; formulas in M4 normative section stay.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-603-rating-once",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "e97ae826cfd0486c8010a4ea0434ecaed47ede01",
+        "notes": "Sonnet reviewer. APPROVE at 8bb3f3c with two low edge cases (zero-move drill duplicate record; two tabs both rating), fixed in e97ae82 (finish() always consults the stored session via restoreFinished), re-review APPROVE. Tests are regression coverage, not fail-first: T-602 already blocked most double-rating paths."
+      },
+      "evidence": "PR #126. e97ae82: scripts/verify.sh OK (1689 tests); npx vitest run src/repertoire 206 passed. New tests in drill.test.ts: reload mid-drill (ratings unchanged), reload after end x3, double end via retryFinish, day change (new session rates once), two controllers on one opening rate once. Existing rating formula tests unchanged. Display reads stored DrillRecord, not live ratings (reviewer checked DailyPage, ReviewScreen). Honest note: first criterion's 'fail-first' was not literally met; the guard is defence in depth over T-602 plus the two-tab/zero-move fixes.",
       "acceptance": [
         "Fail-first test: finishing the same opening's drill twice in a day (or reloading mid-drill and finishing) currently can apply the rating update more than once; after this task each opening's rating changes at most once per local day, at the first drill end, and the overall rating at most once per session",
         "A drill abandoned or reloaded mid-way applies no rating or scheduling change until it ends; reload at any point never changes any displayed rating",
