@@ -492,6 +492,8 @@ export class DrillController<D> {
 
   /** Drill end: scheduling, opening rating, session bookkeeping, overall rating at session completion. */
   private finish(): void {
+    // A second end event never rates again (T-603).
+    if (this.summaryValue !== null) return
     if (this.restoring && this.restoreFinished()) return
     // One store write for the items, the rating and the session; a throw restores memory and writes nothing (T-415).
     this.store.transaction(() => this.finishInTransaction())

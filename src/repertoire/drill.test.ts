@@ -386,6 +386,42 @@ describe('DrillController (T-406)', () => {
     expect(judge).toBeDefined()
   })
 
+  it('ratings change once (T-603): reload mid-drill, reload after the end, a double end event and a new day', async () => {
+    const { store, begin } = setup()
+    const d = begin(VIENNA)
+    await d.play(uciOfSan(d.fen, itemAt(VIENNA, d.fen).main))
+    const initial = JSON.stringify(store.getRatings())
+    d.dispose()
+    const mid = begin(VIENNA) // reload mid-drill
+    expect(JSON.stringify(store.getRatings())).toBe(initial)
+    await playMainToEnd(mid, VIENNA)
+    expect(mid.phase).toBe('done')
+    const rated = JSON.stringify(store.getRatings())
+    expect(rated).not.toBe(initial)
+    const drills = store.getSession()!.drills!.length
+    // a double end event: retryFinish after a finished drill does nothing
+    mid.retryFinish()
+    expect(JSON.stringify(store.getRatings())).toBe(rated)
+    expect(store.getSession()!.drills).toHaveLength(drills)
+    // reload after the end: shows the stored result, rates nothing
+    for (let i = 0; i < 3; i++) {
+      const again = begin(VIENNA)
+      expect(again.restored).toBe(true)
+      expect(JSON.stringify(store.getRatings())).toBe(rated)
+    }
+    // a new day: a new session, and that day's first drill end moves the rating once
+    const tomorrow = () => new Date(2026, 11, 28, 10, 0, 0) // 3 days on: an unfinished session no longer carries over
+    getOrCreateDailySession(store, TREES, tomorrow)
+    const next = DrillController.begin('vienna', { store, tree: VIENNA, judge: new FakeJudge(), clock: tomorrow })
+    expect(next.restored).toBe(false)
+    expect(JSON.stringify(store.getRatings())).toBe(rated)
+    await playMainToEnd(next, VIENNA)
+    const after = JSON.stringify(store.getRatings())
+    expect(after).not.toBe(rated)
+    next.retryFinish()
+    expect(JSON.stringify(store.getRatings())).toBe(after)
+  })
+
   it('the drill completing the session updates the overall rating once with every drill pooled; practise again does not', async () => {
     const { store, judge, begin } = setup()
     const v = begin(VIENNA)
