@@ -2875,7 +2875,15 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Changes the spaced-repetition selection; must not disturb M4 drill, rating and determinism rules.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-509-daily-weight-bonus",
+      "pr": 115,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "4530efd",
+        "notes": "independent-reviewer (Opus), first attempt, PR #115 comment. Code identical to 4a67958 (4530efd only backlog/docs). All 4 criteria met; keys line up; roots are opponent nodes; seeds test not vacuous; no drill/judging/Leitner/strength/Elo change; verify OK 1658 in reviewer's run. Non-blocking: a 2nd-position deviation counts for two successive replies (documented); checkStems fallback is silent; 'left once' assertion could be once > without."
+      },
+      "evidence": "scripts/verify.sh OK (91 files, 1658 tests) at 4a67958/4530efd. (1) leftBonus + branchWeight in src/repertoire/daily.ts, counts from src/import/leftCounts.ts (T-503 userLeft over stored summaries via dailySession.storedLeftCounts); attachment point = reply branch first items, D49 T-509 addendum. (2) src/repertoire/leftBonus.test.ts 11 passed: bonus 1/1.2/2/2 at 0/1/5/9; left 5 times drawn ~2/3 vs ~1/2 over seeds 0..999 (9 = 5); real Vienna over 100 dates; golden sha256 of 40 days of sessions on the real trees passed with the new daily.ts AND with origin/main f9ea827's daily.ts checked out (byte-identical with no games). (3) git diff origin/main --stat: no existing test file changed; daily/dailySession/drill/strength/privacy tests 109 passed (6 files). (4) verify.sh exit 0.",
       "acceptance": [
         "In src/repertoire/daily.ts the branch weight of a line where the user left the repertoire in imported games is multiplied by 1 + min(timesLeft, 5) / 5 (timesLeft = userLeft count at that line's position, from T-503 over the stored summaries); the exact attachment point (which branch/position gets the bonus) is documented in the D49 T-509 addendum",
         "Unit tests: bonus 1.0 with no imported games (selection byte-identical to before for the existing deterministic daily fixtures), 1.2 at 1, 2.0 at 5 and at 9; a test that a line left 5 times is drawn more often than without the bonus over a fixed seed range",

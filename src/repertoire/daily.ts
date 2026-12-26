@@ -40,6 +40,11 @@
  *   FIRST_ITEMS_DEPTH (= 2) decision positions of the branch: the item the
  *   reply leads to, plus every item reached from it by its main move and then
  *   any (non-repeat) opponent reply. Each item counted once.
+ * - LEFT-LINE BONUS (M5 item 6, D49 T-509 addendum): the branch weight is
+ *   multiplied by 1 + min(timesLeft, 5) / 5, where timesLeft = the number of
+ *   imported games whose T-503 outcome is userLeft at one of the branch's
+ *   FIRST ITEMS (the same positions the due-ness uses), summed over them.
+ *   With no imported games every bonus is exactly 1, so paths are unchanged.
  *
  * Drill walker: follows the planned path on the first try (attempt 0) while
  * you stay on it; elsewhere (practise again, or after you played another
@@ -352,14 +357,42 @@ export function firstItems(tree: LineTree, reply: TreeMove, depth: number = FIRS
   return out
 }
 
-/** Branch weight of a reply: 1 + sum of the due-ness of its first items. */
+/** timesLeft is capped at this value in the left-line bonus (M5 item 6). */
+export const LEFT_BONUS_CAP = 5
+
+/**
+ * userLeft counts of ONE opening: tree position key (normalised FEN, the
+ * position BEFORE the user's deviating move, T-503) -> number of imported
+ * games in which the user left the repertoire there.
+ */
+export type LeftCounts = Readonly<Record<string, number>>
+
+/** Left-line bonus: 1 + min(timesLeft, 5) / 5 (1.0 at 0, 1.2 at 1, 2.0 at 5 or more). */
+export function leftBonus(timesLeft: number): number {
+  if (!Number.isInteger(timesLeft) || timesLeft < 0) throw new Error(`timesLeft must be a non-negative integer: ${timesLeft}`)
+  return 1 + Math.min(timesLeft, LEFT_BONUS_CAP) / LEFT_BONUS_CAP
+}
+
+/** timesLeft of a reply branch: the userLeft counts at its first items, summed (each item once). */
+export function timesLeftInBranch(tree: LineTree, reply: TreeMove, left: LeftCounts): number {
+  let n = 0
+  for (const k of firstItems(tree, reply)) if (Object.hasOwn(left, k)) n += left[k]
+  return n
+}
+
+/**
+ * Branch weight of a reply: (1 + sum of the due-ness of its first items)
+ * times the left-line bonus of the branch (1 when `left` is empty).
+ */
 export function branchWeight(
   tree: LineTree,
   reply: TreeMove,
   states: Readonly<Record<string, ItemState>>,
   today: string,
+  left: LeftCounts = {},
 ): number {
-  return 1 + firstItems(tree, reply).reduce((s, k) => s + itemDueness(states[k], today), 0)
+  const base = 1 + firstItems(tree, reply).reduce((s, k) => s + itemDueness(states[k], today), 0)
+  return base * leftBonus(timesLeftInBranch(tree, reply, left))
 }
 
 function replyWeight(r: TreeMove): number {
@@ -389,13 +422,14 @@ function checkTargetLength(n: number): void {
   }
 }
 
-/** Plan an opening's path by the weighted walk of section 2 (see header). */
+/** Plan an opening's path by the weighted walk of section 2 (see header); `left` gives the left-line bonus. */
 export function planPath(
   tree: LineTree,
   states: Readonly<Record<string, ItemState>>,
   today: string,
   target: number,
   rng: Rng,
+  left: LeftCounts = {},
 ): SessionPlan {
   checkDate(today)
   checkTargetLength(target)
@@ -417,7 +451,7 @@ export function planPath(
     } else {
       const eligible = eligibleReplies(tree, n, itemKeys.length)
       if (eligible.length === 0) break
-      const w = eligible.map((r) => replyWeight(r) * branchWeight(tree, r, states, today))
+      const w = eligible.map((r) => replyWeight(r) * branchWeight(tree, r, states, today, left))
       const r = eligible[weightedPick(w, rng)]
       moves.push(r.san)
       if (r.repeats) break
@@ -438,8 +472,20 @@ export function openingWeights(trees: readonly LineTree[], progress: ProgressSna
   })
 }
 
-/** The day's session: openings chosen and ordered, each with its planned path (not started). */
-export function planSession(trees: readonly LineTree[], progress: ProgressSnapshot, date: string): DailySession {
+/** userLeft counts per opening id (see LeftCounts); an opening that is absent gets no bonus. */
+export type LeftCountsByOpening = Readonly<Record<string, LeftCounts>>
+
+/**
+ * The day's session: openings chosen and ordered, each with its planned path
+ * (not started). `left` only changes the reply weights of the planned paths
+ * (left-line bonus); the opening choice and order do not use it.
+ */
+export function planSession(
+  trees: readonly LineTree[],
+  progress: ProgressSnapshot,
+  date: string,
+  left: LeftCountsByOpening = {},
+): DailySession {
   checkDate(date)
   if (trees.length === 0) throw new Error('a session needs at least one opening')
   const byId = new Map<string, LineTree>()
@@ -450,7 +496,8 @@ export function planSession(trees: readonly LineTree[], progress: ProgressSnapsh
   const order = weightedShuffle(openingWeights(trees, progress, date), date).slice(0, Math.min(SESSION_SIZE, trees.length))
   const plans: Record<string, SessionPlan> = {}
   for (const id of order) {
-    plans[id] = planPath(byId.get(id) as LineTree, progress[id] ?? {}, date, targetLength(date, id), replyRng(date, id, 0))
+    const counts = Object.hasOwn(left, id) ? left[id] : {}
+    plans[id] = planPath(byId.get(id) as LineTree, progress[id] ?? {}, date, targetLength(date, id), replyRng(date, id, 0), counts)
   }
   return { date, openings: order, plans, attemptCounters: {}, completedOpenings: [], completed: false }
 }
