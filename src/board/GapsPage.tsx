@@ -8,7 +8,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { parseTestDate } from '../coach/testMode'
 import { importGames, loadOlder, ImportError, type ImportOptions, type ImportProgress, type ImportResult } from '../import/chesscom'
-import { gaps as computeGaps, scores as computeScores, type MastersData, type EcoNameSource } from '../import/gaps'
+import { createBrowserEngine } from '../engine/browser'
+import { gaps as computeGaps, scores as computeScores, type Gap, type MastersData, type EcoNameSource } from '../import/gaps'
+import { Board } from './Board'
+import { FigurineText } from './figurine'
+import { GapAnalysis, recordText, type GapAnalysisState } from './gapAnalysis'
+import { parsePlacement } from './view'
 import { leftLines, movesText } from '../import/leftLines'
 import { matchGames, MATCH_OPENING_IDS } from '../import/match'
 import { loadEcoNames, loadMastersData } from '../import/mastersData'
@@ -41,6 +46,66 @@ function ScoreLine({ label, s }: { label: string; s: { games: number; wins: numb
 }
 
 type Failure = { message: string; retry: 'import' | 'older' }
+
+const noop = () => {}
+
+/**
+ * Gap view (T-508): the gap position on the board (your colour at the bottom),
+ * your record there and the engine's top 3 replies at the existing fixed
+ * top-3 budget. Nothing is added to the repertoire. The engine is created when
+ * the view opens and disposed when it closes (GapAnalysis.dispose).
+ */
+function GapView({ gap, onClose }: { gap: Gap; onClose: () => void }) {
+  const [state, setState] = useState<GapAnalysisState>({ kind: 'loading' })
+  useEffect(() => {
+    const a = new GapAnalysis(() => createBrowserEngine(), gap.fen, setState)
+    a.start()
+    return () => a.dispose()
+  }, [gap.fen])
+  const placement = useMemo(() => parsePlacement(gap.fen), [gap.fen])
+  const bottom = gap.userColour === 'white' ? 'w' : 'b'
+  return (
+    <div className="gap-view" data-testid="gap-view" role="region" aria-label="Gap view">
+      <h3 tabIndex={-1} data-testid="gap-view-heading">{gap.name ?? `After ${movesText(gap.moves)}`}</h3>
+      <p>
+        Opponent played {gap.played} ({movesText(gap.moves)}). You play {colourWord(gap.userColour)}.
+      </p>
+      <p data-testid="gap-view-record">Your record here: {recordText(gap)}</p>
+      <div className="gap-view-board">
+        <Board
+          placement={placement}
+          bottom={bottom}
+          selected={null}
+          targets={[]}
+          lastMove={null}
+          checkSquare={null}
+          canPickUp={() => false}
+          onPickUp={noop}
+          onActivate={noop}
+          onDrop={noop}
+          onEscape={noop}
+        />
+      </div>
+      <h4>Ideas to consider, not a repertoire yet</h4>
+      {state.kind === 'loading' && <p data-testid="gap-view-loading" role="status">The engine is looking at this position&hellip;</p>}
+      {state.kind === 'failed' && <p data-testid="gap-view-failed" role="alert">The engine could not analyse this position.</p>}
+      {state.kind === 'ready' && (
+        <ol className="gap-view-lines" data-testid="gap-view-lines">
+          {state.rows.map((r, i) => (
+            <li key={r.uci} data-testid={`gap-view-line-${i}`} className={r.dimmed ? 'dimmed' : undefined}>
+              <span className="gap-view-eval" data-testid={`gap-view-eval-${i}`}>{r.eval}</span>{' '}
+              <FigurineText text={r.collapsed} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <p>
+        <a href={explorerLineHref(gap.moves, gap.userColour)} data-testid="gap-view-explorer">Open in the Explorer</a>{' '}
+        <button type="button" data-testid="gap-view-close" onClick={onClose}>Close gap view</button>
+      </p>
+    </div>
+  )
+}
 
 export function GapsPage() {
   const store = useMemo(() => new LocalStorageProgressStore(), [])
@@ -115,7 +180,11 @@ export function GapsPage() {
     }
   }, [data, imported])
 
+  const [openGap, setOpenGap] = useState<string | null>(null)
+  const openGapRow = view?.gapList.find((g) => g.id === openGap) ?? null
+
   const clear = () => {
+    setOpenGap(null)
     store.clearImportedGames()
     setConfirmClear(false)
     setLast(null)
@@ -223,6 +292,7 @@ export function GapsPage() {
           )}
 
           <h3>Gaps</h3>
+          {openGapRow && <GapView key={openGapRow.id} gap={openGapRow} onClose={() => setOpenGap(null)} />}
           {view.gapList.length === 0 ? (
             <p data-testid="gaps-none">No gaps found.</p>
           ) : (
@@ -235,6 +305,8 @@ export function GapsPage() {
                   <br />
                   Opponent played {g.played} ({movesText(g.moves)}) &middot; {plural(g.games, 'game', 'games')} &middot; your score {pct(g.scoreRate)}
                   {g.notSeen && <span className="gaps-flag" data-testid={`gap-unseen-${i}`}> Not yet seen in your games</span>}
+                  <br />
+                  <button type="button" data-testid={`gap-view-open-${i}`} onClick={() => setOpenGap(g.id)}>View gap</button>
                 </li>
               ))}
             </ul>
