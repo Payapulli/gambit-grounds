@@ -65,3 +65,6 @@ Owner asked whether anything outside the engine top 3 counts as an inaccuracy. I
 
 ## D52 (lead, 2026-12-26): correct and continue
 A mistake, blunder or off-repertoire move in Daily Lines is shown, explained, visibly taken back, and the drill continues along the correct line (T-609). Supersedes the T-601 stop-the-line rule and the earlier silent swap; the correction is never silent.
+
+## D53 (lead, 2026-12-26): M5b repertoire map and leak finder
+Owner picked the opening map for the Repertoire page (coloured by drills and by real games) and the leak finder for Games and gaps. See docs/milestones/M5b-map-and-leaks.md. T-610 (explanatory copy) dropped. M5b starts after the M4c checkpoint.

@@ -3018,8 +3018,7 @@
         "T-606",
         "T-607",
         "T-608",
-        "T-609",
-        "T-610"
+        "T-609"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3119,21 +3118,84 @@
       "attempts": 0
     },
     {
-      "id": "T-610",
-      "title": "Explain the Repertoire and Games and gaps screens: purpose line, how to read each number, useful empty states",
-      "milestone": "M4c",
-      "priority": 6,
+      "id": "T-701",
+      "title": "Real-game signal per line: stats from imported games on every node of the repertoire tree",
+      "milestone": "M5b",
+      "priority": 1,
       "depends_on": [],
-      "owner_agent": "frontend-ux",
-      "model": "sonnet",
-      "why": "Owner (2026-12-26) opened the Repertoire and Games and gaps screens and could not tell what they are for. The screens work but do not say what they are for or how to use them.",
+      "owner_agent": "backend-data",
+      "model": "opus",
+      "why": "Owner wants the repertoire map coloured from his Chess.com games (accuracy in each line). Pure data layer first.",
       "status": "todo",
       "branch": null,
       "acceptance": [
-        "Each of the two screens opens with a one-sentence purpose in plain words (Repertoire: 'the lines you are learning and how well you know each one'; Games and gaps: 'import your Chess.com games to see where you left your preparation and which opponent replies you have not prepared for'), and a 'What am I looking at?' disclosure that explains every number and label on the screen (strength, reach, coverage, left lines, gaps) in one line each, using the formulas in the M4/M5 briefs",
-        "Empty states say what to do next in one step (for example 'Type your Chess.com username and press Import. Games stay in this browser only'); no jargon without an explanation; every row that can be clicked says where it goes",
-        "A short first-visit hint on each screen (dismissible, remembered in the progress store)",
-        "Works at 1280x720 and 390x844; screenshots updated; the owner's username is never used in tests or screenshots (privacy guard stays green); e2e checks the purpose line and the disclosure; verify.sh and CI green"
+        "Pure functions in src/import/ (no UI): for every node of each opening tree, from the imported games matched in M5 (T-503): gamesReached, followedCount (you played the repertoire move), deviatedCount, scorePercent (wins+half draws), and for games where YOU deviated the engine centipawn loss of your deviating move (Stockfish at the D44 budget, run lazily for at most the 3 most recent deviations per node, cached in the store by position key so it never reruns)",
+        "realHealth(node) in 0..100 = 50% followed share + 50% (100 minus min(100, average deviation loss in cp divided by 2)); needs gamesReached >= 3, otherwise null ('not enough games'); score percent is shown as a stat but is NOT part of the colour (results are noisy)",
+        "Aggregation up the tree (a parent's health is the reach-weighted average of its children) with unit tests on synthetic games only; privacy guard stays green (no real usernames or games anywhere in the repo)",
+        "verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-702",
+      "title": "Repertoire map: an opening tree with a board, coloured by how well you know each line",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-701"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner chose option B (opening map) for the Repertoire page and wants colour from the Chess.com import too. Replaces the current table-style Repertoire page.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "/?repertoire shows a visual tree of the chosen opening (an opening picker on top) next to a board; branches are coloured green >=70, amber 40-69, red <40, grey no data; a legend is always visible",
+        "Colour mode switch with three modes: Drilled (the existing strength from Daily Lines), Real games (T-701 realHealth) and Combined (default: average of the two where both exist, else the one that exists, grey if neither); the mode names are plain words and one short line under the switch says what the colour means",
+        "Click a branch: the board shows that position, a small panel shows your drill strength, games reached, how often you followed the line, average cost when you left it, score percent, and two buttons: 'Drill this line' (pins it into tomorrow's Daily Lines, same mechanism as T-703) and 'Open in Explorer'",
+        "Works at 1280x720 and 390x844 (tree scrolls, board above on mobile); with no imported games Real and Combined show an inline 'Import your games to colour this' button to the games page; no explanatory essays, the page should be self-evident",
+        "Existing repertoire e2e updated (none deleted or weakened); screenshots with synthetic data only; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-703",
+      "title": "Leak finder: the five biggest holes in your preparation, each one click into Daily Lines",
+      "milestone": "M5b",
+      "priority": 3,
+      "depends_on": [
+        "T-701"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner chose option B (leak finder) for the Games and gaps page. Replaces the current page layout; keeps the import box and coverage number.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "/?gaps: import box at top (as now); then 'Your biggest holes' = top 5 gaps ranked by timesFaced x (1 minus how prepared you are) using the M5 gap detection; each card: the position on a mini board, who plays what against you, how many times it happened in YOUR games and the masters share, the engine's best 3 replies, and an 'Add to Daily Lines' button",
+        "'Add to Daily Lines' pins that line as the focus line of its opening for the next daily session (the session planner takes pinned lines, one fixed line per opening per day, T-602); the button then shows 'Pinned for tomorrow' and can be undone; a pinned line is never silently dropped",
+        "Left lines (games where you left your line) appear as a second smaller list under the holes with 'Open in Explorer'; the coverage score sits in the header as one number",
+        "Empty and loading states are one short sentence with the next step; works at 1280x720 and 390x844; unit tests for ranking and pinning, e2e with mocked Chess.com (no real username); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-704",
+      "title": "M5b acceptance suite, screenshots and owner briefing",
+      "milestone": "M5b",
+      "priority": 4,
+      "depends_on": [
+        "T-702",
+        "T-703"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "End-to-end assembly and documentation.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e/m5b-acceptance.spec.ts with mocked Chess.com: import, map colours in all three modes, node panel, pin a gap, next day's session contains the pinned line",
+        "Screenshots docs/screenshots/m5b-*.png synthetic only; docs/BRIEFING.md and docs/BRIEFING-M5b.md; M5b ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
       ],
       "attempts": 0
     }
