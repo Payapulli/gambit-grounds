@@ -2665,6 +2665,11 @@
       "why": "HTTP plumbing and PGN header parsing with chess.js; well-specified, no chess judgement.",
       "status": "in_progress",
       "branch": "task/T-502-chesscom-import",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a90ec20",
+        "notes": "Local independent-reviewer (Sonnet), code read only; verify.sh run by lead: OK (85 files, 1573 tests). Branch not pushed (push denied), so no PR or PR-stage review yet; evidence and done pending."
+      },
       "acceptance": [
         "importGames({ username, fetch, sleep, now, window }) in src/import/chesscom.ts: validates the username (letters, digits, `_`, `-` only; lower-cased in the URL), GETs https://api.chess.com/pub/player/<username>/games/archives, then monthly archives newest first, sequentially with a ~300 ms delay between requests (injected sleep), default window the last 6 months, `loadOlder` continues with the next 6 months, hard cap 1500 games total; reports progress (archives done / total, games parsed) through a callback",
         "Errors: 404 -> 'unknown user' error, 429 -> a rate-limit error that the caller can retry (no automatic hammering), network failure -> a network error; each is a typed error with a plain-English message; unit tests for each with a mocked fetch",
