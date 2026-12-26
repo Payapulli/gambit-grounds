@@ -1,6 +1,6 @@
 {
   "active_milestone": "M5",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -2906,7 +2906,14 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "End-to-end test assembly and documentation.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-510-m5-acceptance",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "b8d42e7fec74a6e0b9f76edb54151333efd45bd0",
+        "notes": "Attempt 1 CHANGES_REQUESTED (identical fullPage screenshots, BRIEFING-M5 uncommitted); fixed with viewport per-section shots and committed copy; attempt 2 APPROVE (Sonnet). Reviewer could not run commands; lead ran them."
+      },
+      "evidence": "scripts/verify.sh OK: 1658 unit tests, 91 files. e2e/m5-acceptance.spec.ts 2/2 pass on fresh vite port 6078. Earlier full e2e: 179 passed, 8 skipped, 4 load-timing failures that passed 15/15 re-run alone. Earlier tests changed in M5: home.spec.ts, storage-robustness.spec.ts (schema v2 to v3, T-501), layout.spec.ts nav allowlist (T-507); none deleted or weakened. Stability specs untouched. Screenshots docs/screenshots/m5-*.png synthetic only. PR #116. CI status checked by runner before merge.",
       "acceptance": [
         "e2e/m5-acceptance.spec.ts with chess.com mocked from synthetic fixtures covers: import, summary, left-lines list opening the Explorer position, gap view with engine ideas, clear with confirmation, reload keeps data, 404 user, 429 then retry; a catch-all route fails on any real chess.com request",
         "Screenshots docs/screenshots/m5-*.png (games-and-gaps summary, left lines, gaps, gap view) at 1280x720 and 390x844, synthetic data only; the privacy test (T-505) passes over them",
