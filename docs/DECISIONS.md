@@ -62,3 +62,6 @@ The owner found that a wrong move was replaced on the board by the main move, th
 
 ## D51 (lead, 2026-12-26): classification is by win-chance drop, never by top-3 rank
 Owner asked whether anything outside the engine top 3 counts as an inaccuracy. It does not on the Play and Explorer screens (Lichess win-chance drop, src/coach/classify.ts). In the Daily Lines drill a move that is neither accepted nor class book/good was called a mistake, which wrongly merged inaccuracies into mistakes. M4c task T-607 reworks drill judging (inaccuracy becomes playable, only mistake and blunder are mistakes; top 3 only decides which moves the tree follows); T-608 adds an eval bar. Lead has not yet verified why 3.f4 itself was called a mistake; T-606/T-607 must find the exact reason.
+
+## D52 (lead, 2026-12-26): correct and continue
+A mistake, blunder or off-repertoire move in Daily Lines is shown, explained, visibly taken back, and the drill continues along the correct line (T-609). Supersedes the T-601 stop-the-line rule and the earlier silent swap; the correction is never silent.
