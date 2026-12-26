@@ -119,6 +119,8 @@ export interface DrillProgressMove {
   uci: string
   /** The engine class the judge gave it (null = not evaluated). */
   engineClass: string | null
+  /** True once this missed move was taken back and the correct move played (T-609). */
+  takenBack?: boolean
 }
 
 /** The persisted daily session; created at the first open of the local day (schema v2). */

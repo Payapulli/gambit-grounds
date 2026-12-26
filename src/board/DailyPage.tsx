@@ -343,11 +343,11 @@ function DrillView({
   const status =
     drill.phase === 'judging'
       ? `Checking ${drill.pending?.san ?? 'your move'}\u2026`
-      : drill.phase === 'done'
-        ? drill.lastResult?.stopped
-          ? 'Drill over: the line stops at your move.'
-          : 'Drill complete.'
-        : 'Your move: play your repertoire move.'
+      : drill.phase === 'correcting'
+        ? `Your move is not the repertoire move. Press Continue to take it back and play ${drill.correctionSan ?? 'the correct move'}.`
+        : drill.phase === 'done'
+          ? 'Drill complete.'
+          : 'Your move: play your repertoire move.'
 
   return (
     <div className="game drill" data-testid="drill" data-opening={drill.openingId} data-attempt={drill.attempt}>
@@ -378,7 +378,17 @@ function DrillView({
         <p className="muted" data-testid="drill-progress">
           Your moves: {drill.yourMoves} of up to {drill.targetLength}
         </p>
+        {drill.takeBack && (
+          <p className="muted" role="status" data-testid="drill-takeback" data-wrong={drill.takeBack.wrongSan} data-correct={drill.takeBack.correctSan}>
+            Your move was taken back: play continues with {drill.takeBack.correctSan}
+          </p>
+        )}
         <DrillCard drill={drill} />
+        {drill.phase === 'correcting' && (
+          <button type="button" data-testid="drill-continue" onClick={() => drill.continueAfterMiss()}>
+            Continue
+          </button>
+        )}
         <nav aria-label="Drill moves" className="moves">
           <ol className="drill-moves" data-testid="drill-moves">
             {drill.line.map((p, i) => (
@@ -408,12 +418,12 @@ function DrillCard({ drill }: { drill: Drill }) {
       <h2 id="drill-card-heading">Move feedback</h2>
       {judging && <p className="muted" data-testid="drill-judging">Checking your move&hellip;</p>}
       {!judging && !r && <p className="muted">Play your move to be judged.</p>}
-      {!judging && r && <JudgedMove r={r} />}
+      {!judging && r && <JudgedMove r={r} awaiting={drill.phase === 'correcting'} />}
     </section>
   )
 }
 
-function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
+function JudgedMove({ r, awaiting }: { r: DrillMoveResult<DrillCardDetail>; awaiting: boolean }) {
   const meta = RESULT_META[r.result]
   const fb = r.detail?.feedback ?? null
   const engineName = (c: MoveClass | null) => (c ? LABEL_META[c].name : 'not evaluated')
@@ -440,7 +450,7 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
       {fb && <FeedbackBody key={r.index} sentences={fb.sentences} engineDetails={fb.engineDetails} />}
       {r.stopped && (
         <>
-          <p data-testid="drill-stopped">The line stops here: your move stays on the board.</p>
+          {awaiting && <p data-testid="drill-stopped">This is not the repertoire move. Press Continue: your move is taken back and the correct move is played.</p>}
           <p data-testid="drill-expected" data-expected={r.expected.join(' ')}>
             {r.expected.length === 1 ? 'Correct move' : 'Correct moves'}: <strong>{r.expected.map((s) => moveName(plyOf(r.fenBefore), s)).join(' or ')}</strong>
           </p>

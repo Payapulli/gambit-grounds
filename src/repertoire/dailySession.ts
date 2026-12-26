@@ -95,7 +95,7 @@ export function startDrill(store: ProgressStore, openingId: string): number {
 }
 
 /** Saves your judged moves of the opening's drill (T-602), replacing the stored list. */
-export function saveDrillProgress(store: ProgressStore, openingId: string, moves: { uci: string; engineClass: string | null }[]): void {
+export function saveDrillProgress(store: ProgressStore, openingId: string, moves: { uci: string; engineClass: string | null; takenBack?: boolean }[]): void {
   const s = storedSession(store, openingId)
   s.drillProgress = { ...(s.drillProgress ?? {}), [openingId]: { moves: moves.map((m) => ({ ...m })) } }
   store.setSession(s)

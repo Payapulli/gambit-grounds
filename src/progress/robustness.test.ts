@@ -202,6 +202,12 @@ describe('session.drillProgress validation (T-602)', () => {
     expect(store.importProgress(withProgress(good)).ok).toBe(true)
     expect(store.getSession()?.drillProgress).toEqual(good)
   })
+  it('a taken-back flag round-trips (T-609)', () => {
+    const tb = { vienna: { moves: [{ uci: 'e2e4', engineClass: 'mistake', takenBack: true }] } }
+    const store = new InMemoryProgressStore()
+    expect(store.importProgress(withProgress(tb)).ok).toBe(true)
+    expect(store.getSession()?.drillProgress).toEqual(tb)
+  })
   it('a document without drillProgress (older saves) is still valid', () => {
     expect(parseProgress(JSON.stringify({ ...goodDoc(), session })).ok).toBe(true)
   })
@@ -210,6 +216,7 @@ describe('session.drillProgress validation (T-602)', () => {
       'bad uci': { vienna: { moves: [{ uci: 'zz', engineClass: null }] } },
       'bad engineClass': { vienna: { moves: [{ uci: 'e2e4', engineClass: 'great' }] } },
       'unknown opening key': { nope: { moves: [] } },
+      'bad takenBack (T-609)': { vienna: { moves: [{ uci: 'e2e4', engineClass: null, takenBack: 'yes' }] } },
     }
     for (const [label, dp] of Object.entries(cases)) expect(parseProgress(withProgress(dp)).ok, label).toBe(false)
     const proto = parseProgress(withProgress(JSON.parse('{"__proto__":{"moves":[]}}')))

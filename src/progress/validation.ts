@@ -229,7 +229,9 @@ function drillProgress(v: unknown, path: string): DrillProgress {
     if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) fail(`${mp}.uci`, 'expected a UCI move')
     const cls = field(mo, 'engineClass', mp)
     if (cls !== null && !(typeof cls === 'string' && ENGINE_CLASSES.includes(cls))) fail(`${mp}.engineClass`, 'expected a move class or null')
-    return { uci, engineClass: cls as string | null }
+    const tb = mo.takenBack
+    if (tb !== undefined && typeof tb !== 'boolean') fail(`${mp}.takenBack`, 'expected a boolean')
+    return tb === true ? { uci, engineClass: cls as string | null, takenBack: true } : { uci, engineClass: cls as string | null }
   })
   return { moves }
 }

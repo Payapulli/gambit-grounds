@@ -140,10 +140,10 @@ describe('DrillController (T-406)', () => {
     expect(store.getRatings().openings.vienna).toBeUndefined()
   })
 
-  // T-601 (D50, supersedes the D47/T-406 continuation): a missed move stays on the board and the line stops.
+  // T-609 (supersedes T-601 "the line stops"): a missed move stays on the board until Continue, then it is taken back and the correct line goes on.
   for (const cls of ['mistake', 'good'] as const) {
     const want = cls === 'mistake' ? 'mistake' : 'playable'
-    it(`a ${want} move stays on the board, the drill stops there and ends with the move marked (T-601)`, async () => {
+    it(`a ${want} move stays on the board, then Continue takes it back and the correct line is played to its end (T-609)`, async () => {
       const { store, judge, begin } = setup()
       const d = begin(VIENNA)
       const fen = d.fen
@@ -162,24 +162,74 @@ describe('DrillController (T-406)', () => {
       expect(d.line[plies]).toMatchObject({ uci: bad, san: r.playedSan, by: 'you', before: fen })
       expect(d.line.filter((p) => p.before === fen).map((p) => p.by)).toEqual(['you'])
       expect(d.fen).toBe(d.line[plies].after)
-      expect(d.phase).toBe('done')
+      // T-609: the drill waits for Continue; the board takes no more moves meanwhile
+      expect(d.phase).toBe('correcting')
+      expect(d.correctionSan).toBe(item.main)
       expect(d.yourMoves).toBe(1)
-      // the missed item is scored; nothing after it is
-      expect(store.getAttempts()).toHaveLength(1)
-      expect(store.getAttempts()[0]).toMatchObject({ result: want, expected: item.accepted, movePlayed: r.playedSan })
-      const s = store.getSession()!
-      expect(s.completedOpenings).toEqual(['vienna'])
-      expect(s.drills![0].moves.map((m) => [m.itemKey, m.result])).toEqual([[item.key, want]])
-      expect(s.drills![0].line.at(-1)).toBe(r.playedSan)
-      expect(store.getItemState('vienna', item.key)).toEqual(scheduleAttempt(null, want, TODAY))
-      const wantRating = updateRating(initialRating(), [{ difficulty: r.difficulty, score: r.score }])
-      expect(store.getRatings().openings.vienna).toEqual(wantRating)
-      expect(Object.keys(store.getItemStates('vienna'))).toEqual([item.key])
-      // the board takes no more moves
       expect(await d.play(uciOfSan(d.fen, new Chess(d.fen).moves()[0]))).toBeNull()
       expect(store.getAttempts()).toHaveLength(1)
+      expect(store.getAttempts()[0]).toMatchObject({ result: want, expected: item.accepted, movePlayed: r.playedSan })
+      expect(store.getSession()!.completedOpenings).toEqual([])
+      // Continue: the move is taken back (visibly), the main move is played as a correction, then the opponent replies
+      d.continueAfterMiss()
+      expect(d.takeBack).toEqual({ wrongSan: r.playedSan, correctSan: item.main })
+      expect(d.line[plies]).toMatchObject({ san: item.main, by: 'correction', before: fen })
+      expect(d.line.filter((p) => p.before === fen).map((p) => p.san)).toEqual([item.main])
+      expect(d.line.some((p) => p.san === r.playedSan && p.before === fen)).toBe(false)
+      expect(d.yourMoves).toBe(1) // the correction is not counted as your move
+      expect(store.getAttempts()).toHaveLength(1)
+      // the rest of the correct line is played to its end; the missed item keeps its result, once
+      await playMainToEnd(d, VIENNA)
+      expect(d.phase).toBe('done')
+      expect(d.results[0]).toMatchObject({ result: want, stopped: true })
+      expect(d.results.slice(1).every((x) => x.result === 'correct')).toBe(true)
+      const s = store.getSession()!
+      expect(s.completedOpenings).toEqual(['vienna'])
+      expect(s.drills![0].moves[0]).toMatchObject({ itemKey: item.key, result: want })
+      // the recorded line is the corrected one: the taken-back move is not in it
+      expect(s.drills![0].line[plies]).toBe(item.main)
+      expect(store.getItemState('vienna', item.key)).toEqual(scheduleAttempt(null, want, TODAY))
+      expect(store.getRatings().openings.vienna).toBeDefined()
     })
   }
+
+  it('a miss on the last move of the line is corrected and then the drill ends (T-609)', async () => {
+    const { store, begin } = setup()
+    const d = begin(VIENNA)
+    // play main moves until the last move of the plan, then miss it
+    while (d.phase === 'your-turn') {
+      if (d.yourMoves === d.targetLength - 1) break
+      await d.play(uciOfSan(d.fen, itemAt(VIENNA, d.fen).main))
+    }
+    if (d.phase !== 'your-turn') return // the tree ended before the target: nothing to miss at the end
+    await d.play(nonAccepted(VIENNA, d.fen))
+    expect(d.phase).toBe('correcting')
+    d.continueAfterMiss()
+    expect(d.phase).toBe('done')
+    expect(d.takeBack).not.toBeNull()
+    expect(store.getSession()!.completedOpenings).toEqual(['vienna'])
+  })
+
+  it('reloading mid-correction resumes with the missed move on the board, and a reload after Continue repeats the correction (T-609)', async () => {
+    const { store, judge, begin } = setup()
+    const d = begin(VIENNA)
+    const bad = nonAccepted(VIENNA, d.fen)
+    judge.classes.set(bad, 'blunder')
+    const r = (await d.play(bad))!
+    const reloaded = begin(VIENNA)
+    expect(reloaded.phase).toBe('correcting')
+    expect(reloaded.line.at(-1)).toMatchObject({ san: r.playedSan, by: 'you' })
+    expect(store.getAttempts()).toHaveLength(1)
+    reloaded.continueAfterMiss()
+    const item = itemAt(VIENNA, r.fenBefore)
+    expect(reloaded.line.some((p) => p.by === 'correction' && p.san === item.main)).toBe(true)
+    // reload after the correction: the line shows the correction, not the wrong move, and the same replies
+    const again = begin(VIENNA)
+    expect(again.phase).toBe('your-turn')
+    expect(again.line.map((p) => p.san)).toEqual(reloaded.line.map((p) => p.san))
+    expect(again.line.some((p) => p.san === r.playedSan && p.before === r.fenBefore)).toBe(false)
+    expect(store.getAttempts()).toHaveLength(1)
+  })
 
   it('a missed move lists the correct moves (main first) and the other playable moves from engine and explorer data (T-601)', async () => {
     const store = new InMemoryProgressStore()
@@ -262,6 +312,8 @@ describe('DrillController (T-406)', () => {
       // the stored attempt and the drill record carry the same result, scored with the unchanged M4 values
       expect(r.score).toBe(want === 'playable' ? 0.5 : 0)
       expect(store.getAttempts()[0].result).toBe(want)
+      d.continueAfterMiss()
+      await playMainToEnd(d, VIENNA)
       expect(store.getSession()!.drills![0].moves[0].result).toBe(want)
       expect(store.getItemState('vienna', r.item.key)).toEqual(scheduleAttempt(null, want as 'playable' | 'mistake', TODAY))
     }
@@ -277,7 +329,10 @@ describe('DrillController (T-406)', () => {
       const bad = nonAccepted(VIENNA, d.fen)
       judge.classes.set(bad, cls)
       const r = (await d.play(bad))!
-      expect(store.getRatings().openings.vienna).toEqual(updateRating(initialRating(), [{ difficulty: r.difficulty, score }]))
+      d.continueAfterMiss()
+      await playMainToEnd(d, VIENNA)
+      expect(r.score).toBe(score)
+      expect(store.getRatings().openings.vienna).toEqual(updateRating(initialRating(), d.results.map((x) => ({ difficulty: x.difficulty, score: x.score }))))
     }
   })
 
@@ -492,6 +547,7 @@ describe('DrillController (T-406)', () => {
     const bad = nonAccepted(VIENNA, v.fen)
     judge.classes.set(bad, 'mistake')
     await v.play(bad)
+    v.continueAfterMiss()
     await playMainToEnd(v, VIENNA)
     const k = begin(KID)
     await playMainToEnd(k, KID)
