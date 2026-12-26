@@ -1,6 +1,6 @@
 {
-  "active_milestone": "M5",
-  "milestone_checkpoint": true,
+  "active_milestone": "M4c",
+  "milestone_checkpoint": false,
   "tasks": [
     {
       "id": "T-000",
@@ -2919,6 +2919,111 @@
         "Screenshots docs/screenshots/m5-*.png (games-and-gaps summary, left lines, gaps, gap view) at 1280x720 and 390x844, synthetic data only; the privacy test (T-505) passes over them",
         "Full unit and e2e suites pass (counts in evidence); npm run test:stability unchanged; evidence lists every earlier test changed during M5 and why",
         "docs/BRIEFING.md: what is done, how to try it with his own username in the browser (exact command and URL; the loop never imports real games), what was verified, known gaps, decisions needed, recommended next milestone; copied to docs/BRIEFING-M5.md; M5 ends at an OWNER CHECKPOINT (milestone_checkpoint true)",
+        "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-601",
+      "title": "Daily Lines: a wrong move stays on the board, the line stops there, and the card shows the correct moves and the other playable moves",
+      "milestone": "M4c",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Replaces the D47/T-406 'play the main move in your place' behaviour that owner called busted; needs engine-grounded alternatives.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Fail-first test: today a playable or mistake move is replaced on the board by the item's main move; after this task the move YOU played stays on the board and the drill continues no further along that line",
+        "The drill for that opening ends at once with the move marked (Mistake, Playable, or Correct) and a result card showing: your move, why it fell short (existing engine+detector reason sentence), the correct move(s) (the item's accepted moves, main first, SAN) and the other playable moves: engine top 3 within 50 cp and explorer share >=5% that are not already listed, each with a one-line label (engine eval or explorer share), no text beyond engine analysis, explorer data or cited sources (D17/D45/D46)",
+        "A correct move still continues in its own branch to the end of the line as before; the line's saved attempts, scheduling and ratings keep their M4 formulas (a stopped line counts the item you missed as the result and any unplayed items are not scored)",
+        "Unit tests for the controller (stop on miss, alternatives list from fake judge+explorer data, no duplicates, main move first) and an e2e test that plays a wrong move and sees it stay on the board plus the correct and alternative moves; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-602",
+      "title": "Daily Lines: a refresh resumes the same line with the same opponent replies; one fixed line per opening per day",
+      "milestone": "M4c",
+      "priority": 2,
+      "depends_on": [
+        "T-601"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Refresh currently bumps the attempt counter, which re-rolls the opponent replies (owner: 'it shouldn't be playing new responses'). Persisted resumable drill state.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Fail-first test: starting a drill, reloading and starting again today gives different opponent replies (attempt counter bump); after this task the day's line for each opening is fixed (the session plan line, attempt 0) and reloading never re-rolls it",
+        "The in-progress drill (plies so far, your moves judged so far) is saved in the progress store after every move; on reload the Daily Lines page resumes the same board position and prompts for the next move; completed drills show their result card again, not a fresh drill",
+        "'Practise again' is removed from the daily flow (the day has one fixed line per opening); nothing in the UI offers to re-roll replies; the Explorer remains the place for free play",
+        "Store schema change (if any) migrates safely; storage-robustness tests updated, none deleted or weakened; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-603",
+      "title": "Ratings can only change once: a refresh, a resume or a replay never moves your opening rating or overall rating",
+      "milestone": "M4c",
+      "priority": 3,
+      "depends_on": [
+        "T-602"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Owner: refresh must not bring up/move the ELO; formulas in M4 normative section stay.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Fail-first test: finishing the same opening's drill twice in a day (or reloading mid-drill and finishing) currently can apply the rating update more than once; after this task each opening's rating changes at most once per local day, at the first drill end, and the overall rating at most once per session",
+        "A drill abandoned or reloaded mid-way applies no rating or scheduling change until it ends; reload at any point never changes any displayed rating",
+        "Tests cover reload mid-drill, reload after the end, double end event, and a day change; existing rating formula tests unchanged; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-604",
+      "title": "Daily Lines redesign: start screen with your rating, a focused puzzle-style drill screen, and a 'come back tomorrow' finish",
+      "milestone": "M4c",
+      "priority": 4,
+      "depends_on": [
+        "T-601",
+        "T-602",
+        "T-603"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner wants it to feel like chess.com Daily Puzzles: start screen with rating, then play lines, then done for the day.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Start screen at /?daily: overall rating (the number only, from the store), streak, today's openings with status (not started, in progress, done with result), and one clear Start or Continue button; it never shows the line or moves before you play",
+        "Drill screen: large board in focus, one prompt ('Your move' with the opening name and colour), a progress strip of your moves in the line (done, current, upcoming as dots, not the moves), an Exit that keeps progress; no side clutter; works at 1280x720 and 390x844",
+        "Result card after each opening (T-601 content) with a Next button; when all of today's openings are done a finish screen: rating change, what to review, and 'Come back tomorrow for new lines'; reopening the page the same day shows the finish screen, not a new drill",
+        "Chess.com-style look consistent with the existing app theme (reuse tokens, no new colour system); accessibility: keyboard-reachable buttons, focus order, labels",
+        "e2e covers start screen, play a line, mistake card, finish screen, reload on each; existing Home/Daily e2e updated (none deleted or weakened); screenshots; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-605",
+      "title": "M4c acceptance suite, screenshots and owner briefing",
+      "milestone": "M4c",
+      "priority": 5,
+      "depends_on": [
+        "T-604"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "End-to-end assembly and documentation.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e/m4c-acceptance.spec.ts: fresh start, start screen, play a full correct line, play a wrong move, reload mid-drill keeps line and replies, reload after the end keeps ratings, finish screen, next-day (fixed clock) gives new lines",
+        "Screenshots docs/screenshots/m4c-*.png at 1280x720 and 390x844, synthetic data only",
+        "docs/BRIEFING.md and docs/BRIEFING-M4c.md: what changed, how to try it, what was verified, known gaps, decisions needed; M4c ends at an OWNER CHECKPOINT (milestone_checkpoint true)",
         "scripts/verify.sh exits 0 and CI green"
       ],
       "attempts": 0
