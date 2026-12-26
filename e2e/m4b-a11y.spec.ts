@@ -109,17 +109,17 @@ test('Keyboard only: full drill, review, repertoire drill-down; focus lands on t
 
   // Every opening is started with Tab + Enter and played with the keyboard.
   for (const [n, id] of ids.entries()) {
-    if (n > 0) {
-      await tabTo(page, 'drill-back')
-      await page.keyboard.press('Enter')
-    }
-    await tabTo(page, `start-${id}`)
+    await tabTo(page, n > 0 ? 'drill-next' : 'daily-start')
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('drill')).toBeVisible()
+    await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', id)
     await playDrillWithKeyboard(page)
   }
 
-  // The Review opens by itself; it is reachable and operable by keyboard.
+  // Finish and the Review button are reached by keyboard; the Review is operable by keyboard.
+  await tabTo(page, 'drill-next')
+  await page.keyboard.press('Enter')
+  await tabTo(page, 'open-review')
+  await page.keyboard.press('Enter')
   await expect(page.getByTestId('review')).toBeVisible({ timeout: 20_000 })
   await tabTo(page, 'review-back')
   expect((await focusRing(page, 'review-back')).style).not.toBe('none')

@@ -117,8 +117,8 @@ for (const vp of [
     const mistakes: Record<string, { san: string; main: string; expected: string[] }> = {}
     let total = 0
     for (const [n, id] of ids.entries()) {
-      if (n > 0) await page.getByTestId('drill-back').click()
-      await page.getByTestId(`start-${id}`).click()
+      if (n === 0) await page.getByTestId('daily-start').click()
+      else await page.getByTestId('drill-next').click()
       await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', id)
       if (n === 0) {
         await expect(page.locator('[data-testid="drill-status"][data-phase="your-turn"]')).toBeVisible({ timeout: 20_000 })
@@ -132,7 +132,9 @@ for (const vp of [
       total += d.moves
     }
 
-    // Review: each mistake with the expected move.
+    // Finish, then open the Review from the finish screen: each mistake with the expected move.
+    await page.getByTestId('drill-next').click()
+    await page.getByTestId('open-review').click()
     const review = page.getByTestId('review')
     await expect(review).toBeVisible({ timeout: 20_000 })
     for (const id of ids) {

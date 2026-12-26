@@ -84,7 +84,8 @@ test('a reload mid-drill resumes the same board and the same opponent replies (T
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
   const status = page.getByTestId('drill-status')
   await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
   const fen = await boardFen(page)
@@ -105,7 +106,8 @@ test('a reload mid-correction keeps the missed move on the board and Continue st
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
   const status = page.getByTestId('drill-status')
   await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
   const fen = await boardFen(page)
@@ -134,7 +136,8 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
   await expect(page.getByTestId('daily-date')).toContainText(DATE)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
 
   // Criterion 1: start position, oriented to White, start moves played automatically (no bot).
   await expect(page.getByTestId('board')).toHaveAttribute('data-orientation', 'white')
@@ -273,9 +276,13 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   expect(doc.ratings.overall).toEqual({ rating: 1000, attempted: 0 })
 
   // Back on the list the opening is done; no practise again (T-602).
-  await page.getByTestId('drill-back').click()
+  // Next goes on to the following opening (or the finish screen); Exit there shows the list again.
+  await page.getByTestId('drill-next').click()
+  const leave = page.getByTestId('drill-leave')
+  if (await leave.isVisible().catch(() => false)) await leave.click()
   await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
-  await expect(page.getByTestId('start-vienna')).not.toContainText('Practise again')
+  await expect(page.getByTestId('daily-start')).not.toContainText('Practise again')
+  await expect(page.getByTestId('daily-practise-again')).toHaveCount(0)
 }
 
 test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {

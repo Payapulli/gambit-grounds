@@ -85,7 +85,8 @@ async function openDrillAtNf6(page: Page): Promise<void> {
     await page.evaluate(() => localStorage.clear())
     await page.goto(`/?daily&testDate=${date}`)
     await expect(page.getByTestId('daily-date')).toContainText(date)
-    await page.getByTestId('start-vienna').click()
+    await page.getByTestId('daily-start').click()
+    await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
     await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
     if ((await page.getByTestId('drill-ply-4').getAttribute('data-san')) === 'Nf6') {
       found = true
