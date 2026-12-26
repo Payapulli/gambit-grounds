@@ -3018,7 +3018,8 @@
         "T-606",
         "T-607",
         "T-608",
-        "T-609"
+        "T-609",
+        "T-610"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3114,6 +3115,25 @@
         "The take-back is visible and labelled ('Your move was taken back: play continues with Bc4'); never a silent swap; the corrected move is NOT counted as played by you",
         "Scoring unchanged from M4/T-607: the missed item keeps its Mistake or Playable result (once per item); after the correction the remaining items of the line are scored as usual; one wrong move per item ends that item's chance (no endless retries)",
         "Fail-first tests: after a blunder the board returns to the position before it and the main move is on the board; the drill reaches the end of the correct line; unit tests for the controller path, e2e playing a blunder then finishing the line; reload mid-correction resumes (T-602 state); verify.sh and CI green; T-601's 'line stops' wording in docs is updated to this behaviour"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-610",
+      "title": "Explain the Repertoire and Games and gaps screens: purpose line, how to read each number, useful empty states",
+      "milestone": "M4c",
+      "priority": 6,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner (2026-12-26) opened the Repertoire and Games and gaps screens and could not tell what they are for. The screens work but do not say what they are for or how to use them.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Each of the two screens opens with a one-sentence purpose in plain words (Repertoire: 'the lines you are learning and how well you know each one'; Games and gaps: 'import your Chess.com games to see where you left your preparation and which opponent replies you have not prepared for'), and a 'What am I looking at?' disclosure that explains every number and label on the screen (strength, reach, coverage, left lines, gaps) in one line each, using the formulas in the M4/M5 briefs",
+        "Empty states say what to do next in one step (for example 'Type your Chess.com username and press Import. Games stay in this browser only'); no jargon without an explanation; every row that can be clicked says where it goes",
+        "A short first-visit hint on each screen (dismissible, remembered in the progress store)",
+        "Works at 1280x720 and 390x844; screenshots updated; the owner's username is never used in tests or screenshots (privacy guard stays green); e2e checks the purpose line and the disclosure; verify.sh and CI green"
       ],
       "attempts": 0
     }
