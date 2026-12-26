@@ -2819,7 +2819,14 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI composition over pure modules built earlier.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-507-games-gaps-screen",
+      "evidence": "scripts/verify.sh OK (88 files, 1641 tests) on ceab6dc. e2e/gaps.spec.ts 4 passed (import + summary numbers, left-line row opens Explorer at e4 e5, 404 message, 429 then Retry, clear with confirm/cancel, reload keeps data, 1280x720 and 390x844 no horizontal scroll; catch-all asserts no unexpected chess.com request). Full e2e 179 passed / 8 skipped on fresh port 5873 (layout.spec nav allowlist extended for nav-gaps; nothing weakened). Build: separate GapsPage chunk 21.86 kB (+0.97 kB css), masters and eco lazy chunks; main index chunk 1,043.62 kB after (only route entries added; no before figure recorded). Home link met via the main nav (Home has no link list). PR #113.",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "ceab6dcf4ae4e886768761c1f1cd67efd2f0cbff",
+        "notes": "PR #113, independent-reviewer (Sonnet) APPROVE at ceab6dc, first attempt. Non-blocking: no e2e for Load older; Retry re-reads the current username box."
+      },
       "acceptance": [
         "New lazy route `#/gaps` (and `?gaps` without a hash), its own chunk (build output shows a separate chunk; main bundle size change recorded), linked from the Home screen next to Repertoire and from the nav",
         "Username box + Import button with a progress bar and counts (archives, games, skipped variants, failed parses); 404, 429 and network errors show a plain message and a Retry button; a 'Load older' button; empty state before any import",

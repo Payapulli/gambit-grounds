@@ -4,11 +4,12 @@
  * `#/daily` (default), `#/repertoire`, `#/explorer`, `#/settings`.
  * The older `?daily` and `?repertoire` URLs still work when there is no hash.
  */
-export type Route = 'daily' | 'repertoire' | 'explorer' | 'settings'
+export type Route = 'daily' | 'repertoire' | 'gaps' | 'explorer' | 'settings'
 
 export const ROUTES: readonly { route: Route; label: string }[] = [
   { route: 'daily', label: 'Daily Lines' },
   { route: 'repertoire', label: 'Repertoire' },
+  { route: 'gaps', label: 'Games and gaps' },
   { route: 'explorer', label: 'Explorer' },
   { route: 'settings', label: 'Settings' },
 ]
@@ -22,7 +23,13 @@ export function parseRoute(search: string, hash: string): Route {
   const q = new URLSearchParams(search)
   if (q.has('daily')) return 'daily'
   if (q.has('repertoire')) return 'repertoire'
+  if (q.has('gaps')) return 'gaps'
   return 'daily'
+}
+
+/** Explorer link (T-506) for a line of SAN moves and the user's colour; `+` and `#` in SAN are encoded. */
+export function explorerLineHref(moves: readonly string[], side: 'white' | 'black'): string {
+  return `${routeHref('explorer')}?line=${encodeURIComponent(moves.join(','))}&side=${side}`
 }
 
 /**
