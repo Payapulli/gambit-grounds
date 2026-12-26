@@ -2847,14 +2847,21 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Reuses the existing top-3 engine API and figurine text; UI work. Reviewer checks engine disposal on leaving the view.",
-      "status": "todo",
+      "status": "done",
       "acceptance": [
         "Clicking a gap opens a view with the position on the board (user's colour at the bottom), the user's record there (games, W/D/L, score) or 'not yet seen in your games', and the engine's top 3 candidate moves for the user's side at the existing fixed top-3 budget (no new engine, no new budget), each with eval badge and figurine move text, under the label 'Ideas to consider, not a repertoire yet'",
         "Nothing is added to the repertoire; no runtime-generated prose beyond existing templates; the engine search is cancelled and the worker released when leaving the view (unit or e2e check, as in T-416)",
         "e2e (network mocked, real engine allowed as in existing e2e) opens a seeded gap and an imported gap and sees 3 engine rows; screenshot docs/screenshots/m5-gap-view.png at 1280x720 and m5-gap-view-mobile.png at 390x844 with synthetic data only",
         "scripts/verify.sh exits 0 and full e2e passes"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "branch": "task/T-508-gap-view",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "72693c7a27ddc955fef94e56746d52c0795162d8",
+        "notes": "PR #114, independent-reviewer (Sonnet) APPROVE, first attempt. Non-blocking: no component-level test for black-at-bottom orientation or GapView unmount disposal."
+      },
+      "evidence": "scripts/verify.sh OK (90 files, 1647 tests) on 72693c7. New e2e/gap-view.spec.ts passed: imported gap (record 2 games) and seeded gap (Not yet seen) each show board, label and exactly 3 engine rows with eval badges; close returns to list; no horizontal overflow at 390x844; screenshots docs/screenshots/m5-gap-view.png and m5-gap-view-mobile.png (synthetic data). Unit gapAnalysis.test.ts: one search at TOP_LINES_BUDGET multiPv 3, dispose once, late and cancelled results dropped. Full e2e 181 passed / 8 skipped on fresh port 5978."
     },
     {
       "id": "T-509",

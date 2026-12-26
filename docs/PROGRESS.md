@@ -202,6 +202,8 @@ T-507 UPDATE 4 (2026-12-26): TPM built it directly (builders lack Bash). Commit 
 
 T-507 DONE 2026-12-26: PR #113, independent-reviewer (Sonnet) APPROVE at ceab6dc, first attempt; verdict posted on PR; evidence recorded; awaiting runner merge. NEXT pass: T-508 (gap view with engine top 3) and T-509 (Daily Lines weight, opus) from updated origin/main, then T-510. Carry: no e2e for Load older (add in T-510); T-509 carries from T-504 notes.
 
+T-508 DONE 2026-12-26: PR #114, independent-reviewer (Sonnet) APPROVE at 72693c7, first attempt; built directly by the TPM (builders lack Bash); verify OK 1647 tests; full e2e 181 passed / 8 skipped on fresh port 5978; verdict posted on PR; evidence recorded; awaiting runner merge. NEXT pass: T-509 (Daily Lines weight, opus) from updated origin/main, then T-510. Needs lead: delete .tmp-* (incl. .tmp-pr508.md, .tmp-pw-508.config.ts); discard regenerated PNGs under docs/screenshots (only the m5-gap-view PNGs were committed); stop the stale vite on 5173. Reviewer follow-up for T-510: component-level test for black-at-bottom orientation and GapView unmount disposal.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 
