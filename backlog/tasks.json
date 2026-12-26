@@ -2960,8 +2960,8 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Refresh currently bumps the attempt counter, which re-rolls the opponent replies (owner: 'it shouldn't be playing new responses'). Persisted resumable drill state.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-602-resume-fixed-line",
       "acceptance": [
         "Fail-first test: starting a drill, reloading and starting again today gives different opponent replies (attempt counter bump); after this task the day's line for each opening is fixed (the session plan line, attempt 0) and reloading never re-rolls it",
         "The in-progress drill (plies so far, your moves judged so far) is saved in the progress store after every move; on reload the Daily Lines page resumes the same board position and prompts for the next move; completed drills show their result card again, not a fresh drill",

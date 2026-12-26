@@ -1,7 +1,7 @@
 /**
  * Daily Lines (T-406): today's session and the drill on the existing board.
  * It is the home screen (`#/daily`, also `/?daily`): today's openings, Start,
- * the streak, and the "done today" state with Practise again (T-409).
+ * the streak, and the "done today" state (no practise again, T-602).
  *
  * The drill shows no free analysis tools at all: no engine arrows, no top
  * lines, no eval bar and no Explore tab (M4 section 2). The only engine
@@ -52,6 +52,18 @@ function signed(n: number): string {
   return n > 0 ? `+${n}` : `${n}`
 }
 
+/** Creates the day's drill of `tree` (resumed or restored from the saved moves) with its judge; disposes the judge on failure. */
+function makeDrill(tree: LineTree, store: LocalStorageProgressStore, clock: Clock, engine: Pick<RepertoireEngineRecord, 'positions'> | undefined) {
+  const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
+  try {
+    const drill: Drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine })
+    return { drill, judge, tree }
+  } catch (e) {
+    judge.dispose()
+    throw e
+  }
+}
+
 export function DailyPage() {
   const clock: Clock = useMemo(() => {
     const fixed = typeof window === 'undefined' ? null : parseTestDate(window.location.search)
@@ -69,7 +81,7 @@ export function DailyPage() {
     (cb) => guard.subscribe(cb),
     () => guard.getVersion(),
   )
-  /** Openings still to drill in a "practise again" run; the review follows the last one. */
+  /** Openings still to drill after the current one; the review follows the last one. */
   const queue = useRef<LineTree[]>([])
   /** Recorded engine data per opening id (null when absent). */
   const engines = useRef<Map<string, Pick<RepertoireEngineRecord, 'positions'> | null>>(new Map())
@@ -86,7 +98,23 @@ export function DailyPage() {
         if (!live) return
         engines.current = new Map(t.map((x, i) => [x.opening.id, records[i]]))
         setTrees(t)
-        if (t.length > 0) setSession(getOrCreateDailySession(store, t, clock))
+        if (t.length === 0) return
+        const s = getOrCreateDailySession(store, t, clock)
+        setSession(s)
+        // A drill left half-way is resumed on the same board (T-602); the rest of today's openings follow it.
+        const resumeId = s.openings.find((id) => !s.completedOpenings.includes(id) && (s.drillProgress?.[id]?.moves.length ?? 0) > 0)
+        const resumeTree = t.find((x) => x.opening.id === resumeId)
+        if (resumeId && resumeTree) {
+          try {
+            setActive(makeDrill(resumeTree, store, clock, engines.current.get(resumeId) ?? undefined))
+            queue.current = s.openings.slice(s.openings.indexOf(resumeId) + 1).flatMap((id) => {
+              const tree = t.find((x) => x.opening.id === id)
+              return tree && !s.completedOpenings.includes(id) ? [tree] : []
+            })
+          } catch {
+            /* the list is shown; Start retries the resume with its own error handling */
+          }
+        }
       })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)))
     return () => {
@@ -104,15 +132,13 @@ export function DailyPage() {
   )
 
   const begin = (tree: LineTree) => {
-    const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
-    let drill: Drill
-    try {
-      drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine: engines.current.get(tree.opening.id) ?? undefined })
-    } catch (e) {
-      judge.dispose()
-      throw e
+    const cur = store.getSession()
+    // A finished opening whose moves were never saved (before T-602) cannot be shown as a drill: open the review (no re-roll).
+    if (cur?.completedOpenings.includes(tree.opening.id) && !cur.drillProgress?.[tree.opening.id]) {
+      setReviewing(true)
+      return
     }
-    setActive({ drill, judge, tree })
+    setActive(makeDrill(tree, store, clock, engines.current.get(tree.opening.id) ?? undefined))
   }
   /** Starts a drill; a failure is shown with Retry instead of escaping the click handler. */
   const start = (tree: LineTree) => {
@@ -145,7 +171,8 @@ export function DailyPage() {
     }
   }
 
-  const practise = (ids: string[]) => {
+  /** Runs today's openings one after the other (the first now, the rest queued); there is no way to re-roll a line (T-602). */
+  const run = (ids: string[]) => {
     const byTree = new Map((trees ?? []).map((t) => [t.opening.id, t]))
     const list = ids.flatMap((id) => (byTree.has(id) ? [byTree.get(id) as LineTree] : []))
     const first = list.shift()
@@ -201,7 +228,7 @@ export function DailyPage() {
       </>
     )
   }
-  if (reviewing) return <>{notices}<ReviewScreen session={session} trees={trees} onPractise={practise} onBack={() => setReviewing(false)} /></>
+  if (reviewing) return <>{notices}<ReviewScreen session={session} trees={trees} onBack={() => setReviewing(false)} /></>
 
   const byId = new Map(trees.map((t) => [t.opening.id, t]))
   const streak = displayStreakAt(store.getStreak(), clock())
@@ -224,14 +251,11 @@ export function DailyPage() {
       </p>
       {session.completed ? (
         <p data-testid="daily-done-today">
-          Done for today. Well played.{' '}
-          <button type="button" data-testid="daily-practise-again" onClick={() => practise(session.openings)}>
-            Practise again
-          </button>
+          Done for today. Well played. Come back tomorrow for new lines.
         </p>
       ) : (
         <p>
-          <button type="button" data-testid="daily-start" onClick={() => practise(todo)}>
+          <button type="button" data-testid="daily-start" onClick={() => run(todo)}>
             Start
             <span className="visually-hidden"> today&apos;s lines</span>
           </button>
@@ -249,7 +273,7 @@ export function DailyPage() {
               </span>
               {done && <span className="daily-done">Done</span>}
               <button type="button" data-testid={`start-${id}`} onClick={() => start(tree)}>
-                {done ? 'Practise again' : 'Start'}
+                {done ? 'View result' : 'Start'}
                 <span className="visually-hidden"> {tree.opening.name}</span>
               </button>
             </li>
@@ -285,7 +309,8 @@ function DrillView({
     () => drill.getVersion(),
   )
   const [selected, setSelected] = useState<Square | null>(null)
-  const ended = useRef(false)
+  // A finished drill shown again (T-602) must not end a second time (streak, review).
+  const ended = useRef(drill.restored)
   const summary = drill.summary
   useEffect(() => {
     if (!summary || ended.current) return

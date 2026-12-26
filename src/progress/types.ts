@@ -103,6 +103,24 @@ export interface DrillRecord {
   finishedAt: number
 }
 
+/**
+ * Your moves of an opening's drill of the day, saved after every move (T-602)
+ * so a reload resumes the same position. The opponent's replies are not
+ * stored: they follow the session plan and attempt 0's seeded stream, so
+ * replaying your moves reproduces the board. Kept after the drill ends, so a
+ * finished drill shows its result card again.
+ */
+export interface DrillProgress {
+  moves: DrillProgressMove[]
+}
+
+export interface DrillProgressMove {
+  /** The move you played (UCI). */
+  uci: string
+  /** The engine class the judge gave it (null = not evaluated). */
+  engineClass: string | null
+}
+
 /** The persisted daily session; created at the first open of the local day (schema v2). */
 export interface DailySession {
   /** Local date the session belongs to. */
@@ -113,8 +131,8 @@ export interface DailySession {
   plans: Record<string, SessionPlan>
   /**
    * Per opening id: number of drills of that opening started on this session
-   * (0 or absent = not started). The next drill's attempt index is this value;
-   * it seeds the opponent PRNG, so "practise again" differs from the first try.
+   * (0 or absent = not started). Since T-602 it only marks "started" (1): the
+   * day's drill is always attempt 0, so the replies never change.
    */
   attemptCounters: Record<string, number>
   /** Opening ids whose drill is finished. */
@@ -125,6 +143,11 @@ export interface DailySession {
   drills?: DrillRecord[]
   /** The overall rating before and after its one update at session completion (T-406; absent until then). */
   overallChange?: { before: number; after: number }
+  /**
+   * Per opening id: your judged moves of the day's drill (T-602; optional, so
+   * older documents stay valid without a schema bump).
+   */
+  drillProgress?: Record<string, DrillProgress>
 }
 
 export interface StreakState {

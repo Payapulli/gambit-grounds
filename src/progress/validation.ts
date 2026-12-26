@@ -13,6 +13,8 @@ import {
   type Attempt,
   type DailySession,
   type DrillMoveRecord,
+  type DrillProgress,
+  type DrillProgressMove,
   type DrillRecord,
   type GameSummary,
   type ImportedGames,
@@ -206,7 +208,30 @@ function session(v: unknown, path: string): DailySession {
       after: num(field(c, 'after', `${path}.overallChange`), `${path}.overallChange.after`, MIN_RATING),
     }
   }
+  if (o.drillProgress !== undefined) {
+    const raw = obj(o.drillProgress, `${path}.drillProgress`)
+    checkSessionKeys(Object.keys(raw), openings, `${path}.drillProgress`)
+    const progress: Record<string, DrillProgress> = {}
+    for (const [k, p] of Object.entries(raw)) progress[k] = drillProgress(p, `${path}.drillProgress.${k}`)
+    out.drillProgress = progress
+  }
   return out
+}
+
+const ENGINE_CLASSES: readonly string[] = ['book', 'good', 'inaccuracy', 'mistake', 'blunder']
+
+function drillProgress(v: unknown, path: string): DrillProgress {
+  const o = obj(v, path)
+  const moves = arr(field(o, 'moves', path), `${path}.moves`).map((m, i): DrillProgressMove => {
+    const mp = `${path}.moves[${i}]`
+    const mo = obj(m, mp)
+    const uci = str(field(mo, 'uci', mp), `${mp}.uci`)
+    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) fail(`${mp}.uci`, 'expected a UCI move')
+    const cls = field(mo, 'engineClass', mp)
+    if (cls !== null && !(typeof cls === 'string' && ENGINE_CLASSES.includes(cls))) fail(`${mp}.engineClass`, 'expected a move class or null')
+    return { uci, engineClass: cls as string | null }
+  })
+  return { moves }
 }
 
 function streak(v: unknown, path: string): StreakState {
@@ -293,7 +318,7 @@ function checkKnownOpenings(sessionRaw: unknown, known: readonly string[]): void
   }
   list(sessionRaw.openings, 'document.session.openings')
   list(sessionRaw.completedOpenings, 'document.session.completedOpenings')
-  for (const name of ['plans', 'attemptCounters'] as const) {
+  for (const name of ['plans', 'attemptCounters', 'drillProgress'] as const) {
     const m = sessionRaw[name]
     if (isObject(m)) for (const id of Object.keys(m)) check(id, `document.session.${name}.${id}`)
   }

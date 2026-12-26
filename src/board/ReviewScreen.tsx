@@ -4,7 +4,7 @@
  * right / playable / wrong, the expected move(s) and the explanation the app
  * already produces for them (DrillFeedback.judge on the position before your
  * move with the expected SAN; no new chess text), the opening's rating change
- * and the overall change. "Practise again" starts a new drill of the opening.
+ * and the overall change. Nothing here re-rolls a line (T-602).
  */
 import { useEffect, useMemo, useState } from 'react'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
@@ -24,11 +24,10 @@ const explKey = (openingId: string, n: number, san: string) => `${openingId}:${n
 export interface ReviewScreenProps {
   session: DailySession
   trees: LineTree[]
-  onPractise: (openingIds: string[]) => void
   onBack: () => void
 }
 
-export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScreenProps) {
+export function ReviewScreen({ session, trees, onBack }: ReviewScreenProps) {
   const rows = useMemo(() => reviewOpenings(session.openings, session.drills ?? []), [session])
   const names = useMemo(() => new Map(trees.map((t) => [t.opening.id, t.opening.name])), [trees])
   const [explained, setExplained] = useState<Record<string, Explanation>>({})
@@ -71,8 +70,6 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
     }
   }, [tasks])
 
-  const missed = rows.filter((r) => r.needsPractice).map((r) => r.openingId)
-
   return (
     <section className="review" aria-labelledby="review-heading" data-testid="review">
       <h2 id="review-heading">Review of today&apos;s session</h2>
@@ -83,13 +80,6 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
         </p>
       )}
       {rows.length === 0 && <p className="muted">No drills to review yet.</p>}
-      {missed.length > 0 && (
-        <p>
-          <button type="button" data-testid="review-practise-again" onClick={() => onPractise(missed)}>
-            Practise again: all {missed.length} opening{missed.length === 1 ? '' : 's'} with a missed move
-          </button>
-        </p>
-      )}
       <ul className="review-list">
         {rows.map((r) => {
           const name = names.get(r.openingId) ?? r.openingId
@@ -122,12 +112,6 @@ export function ReviewScreen({ session, trees, onPractise, onBack }: ReviewScree
               {wrong.map((j) => (
                 <MissedMove key={j.n} j={j} ply={plies.find((p) => p.judged === j)!.ply} explained={explained} rowId={r.openingId} />
               ))}
-              {r.needsPractice && (
-                <button type="button" data-testid={`review-practise-${r.openingId}`} onClick={() => onPractise([r.openingId])}>
-                  Practise again
-                  <span className="visually-hidden"> {name}</span>
-                </button>
-              )}
             </li>
           )
         })}
