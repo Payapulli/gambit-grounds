@@ -2689,7 +2689,24 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Ply counting, stems, transpositions and the single-outcome rule are tricky chess-rules edge cases that later gap logic builds on.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-503-game-matching",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2ae7b36f093890e02f0bc9947d48e766a6de4191",
+        "reviewer": "independent-reviewer (Opus)",
+        "notes": "All 5 criteria PASS, no blocking findings. User-White non-e4 games as noRepertoire 'first move' judged to match the brief and criterion 4; matchGames(summaries, trees) acceptable (keeps purity). Non-blocking: (1, medium) stem transpositions only count when they land exactly at the stem's last ply, so KID 1.d4 Nf6 2.Nf3 g6 3.c4 is opponentLeft at ply 3 although 3.c4 reaches a tree node; literal 'first deviation decides' per brief, documented in D49; list as a known limitation in the M5 briefing or a follow-up to let games rejoin the tree. (2) property test depends on file order of earlier it blocks (guarded by >30). (3) 'exactly one kind' assertion cannot fail. (4) matchGames reads each game twice. (5) treeEnded/transposition tests pick the first matching real node."
+      },
+      "evidence": [
+        "scripts/verify.sh at 2ae7b36 (TPM run): verify OK, 86 files / 1603 tests passed.",
+        "npx vitest run src/import/match.test.ts: 30 passed.",
+        "C1: match.test.ts 'BRIEF_STEMS equal openings.json and the committed trees', 'every stem reaches its tree root position', 'checkStems rejects a tree whose stem does not reach its root, or a wrong stem, or a missing tree' pass; stems read from opening.start and checked by checkStems (match.ts:120-142).",
+        "C2: 'user White uses the Vienna', 'user Black facing 1.e4 uses the Caro-Kann, facing 1.d4 the KID', 'user Black facing 1.c4 is noRepertoire (first move)' pass.",
+        "C3: outcomes inBook/treeEnded/userLeft/opponentLeft/noRepertoire in MatchOutcome; tests 'userLeft inside the tree: keyed BEFORE the move', 'opponentLeft ... keyed AFTER the move', 'treeEnded when the game goes on past a leaf before ply 20', 'stops at ply 20: a deviation at ply 21 is not seen', 'a deviation at ply 20 is seen', and the property test 'every hand-built game has exactly one valid outcome' (checks parity, keys, first deviation decides) pass.",
+        "C4: '2.Nf3 ... userLeft at ply 3', '1...e5 is userLeft at ply 2', '1...d5 against the Vienna is opponentLeft at ply 2', 'user-White game opening 1.d4 is noRepertoire', 'facing 1.c4 is noRepertoire', 'a game shorter than the walk ... is inBook', four transposition tests (real Vienna two-move-order node, in-tree landing, KID 1.d4 g6 2.c4 Nf6, Vienna 1.Nc3 e5 2.e4) pass; D49 T-503 addendum in docs/DECISIONS.md records transposition-by-position-key.",
+        "C5: 'per-opening counts over the real trees add up' and 'counts a small fixed set exactly' load all three real trees and check matchGames per-opening counts; verify.sh exit 0.",
+        "Privacy: synthetic:// URLs, no names; independent-reviewer confirmed no real game or username."
+      ],
       "acceptance": [
         "Pure matchGame(summary, trees) in src/import/match.ts with stems Vienna (user White) 1.e4 e5 2.Nc3, Caro-Kann (user Black) 1.e4 c6, KID (user Black) 1.d4 Nf6 2.c4 g6 (stems are read from or checked against data/repertoire/openings.json and the tree roots, not just hard-coded; a unit test fails if a stem does not reach its tree's root position)",
         "Tree assignment exactly as in the M5 brief: user White -> Vienna; user Black -> Caro-Kann if White's ply 1 is e4, KID if d4, else noRepertoire with reason 'first move'",
