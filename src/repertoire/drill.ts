@@ -25,17 +25,18 @@
  *   evaluate (class null) that is not accepted counts as `playable` (a
  *   repertoire miss, never called a mistake without an engine verdict). The
  *   board accepts no move while a move is being judged.
- * - CONTINUATION (T-601, D50; supersedes the T-406 rule that played the
- *   item's main move in place of a missed one): a correct move continues in
- *   its own branch (an accepted non-main move follows that branch, T-405). A
- *   playable move or a mistake STAYS on the board and the drill stops there:
- *   nothing is played after it, and the result carries the correct moves
- *   (main first) and the other playable moves (alternatives.ts, from the
- *   recorded engine top lines and the explorer candidates).
- * - END: after N of your moves (the plan's target length), where the tree
- *   ends, or at your first missed move, whichever is first. A stopped line
- *   scores the missed item (and the items before it); the items it never
- *   reached are not scored.
+ * - CONTINUATION (T-609, supersedes T-601 "the line stops"; the T-406 silent
+ *   swap stays gone): a correct move continues in its own branch (an accepted
+ *   non-main move follows that branch, T-405). A playable move or a mistake
+ *   STAYS on the board in phase 'correcting' while the card explains it (the
+ *   correct moves, main first, and the other playable moves, alternatives.ts).
+ *   `continueAfterMiss()` then TAKES IT BACK (visible: `takeBack`) and plays
+ *   the item's main move as a 'correction' ply, not counted as your move; the
+ *   line never continues from the wrong move and goes on to its end.
+ * - END: after N of your moves (the plan's target length; the correction
+ *   counts as the move of that item) or where the tree ends. One wrong move
+ *   per item ends that item's chance: it keeps its Mistake/Playable result
+ *   (once) and the remaining items are scored as usual.
  * - SAVING: every judged move is saved at once as an Attempt (openingId,
  *   itemKey, movePlayed SAN, expected = the item's accepted moves, or its
  *   main move when none is accepted, result, timestamp). Scheduling and
@@ -105,7 +106,13 @@ export interface DrillJudge<D> {
 }
 
 /** Who put a ply on the board. */
-export type PlyBy = 'start' | 'opponent' | 'you'
+export type PlyBy = 'start' | 'opponent' | 'you' | 'correction'
+
+/** A move of yours that was taken back and the correct move played instead (T-609). */
+export interface TakeBack {
+  wrongSan: string
+  correctSan: string
+}
 
 export interface DrillPly {
   san: string
@@ -127,9 +134,9 @@ export interface DrillMoveResult<D> {
   playedUci: string
   /** The item's accepted moves (or its main move when none is accepted), main first. */
   expected: string[]
-  /** The move the drill continued with (yours, when correct); null when the line stopped at your move. */
+  /** The move the drill continued with (yours, when correct); null when your move was missed (T-609: it is taken back). */
   continuedWith: string | null
-  /** True when the line stopped at this move (a playable move or a mistake, T-601). */
+  /** True when your move was not a repertoire move: it is shown, explained and then taken back (T-609; was "the line stops", T-601). */
   stopped: boolean
   /** Other playable moves of the position (empty for a correct move), see alternatives.ts. */
   alternatives: AlternativeMove[]
@@ -141,7 +148,8 @@ export interface DrillMoveResult<D> {
   timestamp: number
 }
 
-export type DrillPhase = 'your-turn' | 'judging' | 'done'
+/** 'correcting': your missed move is on the board and the card explains it; `continueAfterMiss()` takes it back (T-609). */
+export type DrillPhase = 'your-turn' | 'judging' | 'correcting' | 'done'
 
 /** What drill end changed (for the summary and the review, T-407). */
 export interface DrillSummary {
@@ -197,6 +205,8 @@ export class DrillController<D> {
   private disposed = false
   private restoring = false
   private restoredDone = false
+  private takeBackValue: TakeBack | null = null
+  private readonly takenBackAt = new Set<number>()
   private version = 0
   private readonly listeners = new Set<() => void>()
 
@@ -262,8 +272,18 @@ export class DrillController<D> {
         break
       }
       this.push(san, 'you')
-      if (res.stopped) this.stop()
-      else this.runOpponent()
+      if (!res.stopped) {
+        this.runOpponent()
+        continue
+      }
+      // A missed move: taken back when saved so (or when the opening is already finished, e.g. data
+      // saved before T-609); otherwise it still awaits its correction.
+      const finished = (this.store.getSession()?.completedOpenings ?? []).includes(this.openingId)
+      if (m.takenBack || finished) this.takeBackAndCorrect(item)
+      else {
+        this.phaseValue = 'correcting'
+        this.notify()
+      }
     }
   }
 
@@ -365,9 +385,60 @@ export class DrillController<D> {
     this.pendingMove = null
     // Your move stays on the board either way (T-601).
     this.push(san, 'you')
-    if (res.stopped) this.stop()
-    else this.runOpponent()
+    this.takeBackValue = null
+    if (res.stopped) {
+      this.phaseValue = 'correcting'
+      this.notify()
+    } else this.runOpponent()
     return res
+  }
+
+  /** The visible label of the last correction (T-609), until your next move. */
+  get takeBack(): TakeBack | null {
+    return this.takeBackValue
+  }
+
+  /** The move the correction will play (the item's main move) while in phase 'correcting'. */
+  get correctionSan(): string | null {
+    const r = this.lastResult
+    return this.phaseValue === 'correcting' && r ? r.item.main : null
+  }
+
+  /**
+   * Continue after a missed move (T-609): takes your move back (it leaves the
+   * board, labelled by `takeBack`), plays the item's main move for you (not
+   * counted as your move) and the opponent replies; the line goes on.
+   */
+  continueAfterMiss(): void {
+    if (this.disposed || this.phaseValue !== 'correcting') return
+    const r = this.lastResult
+    if (!r) return
+    this.takeBackAndCorrect(r.item)
+  }
+
+  /** Your judged moves as saved for a reload, with the taken-back flags (T-609). */
+  private progressMoves(): DrillProgressMove[] {
+    return this.judged.map((r, i) => {
+      const m: DrillProgressMove = { uci: r.playedUci, engineClass: r.engineClass as string | null }
+      if (this.takenBackAt.has(i)) m.takenBack = true
+      return m
+    })
+  }
+
+  private takeBackAndCorrect(item: LineItem): void {
+    const wrong = this.plies.pop()
+    if (wrong) this.chess.undo()
+    this.takenBackAt.add(this.judged.length - 1)
+    if (!this.restoring) saveDrillProgress(this.store, this.openingId, this.progressMoves())
+    const edge = this.walker.playYourMove(item.main)
+    if (edge === null) {
+      // Cannot happen (every item's main move is an edge); end the drill rather than leave it stuck.
+      this.stop()
+      return
+    }
+    this.push(edge.san, 'correction')
+    this.takeBackValue = { wrongSan: wrong?.san ?? '', correctSan: edge.san }
+    this.runOpponent()
   }
 
   /**
@@ -453,10 +524,7 @@ export class DrillController<D> {
           result: j.result,
           timestamp,
         })
-        saveDrillProgress(this.store, this.openingId, [
-          ...this.judged.map((r) => ({ uci: r.playedUci, engineClass: r.engineClass as string | null })),
-          { uci, engineClass: engineClass as string | null },
-        ])
+        saveDrillProgress(this.store, this.openingId, [...this.progressMoves(), { uci, engineClass: engineClass as string | null }])
       })
     }
     this.judged.push(res)

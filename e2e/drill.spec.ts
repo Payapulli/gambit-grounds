@@ -10,11 +10,11 @@ import { Chess } from 'chess.js'
  * session (and the planned path) is deterministic; localStorage starts empty.
  *
  * The first test plays the tree's main move at every one of its moves to the
- * end of the line. The second (T-601, D50) plays the main move first and then
- * a deliberate move that is not accepted: that move stays on the board, the
- * line stops there, and the card shows the correct moves and the other
- * playable moves (recorded engine top lines within 50 cp, explorer
- * candidates >= 5 %). Before every move each test checks that no engine
+ * end of the line. The second (T-601, D50; T-609) plays the main move first and then
+ * a deliberate move that is not accepted: that move stays on the board while the
+ * card shows the correct moves and the other playable moves (recorded engine top
+ * lines within 50 cp, explorer candidates >= 5 %); Continue takes it back (labelled)
+ * and the correct line is played to its end. Before every move each test checks that no engine
  * arrows, top lines, eval bar (numbers) or Explore tab exist; after every move
  * it checks the judgement (colour class, label, expected moves) and that it
  * arrived within the 2 s feedback budget. At the end it reads the stored
@@ -74,7 +74,7 @@ for (const missAt of [null, 1] as const) {
   const title =
     missAt === null
       ? 'Vienna drill with the real engine: every main move, the line runs to its end; auto-played replies, judged moves, stored attempts, scheduling and ratings'
-      : 'Vienna drill with the real engine: a missed second move stays on the board, the line stops, the card shows the correct and other playable moves (T-601)'
+      : 'Vienna drill with the real engine: a missed second move stays until Continue takes it back, the card shows the correct and other playable moves, the correct line goes on (T-601, T-609)'
   test(title, async ({ page }) => {
     await runDrill(page, missAt)
   })
@@ -101,7 +101,34 @@ test('a reload mid-drill resumes the same board and the same opponent replies (T
   expect(sansAfter).toEqual(sansBefore)
 })
 
-/** One drill; `missAt` = 0-based index of your deliberate non-accepted move, or null for none. */
+test('a reload mid-correction keeps the missed move on the board and Continue still takes it back (T-609)', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`/?daily&testDate=${DATE}`)
+  await page.getByTestId('start-vienna').click()
+  const status = page.getByTestId('drill-status')
+  await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
+  const fen = await boardFen(page)
+  const item = ITEMS.get(key(fen))!
+  const legal = new Chess(fen).moves({ verbose: true })
+  const pick = DELIBERATE.map((u) => legal.find((m) => `${m.from}${m.to}` === u)).find((m) => m && !item.accepted.includes(m.san) && m.san !== item.main)!
+  await page.getByTestId(`square-${pick.from}`).click()
+  await page.getByTestId(`square-${pick.to}`).click()
+  await expect(status).toHaveAttribute('data-phase', 'correcting', { timeout: 15_000 })
+  await page.reload()
+  await expect(status).toHaveAttribute('data-phase', 'correcting', { timeout: 15_000 })
+  await expect(page.locator('[data-testid^="drill-ply-"]').last()).toHaveAttribute('data-san', pick.san)
+  await page.getByTestId('drill-continue').click()
+  await expect(page.getByTestId('drill-takeback')).toContainText(item.main)
+  await expect(page.locator(`[data-testid^="drill-ply-"][data-by="you"][data-san="${pick.san}"]`)).toHaveCount(0)
+  // a reload after the correction keeps the corrected line
+  const sans = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san')))
+  await page.reload()
+  await expect(status).toHaveAttribute('data-phase', /your-turn|done/, { timeout: 15_000 })
+  expect(await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san')))).toEqual(sans)
+})
+
+/** One drill; `missAt` =0-based index of your deliberate non-accepted move, or null for none. */
 async function runDrill(page: Page, missAt: number | null): Promise<void> {
   test.setTimeout(180_000)
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -180,8 +207,9 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
       const after = new Chess(fen)
       after.move(san)
       expect(await boardFen(page)).toBe(after.fen())
-      await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'done')
+      await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'correcting')
       await expect(page.getByTestId('drill-stopped')).toBeVisible()
+      await expect(page.getByTestId('drill-continue')).toBeVisible()
       // The correct moves (main first) and the other playable moves, from the data files.
       await expect(page.getByTestId('drill-expected')).toHaveAttribute('data-expected', expected.join(' '))
       await expect(page.getByTestId('drill-expected')).toContainText(item!.main)
@@ -195,6 +223,17 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
       // The shared Board is excluded: its squares (Explorer code, unchanged here) trip label-content-name-mismatch.
       const axe = await new AxeBuilder({ page }).include('[data-testid="drill"] .side-panel').analyze()
       expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+      // T-609: Continue takes your move back (labelled, never silent) and plays the correct main move; the line goes on from it.
+      await page.getByTestId('drill-continue').click()
+      await expect(page.getByTestId('drill-takeback')).toHaveText(`Your move was taken back: play continues with ${item!.main}`)
+      const corr = page.locator('[data-testid^="drill-ply-"][data-by="correction"]')
+      await expect(corr).toHaveCount(1)
+      await expect(corr).toHaveAttribute('data-san', item!.main)
+      const sansNow = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
+      const replay = new Chess()
+      for (const s of sansNow) replay.move(s) // legal from the start: the line is the corrected one
+      expect(sansNow).toContain(item!.main)
+      await expect(page.locator(`[data-testid^="drill-ply-"][data-by="you"][data-san="${san}"]`)).toHaveCount(0)
     }
     played.push({ itemKey: item!.key, san, result, expected })
   }
@@ -205,8 +244,9 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
     expect(played.length).toBeGreaterThanOrEqual(3)
     expect(played.length).toBeLessThanOrEqual(10)
   } else {
-    // T-601: the drill ended at the missed move; nothing after it was asked or scored.
-    expect(played.length).toBe(missAt + 1)
+    // T-609: the missed move was taken back and the correct line went on; the later moves were asked and scored.
+    expect(played.length).toBeGreaterThanOrEqual(missAt + 1)
+    expect(played.length).toBeLessThanOrEqual(10)
   }
   await expectNoAnalysisTools(page)
 

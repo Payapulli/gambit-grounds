@@ -38,11 +38,17 @@ async function boardFen(page: Page): Promise<string> {
 /** Plays the open drill to its end with the main move at every position, except a deliberate move at your `mistakeAt`-th move (0-based). */
 async function playDrill(page: Page, mistakeAt: number | null): Promise<{ moves: number; mistake?: { san: string; main: string; expected: string[] } }> {
   let mistake: { san: string; main: string; expected: string[] } | undefined
-  const next = page.locator('[data-testid="drill-status"][data-phase="your-turn"], [data-testid="drill-summary"], [data-testid="review"]').first()
+  const next = page.locator('[data-testid="drill-status"][data-phase="your-turn"], [data-testid="drill-status"][data-phase="correcting"], [data-testid="drill-summary"], [data-testid="review"]').first()
   let k = 0
   for (; ; k++) {
     await next.waitFor({ timeout: 20_000 })
     if (!(await page.getByTestId('drill-status').count())) break
+    // T-609: a missed move waits for Continue, which takes it back; the correct line then goes on.
+    if ((await page.getByTestId('drill-status').getAttribute('data-phase')) === 'correcting') {
+      await page.getByTestId('drill-continue').click()
+      k--
+      continue
+    }
     if ((await page.getByTestId('drill-status').getAttribute('data-phase')) !== 'your-turn') break
     const fen = await boardFen(page)
     const item = ITEMS.get(key(fen))
@@ -119,10 +125,8 @@ for (const vp of [
         await shot('drill')
       }
       const d = await playDrill(page, 1)
-      // T-601 (D50): the line stops at the missed move, so the drill ends at your 2nd move.
-      expect(d.moves).toBe(2)
-      // (the last drill completes the session and opens the Review at once, so its card is gone)
-      if (n < ids.length - 1) await expect(page.getByTestId('drill-stopped')).toBeVisible()
+      // T-609: the missed 2nd move was taken back and the correct line played to its end.
+      expect(d.moves).toBeGreaterThanOrEqual(2)
       expect(d.mistake, `${id} mistake`).toBeDefined()
       mistakes[id] = d.mistake!
       total += d.moves
