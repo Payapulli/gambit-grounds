@@ -5,6 +5,7 @@ import { BOOK_REPLY_DELAY_MS, GameSession, type EngineRecovery, type FeedbackSta
 import type { TopLinesResult } from '../coach/topLines'
 import { parseBotMode, parseEngineFault } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
+import { parseExplorerLink } from '../route'
 import type { EcoNames } from '../openings/eco'
 import { injectFaults } from '../engine/faults'
 import { ENGINE_ELO_STEP } from '../engine/strength'
@@ -232,6 +233,29 @@ export function GamePage() {
   }, [session])
 
   const [flipped, setFlipped] = useState(false)
+  const [linkNotice, setLinkNotice] = useState<string | null>(null)
+  // Deep link (T-506, format in src/route.ts): applied on open and on every hash change.
+  useEffect(() => {
+    const apply = () => {
+      const link = parseExplorerLink(window.location.hash)
+      if (link.kind === 'none') return
+      const fail = () => {
+        session.newGame('w')
+        setLinkNotice('That line could not be opened (a move is not legal or the link is malformed), so the Explorer starts from the beginning.')
+      }
+      if (link.kind === 'invalid') return fail()
+      // Without `side`, the user plays the side to move after the line.
+      const color: Color = link.side ?? (link.sans.length % 2 === 0 ? 'w' : 'b')
+      if (session.loadLine(color, link.sans)) setLinkNotice(null)
+      else fail()
+      setFlipped(false)
+      setSelected(null)
+      setPending(null)
+    }
+    apply()
+    window.addEventListener('hashchange', apply)
+    return () => window.removeEventListener('hashchange', apply)
+  }, [session])
   useEffect(clearOldEvalBarPref, [])
   const [selected, setSelected] = useState<Square | null>(null)
   const [pending, setPending] = useState<{ from: Square; to: Square } | null>(null)
@@ -427,6 +451,11 @@ export function GamePage() {
       <h2 className="visually-hidden" tabIndex={-1} data-page-heading>
         Explorer
       </h2>
+      {linkNotice && (
+        <p className="bot-status error" role="status" data-testid="link-notice">
+          {linkNotice}
+        </p>
+      )}
       <div className="board-column">
         {strip(topColor)}
         <div className="board-row">

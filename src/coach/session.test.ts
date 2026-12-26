@@ -1542,3 +1542,32 @@ describe('GameSession: manual mode, bot replies off (T-218)', () => {
     expect(session.feedbackFor(1)).toBeNull()
   })
 })
+
+describe('GameSession: loadLine, Explorer deep link (T-506)', () => {
+  it('a legal line fills the history, the view is at the last move, and the next move gets feedback', async () => {
+    const { session } = setup()
+    session.start()
+    expect(session.loadLine('w', ['e4', 'e5', 'Nc3', 'Nf6'])).toBe(true)
+    await flush()
+    expect(session.game.sanHistory()).toEqual(['e4', 'e5', 'Nc3', 'Nf6'])
+    expect(session.userMove('Nf3')).not.toBeNull()
+    expect(session.feedbackFor(5)).not.toBeNull()
+  })
+
+  it('an illegal line returns false and changes nothing', async () => {
+    const { session } = setup({ kind: 'off' })
+    session.start()
+    session.userMove('e4')
+    expect(session.loadLine('w', ['d4', 'd5', 'Qh8'])).toBe(false)
+    expect(session.game.sanHistory()).toEqual(['e4'])
+  })
+
+  it('as Black with the bot to move after the line, the bot still replies (book move)', async () => {
+    const { session } = setup()
+    session.start()
+    expect(session.loadLine('b', ['e4', 'e5'])).toBe(true)
+    await flush()
+    expect(session.game.sanHistory().slice(0, 2)).toEqual(['e4', 'e5'])
+    expect(session.game.sanHistory().length).toBe(3)
+  })
+})

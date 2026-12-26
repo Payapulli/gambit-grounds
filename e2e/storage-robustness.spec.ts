@@ -30,7 +30,7 @@ test('corrupt saved progress: a message with Export backup and Reset on Home, th
   await expect(page.getByTestId('corrupt-notice')).toHaveCount(0)
   await expect(page.getByTestId('daily-lines')).toBeVisible()
   const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), KEY)
-  expect(saved.schemaVersion).toBe(2)
+  expect(saved.schemaVersion).toBe(3)
   expect(saved.session).not.toBeNull()
   expect(await page.evaluate((k) => localStorage.getItem(k), BACKUP)).toBe('{this is not json')
 })

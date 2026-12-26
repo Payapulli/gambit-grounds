@@ -2789,14 +2789,22 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Routing and initial-state wiring in the existing Explorer page.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-506-explorer-deeplink",
+      "last_failure": "7f87637 CHANGES_REQUESTED (attempt 1): loadLine kicked before the line was applied; no loadLine unit tests. Fixed in 9f73353.",
+      "evidence": "scripts/verify.sh OK (88 files, 1641 tests) on 9f73353. e2e/explorer-deeplink.spec.ts 3 passed (4-ply line fills move list, feedback after one more move, illegal line notice + hashchange + plain #/explorer); game-loop and branch specs 23 passed together with it; full e2e 174 passed on fresh port 5873 at 7f87637 (stale vite on 5173 fails it); two stale schema-v2 e2e expectations moved to v3, no assertion weakened. Unit: parseExplorerLink tests in src/route.test.ts, 3 loadLine tests in src/coach/session.test.ts. PR #112.",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "9f7335381f459a639b3519d6e8714e63c079fbd2",
+        "notes": "PR #112, independent-reviewer (Opus) APPROVE at 9f73353 after one CHANGES_REQUESTED at 7f87637 (attempt 1). Non-blocking: long lines trigger extra feedback analysis (cap line length later); link re-applies on Back/remount; flipped/selected not reset after a bad link."
+      },
+      "attempts": 1,
       "acceptance": [
         "A link like `#/explorer?line=e4,e5,Nc3,Nf6` (exact format chosen by the builder and documented in src/route.ts) opens the Explorer with those moves played from the start position, the move list filled, the board at the last move, and the Coach/feedback tools working for the next move; illegal or malformed lines fall back to the start position with a short notice",
         "Bot replies setting and side are set sensibly (the user's colour passed in the link; documented); existing `#/explorer` and other routes behave as before (existing route tests unchanged and passing)",
         "Unit tests for parsing; one e2e opening a 4-ply line and checking the move list and that feedback appears after one more move",
         "scripts/verify.sh exits 0 and full e2e passes"
-      ],
-      "attempts": 0
+      ]
     },
     {
       "id": "T-507",
