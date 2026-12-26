@@ -3140,7 +3140,7 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner (2026-12-26): he does not want a blunder to stay on the board; the app should correct him and then he plays the correct line. This REPLACES the T-601 'line stops, your move stays' rule, keeping its card content. The original bug was a SILENT swap; here the correction is shown and explained.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-609-correct-continue",
       "acceptance": [
         "Behaviour: when your move is judged Mistake or Blunder (T-607 meaning), or Playable but not in the repertoire, the board shows your move, the card explains it (engine reason sentence, engine eval of your move vs the best move, correct move(s) and the other playable moves, as T-601), and on Continue your move is TAKEN BACK and the correct main move is played; you then keep playing the rest of the correct line to its end. The line never continues from the wrong move",
@@ -3148,7 +3148,13 @@
         "Scoring unchanged from M4/T-607: the missed item keeps its Mistake or Playable result (once per item); after the correction the remaining items of the line are scored as usual; one wrong move per item ends that item's chance (no endless retries)",
         "Fail-first tests: after a blunder the board returns to the position before it and the main move is on the board; the drill reaches the end of the correct line; unit tests for the controller path, e2e playing a blunder then finishing the line; reload mid-correction resumes (T-602 state); verify.sh and CI green; T-601's 'line stops' wording in docs is updated to this behaviour"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "19f8368058e1e8670351e0550e6d300937a2ac0d",
+        "notes": "Sonnet independent-reviewer, static read of drill.ts, DailyPage.tsx, progress types/validation (its Bash was denied; tests and criteria checked by the TPM run, not by the reviewer). Scoring unchanged, no double rating on reload, legacy saved data handled. Non-blocking: stale comment in record() ('A missed move stops the line')."
+      },
+      "evidence": "PR #128 at 19f8368. scripts/verify.sh OK: lint, typecheck, 96 files / 1707 unit tests. Full e2e on fresh port 6709: 188 passed / 8 skipped, one failure (review.spec helper unaware of Continue) fixed and re-run 2/2; drill.spec 5/5 (blunder then Continue: take-back label, correction ply, wrong move gone, line to its end, reload mid-correction and after), m4-acceptance 5/5. docs/DECISIONS.md D50 updated."
     },
     {
       "id": "T-701",
