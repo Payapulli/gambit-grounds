@@ -23,6 +23,7 @@ import { isCancelled, isEngineFailure, type Analysis, type Budget } from '../eng
 import { viennaBook, type OpeningBook } from '../openings/book'
 import { explorerBook, theoryNote, type ExplorerBook } from '../openings/explorer'
 import type { DrillJudge, JudgeAnswer, JudgeRequest } from '../repertoire/drill'
+import { withPreferredBook } from '../repertoire/preferredNote'
 import { bookInfoFromReport, type BookInfo } from './classify'
 import { bookFeedback, moveFeedback, needsTopMoves, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
@@ -90,7 +91,9 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
 
   private bookInfo(fenBefore: string, move: { from: string; to: string; promotion?: string }, san: string): BookInfo {
     const report = this.book.reportMove(fenBefore, { from: move.from, to: move.to, promotion: move.promotion as 'q' | 'r' | 'b' | 'n' | undefined })
-    const info = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    const base = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    // A move on an owner-preferred repertoire line is a book move here too (T-606): never labelled Mistake or Blunder.
+    const info = report.status === 'illegal' ? base : withPreferredBook(base, fenBefore, san)
     return { ...info, theory: theoryNote(fenBefore, san, this.explorer) }
   }
 

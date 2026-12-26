@@ -1,7 +1,7 @@
 {
   "items": [
     {
-      "accepted": ["Bc4","Nf3"],
+      "accepted": ["Bc4","f4","Nf3"],
       "eco": "C26",
       "engineDisagrees": false,
       "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
@@ -10,6 +10,18 @@
       "main": "Bc4",
       "moveNumber": 3,
       "name": "Vienna Game: Falkbeer Variation",
+      "preferred": [
+        {
+          "engineAccepted": false,
+          "engineRank": null,
+          "engineTop": [{"san":"Nf3","scoreStm":{"cp":10}},{"san":"Bc4","scoreStm":{"cp":-2}},{"san":"d4","scoreStm":{"cp":-19}}],
+          "games": 1262,
+          "name": "Vienna Game: Vienna Gambit",
+          "san": "f4",
+          "scoreStm": {"cp":-19},
+          "share": 0.18466491074041558
+        }
+      ],
       "w": 0.736823191183517
     },
     {
@@ -287,6 +299,182 @@
       "moveNumber": 5,
       "name": "Bishop's Opening: Vienna Hybrid, Spielmann Attack",
       "w": 0.0462447449651512
+    },
+    {
+      "accepted": ["fxe5","exd5"],
+      "eco": "C29",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "key": "rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5"],
+      "main": "fxe5",
+      "moveNumber": 4,
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 1,
+          "engineTop": [{"san":"fxe5","scoreStm":{"cp":-6}},{"san":"exd5","scoreStm":{"cp":-18}},{"san":"Nf3","scoreStm":{"cp":-57}}],
+          "games": 1138,
+          "name": "Vienna Game: Vienna Gambit, Main Line",
+          "san": "fxe5",
+          "scoreStm": {"cp":-6},
+          "share": 0.9214574898785425
+        }
+      ],
+      "w": 0
+    },
+    {
+      "accepted": ["Nf3","Qf3","d3"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 5",
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4"],
+      "main": "Nf3",
+      "moveNumber": 5,
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 1,
+          "engineTop": [{"san":"Nf3","scoreStm":{"cp":-16}},{"san":"Qf3","scoreStm":{"cp":-26}},{"san":"Nxe4","scoreStm":{"cp":-50}}],
+          "games": 584,
+          "name": "Vienna Game: Vienna Gambit, Main Line",
+          "san": "Nf3",
+          "scoreStm": {"cp":-16},
+          "share": 0.5131810193321616
+        },
+        {
+          "engineAccepted": true,
+          "engineRank": 2,
+          "engineTop": [{"san":"Nf3","scoreStm":{"cp":-16}},{"san":"Qf3","scoreStm":{"cp":-26}},{"san":"Nxe4","scoreStm":{"cp":-50}}],
+          "games": 341,
+          "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+          "san": "Qf3",
+          "scoreStm": {"cp":-26},
+          "share": 0.29964850615114236
+        },
+        {
+          "engineAccepted": false,
+          "engineRank": null,
+          "engineTop": [{"san":"Nf3","scoreStm":{"cp":-16}},{"san":"Qf3","scoreStm":{"cp":-26}},{"san":"Nxe4","scoreStm":{"cp":-50}}],
+          "games": 199,
+          "name": "Vienna Game: Vienna Gambit, Modern Variation",
+          "san": "d3",
+          "scoreStm": {"cp":-45},
+          "share": 0.17486818980667837
+        }
+      ],
+      "w": 0
+    },
+    {
+      "accepted": ["Qe2","d4","d3"],
+      "eco": "C29",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7"],
+      "main": "Qe2",
+      "moveNumber": 6,
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 1,
+          "engineTop": [{"san":"Qe2","scoreStm":{"cp":2}},{"san":"d4","scoreStm":{"cp":-13}},{"san":"d3","scoreStm":{"cp":-16}}],
+          "games": 189,
+          "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+          "san": "Qe2",
+          "scoreStm": {"cp":2},
+          "share": 0.6342281879194631
+        }
+      ],
+      "w": 0
+    },
+    {
+      "accepted": ["dxc3"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq - 0 7",
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","Nxc3"],
+      "main": "dxc3",
+      "moveNumber": 7,
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 1,
+          "engineTop": [{"san":"dxc3","scoreStm":{"cp":-11}},{"san":"bxc3","scoreStm":{"cp":-66}},{"san":"Qe3","scoreStm":{"cp":-588}}],
+          "games": 134,
+          "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+          "san": "dxc3",
+          "scoreStm": {"cp":-11},
+          "share": 0.9852941176470589
+        }
+      ],
+      "w": 0
+    },
+    {
+      "accepted": ["d4","Qe2"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "key": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Bc5"],
+      "main": "d4",
+      "moveNumber": 6,
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "w": 0
+    },
+    {
+      "accepted": ["dxc3","bxc3"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq - 0 6",
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nxc3"],
+      "main": "dxc3",
+      "moveNumber": 6,
+      "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+      "w": 0
+    },
+    {
+      "accepted": ["Bb5"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq - 2 6",
+      "key": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nc6"],
+      "main": "Bb5",
+      "moveNumber": 6,
+      "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+      "w": 0
+    },
+    {
+      "accepted": ["bxc3"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq - 0 6",
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3"],
+      "main": "bxc3",
+      "moveNumber": 6,
+      "name": "Vienna Game: Vienna Gambit, Modern Variation",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 1,
+          "engineTop": [{"san":"bxc3","scoreStm":{"cp":-50}},{"san":"Qf3","scoreStm":{"cp":-525}},{"san":"Qd2","scoreStm":{"cp":-557}}],
+          "games": 169,
+          "name": "Vienna Game: Vienna Gambit, Modern Variation",
+          "san": "bxc3",
+          "scoreStm": {"cp":-50},
+          "share": 1
+        }
+      ],
+      "w": 0
     },
     {
       "accepted": ["Bb5","d4"],
@@ -1033,7 +1221,7 @@
       "w": 0
     },
     {
-      "accepted": ["g3","Nf3"],
+      "accepted": ["g3","Nf3","f4"],
       "eco": "C25",
       "engineDisagrees": false,
       "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
@@ -1042,6 +1230,18 @@
       "main": "g3",
       "moveNumber": 3,
       "name": "Vienna Game: Max Lange Defense",
+      "preferred": [
+        {
+          "engineAccepted": false,
+          "engineRank": null,
+          "engineTop": [{"san":"Nf3","scoreStm":{"cp":10}},{"san":"g3","scoreStm":{"cp":2}},{"san":"Nge2","scoreStm":{"cp":-1}}],
+          "games": 298,
+          "name": "Vienna Gambit, with Max Lange Defense",
+          "san": "f4",
+          "scoreStm": {"cp":-27},
+          "share": 0.1450827653359299
+        }
+      ],
       "w": 0.2252036415908002
     },
     {
@@ -1127,6 +1327,30 @@
       "moveNumber": 4,
       "name": "Vienna Game: Mieses Variation",
       "w": 0.04785102671237913
+    },
+    {
+      "accepted": ["Nf3","d4"],
+      "eco": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "key": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4"],
+      "main": "Nf3",
+      "moveNumber": 4,
+      "name": "Vienna Gambit, with Max Lange Defense",
+      "preferred": [
+        {
+          "engineAccepted": true,
+          "engineRank": 2,
+          "engineTop": [{"san":"d4","scoreStm":{"cp":-12}},{"san":"Nf3","scoreStm":{"cp":-39}},{"san":"Qf3","scoreStm":{"cp":-78}}],
+          "games": 155,
+          "name": "Vienna Gambit, with Max Lange Defense: Knight Variation",
+          "san": "Nf3",
+          "scoreStm": {"cp":-39},
+          "share": 0.62
+        }
+      ],
+      "w": 0
     }
   ],
   "nodes": {
@@ -3042,6 +3266,23 @@
       "w": 0.1329195186454976,
       "yours": false
     },
+    "r1bqk1nr/pppp1ppp/2n5/2b1p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq - 1 4",
+      "inSnapshot": false,
+      "key": "r1bqk1nr/pppp1ppp/2n5/2b1p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","Bc5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
     "r1bqk2r/1ppp1pp1/p1nb1n1p/1B2p3/4P3/P1NP1N2/1PP2PPP/R1BQK2R w KQkq -": {
       "candidates": [],
       "eco": null,
@@ -4810,6 +5051,57 @@
       "w": 0,
       "yours": true
     },
+    "r1bqkb1r/ppp2ppp/2n5/1B1pP3/4n3/2N2Q2/PPPP2PP/R1B1K1NR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/1B1pP3/4n3/2N2Q2/PPPP2PP/R1B1K1NR b KQkq - 3 6",
+      "inSnapshot": false,
+      "key": "r1bqkb1r/ppp2ppp/2n5/1B1pP3/4n3/2N2Q2/PPPP2PP/R1B1K1NR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nc6","Bb5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "inSnapshot": false,
+      "key": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Nc6"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq -": {
+      "candidates": [{"accepted":true,"engineRank":1,"games":99,"san":"Bb5","scoreStm":{"cp":-26},"share":0.9705882352941176,"uci":"f1b5"}],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq - 2 6",
+      "inSnapshot": true,
+      "key": "r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nc6"],
+      "main": "Bb5",
+      "moves": [{"accepted":true,"games":99,"main":true,"repeats":false,"san":"Bb5","share":0.9705882352941176,"to":"r1bqkb1r/ppp2ppp/2n5/1B1pP3/4n3/2N2Q2/PPPP2PP/R1B1K1NR b KQkq -","uci":"f1b5","weight":null}],
+      "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+      "sideToMove": "white",
+      "total": 102,
+      "w": 0,
+      "yours": true
+    },
     "r1bqkb1r/ppp2ppp/2np1n2/1B2p3/4P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq -": {
       "candidates": [],
       "eco": null,
@@ -5445,6 +5737,40 @@
       "w": 0,
       "yours": false
     },
+    "r1bqkbnr/ppp2ppp/2np4/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/ppp2ppp/2np4/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "inSnapshot": false,
+      "key": "r1bqkbnr/ppp2ppp/2np4/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","d6"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "r1bqkbnr/ppp2ppp/2np4/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/ppp2ppp/2np4/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 0 5",
+      "inSnapshot": false,
+      "key": "r1bqkbnr/ppp2ppp/2np4/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4","Nf3","d6"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
     "r1bqkbnr/pppp1p1p/2n3p1/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq -": {
       "candidates": [],
       "eco": "C46",
@@ -5477,6 +5803,23 @@
       "sideToMove": "white",
       "total": 0,
       "w": 0.033039994634737974,
+      "yours": true
+    },
+    "r1bqkbnr/pppp1p1p/2n5/6p1/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1p1p/2n5/6p1/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 0 5",
+      "inSnapshot": false,
+      "key": "r1bqkbnr/pppp1p1p/2n5/6p1/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4","Nf3","g5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
       "yours": true
     },
     "r1bqkbnr/pppp1pp1/2n5/4p2p/4P3/2N3P1/PPPP1P1P/R1BQKBNR w KQkq -": {
@@ -5543,7 +5886,7 @@
         {"accepted":false,"engineRank":null,"games":760,"san":"Bc4","scoreStm":null,"share":0.37000973709834467,"uci":"f1c4"},
         {"accepted":true,"engineRank":2,"games":633,"san":"g3","scoreStm":{"cp":2},"share":0.30817916260954237,"uci":"g2g3"},
         {"accepted":true,"engineRank":1,"games":334,"san":"Nf3","scoreStm":{"cp":10},"share":0.1626095423563778,"uci":"g1f3"},
-        {"accepted":false,"engineRank":null,"games":298,"san":"f4","scoreStm":null,"share":0.1450827653359299,"uci":"f2f4"}
+        {"accepted":true,"engineRank":null,"games":298,"preferred":true,"san":"f4","scoreStm":{"cp":-27},"share":0.1450827653359299,"uci":"f2f4"}
       ],
       "eco": "C25",
       "end": null,
@@ -5555,12 +5898,91 @@
       "main": "g3",
       "moves": [
         {"accepted":true,"games":633,"main":true,"repeats":false,"san":"g3","share":0.30817916260954237,"to":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq -","uci":"g2g3","weight":null},
-        {"accepted":true,"games":334,"main":false,"repeats":false,"san":"Nf3","share":0.1626095423563778,"to":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq -","uci":"g1f3","weight":null}
+        {"accepted":true,"games":334,"main":false,"repeats":false,"san":"Nf3","share":0.1626095423563778,"to":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq -","uci":"g1f3","weight":null},
+        {"accepted":true,"games":298,"main":false,"repeats":false,"san":"f4","share":0.1450827653359299,"to":"r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -","uci":"f2f4","weight":null}
       ],
       "name": "Vienna Game: Max Lange Defense",
       "sideToMove": "white",
       "total": 2054,
       "w": 0.2252036415908002,
+      "yours": true
+    },
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": "C25",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+      "inSnapshot": true,
+      "key": "r1bqkbnr/pppp1ppp/2n5/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":242,"main":false,"repeats":false,"san":"exf4","share":0.7586206896551724,"to":"r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"e5f4","weight":0.7781350482315113},
+        {"accepted":null,"games":45,"main":false,"repeats":false,"san":"Bc5","share":0.14106583072100312,"to":"r1bqk1nr/pppp1ppp/2n5/2b1p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"f8c5","weight":0.14469453376205788},
+        {"accepted":null,"games":24,"main":false,"repeats":false,"san":"d6","share":0.07523510971786834,"to":"r1bqkbnr/ppp2ppp/2np4/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"d7d6","weight":0.07717041800643087}
+      ],
+      "name": "Vienna Gambit, with Max Lange Defense",
+      "sideToMove": "black",
+      "total": 319,
+      "w": 0,
+      "yours": false
+    },
+    "r1bqkbnr/pppp1ppp/2n5/8/3PPp2/2N5/PPP3PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": "C25",
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/3PPp2/2N5/PPP3PP/R1BQKBNR b KQkq - 0 4",
+      "inSnapshot": false,
+      "key": "r1bqkbnr/pppp1ppp/2n5/8/3PPp2/2N5/PPP3PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4","d4"],
+      "main": null,
+      "moves": [],
+      "name": "Vienna Gambit, with Max Lange Defense: Steinitz Gambit",
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R b KQkq -": {
+      "candidates": [],
+      "eco": "C25",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R b KQkq - 1 4",
+      "inSnapshot": true,
+      "key": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4","Nf3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":98,"main":false,"repeats":false,"san":"g5","share":0.620253164556962,"to":"r1bqkbnr/pppp1p1p/2n5/6p1/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"g7g5","weight":0.8235294117647058},
+        {"accepted":null,"games":21,"main":false,"repeats":false,"san":"d6","share":0.13291139240506328,"to":"r1bqkbnr/ppp2ppp/2np4/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"d7d6","weight":0.17647058823529413}
+      ],
+      "name": "Vienna Gambit, with Max Lange Defense: Knight Variation",
+      "sideToMove": "black",
+      "total": 158,
+      "w": 0,
+      "yours": false
+    },
+    "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [{"accepted":true,"engineRank":2,"games":155,"preferred":true,"san":"Nf3","scoreStm":{"cp":-39},"share":0.62,"uci":"g1f3"},{"accepted":true,"engineRank":1,"games":91,"san":"d4","scoreStm":{"cp":-12},"share":0.364,"uci":"d2d4"}],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "inSnapshot": true,
+      "key": "r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nc6","f4","exf4"],
+      "main": "Nf3",
+      "moves": [
+        {"accepted":true,"games":155,"main":true,"repeats":false,"san":"Nf3","share":0.62,"to":"r1bqkbnr/pppp1ppp/2n5/8/4Pp2/2N2N2/PPPP2PP/R1BQKB1R b KQkq -","uci":"g1f3","weight":null},
+        {"accepted":true,"games":91,"main":false,"repeats":false,"san":"d4","share":0.364,"to":"r1bqkbnr/pppp1ppp/2n5/8/3PPp2/2N5/PPP3PP/R1BQKBNR b KQkq -","uci":"d2d4","weight":null}
+      ],
+      "name": "Vienna Gambit, with Max Lange Defense",
+      "sideToMove": "white",
+      "total": 250,
+      "w": 0,
       "yours": true
     },
     "r1bqr1k1/p1pp1pp1/2p2n1p/6B1/1b2P3/2NB4/PPP2PPP/R2Q1RK1 w - -": {
@@ -6133,6 +6555,23 @@
       "w": 0.05461898019201606,
       "yours": true
     },
+    "rn1qkb1r/ppp2ppp/8/3pP3/4n1b1/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rn1qkb1r/ppp2ppp/8/3pP3/4n1b1/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "inSnapshot": false,
+      "key": "rn1qkb1r/ppp2ppp/8/3pP3/4n1b1/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Bg4"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
     "rnb1k2r/ppppbppp/3n4/8/2B5/2N5/PPPP1PPP/R1B1K1NR w KQkq -": {
       "candidates": [
         {"accepted":true,"engineRank":2,"games":88,"san":"Bb3","scoreStm":{"cp":6},"share":0.5827814569536424,"uci":"c4b3"},
@@ -6239,6 +6678,23 @@
       "sideToMove": "white",
       "total": 151,
       "w": 0.17382552838808854,
+      "yours": true
+    },
+    "rnbq1rk1/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQ -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbq1rk1/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQ - 1 8",
+      "inSnapshot": false,
+      "key": "rnbq1rk1/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQ -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","Nxc3","dxc3","O-O"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
       "yours": true
     },
     "rnbq1rk1/ppp2ppp/3p1n2/4N3/1b2P3/2N5/PPPPBPPP/R1BQK2R w KQ -": {
@@ -6611,6 +7067,23 @@
       "w": 0,
       "yours": false
     },
+    "rnbqk2r/pp2bppp/8/2ppP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/pp2bppp/8/2ppP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQkq - 0 8",
+      "inSnapshot": false,
+      "key": "rnbqk2r/pp2bppp/8/2ppP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","Nxc3","dxc3","c5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
     "rnbqk2r/pp3ppp/2pp1n2/2b1p3/2B1P3/2NP1N1P/PPP2PP1/R1BQK2R b KQkq -": {
       "candidates": [],
       "eco": null,
@@ -6688,6 +7161,156 @@
       "w": 0,
       "yours": false
     },
+    "rnbqk2r/ppp1b1pp/8/3pPp2/4n3/2N2N2/PPPPQ1PP/R1B1KB1R w KQkq f6": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1b1pp/8/3pPp2/4n3/2N2N2/PPPPQ1PP/R1B1KB1R w KQkq f6 0 7",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp1b1pp/8/3pPp2/4n3/2N2N2/PPPPQ1PP/R1B1KB1R w KQkq f6",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","f5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq - 0 6",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","d4"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [
+        {"accepted":true,"engineRank":1,"games":189,"preferred":true,"san":"Qe2","scoreStm":{"cp":2},"share":0.6342281879194631,"uci":"d1e2"},
+        {"accepted":true,"engineRank":2,"games":69,"san":"d4","scoreStm":{"cp":-13},"share":0.23154362416107382,"uci":"d2d4"},
+        {"accepted":true,"engineRank":3,"games":25,"san":"d3","scoreStm":{"cp":-16},"share":0.08389261744966443,"uci":"d2d3"}
+      ],
+      "eco": "C29",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "inSnapshot": true,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7"],
+      "main": "Qe2",
+      "moves": [
+        {"accepted":true,"games":189,"main":true,"repeats":false,"san":"Qe2","share":0.6342281879194631,"to":"rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -","uci":"d1e2","weight":null},
+        {"accepted":true,"games":69,"main":false,"repeats":false,"san":"d4","share":0.23154362416107382,"to":"rnbqk2r/ppp1bppp/8/3pP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -","uci":"d2d4","weight":null},
+        {"accepted":true,"games":25,"main":false,"repeats":false,"san":"d3","share":0.08389261744966443,"to":"rnbqk2r/ppp1bppp/8/3pP3/4n3/2NP1N2/PPP3PP/R1BQKB1R b KQkq -","uci":"d2d3","weight":null}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "sideToMove": "white",
+      "total": 298,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq - 3 6",
+      "inSnapshot": true,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":136,"main":false,"repeats":false,"san":"Nxc3","share":0.7195767195767195,"to":"rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq -","uci":"e4c3","weight":0.8192771084337349},
+        {"accepted":null,"games":30,"main":false,"repeats":false,"san":"f5","share":0.15873015873015872,"to":"rnbqk2r/ppp1b1pp/8/3pPp2/4n3/2N2N2/PPPPQ1PP/R1B1KB1R w KQkq f6","uci":"f7f5","weight":0.18072289156626506}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "sideToMove": "black",
+      "total": 189,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/4n3/2NP1N2/PPP3PP/R1BQKB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2NP1N2/PPP3PP/R1BQKB1R b KQkq - 0 6",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2NP1N2/PPP3PP/R1BQKB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","d3"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R b KQkq - 0 7",
+      "inSnapshot": true,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","Nxc3","dxc3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":88,"main":false,"repeats":false,"san":"c5","share":0.6518518518518519,"to":"rnbqk2r/pp2bppp/8/2ppP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQkq -","uci":"c7c5","weight":0.6984126984126984},
+        {"accepted":null,"games":38,"main":false,"repeats":false,"san":"O-O","share":0.2814814814814815,"to":"rnbq1rk1/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R w KQ -","uci":"e8g8","weight":0.30158730158730157}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "sideToMove": "black",
+      "total": 135,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq - 1 7",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3","bxc3","Be7"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq -": {
+      "candidates": [{"accepted":true,"engineRank":1,"games":134,"preferred":true,"san":"dxc3","scoreStm":{"cp":-11},"share":0.9852941176470589,"uci":"d2c3"}],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq - 0 7",
+      "inSnapshot": true,
+      "key": "rnbqk2r/ppp1bppp/8/3pP3/8/2n2N2/PPPPQ1PP/R1B1KB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Be7","Qe2","Nxc3"],
+      "main": "dxc3",
+      "moves": [{"accepted":true,"games":134,"main":true,"repeats":false,"san":"dxc3","share":0.9852941176470589,"to":"rnbqk2r/ppp1bppp/8/3pP3/8/2P2N2/PPP1Q1PP/R1B1KB1R b KQkq -","uci":"d2c3","weight":null}],
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "sideToMove": "white",
+      "total": 136,
+      "w": 0,
+      "yours": true
+    },
     "rnbqk2r/ppp2ppp/3p1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R b KQkq -": {
       "candidates": [],
       "eco": null,
@@ -6737,6 +7360,80 @@
       "inSnapshot": false,
       "key": "rnbqk2r/ppp2ppp/3p1n2/4p3/1bB1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq -",
       "line": ["e4","e5","Nc3","Nf6","Nf3","Bb4","Bc4","d6"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqk2r/ppp2ppp/8/2bpP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp2ppp/8/2bpP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq - 0 6",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp2ppp/8/2bpP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Bc5","d4"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -": {
+      "candidates": [
+        {"accepted":true,"engineRank":1,"games":82,"san":"d4","scoreStm":{"cp":-3},"share":0.6666666666666666,"uci":"d2d4"},
+        {"accepted":true,"engineRank":2,"games":41,"san":"Qe2","scoreStm":{"cp":-34},"share":0.3333333333333333,"uci":"d1e2"}
+      ],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+      "inSnapshot": true,
+      "key": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Bc5"],
+      "main": "d4",
+      "moves": [
+        {"accepted":true,"games":82,"main":true,"repeats":false,"san":"d4","share":0.6666666666666666,"to":"rnbqk2r/ppp2ppp/8/2bpP3/3Pn3/2N2N2/PPP3PP/R1BQKB1R b KQkq -","uci":"d2d4","weight":null},
+        {"accepted":true,"games":41,"main":false,"repeats":false,"san":"Qe2","share":0.3333333333333333,"to":"rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -","uci":"d1e2","weight":null}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "sideToMove": "white",
+      "total": 123,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq - 3 6",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPPQ1PP/R1B1KB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3","Bc5","Qe2"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqk2r/ppp2ppp/8/3pP3/1b2n3/2NP4/PPP3PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqk2r/ppp2ppp/8/3pP3/1b2n3/2NP4/PPP3PP/R1BQKBNR w KQkq - 1 6",
+      "inSnapshot": false,
+      "key": "rnbqk2r/ppp2ppp/8/3pP3/1b2n3/2NP4/PPP3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Bb4"],
       "main": null,
       "moves": [],
       "name": null,
@@ -6959,6 +7656,23 @@
       "w": 0.01653805634461571,
       "yours": true
     },
+    "rnbqkb1r/pp3ppp/8/2ppP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/pp3ppp/8/2ppP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq - 0 7",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/pp3ppp/8/2ppP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3","bxc3","c5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
     "rnbqkb1r/ppp2ppp/3p1n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq -": {
       "candidates": [],
       "eco": null,
@@ -6971,6 +7685,297 @@
       "main": null,
       "moves": [],
       "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/3p1n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/3p1n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp2ppp/3p1n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d6"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/5n2/3Pp3/5P2/2N5/PPPP2PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/5n2/3Pp3/5P2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 4",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp2ppp/5n2/3Pp3/5P2/2N5/PPPP2PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","exd5"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/5n2/3pP3/4P3/2N5/PPPP2PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/5n2/3pP3/4P3/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 4",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/5n2/3pP3/4P3/2N5/PPPP2PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5"],
+      "main": null,
+      "moves": [{"accepted":null,"games":1138,"main":false,"repeats":false,"san":"Nxe4","share":1,"to":"rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"f6e4","weight":1}],
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "sideToMove": "black",
+      "total": 1138,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [
+        {"accepted":true,"engineRank":1,"games":1138,"preferred":true,"san":"fxe5","scoreStm":{"cp":-6},"share":0.9214574898785425,"uci":"f4e5"},
+        {"accepted":true,"engineRank":2,"games":87,"san":"exd5","scoreStm":{"cp":-18},"share":0.07044534412955465,"uci":"e4d5"}
+      ],
+      "eco": "C29",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5"],
+      "main": "fxe5",
+      "moves": [
+        {"accepted":true,"games":1138,"main":true,"repeats":false,"san":"fxe5","share":0.9214574898785425,"to":"rnbqkb1r/ppp2ppp/5n2/3pP3/4P3/2N5/PPPP2PP/R1BQKBNR b KQkq -","uci":"f4e5","weight":null},
+        {"accepted":true,"games":87,"main":false,"repeats":false,"san":"exd5","share":0.07044534412955465,"to":"rnbqkb1r/ppp2ppp/5n2/3Pp3/5P2/2N5/PPPP2PP/R1BQKBNR b KQkq -","uci":"e4d5","weight":null}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "sideToMove": "white",
+      "total": 1235,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R b KQkq - 1 5",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Nf3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":298,"main":false,"repeats":false,"san":"Be7","share":0.5102739726027398,"to":"rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"f8e7","weight":0.5498154981549815},
+        {"accepted":null,"games":122,"main":false,"repeats":false,"san":"Bc5","share":0.2089041095890411,"to":"rnbqk2r/ppp2ppp/8/2bpP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"f8c5","weight":0.22509225092250923},
+        {"accepted":null,"games":79,"main":false,"repeats":false,"san":"Nc6","share":0.13527397260273974,"to":"r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"b8c6","weight":0.14575645756457564},
+        {"accepted":null,"games":43,"main":false,"repeats":false,"san":"Bg4","share":0.07363013698630137,"to":"rn1qkb1r/ppp2ppp/8/3pP3/4n1b1/2N2N2/PPPP2PP/R1BQKB1R w KQkq -","uci":"c8g4","weight":0.07933579335793357}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "sideToMove": "black",
+      "total": 584,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR b KQkq -": {
+      "candidates": [],
+      "eco": "C29",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR b KQkq - 1 5",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":143,"main":false,"repeats":false,"san":"Nxc3","share":0.41935483870967744,"to":"rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq -","uci":"e4c3","weight":0.42686567164179107},
+        {"accepted":null,"games":102,"main":false,"repeats":false,"san":"Nc6","share":0.2991202346041056,"to":"r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq -","uci":"b8c6","weight":0.3044776119402985},
+        {"accepted":null,"games":90,"main":false,"repeats":false,"san":"f5","share":0.26392961876832843,"to":"rnbqkb1r/ppp3pp/8/3pPp2/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq f6","uci":"f7f5","weight":0.26865671641791045}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+      "sideToMove": "black",
+      "total": 341,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq -": {
+      "candidates": [
+        {"accepted":true,"engineRank":1,"games":584,"preferred":true,"san":"Nf3","scoreStm":{"cp":-16},"share":0.5131810193321616,"uci":"g1f3"},
+        {"accepted":true,"engineRank":2,"games":341,"preferred":true,"san":"Qf3","scoreStm":{"cp":-26},"share":0.29964850615114236,"uci":"d1f3"},
+        {"accepted":true,"engineRank":null,"games":199,"preferred":true,"san":"d3","scoreStm":{"cp":-45},"share":0.17486818980667837,"uci":"d2d3"}
+      ],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 5",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4"],
+      "main": "Nf3",
+      "moves": [
+        {"accepted":true,"games":584,"main":true,"repeats":false,"san":"Nf3","share":0.5131810193321616,"to":"rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R b KQkq -","uci":"g1f3","weight":null},
+        {"accepted":true,"games":341,"main":false,"repeats":false,"san":"Qf3","share":0.29964850615114236,"to":"rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N2Q2/PPPP2PP/R1B1KBNR b KQkq -","uci":"d1f3","weight":null},
+        {"accepted":true,"games":199,"main":false,"repeats":false,"san":"d3","share":0.17486818980667837,"to":"rnbqkb1r/ppp2ppp/8/3pP3/4n3/2NP4/PPP3PP/R1BQKBNR b KQkq -","uci":"d2d3","weight":null}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Main Line",
+      "sideToMove": "white",
+      "total": 1138,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2NP4/PPP3PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": "C29",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2NP4/PPP3PP/R1BQKBNR b KQkq - 0 5",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2NP4/PPP3PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":169,"main":false,"repeats":false,"san":"Nxc3","share":0.8492462311557789,"to":"rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq -","uci":"e4c3","weight":0.8941798941798942},
+        {"accepted":null,"games":20,"main":false,"repeats":false,"san":"Bb4","share":0.10050251256281408,"to":"rnbqk2r/ppp2ppp/8/3pP3/1b2n3/2NP4/PPP3PP/R1BQKBNR w KQkq -","uci":"f8b4","weight":0.10582010582010581}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Modern Variation",
+      "sideToMove": "black",
+      "total": 199,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/P1PP2PP/R1B1KBNR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/P1PP2PP/R1B1KBNR b KQkq - 0 6",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/P1PP2PP/R1B1KBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nxc3","bxc3"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/PPP3PP/R1B1KBNR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/PPP3PP/R1B1KBNR b KQkq - 0 6",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/PPP3PP/R1B1KBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nxc3","dxc3"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "black",
+      "total": 0,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR b KQkq - 0 6",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3","bxc3"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":97,"main":false,"repeats":false,"san":"d4","share":0.5739644970414202,"to":"rnbqkb1r/ppp2ppp/8/4P3/3p4/2PP4/P1P3PP/R1BQKBNR w KQkq -","uci":"d5d4","weight":0.6381578947368421},
+        {"accepted":null,"games":33,"main":false,"repeats":false,"san":"c5","share":0.1952662721893491,"to":"rnbqkb1r/pp3ppp/8/2ppP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -","uci":"c7c5","weight":0.21710526315789475},
+        {"accepted":null,"games":22,"main":false,"repeats":false,"san":"Be7","share":0.1301775147928994,"to":"rnbqk2r/ppp1bppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR w KQkq -","uci":"f8e7","weight":0.14473684210526316}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Modern Variation",
+      "sideToMove": "black",
+      "total": 169,
+      "w": 0,
+      "yours": false
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq -": {
+      "candidates": [
+        {"accepted":true,"engineRank":2,"games":98,"san":"dxc3","scoreStm":{"cp":-4},"share":0.6853146853146853,"uci":"d2c3"},
+        {"accepted":true,"engineRank":1,"games":45,"san":"bxc3","scoreStm":{"cp":15},"share":0.3146853146853147,"uci":"b2c3"}
+      ],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq - 0 6",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2n2Q2/PPPP2PP/R1B1KBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","Nxc3"],
+      "main": "dxc3",
+      "moves": [
+        {"accepted":true,"games":98,"main":true,"repeats":false,"san":"dxc3","share":0.6853146853146853,"to":"rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/PPP3PP/R1B1KBNR b KQkq -","uci":"d2c3","weight":null},
+        {"accepted":true,"games":45,"main":false,"repeats":false,"san":"bxc3","share":0.3146853146853147,"to":"rnbqkb1r/ppp2ppp/8/3pP3/8/2P2Q2/P1PP2PP/R1B1KBNR b KQkq -","uci":"b2c3","weight":null}
+      ],
+      "name": "Vienna Game: Vienna Gambit, Paulsen Attack",
+      "sideToMove": "white",
+      "total": 143,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq -": {
+      "candidates": [{"accepted":true,"engineRank":1,"games":169,"preferred":true,"san":"bxc3","scoreStm":{"cp":-50},"share":1,"uci":"b2c3"}],
+      "eco": null,
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq - 0 6",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/ppp2ppp/8/3pP3/8/2nP4/PPP3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3"],
+      "main": "bxc3",
+      "moves": [{"accepted":true,"games":169,"main":true,"repeats":false,"san":"bxc3","share":1,"to":"rnbqkb1r/ppp2ppp/8/3pP3/8/2PP4/P1P3PP/R1BQKBNR b KQkq -","uci":"b2c3","weight":null}],
+      "name": "Vienna Game: Vienna Gambit, Modern Variation",
+      "sideToMove": "white",
+      "total": 169,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp2ppp/8/4P3/3p4/2PP4/P1P3PP/R1BQKBNR w KQkq -": {
+      "candidates": [],
+      "eco": null,
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp2ppp/8/4P3/3p4/2PP4/P1P3PP/R1BQKBNR w KQkq - 0 7",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp2ppp/8/4P3/3p4/2PP4/P1P3PP/R1BQKBNR w KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","d3","Nxc3","bxc3","d4"],
+      "main": null,
+      "moves": [],
+      "name": null,
+      "sideToMove": "white",
+      "total": 0,
+      "w": 0,
+      "yours": true
+    },
+    "rnbqkb1r/ppp3pp/8/3pPp2/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq f6": {
+      "candidates": [],
+      "eco": "C29",
+      "end": "not-in-snapshot",
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/ppp3pp/8/3pPp2/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq f6 0 6",
+      "inSnapshot": false,
+      "key": "rnbqkb1r/ppp3pp/8/3pPp2/4n3/2N2Q2/PPPP2PP/R1B1KBNR w KQkq f6",
+      "line": ["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4","Qf3","f5"],
+      "main": null,
+      "moves": [],
+      "name": "Vienna Game: Vienna Gambit, Bardeleben Variation",
       "sideToMove": "white",
       "total": 0,
       "w": 0,
@@ -7061,7 +8066,7 @@
       "candidates": [
         {"accepted":false,"engineRank":null,"games":2364,"san":"g3","scoreStm":null,"share":0.34591747146619845,"uci":"g2g3"},
         {"accepted":true,"engineRank":2,"games":1661,"san":"Bc4","scoreStm":{"cp":-2},"share":0.2430494585894059,"uci":"f1c4"},
-        {"accepted":false,"engineRank":null,"games":1262,"san":"f4","scoreStm":null,"share":0.18466491074041558,"uci":"f2f4"},
+        {"accepted":true,"engineRank":null,"games":1262,"preferred":true,"san":"f4","scoreStm":{"cp":-19},"share":0.18466491074041558,"uci":"f2f4"},
         {"accepted":true,"engineRank":1,"games":1173,"san":"Nf3","scoreStm":{"cp":10},"share":0.17164179104477612,"uci":"g1f3"}
       ],
       "eco": "C26",
@@ -7074,6 +8079,7 @@
       "main": "Bc4",
       "moves": [
         {"accepted":true,"games":1661,"main":true,"repeats":false,"san":"Bc4","share":0.2430494585894059,"to":"rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/2N5/PPPP1PPP/R1BQK1NR b KQkq -","uci":"f1c4","weight":null},
+        {"accepted":true,"games":1262,"main":false,"repeats":false,"san":"f4","share":0.18466491074041558,"to":"rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -","uci":"f2f4","weight":null},
         {"accepted":true,"games":1173,"main":false,"repeats":false,"san":"Nf3","share":0.17164179104477612,"to":"rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq -","uci":"g1f3","weight":null}
       ],
       "name": "Vienna Game: Falkbeer Variation",
@@ -7081,6 +8087,26 @@
       "total": 6834,
       "w": 0.736823191183517,
       "yours": true
+    },
+    "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -": {
+      "candidates": [],
+      "eco": "C29",
+      "end": null,
+      "engineDisagrees": false,
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+      "inSnapshot": true,
+      "key": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq -",
+      "line": ["e4","e5","Nc3","Nf6","f4"],
+      "main": null,
+      "moves": [
+        {"accepted":null,"games":1232,"main":false,"repeats":false,"san":"d5","share":0.970843183609141,"to":"rnbqkb1r/ppp2ppp/5n2/3pp3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"d7d5","weight":0.9746835443037974},
+        {"accepted":null,"games":32,"main":false,"repeats":false,"san":"d6","share":0.0252167060677699,"to":"rnbqkb1r/ppp2ppp/3p1n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR w KQkq -","uci":"d7d6","weight":0.02531645569620253}
+      ],
+      "name": "Vienna Game: Vienna Gambit",
+      "sideToMove": "black",
+      "total": 1269,
+      "w": 0,
+      "yours": false
     },
     "rnbqkb1r/pppp1ppp/8/4p2Q/2B1n3/2N5/PPPP1PPP/R1B1K1NR b KQkq -": {
       "candidates": [],
@@ -7401,6 +8427,13 @@
       "yours": false
     }
   },
-  "opening": {"colour":"white","id":"vienna","name":"Vienna Game","snapshot":"data/raw/explorer/masters-vienna.json","start":["e4","e5","Nc3"]},
+  "opening": {
+    "colour": "white",
+    "id": "vienna",
+    "name": "Vienna Game",
+    "prefer": ["e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 Qe2 Nxc3 dxc3","e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3","e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 d3 Nxc3 bxc3","e4 e5 Nc3 Nc6 f4 exf4 Nf3"],
+    "snapshot": "data/raw/explorer/masters-vienna.json",
+    "start": ["e4","e5","Nc3"]
+  },
   "rootKey": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -"
 }

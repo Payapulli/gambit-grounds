@@ -3042,8 +3042,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner tried 1.e4 e5 2.Nc3 Nf6 3.f4 in Daily Lines and was told it is a mistake. The tree accepts only moves in Stockfish's top 3 within 50 cp (D44, T-401), and f4 is not in the depth-16 top 3 (Nf3, Bc4, d4), although the masters play it in 18.5% of games (1262 of 6834) and the Vienna Gambit is the line he is learning. The engine alone must not decide what is in HIS repertoire.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-606-owner-repertoire-moves",
       "acceptance": [
         "Data: data/repertoire/openings.json gains an optional per-opening `prefer` list of SAN lines from the start position, e.g. vienna: ['e4 e5 Nc3 Nf6 f4'] (and the matching Vienna Gambit main replies as needed); a preferred move is ALWAYS accepted for its item (main move stays the engine's choice unless the owner's preferred line is the only one) and its subtree is built from the masters snapshot like any other branch (explorer share >=5% for opponent replies); the loader validates every preferred line is legal and inside the opening",
         "Honesty: a preferred move that Stockfish ranks lower is still shown with the engine's real evaluation and a plain note ('a main-line gambit choice; Stockfish at depth 16 prefers Nf3, Bc4 or d4 by about N cp') so nothing is hidden; it is never labelled Mistake or Blunder in Daily Lines and never counted as a miss; the Explorer free-play judgement is unchanged except that moves on a preferred line show as 'book'",
@@ -3051,7 +3051,13 @@
         "Also add the Vienna Gambit's other masters-popular owner lines found in the snapshot (share >=8%), but do NOT invent move names: use the snapshot's opening names only",
         "Regenerated tree/engine data is committed; counts reported in evidence; unit tests and an e2e (play 3.f4 in Daily Lines, it is accepted and the drill continues); verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "a29b9ca868429694bbc0e2cdd0c856e3c5e32e00",
+        "notes": "Opus independent-reviewer, first attempt. All 5 criteria met. Low follow-ups: note wording lists d4 although it scores the same as f4; gambit items have weight 0 so the planner never schedules them (owner may want them drilled); no Explorer-level test beyond the withPreferredBook unit test. leftBonus.test.ts fixture change judged not a weakening (golden hashes unchanged). Reply threshold kept at the tree rule (>=2%, 20 games); 3...exf4 has 1 game in the snapshot. Reviewer did not run commands; lead ran verify."
+      },
+      "evidence": "scripts/verify.sh OK after merging origin/main: 93 files, 1675 unit tests. Fail-first test src/repertoire/viennaGambit.test.ts failed on the old data (accepted [Bc4, Nf3]) and passes. Vienna tree 332 -> 375 nodes, 94 -> 103 items; engine 94 -> 106 positions (real Stockfish depth 16); KID and Caro-Kann unchanged; build --check passes. e2e/vienna-gambit.spec.ts plays 3.f4 (accepted, drill continues) plus existing drill, repertoire and M4 acceptance specs 12 passed (run on port 6606; a stale vite on 5173 from another worktree was avoided). Screenshot docs/screenshots/m4c-vienna-gambit.png. PR #124. No tests deleted or weakened."
     },
     {
       "id": "T-607",

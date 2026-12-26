@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { EngineFailedError, type Analysis, type Budget } from '../engine/engine'
+import { OpeningBook, viennaBook } from '../openings/book'
 import { DrillFeedback } from './drillFeedback'
 import type { CoachEngine } from './session'
 
@@ -107,5 +108,25 @@ describe('DrillFeedback (T-406)', () => {
     expect(engines[1].e.calls.filter((c) => c === KID_ROOT)).toHaveLength(1)
     f.dispose()
     expect(engines[1].disposed).toBe(1)
+  })
+
+  it('T-606: a move on a preferred repertoire line is a book move even without book data, never Mistake/Blunder', async () => {
+    // A book with no lines: no move is in it, so only the preferred-line rule can make a move book.
+    const empty = new OpeningBook({ ...viennaBook.data, lines: [] })
+    const preferredFen = fenAfter(['e4', 'e5', 'Nc3', 'Nf6', 'f4', 'd5', 'fxe5', 'Nxe4'])
+    // the fake engine would call 5.d3 a blunder (-400 after it)
+    const e = new FakeEngine(
+      new Map([
+        [fenAfter(['e4', 'e5', 'Nc3', 'Nf6', 'f4', 'd5', 'fxe5', 'Nxe4', 'd3']), -400],
+        [fenAfter(['d4', 'Nf6', 'c4', 'g6', 'a3']), -400],
+      ]),
+    )
+    const f = new DrillFeedback({ createEngine: () => e, book: empty })
+    const a = await f.judge({ fenBefore: preferredFen, uci: 'd2d3', san: 'd3' })
+    expect(a.engineClass).toBe('book')
+    expect(e.calls).toHaveLength(0)
+    // the same drop on a move that is not on a preferred line keeps the engine verdict
+    const b = await f.judge({ fenBefore: KID_ROOT, uci: 'a2a3', san: 'a3' })
+    expect(b.engineClass).toBe('blunder')
   })
 })
