@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
+import { explorerUciToStandard } from '../chess/explorerUci'
 import { normaliseFen } from '../openings/book'
 import { ecoNames } from '../openings/eco'
 import type { ExplorerMove, ExplorerNode } from '../openings/explorer'
@@ -125,7 +126,7 @@ const MINI_MASTERS: MastersData = {
   roots: {
     nodes: [
       xnode([], 2000, { e4: 1000, d4: 600, Nf3: 200, c4: 100, b3: 50 }),
-      xnode(['e4'], 1000, { e5: 400, c5: 300, e6: 200, Nf6: 30, d5: 25 }),
+      xnode(['e4'], 1000, { e5: 400, c5: 300, e6: 200, Nf6: 10, d5: 9 }),
       xnode(['d4', 'Nf6'], 100, { c4: 70, Nf3: 20, Bg5: 10 }),
     ],
   },
@@ -246,9 +247,10 @@ describe('decision nodes on the main path', () => {
 })
 
 describe('seeded gaps', () => {
-  it('every uncovered reply with share >= 3% at the decision nodes, inclusive at exactly 3%', () => {
+  it('every uncovered reply with share >= 1% at the decision nodes, inclusive at exactly 1%', () => {
+    expect(SEED_MIN_SHARE).toBe(0.01)
     const seeded = seededGaps([MINI_VIENNA], MINI_MASTERS, MINI_NAMES)
-    // after 1.e4: c5 0.30, e6 0.20, Nf6 0.03 (d5 0.025 is below); tree root: Bc5 0.10; after g3: Bc5 0.20.
+    // after 1.e4: c5 0.30, e6 0.20, Nf6 0.01 (d5 0.009 is below); tree root: Bc5 0.10; after g3: Bc5 0.20.
     expect(seeded.map((g) => g.moves.join(' ')).sort()).toEqual(
       ['e4 c5', 'e4 e6', 'e4 Nf6', 'e4 e5 Nc3 Bc5', 'e4 e5 Nc3 Nf6 g3 Bc5'].sort(),
     )
@@ -337,7 +339,7 @@ describe('gaps from games: grouping, record, master share, ranking', () => {
     // games first: seen gaps rank above every unseen seeded gap
     expect(gs.slice(0, 4).every((g) => g.games > 0)).toBe(true)
     expect(sansOf(gs.slice(4))).toEqual(['Bc5', 'Bc5', 'Nf6'])
-    expect(gs.slice(4).map((g) => g.masterShare)).toEqual([0.2, 0.1, 0.03])
+    expect(gs.slice(4).map((g) => g.masterShare)).toEqual([0.2, 0.1, 0.01])
   })
 })
 
@@ -386,7 +388,21 @@ const REAL_MASTERS: MastersData = {
 }
 const ROOT_NODES = (REAL_MASTERS.roots as MastersFile).nodes
 
-/** Replies at a roots node (by UCI play) with share >= 3%, from the file, most games first. */
+/** The raw explorer node of a file at a position key (play replayed with chess.js; largest total on a duplicate). */
+function rawNodeAt(file: MastersFile, key: string): ExplorerNode | null {
+  let best: ExplorerNode | null = null
+  for (const n of file.nodes) {
+    const c = new Chess()
+    for (const raw of n.play) {
+      const uci = explorerUciToStandard(c.fen(), raw)
+      c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) })
+    }
+    if (normaliseFen(c.fen()) === key && (!best || best.total < n.total)) best = n
+  }
+  return best
+}
+
+/** Replies at a roots node (by UCI play) with share >= SEED_MIN_SHARE, from the file, most games first. */
 function rootsAtLeast(play: string[]): { san: string; share: number }[] {
   const node = ROOT_NODES.find((n) => n.play.join(' ') === play.join(' '))!
   return node.moves
@@ -402,32 +418,59 @@ function rootsShare(play: string[], san: string): number {
 describe('real data: seeded gaps and reply coverage', () => {
   const pct = (x: number | null) => (x === null ? 'null' : `${(x * 100).toFixed(2)}%`)
 
-  it('after 1.e4 (Vienna, White) the seeded set is every >= 3% reply but e5 and contains c5, e6, c6, d6', () => {
+  it('after 1.e4 (Vienna, White) the seeded set is every >= 1% reply but e5 and contains c5, e6, c6, d6, g6', () => {
     const vienna = REAL_TREES.find((t) => t.opening.id === VIENNA_ID)!
     const node = decisionNodes(vienna, REAL_TREES, REAL_MASTERS)[0]
     expect(node.moves).toEqual(['e4'])
     const expected = rootsAtLeast(['e2e4']).map((m) => m.san).filter((s) => s !== 'e5')
     const seeded = seededGaps([vienna], REAL_MASTERS, ecoNames).filter((g) => g.moves.length === 2)
     expect(sansOf(seeded).sort()).toEqual([...expected].sort())
-    for (const san of ['c5', 'e6', 'c6', 'd6']) expect(sansOf(seeded)).toContain(san)
+    for (const san of ['c5', 'e6', 'c6', 'd6', 'g6']) expect(sansOf(seeded)).toContain(san)
+    for (const g of seeded) expect(g.masterShare!).toBeCloseTo(rootsShare(['e2e4'], g.played), 12)
   })
 
-  it('after 1.d4 Nf6 (King\'s Indian, Black) the seeded set is every >= 3% reply but c4 and contains Nf3, Bg5', () => {
+  it("after 1.d4 Nf6 (King's Indian, Black) the seeded set is every >= 1% reply but c4 and contains Nf3, Bg5, Bf4", () => {
     const kid = REAL_TREES.find((t) => t.opening.id === KINGS_INDIAN_ID)!
     const node = decisionNodes(kid, REAL_TREES, REAL_MASTERS)[1]
     expect(node.moves).toEqual(['d4', 'Nf6'])
     const expected = rootsAtLeast(['d2d4', 'g8f6']).map((m) => m.san).filter((s) => s !== 'c4')
     const seeded = seededGaps([kid], REAL_MASTERS, ecoNames).filter((g) => g.moves.length === 3)
     expect(sansOf(seeded).sort()).toEqual([...expected].sort())
-    for (const san of ['Nf3', 'Bg5']) expect(sansOf(seeded)).toContain(san)
+    for (const san of ['Nf3', 'Bg5', 'Bf4']) expect(sansOf(seeded)).toContain(san)
+    for (const g of seeded) expect(g.masterShare!).toBeCloseTo(rootsShare(['d2d4', 'g8f6'], g.played), 12)
   })
 
-  it('records the brief examples below the 3% rule in the data (g6 after 1.e4, Bf4 after 1.d4 Nf6; see D49 T-504 addendum)', () => {
-    const g6 = rootsShare(['e2e4'], 'g6')
-    const bf4 = rootsShare(['d2d4', 'g8f6'], 'Bf4')
-    console.log(`brief examples: g6 after 1.e4 = ${pct(g6)}, Bf4 after 1.d4 Nf6 = ${pct(bf4)} (threshold ${pct(SEED_MIN_SHARE)})`)
-    expect(g6).toBeLessThan(SEED_MIN_SHARE)
-    expect(bf4).toBeLessThan(SEED_MIN_SHARE)
+  it('the brief examples below the old 3% (g6 after 1.e4, Bf4 after 1.d4 Nf6) are now seeded', () => {
+    const seeded = seededGaps(REAL_TREES, REAL_MASTERS, ecoNames)
+    const g6 = seeded.find((g) => g.moves.join(' ') === 'e4 g6')!
+    const bf4 = seeded.find((g) => g.moves.join(' ') === 'd4 Nf6 Bf4')!
+    expect(g6.masterShare).toBeCloseTo(rootsShare(['e2e4'], 'g6'), 12)
+    expect(bf4.masterShare).toBeCloseTo(rootsShare(['d2d4', 'g8f6'], 'Bf4'), 12)
+    for (const g of [g6, bf4]) {
+      expect(g.masterShare!).toBeGreaterThanOrEqual(SEED_MIN_SHARE)
+      expect(g.masterShare!).toBeLessThan(0.03)
+      expect(g).toMatchObject({ seeded: true, notSeen: true })
+    }
+  })
+
+  it('at every decision node, seeded = exactly the non-covered replies >= 1% in the data file (roots or snapshot), each share >= 1%', () => {
+    const seeded = seededGaps(REAL_TREES, REAL_MASTERS, ecoNames)
+    for (const tree of REAL_TREES) {
+      for (const n of decisionNodes(tree, REAL_TREES, REAL_MASTERS)) {
+        const file = n.source === 'roots' ? REAL_MASTERS.roots : REAL_MASTERS.snapshots[tree.opening.id]
+        const raw = rawNodeAt(file, n.positionKey)!
+        expect(raw).not.toBeNull()
+        expect(raw.total).toBe(n.total)
+        const want = raw.moves
+          .filter((m) => (m.white + m.draws + m.black) / raw.total >= SEED_MIN_SHARE && !n.covered.includes(m.san))
+          .filter((m) => !tree.nodes[normaliseFen(new Chess(n.fen).move(m.san).after)])
+          .map((m) => m.san)
+          .sort()
+        const here = seeded.filter((g) => g.userColour === tree.opening.colour && g.moves.slice(0, -1).join(' ') === n.moves.join(' '))
+        expect(here.map((g) => g.played).sort()).toEqual(want)
+        for (const g of here) expect(g.masterShare!).toBeGreaterThanOrEqual(SEED_MIN_SHARE)
+      }
+    }
   })
 
   it('reply coverage per opening and overall lie in [0, 1]; prints the decision nodes and seeded sets', () => {

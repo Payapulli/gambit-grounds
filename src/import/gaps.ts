@@ -39,8 +39,12 @@ import type { Colour, LineTree, TreeMove } from '../repertoire/types'
 import { MATCH_OPENING_IDS } from './match'
 import type { MatchOpeningId, MatchedGame } from './match'
 
-/** A masters reply is a seeded gap when its share of the node total is at least this (brief: 3%). */
-export const SEED_MIN_SHARE = 0.03
+/**
+ * A masters reply is a seeded gap when its share of the node total is at least
+ * this. 1% by lead decision (2026-12-26), amending the brief's 3%, which
+ * contradicts the brief's own examples on the committed data (D49 T-504 addendum).
+ */
+export const SEED_MIN_SHARE = 0.01
 /** Decision nodes per opening (brief: the first three opponent decision nodes on the main path). */
 export const SEED_NODES_PER_OPENING = 3
 
