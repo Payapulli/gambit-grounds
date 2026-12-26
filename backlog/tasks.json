@@ -2727,10 +2727,26 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Weakness modelling: seeded gaps from masters data along the main path and coverage formulas must match the brief exactly.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-504-gaps-coverage",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "da6cc725f8c7b447110db5558c966e158c48a26d",
+        "reviewer": "independent-reviewer (Opus)",
+        "notes": "PR #110. No blocking findings; every criterion met against the amended task; the reviewer judged the 1% amendment sound (the contradiction with the brief's examples is real; 1% is the round cut-off that keeps Bf4 1.37%; it adds the Scandinavian 1...d5). It checked the addendum's shares against masters-roots.json and masters-vienna.json with jq. Non-blocking: (1) gaps.ts:282 skips repeating replies on the main path while D49 says a repeating edge ends it (real data not affected), so align them; (2) a merged game gap reached by different move orders takes moves/played/masterShare from the first game in input order, so pick deterministically; (3) gaps.test.ts:451 '<3%' assertion is brittle if the data is refreshed; (4) the exhaustive per-node test reuses the code's covered field (backed by independent tests)."
+      },
+      "evidence": [
+        "scripts/verify.sh at da6cc72 (TPM run): verify OK, 87 files / 1626 tests passed.",
+        "npx vitest run src/import/gaps.test.ts at da6cc72 (TPM run): 23 passed. Hand-built tests per formula (in-book rate incl. treeEnded, outside-repertoire rate, covered share, reply coverage, overall, score as White/Black, null on zero denominators, ranking, grouping, notSeen cleared by a game, 1% boundary inclusive).",
+        "Seeded gaps on the real data (test asserts the full brief examples, derived from the files): after 1.e4 c5 45.85%, e6 11.57%, c6 8.16%, d6 3.40%, g6 2.62%, d5 1.82%, Nf6 1.60%; after 1.d4 Nf6 Nf3 20.57%, Bg5 3.67%, Bf4 1.37%, Nc3 1.09%; Black start Nf3 10.12%, c4 6.88%; Vienna tree nodes d6 1.49% (after 2.Nc3), Be7 1.30% and d6 1.16% (after 3.Bc4). TPM checked the root shares with jq on masters-roots.json.",
+        "Reply coverage on the real data (D49 T-504 addendum): Vienna 73.18%, Caro-Kann 93.54%, King's Indian 84.39%, overall 83.70%.",
+        "docs/DECISIONS.md D49 addendum T-504 present: exact formulas, SEED_MIN_SHARE = 0.01 (lead amendment of the brief's 3%, with the reason), SEED_NODES_PER_OPENING = 3, main-path rule, zero denominators, tiebreaks.",
+        "independent-reviewer (Opus) APPROVE at da6cc72; verdict posted on PR #110."
+      ],
       "acceptance": [
         "Pure gaps(matchResults, trees, roots, ecoNames): groups opponentLeft and noRepertoire games by position key; each gap has position (FEN + move list), games count, user score (win 1, draw 0.5, loss 0), master share of the deviating move where known, and a name from data/openings/eco-names.json where the position is listed; ranking by user game count, then master share",
         "Seeded gaps from data/raw/explorer/masters-roots.json (stem nodes) and each tree snapshot (tree nodes) at each opening's first three OPPONENT decision nodes on the main path (user's main move, opponent's most played covered reply): every master reply with share >= 3% not in the stem/reply table, flagged notSeen until a game reaches it; unit test on the real data shows after 1.e4 as White the seeded set includes c5, e6, c6, d6, g6, and after 1.d4 Nf6 as Black it includes Nf3, Bg5, Bf4 (asserted from the data files, not hard-coded expectations beyond the brief's examples)",
+        "LEAD AMENDMENT 2026-12-26 (added, nothing removed): the seeded-gap threshold is 1% of the node total instead of 3%, because on the committed masters-roots.json the brief's 3% contradicts its own named examples (g6 = 2.62% after 1.e4, Bf4 = 1.37% after 1.d4 Nf6). The test must assert the FULL example sets (c5, e6, c6, d6, g6 and Nf3, Bg5, Bf4) and that every uncovered reply >= 1% in the data is seeded; recorded in the D49 T-504 addendum; owner may override",
         "Scores: in-book rate per opening (inBook incl. treeEnded / games assigned to that opening), outside-repertoire rate (noRepertoire / all imported), reply coverage per opening (average covered master share at the first three opponent decision nodes on the main path) and overall coverage (plain average of the three); score as White and as Black; each formula unit tested on hand-built data",
         "D49 in docs/DECISIONS.md gains a T-504 addendum with the exact formula definitions, the 3% threshold, and any added constant; the computed coverage per opening on the real data is recorded in evidence",
         "scripts/verify.sh exits 0"
