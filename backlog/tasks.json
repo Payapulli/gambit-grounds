@@ -3014,7 +3014,9 @@
       "priority": 5,
       "depends_on": [
         "T-604",
-        "T-606"
+        "T-606",
+        "T-607",
+        "T-608"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3046,6 +3048,48 @@
         "Fail-first test: 1.e4 e5 2.Nc3 Nf6 3.f4 is currently not accepted (tree item accepted list is [Bc4, Nf3]); after this task accepted includes f4 and the tree continues into the Vienna Gambit (3...exf4 4.Nf3 etc. as the snapshot supports, with Stockfish replies from the engine pipeline at the D44 budget, run by the loop where the engine runs; if the engine data cannot be produced by an agent, say so and the lead produces it)",
         "Also add the Vienna Gambit's other masters-popular owner lines found in the snapshot (share >=8%), but do NOT invent move names: use the snapshot's opening names only",
         "Regenerated tree/engine data is committed; counts reported in evidence; unit tests and an e2e (play 3.f4 in Daily Lines, it is accepted and the drill continues); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-607",
+      "title": "Daily Lines judging rework: not being in the engine top 3 is never a mistake",
+      "milestone": "M4c",
+      "priority": 3,
+      "depends_on": [
+        "T-601",
+        "T-606"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner: 'anything outside the top 3 engine moves is an inaccuracy? that is fundamentally wrong'. In the drill, anything not accepted and not class book/good is called a mistake (strength.ts PLAYABLE_CLASSES), which merges inaccuracy with mistake.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Audit first and write the finding into docs/DECISIONS.md (D51): the Play and Explorer screens already classify by the Lichess win-chance drop (src/coach/classify.ts), not by top-3 rank; the DRILL treats every class other than book/good as 'mistake'. List exactly which classes map to which drill result today",
+        "New drill results by the engine's win-chance drop only: Correct = in the repertoire (accepted by the tree or a preferred line, T-606); Playable = book move (explorer share >=5%) or engine class good or INACCURACY (shown as 'playable, a little worse' with the eval difference); Mistake = engine class mistake or blunder only. Top-3 rank is used only to decide which moves the tree follows, never to punish a move",
+        "The result card always shows the engine eval of your move and of the best move in plain pawns/win-chance, so the verdict can be checked",
+        "Fail-first tests: an inaccuracy is no longer a Mistake in the drill (scoring RESULT_SCORE, Leitner box rule and rating formulas keep their M4 values; playable keeps its existing score); a blunder still is; the Vienna Gambit 3.f4 is Correct; unit + e2e; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-608",
+      "title": "Eval bar on the Daily Lines board",
+      "milestone": "M4c",
+      "priority": 5,
+      "depends_on": [
+        "T-604"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner asked for an eval bar on Daily Lines (the Play screen already has one).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Reuse the existing eval bar component and engine analysis path from the Play screen (src/board/GamePage.tsx, evalBar); it shows the engine evaluation of the position on the board, from White's view, flipped with the board orientation, updating after every ply (yours and the opponent's)",
+        "It never reveals your answer: while you are choosing a move it shows the evaluation of the CURRENT position only (not the best move and not any candidate); after you move it updates to the position after your move; the number is hidden until the move is judged if that is simpler, but the bar itself is always visible",
+        "Works at 1280x720 and 390x844, accessible label (for example 'Evaluation: White +0.3'); uses the engine budget D44 without blocking the board; tests (unit for the mapping, e2e that the bar is present and changes); screenshots in the M4c set; verify.sh and CI green"
       ],
       "attempts": 0
     }
