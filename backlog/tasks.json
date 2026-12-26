@@ -2635,7 +2635,14 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Versioned storage plumbing on an existing interface with an existing migration pattern.",
-      "status": "todo",
+      "status": "done",
+      "branch": "task/T-501-imported-games-store",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "323033d503c230834753ea665f4008a649fafa52",
+        "notes": "independent-reviewer (Sonnet), PR #107, first attempt. All 5 criteria met; no existing tests weakened; noNetwork.test.ts unchanged. Non-blocking: mergeImportedGames does not validate username/lastImport format at write time (caller in T-507 must pass ISO)."
+      },
+      "evidence": "PR #107; scripts/verify.sh OK (84 files, 1541 tests) at 323033d; src/progress/importedGames.test.ts covers v2->v3 migration (v2 fields byte-identical), dedupe by url with added/duplicate counts, clear-imported-only, export/import round trip, malformed-section validation (non-array games, >24 plies, bad result/timeClass, bad url), corrupt section and storage-full robustness, on both stores. noNetwork.test.ts untouched, no network code. e2e not run (home/repertoire specs seed v2 and load via migration; CI runs them).",
       "acceptance": [
         "src/progress/types.ts gains a versioned `importedGames` section: { username, lastImport (ISO), games: GameSummary[] } where GameSummary = { url, userColor ('white'|'black'), result ('win'|'draw'|'loss'), timeClass ('bullet'|'blitz'|'rapid'|'daily'), date (ISO day), opponentRating (number|null), sanPlies (string[], max 24) }; no PGN, no opponent name; CURRENT_SCHEMA_VERSION becomes 3 with a v2 -> v3 migration that adds an empty section (unit test: a v2 fixture migrates and keeps every v2 field byte-identical)",
         "ProgressStore gains methods to read the section, merge a batch of summaries deduplicated by url (returns added/duplicate counts), and clear only the imported data (repertoire progress untouched); unit tests for dedupe, clear-imported-only, and round-trip through export/import",

@@ -177,6 +177,9 @@ T-415 DONE 2026-12-26: PR #96, independent-reviewer (Sonnet) APPROVE at ff58765,
 
 T-421 DONE 2026-12-26: PR #102, independent-reviewer (Sonnet) APPROVE at 96cd2d6, first attempt; vitest 3 -> 4.1.12, npm audit 0 vulnerabilities, verify OK 1495 tests, full e2e 170 passed on a fresh server (port 5673; the stale vite on 5173 still serves old code and fails 10 tests, Needs lead: stop it). Awaiting runner merge. Next: T-424 (Caro-Kann scope and packets; requires data/raw/explorer/masters-caro-kann.json, check it exists). Needs lead: delete `.tmp-*` (incl. .tmp-pr421.md, .tmp-pw-421.config.ts), stray tmpT422debug.test.ts; discard regenerated PNGs under docs/screenshots; runs.jsonl line {"task":"T-421","outcome":"done","attempts":0}.
 
+T-501 UPDATE (2026-12-26): builder committed and pushed 323033d; verify OK (1541 tests); e2e not run (home/repertoire specs seed schema v2 and load via migration). independent-reviewer (Sonnet) running on 323033d. Next: on APPROVE gh pr create, PR comment, record review {verdict, sha, notes} + evidence, mark done.
+T-501 IN PROGRESS (2026-12-26, M5 started, branch task/T-501-imported-games-store = origin/main + M5 plan commit, attempts 0 used): backend-data builder (Sonnet) is implementing schema v3 importedGames. Next pass: check the builder's commit, scripts/verify.sh, independent-reviewer, push, gh pr create, record review+evidence, mark done. Needs lead: `git checkout -- docs/screenshots` was DENIED (regenerated PNGs stay modified; do not commit them); runs.jsonl line {"task":"T-501","outcome":"in_progress","attempts":0}.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 
