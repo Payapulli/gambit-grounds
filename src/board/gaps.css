@@ -1,0 +1,83 @@
+/* Games and gaps screen (T-507). */
+.gaps a:focus-visible,
+.gaps button:focus-visible,
+.gaps input:focus-visible {
+  outline: 3px solid #6cb4ff;
+  outline-offset: 2px;
+}
+
+.gaps-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.gaps-form input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  max-width: 100%;
+}
+
+.gaps button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.gaps progress {
+  width: min(100%, 24rem);
+}
+
+.gaps-error {
+  padding: 10px;
+  border: 1px solid #c0504d;
+  border-radius: 6px;
+}
+
+.gaps-openings,
+.gaps-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gaps-openings li,
+.gaps-list li {
+  padding: 10px;
+  border-radius: 6px;
+  background: #312e2b;
+  border: 1px solid #444;
+  overflow-wrap: anywhere;
+}
+
+.gaps-list a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.gaps-bar {
+  display: inline-block;
+  width: 10rem;
+  max-width: 60%;
+  height: 10px;
+  border-radius: 5px;
+  background: #555;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.gaps-bar-fill {
+  display: block;
+  height: 100%;
+  background: #8bc34a;
+}
+
+.gaps-flag {
+  font-weight: 600;
+}

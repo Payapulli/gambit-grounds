@@ -14,6 +14,7 @@ export const APP_NAME = 'Gambit Grounds'
  */
 const DailyPage = lazy(() => import('./board/DailyPage').then((m) => ({ default: m.DailyPage })))
 const RepertoirePage = lazy(() => import('./board/RepertoirePage').then((m) => ({ default: m.RepertoirePage })))
+const GapsPage = lazy(() => import('./board/GapsPage').then((m) => ({ default: m.GapsPage })))
 const SettingsPage = lazy(() => import('./board/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 /** Moves focus to the page heading after a route change (screens are lazy chunks, so wait for the heading to exist). */
@@ -78,6 +79,10 @@ export function App() {
         ) : route === 'daily' ? (
           <Suspense fallback={<p>Loading Daily Lines&hellip;</p>}>
             <DailyPage />
+          </Suspense>
+        ) : route === 'gaps' ? (
+          <Suspense fallback={<p>Loading games and gaps&hellip;</p>}>
+            <GapsPage />
           </Suspense>
         ) : route === 'settings' ? (
           <Suspense fallback={<p>Loading settings&hellip;</p>}>

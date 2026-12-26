@@ -143,7 +143,7 @@ test.describe('desktop 1280x720', () => {
       if (/^footer-/.test(c.testid) && c.tag === 'a') return true // licence / source links (legal, not game controls)
       if (/^move-\d+$/.test(c.testid)) return true
       if (/^nav-(first|prev|next|last)$/.test(c.testid)) return true
-      if (/^nav-(daily|repertoire|explorer|settings)$/.test(c.testid)) return true // T-409 main navigation
+      if (/^nav-(daily|repertoire|gaps|explorer|settings)$/.test(c.testid)) return true // T-409 main navigation (gaps: T-507)
       if (c.inFeedback && (/-toggle$/.test(c.testid) || c.cls.includes('glossary-term'))) return true // card expanders and glossary terms
       if (c.inIdeas && c.tag === 'a') return true
       if (c.inIdeas && /-toggle$/.test(c.testid)) return true // T-312: the collapsed "Sources" footnote expander
