@@ -3043,8 +3043,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner tried 1.e4 e5 2.Nc3 Nf6 3.f4 in Daily Lines and was told it is a mistake. The tree accepts only moves in Stockfish's top 3 within 50 cp (D44, T-401), and f4 is not in the depth-16 top 3 (Nf3, Bc4, d4), although the masters play it in 18.5% of games (1262 of 6834) and the Vienna Gambit is the line he is learning. The engine alone must not decide what is in HIS repertoire.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-606-owner-repertoire-moves",
       "acceptance": [
         "Data: data/repertoire/openings.json gains an optional per-opening `prefer` list of SAN lines from the start position, e.g. vienna: ['e4 e5 Nc3 Nf6 f4'] (and the matching Vienna Gambit main replies as needed); a preferred move is ALWAYS accepted for its item (main move stays the engine's choice unless the owner's preferred line is the only one) and its subtree is built from the masters snapshot like any other branch (explorer share >=5% for opponent replies); the loader validates every preferred line is legal and inside the opening",
         "Honesty: a preferred move that Stockfish ranks lower is still shown with the engine's real evaluation and a plain note ('a main-line gambit choice; Stockfish at depth 16 prefers Nf3, Bc4 or d4 by about N cp') so nothing is hidden; it is never labelled Mistake or Blunder in Daily Lines and never counted as a miss; the Explorer free-play judgement is unchanged except that moves on a preferred line show as 'book'",
