@@ -3140,8 +3140,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner (2026-12-26): he does not want a blunder to stay on the board; the app should correct him and then he plays the correct line. This REPLACES the T-601 'line stops, your move stays' rule, keeping its card content. The original bug was a SILENT swap; here the correction is shown and explained.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-609-correct-continue",
       "acceptance": [
         "Behaviour: when your move is judged Mistake or Blunder (T-607 meaning), or Playable but not in the repertoire, the board shows your move, the card explains it (engine reason sentence, engine eval of your move vs the best move, correct move(s) and the other playable moves, as T-601), and on Continue your move is TAKEN BACK and the correct main move is played; you then keep playing the rest of the correct line to its end. The line never continues from the wrong move",
         "The take-back is visible and labelled ('Your move was taken back: play continues with Bc4'); never a silent swap; the corrected move is NOT counted as played by you",
