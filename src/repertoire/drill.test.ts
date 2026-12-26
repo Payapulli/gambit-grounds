@@ -422,6 +422,19 @@ describe('DrillController (T-406)', () => {
     expect(JSON.stringify(store.getRatings())).toBe(after)
   })
 
+  it('two controllers for the same opening (two tabs) rate once (T-603)', async () => {
+    const { store, begin } = setup()
+    const a = begin(VIENNA)
+    const b = begin(VIENNA)
+    await playMainToEnd(a, VIENNA)
+    const rated = JSON.stringify(store.getRatings())
+    const drills = store.getSession()!.drills!.length
+    await playMainToEnd(b, VIENNA)
+    expect(b.phase).toBe('done')
+    expect(JSON.stringify(store.getRatings())).toBe(rated)
+    expect(store.getSession()!.drills).toHaveLength(drills)
+  })
+
   it('the drill completing the session updates the overall rating once with every drill pooled; practise again does not', async () => {
     const { store, judge, begin } = setup()
     const v = begin(VIENNA)
