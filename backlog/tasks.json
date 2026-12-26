@@ -3013,7 +3013,8 @@
       "milestone": "M4c",
       "priority": 5,
       "depends_on": [
-        "T-604"
+        "T-604",
+        "T-606"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3025,6 +3026,26 @@
         "Screenshots docs/screenshots/m4c-*.png at 1280x720 and 390x844, synthetic data only",
         "docs/BRIEFING.md and docs/BRIEFING-M4c.md: what changed, how to try it, what was verified, known gaps, decisions needed; M4c ends at an OWNER CHECKPOINT (milestone_checkpoint true)",
         "scripts/verify.sh exits 0 and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-606",
+      "title": "Owner-chosen repertoire moves: the Vienna Gambit (3.f4) is a repertoire line, not a mistake",
+      "milestone": "M4c",
+      "priority": 2,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner tried 1.e4 e5 2.Nc3 Nf6 3.f4 in Daily Lines and was told it is a mistake. The tree accepts only moves in Stockfish's top 3 within 50 cp (D44, T-401), and f4 is not in the depth-16 top 3 (Nf3, Bc4, d4), although the masters play it in 18.5% of games (1262 of 6834) and the Vienna Gambit is the line he is learning. The engine alone must not decide what is in HIS repertoire.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Data: data/repertoire/openings.json gains an optional per-opening `prefer` list of SAN lines from the start position, e.g. vienna: ['e4 e5 Nc3 Nf6 f4'] (and the matching Vienna Gambit main replies as needed); a preferred move is ALWAYS accepted for its item (main move stays the engine's choice unless the owner's preferred line is the only one) and its subtree is built from the masters snapshot like any other branch (explorer share >=5% for opponent replies); the loader validates every preferred line is legal and inside the opening",
+        "Honesty: a preferred move that Stockfish ranks lower is still shown with the engine's real evaluation and a plain note ('a main-line gambit choice; Stockfish at depth 16 prefers Nf3, Bc4 or d4 by about N cp') so nothing is hidden; it is never labelled Mistake or Blunder in Daily Lines and never counted as a miss; the Explorer free-play judgement is unchanged except that moves on a preferred line show as 'book'",
+        "Fail-first test: 1.e4 e5 2.Nc3 Nf6 3.f4 is currently not accepted (tree item accepted list is [Bc4, Nf3]); after this task accepted includes f4 and the tree continues into the Vienna Gambit (3...exf4 4.Nf3 etc. as the snapshot supports, with Stockfish replies from the engine pipeline at the D44 budget, run by the loop where the engine runs; if the engine data cannot be produced by an agent, say so and the lead produces it)",
+        "Also add the Vienna Gambit's other masters-popular owner lines found in the snapshot (share >=8%), but do NOT invent move names: use the snapshot's opening names only",
+        "Regenerated tree/engine data is committed; counts reported in evidence; unit tests and an e2e (play 3.f4 in Daily Lines, it is accepted and the drill continues); verify.sh and CI green"
       ],
       "attempts": 0
     }
