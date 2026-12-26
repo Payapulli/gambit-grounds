@@ -40,3 +40,53 @@ for (const n of sel) {
   out += '\n'
 }
 fs.writeFileSync('docs/COACH_SAMPLES.md', out.trimEnd() + '\n')
+
+// T-427: five KID and five Caro-Kann samples appended. Verdicts come from the per-opening audit sections
+// in docs/COACH_AUDIT.md (batch-level, with the failing note numbers listed there), recorded here per sample.
+const extra = [
+  {
+    set: 'kid',
+    title: 'KID',
+    file: 'kid',
+    n: [2, 13, 17, 23, 74],
+    verdict: {
+      2: 'Round 1 FAIL (d6 listed as a mistake though only 4 cp worse). Fixed in 2a6c981 (d6 removed). Round 2: PASS.',
+      13: 'Round 1 FAIL (Nbd7 called a mistake while worse moves were shown as fine). Fixed (commonMistakes emptied). Round 2: PASS.',
+      17: 'Round 1 FAIL ("opens the long diagonal" is false, the e5 pawn blocks it). Fixed (claim removed). Round 2: PASS.',
+      23: 'Round 1 FAIL (shared lineIdea said c5 keeps the long diagonal open, but Nf6 blocks it). Fixed (sentence removed). Round 2: PASS.',
+      74: 'Round 1 FAIL (wording: "cxd4 opens the c-file" is loose). Fixed ("After cxd4 and cxd4, the c-file is open."). Round 2: PASS.',
+    },
+  },
+  {
+    set: 'caro-kann',
+    title: 'Caro-Kann',
+    file: 'caro-kann',
+    n: [5, 12, 17, 27, 41],
+    verdict: {
+      5: 'Round 1: PASS (no change needed).',
+      12: 'Round 1 FAIL (ifDeviates "It" bound to the wrong move). Fixed (cxd4 share stated first). Round 2: PASS.',
+      17: 'Round 1 FAIL (false: "your queen checks the king on e1" after 5.c3 blocks). Fixed. Round 2: PASS.',
+      27: 'Round 1: PASS, with an optional wording nit applied ("takes space"). Round 2: PASS.',
+      41: 'Round 1: PASS, with an optional wording nit applied (g7 and h6 open, e7 still blocks the long diagonal). Round 2: PASS.',
+    },
+  },
+]
+let more = ''
+for (const e of extra) {
+  const en = JSON.parse(fs.readFileSync(`data/coach/notes/${e.file}.json`)).notes
+  const ei = JSON.parse(fs.readFileSync('data/coach/packets/inputs.json')).sets[e.set]
+  more += `\n# ${e.title} samples (T-427)\n\nFive of the ${en.length} notes in \`data/coach/notes/${e.file}.json\`, copied verbatim. Note numbers are the 1-based order in the file (\`npm run notes:dump -- ${e.set} <from> <to>\`). The verdict is taken from the ${e.title} section of \`docs/COACH_AUDIT.md\`.\n\n`
+  e.n.forEach((n, k) => {
+    const note = en[n - 1]
+    const i = ei[n - 1]
+    if (note.positionKey !== i.positionKey || note.move !== i.move) throw new Error('order mismatch ' + e.set + n)
+    const side = note.positionKey.split(' ')[1] === 'w' ? 'White' : 'Black'
+    more += `## ${e.title} sample ${k + 1}: ${note.move} (note ${n})\n\n- Position: after ${sanLine(i.line)}, ${side} to move.\n- FEN (position key): \`${note.positionKey}\`\n- Move: ${note.move}\n- Status in file: ${note.status}\n\nNote text:\n\n- lineIdea: ${note.lineIdea}\n- why: ${note.why}\n- watchFor: ${note.watchFor}\n`
+    for (const d of note.ifDeviates || []) more += `- ifDeviates (${d.move}): ${d.text}\n`
+    for (const d of note.commonMistakes || []) more += `- commonMistakes (${d.move}): ${d.text}\n`
+    if (!(note.ifDeviates || []).length) more += '- ifDeviates: none\n'
+    if (!(note.commonMistakes || []).length) more += '- commonMistakes: none\n'
+    more += `\nAudit verdict: ${e.verdict[n]}\n\n`
+  })
+}
+fs.appendFileSync('docs/COACH_SAMPLES.md', more.trimEnd() + '\n')
