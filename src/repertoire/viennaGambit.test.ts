@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { normaliseFen } from '../openings/book'
+import { formatScore, preferredNote, withPreferredBook } from './preferredNote'
 import { judgeMove } from './strength'
 import { fenAfter } from './testFixtures'
 import type { LineTree } from './types'
@@ -43,6 +44,31 @@ describe('T-606: the Vienna Gambit 3.f4 is a repertoire move', () => {
     const fifth = itemAt([...falkbeer, 'f4', 'd5', 'fxe5', 'Nxe4'])
     expect(fifth).toBeDefined()
     expect(fifth?.accepted).toEqual(expect.arrayContaining(['Nf3', 'Qf3', 'd3']))
+  })
+
+  it('honesty: 3.f4 carries the recorded depth-16 verdict and a plain note with the real numbers', () => {
+    const item = itemAt(falkbeer)!
+    const p = item.preferred?.find((x) => x.san === 'f4')
+    expect(p).toBeDefined()
+    expect(p?.engineAccepted).toBe(false)
+    expect(p?.engineTop.map((l) => l.san)).toEqual(['Nf3', 'Bc4', 'd4'])
+    const best = p!.engineTop[0].scoreStm as { cp: number }
+    const mine = p!.scoreStm as { cp: number }
+    const note = preferredNote(item, 'f4')
+    expect(note).toContain('3.f4 is your repertoire choice (Vienna Game: Vienna Gambit, played in 18% of Lichess masters games here).')
+    expect(note).toContain(`Stockfish at depth 16 prefers Nf3, Bc4 or d4 by about ${best.cp - mine.cp} cp`)
+    expect(note).toContain(`after 3.f4: ${formatScore(mine)} for you; its best line: ${formatScore(best)}`)
+    // no note for a main move or a preferred move the engine accepts anyway
+    expect(preferredNote(item, 'Bc4')).toBeNull()
+    expect(preferredNote(itemAt([...falkbeer, 'f4', 'd5'])!, 'fxe5')).toBeNull()
+  })
+
+  it('Explorer: a move on a preferred line shows as book; other moves are unchanged', () => {
+    const fen = fenAfter([...falkbeer, 'f4', 'd5', 'fxe5', 'Nxe4'])
+    const left = { status: 'left-book' as const, name: null, bookMoves: ['Nf3'] }
+    expect(withPreferredBook(left, fen, 'd3').status).toBe('in-book')
+    expect(withPreferredBook(left, fen, 'Qe2')).toBe(left)
+    expect(withPreferredBook({ status: 'no-book-data', name: null, bookMoves: [] }, fenAfter(['d4']), 'd5').status).toBe('no-book-data')
   })
 
   it('the Max Lange Vienna Gambit 2...Nc6 3.f4 is accepted and continues (3...exf4)', () => {

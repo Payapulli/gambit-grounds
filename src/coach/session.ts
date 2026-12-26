@@ -90,6 +90,7 @@ import { explorerBook, theoryNote, type ExplorerBook, type TheoryMove } from '..
 import { bookInfoFromReport, resolveScore, type BookInfo, type Eval } from './classify'
 import { bookFeedback, moveFeedback, needsTopMoves, openingLabel, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
+import { withPreferredBook } from '../repertoire/preferredNote'
 import type { BotMode } from './testMode'
 import { TOP_LINES_COUNT, topLinesResult, type TopLinesResult } from './topLines'
 
@@ -1094,7 +1095,9 @@ export class GameSession {
 
   private bookInfo(m: MoveRecord): BookInfo {
     const report = this.book.reportMove(m.before, { from: m.from, to: m.to, promotion: m.promotion as PromotionPiece | undefined })
-    const info = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    const base = bookInfoFromReport(report) ?? { status: 'no-book-data' as const, name: null, bookMoves: [] }
+    // A move on an owner-preferred repertoire line shows as book (T-606); nothing else changes.
+    const info = report.status === 'illegal' ? base : withPreferredBook(base, m.before, m.san)
     // Theory frequency from the explorer snapshot (T-206); never changes the status or label.
     return { ...info, theory: theoryNote(m.before, m.san, this.explorer) }
   }
