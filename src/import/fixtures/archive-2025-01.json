@@ -1,0 +1,81 @@
+{
+  "games": [
+    {
+      "url": "https://www.chess.com/game/live/1001",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.05\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"1-0\"]\n\n1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]} 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 1-0\n",
+      "time_control": "180",
+      "end_time": 1736100000,
+      "rated": true,
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": { "rating": 1500, "result": "win", "username": "test_user_white" },
+      "black": { "rating": 1600, "result": "resigned", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1002",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.06\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"0-1\"]\n\n1. d4 d5 2. c4 e6 3. Nc3 Nf6 0-1\n",
+      "time_control": "180",
+      "end_time": 1736200000,
+      "rated": true,
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": { "rating": 1500, "result": "resigned", "username": "test_user_white" },
+      "black": { "rating": 1610, "result": "win", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1003",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.07\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c6 2. d4 d5 1/2-1/2\n",
+      "time_control": "600",
+      "end_time": 1736300000,
+      "rated": true,
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": { "rating": 1500, "result": "agreed", "username": "test_user_white" },
+      "black": { "rating": 1620, "result": "agreed", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1004",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.08\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0\n",
+      "time_control": "60",
+      "end_time": 1736400000,
+      "rated": true,
+      "time_class": "bullet",
+      "rules": "chess",
+      "white": { "rating": 1500, "result": "win", "username": "test_user_white" },
+      "black": { "rating": 1630, "result": "abandoned", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1005",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Variant \"Chess960\"]\n[Date \"2025.01.09\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0\n",
+      "time_control": "180",
+      "end_time": 1736500000,
+      "rated": true,
+      "time_class": "blitz",
+      "rules": "chess960",
+      "white": { "rating": 1500, "result": "win", "username": "test_user_white" },
+      "black": { "rating": 1640, "result": "resigned", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1006",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.10\"]\n[White \"test_user_white\"]\n[Black \"test_user_black\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Qxh7 Nf3 garbage 1-0\n",
+      "time_control": "180",
+      "end_time": 1736600000,
+      "rated": true,
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": { "rating": 1500, "result": "win", "username": "test_user_white" },
+      "black": { "rating": 1650, "result": "resigned", "username": "test_user_black" }
+    },
+    {
+      "url": "https://www.chess.com/game/live/1007",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2025.01.11\"]\n[White \"other_player\"]\n[Black \"TEST_USER_WHITE\"]\n[Result \"0-1\"]\n\n1. e4 e5 2. Nf3 Nc6 0-1\n",
+      "time_control": "180",
+      "end_time": 1736700000,
+      "rated": true,
+      "time_class": "blitz",
+      "rules": "chess",
+      "white": { "rating": 1700, "result": "timeout", "username": "other_player" },
+      "black": { "rating": 1500, "result": "win", "username": "TEST_USER_WHITE" }
+    }
+  ]
+}

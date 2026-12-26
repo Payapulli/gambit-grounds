@@ -1,0 +1,12 @@
+{
+  "archives": [
+    "https://api.chess.com/pub/player/test_user_white/games/2024/08",
+    "https://api.chess.com/pub/player/test_user_white/games/2024/09",
+    "https://api.chess.com/pub/player/test_user_white/games/2024/10",
+    "https://api.chess.com/pub/player/test_user_white/games/2024/11",
+    "https://api.chess.com/pub/player/test_user_white/games/2024/12",
+    "https://api.chess.com/pub/player/test_user_white/games/2025/01",
+    "https://api.chess.com/pub/player/test_user_white/games/2025/02",
+    "https://api.chess.com/pub/player/test_user_white/games/2025/03"
+  ]
+}
