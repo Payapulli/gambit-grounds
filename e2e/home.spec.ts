@@ -14,8 +14,9 @@ const KEY = 'gambit-grounds.progress'
 const HOME = `/?testDate=${DATE}`
 
 const SEED = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   attempts: [],
+  importedGames: { username: '', lastImport: '', games: [] },
   items: {},
   ratings: { overall: { rating: 1100, attempted: 5 }, openings: { vienna: { rating: 1234.6, attempted: 12 } } },
   session: null,

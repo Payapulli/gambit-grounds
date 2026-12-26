@@ -733,6 +733,24 @@ export class GameSession {
     this.changed()
   }
 
+  /**
+   * Start a new game with `sans` (SAN) already played (T-506, Explorer deep
+   * link). The whole line is checked on a scratch game first with the chess
+   * rules code; if any move is illegal nothing changes and false is returned.
+   * Otherwise it behaves like newGame(color) followed by those moves, with the
+   * view at the last move. Played moves get no feedback card; the coach and
+   * feedback tools work for the next move. The bot reply setting is unchanged:
+   * if it is the bot's turn after the line, a reply follows as usual.
+   */
+  loadLine(color: Color, sans: readonly string[]): boolean {
+    const probe = new Game()
+    for (const san of sans) if (!probe.move(san)) return false
+    this.newGame(color)
+    for (const san of sans) this.gameRef.move(san)
+    this.changed()
+    return true
+  }
+
   setElo(elo: number): void {
     const v = clampElo(elo, this.eloRangeValue)
     if (v === this.eloValue) return
