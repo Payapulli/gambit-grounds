@@ -3291,7 +3291,8 @@
       "milestone": "M4d",
       "priority": 2,
       "depends_on": [
-        "T-651"
+        "T-651",
+        "T-653"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3309,6 +3310,28 @@
       "acceptance": [
         "e2e plays a full correct line in each of the three openings and asserts at least 5 of your moves were played (the progress strip shows >=5 steps); screenshots docs/screenshots/m4d-*.png synthetic only",
         "docs/BRIEFING.md and docs/BRIEFING-M4d.md short: what changed, how to try, the data gaps list; M4d ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-653",
+      "title": "Replay a daily line for practice: no effect on any rating, schedule or streak",
+      "milestone": "M4d",
+      "priority": 2,
+      "depends_on": [
+        "T-651"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Owner (2026-12-27): wants to replay the daily lines, but a replay must have no effect on ELO. D47/T-603 removed 'practise again' because it moved ratings; this brings replay back as a practice mode that is isolated from scoring.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "A 'Replay' button on each finished opening's result card and on the finish screen starts a practice drill of the same line (same moves and same opponent replies as the day's drill); the board shows a clear 'Practice, does not count' label",
+        "Isolation (the core rule): a practice drill changes NOTHING in the store except its own optional practice log: no opening rating, no overall rating, no Leitner box or due date, no item strength, no streak, no daily-session completion, no attempt counters; unit tests assert the stored progress is byte-identical before and after a practice drill, including after mistakes and a reload mid-practice",
+        "The same judging, mistake card with correct and other playable moves, take-back and eval bar as the real drill (reuse the controller with a practice flag; no duplicate drill code); a reload mid-practice resumes the practice or drops it, never counts it; leaving ends it without a summary of rating changes",
+        "The finish screen and the Repertoire map (later) never show practice results as real results; the result card of a practice drill shows only 'Practice finished, N of M moves right' and a Replay again button",
+        "Fail-first test: a practice drill must not move any rating (the T-603 tests stay green); e2e: finish a day, press Replay, play a mistake, finish; ratings and finish screen unchanged; verify.sh and CI green"
       ],
       "attempts": 0
     }
