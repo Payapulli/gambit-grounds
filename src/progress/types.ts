@@ -72,6 +72,22 @@ export interface SessionPlan {
   moves: string[]
   /** Item keys of your decision positions on the path, in order (one per planned move of yours). */
   itemKeys: string[]
+  /**
+   * T-662 (D56): set when the planned line takes an engine-found unusual
+   * opponent reply: the key of the opponent position and the reply's SAN
+   * (identifies the tree's `unusual` branch). Optional, so older documents stay valid.
+   */
+  unusual?: { from: string; san: string }
+}
+
+/** How often Daily Lines plays an unusual opponent reply (T-662). */
+export type UnusualSetting = 'off' | 'sometimes' | 'often'
+export const UNUSUAL_SETTINGS: readonly UnusualSetting[] = ['off', 'sometimes', 'often']
+export const DEFAULT_UNUSUAL_SETTING: UnusualSetting = 'sometimes'
+
+/** User settings stored with the progress (T-662). The whole section is optional: absent = defaults. */
+export interface ProgressSettings {
+  unusualReplies: UnusualSetting
 }
 
 /** One judged move of yours in a drill (T-406; for the review screen and the overall rating). */
@@ -205,6 +221,8 @@ export interface ProgressDocument {
   session: DailySession | null
   streak: StreakState
   importedGames: ImportedGames
+  /** T-662: optional (no schema bump; older documents have none and use the defaults). */
+  settings?: ProgressSettings
 }
 
 export function emptyDocument(): ProgressDocument {

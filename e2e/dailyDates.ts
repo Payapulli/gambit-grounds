@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { planSession } from '../src/repertoire/daily'
+import { chooseUnusualBranch } from '../src/repertoire/unusualDrill'
 import type { LineTree } from '../src/repertoire/types'
 
 const OPENINGS = (JSON.parse(readFileSync('data/repertoire/openings.json', 'utf8')) as { openings: { id: string }[] }).openings
@@ -30,12 +31,19 @@ export function freshSessionOrder(date: string): string[] {
   return planSession(TREES, {}, date).openings
 }
 
-/** The first `count` dates from `from` on (at most `span` days) on which `openingId` is first in a fresh session. */
-export function datesWithFirst(openingId: string, count: number, from = '2026-12-25', span = 400): string[] {
+/**
+ * The first `count` dates from `from` on (at most `span` days) on which `openingId` is first in a fresh session
+ * AND its line is an ordinary one: on a fresh profile the default setting (Sometimes) would otherwise give some
+ * dates an unusual reply (T-662), which specs written for the ordinary tree must not meet.
+ * `unusual: true` instead keeps only the dates on which that opening's line DOES take an unusual reply.
+ */
+export function datesWithFirst(openingId: string, count: number, from = '2026-12-25', span = 400, unusual = false): string[] {
   const out: string[] = []
+  const tree = TREES.find((t) => t.opening.id === openingId)!
   for (let i = 0; i < span && out.length < count; i++) {
     const date = addDays(from, i)
-    if (freshSessionOrder(date)[0] === openingId) out.push(date)
+    if (freshSessionOrder(date)[0] !== openingId) continue
+    if ((chooseUnusualBranch(tree, date, 'sometimes') !== null) === unusual) out.push(date)
   }
   if (out.length < count) throw new Error(`only ${out.length} dates with ${openingId} first in ${span} days from ${from}`)
   return out

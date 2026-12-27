@@ -44,6 +44,7 @@ class FakeJudge implements DrillJudge<string> {
 
 function setup() {
   const store = new InMemoryProgressStore()
+  store.setSettings({ unusualReplies: 'off' }) // these tests drill the ungrafted trees; unusual drills: unusualDrill.test.ts (T-662)
   const session = getOrCreateDailySession(store, TREES, clock)
   const judge = new FakeJudge()
   const begin = (tree: LineTree) => DrillController.begin(tree.opening.id, { store, tree, judge, clock })

@@ -35,8 +35,9 @@ import { reviewOpenings, signedRatingChange } from '../repertoire/review'
 import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
 import { alternativeLabel } from '../repertoire/alternatives'
+import { treeForPlan } from '../repertoire/unusualDrill'
 import { loadRepertoireEngine, loadRepertoireTrees } from '../repertoire/trees'
-import type { LineTree, RepertoireEngineRecord } from '../repertoire/types'
+import type { LineTree, RepertoireEngineRecord, UnusualBranch } from '../repertoire/types'
 import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
 import { BookEndNote } from './BookEndNote'
@@ -68,7 +69,10 @@ function signed(n: number): string {
 function makeDrill(tree: LineTree, store: LocalStorageProgressStore, clock: Clock, engine: Pick<RepertoireEngineRecord, 'positions'> | undefined) {
   const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
   try {
-    const drill: Drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine })
+    // An unusual-reply line (T-662) is drilled on a copy of the tree with the branch grafted in.
+    const plan = store.getSession()?.plans[tree.opening.id]
+    const prepared = plan ? treeForPlan(tree, plan) : { tree, branch: null }
+    const drill: Drill = DrillController.begin(tree.opening.id, { store, tree: prepared.tree, judge, clock, engine, unusual: prepared.branch })
     return { drill, judge, tree }
   } catch (e) {
     judge.dispose()
@@ -453,6 +457,11 @@ function DrillView({
             <p className="drill-title" data-testid="drill-title">
               {tree.opening.name}: you play {colourWord(drill.colour)}
             </p>
+            {drill.unusualReply && (
+              <p className="drill-unusual-tag" data-testid="drill-unusual-tag">
+                Unusual reply
+              </p>
+            )}
           </div>
           {!drill.summary && (
             <button type="button" className="drill-exit" data-testid="drill-leave" onClick={onLeave}>
@@ -502,6 +511,7 @@ function DrillView({
           </p>
         )}
         <DrillCard drill={drill} />
+        {drill.unusualReply && drill.results.length > 0 && <UnusualNote branch={drill.unusualReply} />}
         {drill.phase === 'correcting' && (
           <button type="button" data-testid="drill-continue" onClick={() => drill.continueAfterMiss()}>
             Continue
@@ -518,6 +528,26 @@ function DrillView({
         {drill.summary && <DrillSummaryView drill={drill} onNext={onNext} nextLabel={hasNext() ? 'Next opening' : 'Finish'} />}
       </aside>
     </div>
+  )
+}
+
+/** After you answer: how much worse Stockfish rates the unusual reply for them, and how to punish it (engine data only, T-662). */
+function UnusualNote({ branch }: { branch: UnusualBranch }) {
+  const pawns = (branch.evalLossCp / 100).toFixed(1)
+  const ply = plyOf(branch.fen)
+  const punish = branch.steps[0]?.main
+  return (
+    <section className="feedback drill-unusual-note" aria-label="Unusual reply" data-testid="drill-unusual-note" data-eval-loss-cp={branch.evalLossCp}>
+      <p>
+        <strong>{moveName(ply, branch.san)}</strong> is an unusual reply. Stockfish rates it about {pawns} pawns worse for them than their best move,{' '}
+        <strong>{moveName(ply, branch.best.san)}</strong>.
+      </p>
+      {punish && (
+        <p data-testid="drill-unusual-punish">
+          Punish it with <strong>{moveName(plyOf(branch.steps[0].fen), punish)}</strong>, the engine&apos;s top choice here.
+        </p>
+      )}
+    </section>
   )
 }
 

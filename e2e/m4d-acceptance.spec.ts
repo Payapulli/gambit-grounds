@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { Chess } from 'chess.js'
+import { ordinaryLinesOnly } from './ordinaryLines'
+
+test.beforeEach(async ({ page }) => ordinaryLinesOnly(page)) // ordinary lines only; unusual replies: unusual-replies.spec.ts (T-662)
 
 /*
  * T-652: M4d acceptance. A full correct Daily Lines drill in each of the three

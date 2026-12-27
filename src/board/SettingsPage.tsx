@@ -8,14 +8,18 @@ import { useRef, useState } from 'react'
 import { parseTestDate } from '../coach/testMode'
 import { LocalStorageProgressStore } from '../progress/localStorage'
 import { parseProgress } from '../progress/exportImport'
+import { UNUSUAL_SETTINGS, type UnusualSetting } from '../progress/types'
 import { systemClock } from '../repertoire/dailySession'
 import { localDateString } from '../repertoire/strength'
 import './drill.css'
+
+const UNUSUAL_LABEL: Record<UnusualSetting, string> = { off: 'Off', sometimes: 'Sometimes', often: 'Often' }
 
 type Pending = { kind: 'import'; text: string; fileName: string } | { kind: 'clear' } | null
 
 export function SettingsPage() {
   const [store] = useState(() => new LocalStorageProgressStore())
+  const [unusual, setUnusual] = useState<UnusualSetting>(() => store.getSettings().unusualReplies)
   const [pending, setPending] = useState<Pending>(null)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -84,6 +88,32 @@ export function SettingsPage() {
         Settings
       </h2>
       <p className="muted">Your progress is stored only in this browser. Export a backup to keep it safe or move it to another browser.</p>
+
+      <section aria-labelledby="unusual-heading">
+        <h3 id="unusual-heading">Daily Lines</h3>
+        <fieldset data-testid="unusual-setting">
+          <legend>Unusual replies</legend>
+          {UNUSUAL_SETTINGS.map((s) => (
+            <label key={s} style={{ marginRight: '1rem' }}>
+              <input
+                type="radio"
+                name="unusual-replies"
+                value={s}
+                checked={unusual === s}
+                data-testid={`unusual-${s}`}
+                onChange={() => {
+                  store.setSettings({ ...store.getSettings(), unusualReplies: s })
+                  setUnusual(s)
+                }}
+              />{' '}
+              {UNUSUAL_LABEL[s]}
+            </label>
+          ))}
+        </fieldset>
+        <p className="muted">
+          Sometimes the opponent plays a rare, dubious move that Stockfish rates worse for them, and you practise punishing it. Sometimes is about one line in three, Often about one in two. It applies from the next day&apos;s lines; today&apos;s lines stay as planned.
+        </p>
+      </section>
 
       <section aria-labelledby="export-heading">
         <h3 id="export-heading">Export</h3>

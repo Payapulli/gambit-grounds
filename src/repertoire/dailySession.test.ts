@@ -21,6 +21,7 @@ const at = (y: number, mo: number, d: number, h = 12, mi = 0): Clock => () => ne
 describe('getOrCreateDailySession', () => {
   it('plans and persists the session at the first open of the local day', () => {
     const store = new InMemoryProgressStore()
+    store.setSettings({ unusualReplies: 'off' }) // plain planning; unusual replies are covered in unusualDrill.test.ts (T-662)
     expect(store.getSession()).toBeNull()
     const s = getOrCreateDailySession(store, TREES, at(2026, 12, 25, 8))
     expect(s.date).toBe('2026-12-25')

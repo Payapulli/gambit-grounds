@@ -19,6 +19,7 @@ import type { ProgressStore } from '../progress/store'
 import type { DailySession, ItemState } from '../progress/types'
 import { planSession, type LeftCountsByOpening, type ProgressSnapshot } from './daily'
 import { daysBetween, localDateString } from './strength'
+import { applyUnusual } from './unusualDrill'
 import type { LineTree } from './types'
 
 /** Returns "now"; inject a fixed one in tests. */
@@ -67,7 +68,11 @@ export function getOrCreateDailySession(
     if (stored.date === today) return stored
     if (!stored.completed && sessionStarted(stored) && daysBetween(stored.date, today) === 1) return stored
   }
-  const fresh = planSession(trees, progressSnapshot(store, trees), today, storedLeftCounts(store, trees))
+  const fresh = applyUnusual(
+    planSession(trees, progressSnapshot(store, trees), today, storedLeftCounts(store, trees)),
+    trees,
+    store.getSettings().unusualReplies,
+  )
   store.setSession(fresh)
   return fresh
 }
