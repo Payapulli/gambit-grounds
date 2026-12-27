@@ -3324,8 +3324,14 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Owner (2026-12-27): wants to replay the daily lines, but a replay must have no effect on ELO. D47/T-603 removed 'practise again' because it moved ratings; this brings replay back as a practice mode that is isolated from scoring.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-653-replay-practice",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "07ac62e1c0f54e93a716310187b137148c2f4e11",
+        "notes": "independent-reviewer, first attempt. All 5 criteria met: practice flag on DrillController skips startDrill, addAttempt, saveDrillProgress and finish; unit tests compare exported progress before/after incl. mistakes and reload; e2e asserts raw localStorage identical. Non-blocking: finish-screen Replay rows only appear once the day is complete."
+      },
+      "evidence": "PR #139, branch task/T-653-replay-practice at 07ac62e. scripts/verify.sh OK (102 files, 1759 tests passed). New src/repertoire/practice.test.ts (store byte-identical before/after, practice line equals real line prefix) and e2e/replay-practice.spec.ts (finish, Replay, mistake, finish; ratings and finish screen unchanged).",
       "acceptance": [
         "A 'Replay' button on each finished opening's result card and on the finish screen starts a practice drill of the same line (same moves and same opponent replies as the day's drill); the board shows a clear 'Practice, does not count' label",
         "Isolation (the core rule): a practice drill changes NOTHING in the store except its own optional practice log: no opening rating, no overall rating, no Leitner box or due date, no item strength, no streak, no daily-session completion, no attempt counters; unit tests assert the stored progress is byte-identical before and after a practice drill, including after mistakes and a reload mid-practice",
