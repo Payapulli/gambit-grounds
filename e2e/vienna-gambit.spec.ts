@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { Chess } from 'chess.js'
+import { datesWithFirst } from './dailyDates'
 
 /*
  * T-606: the owner plays the Vienna Gambit 3.f4 in Daily Lines with the REAL
@@ -12,9 +13,10 @@ import { Chess } from 'chess.js'
  * auto-played and it is your move again, or the drill ends normally).
  *
  * The day is fixed with the dev-only ?testDate. The opponent's first reply
- * is drawn from the session PRNG, so the test takes the first date (from a
- * fixed list) on which it is 2...Nf6 or 2...Nc6 (3.f4 is preferred after
- * both). localStorage is cleared between dates.
+ * is drawn from the session PRNG, so the test takes the first date (among
+ * the dates on which the Vienna comes first in the session, so Start opens
+ * it; e2e/dailyDates.ts) on which it is 2...Nf6 or 2...Nc6 (3.f4 is
+ * preferred after both). localStorage is cleared between dates.
  */
 interface Item {
   key: string
@@ -25,7 +27,8 @@ interface Item {
 const VIENNA = JSON.parse(readFileSync('data/repertoire/vienna.tree.json', 'utf8')) as { items: Item[]; nodes: Record<string, { moves: { san: string }[] }> }
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
-const DATES = ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']
+/** Start opens the first opening of the session (T-604): only dates on which the Vienna comes first on a fresh profile. */
+const DATES = datesWithFirst('vienna', 10)
 
 async function boardFen(page: Page): Promise<string> {
   const sans = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
@@ -43,7 +46,8 @@ test('Daily Lines: 3.f4 (Vienna Gambit) is accepted, explained honestly, and the
     await page.evaluate(() => localStorage.clear())
     await page.goto(`/?daily&testDate=${date}`)
     await expect(page.getByTestId('daily-date')).toContainText(date)
-    await page.getByTestId('start-vienna').click()
+    await page.getByTestId('daily-start').click()
+    await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
     await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
     const reply = await page.getByTestId('drill-ply-4').getAttribute('data-san')
     if (reply === 'Nf6' || reply === 'Nc6') {

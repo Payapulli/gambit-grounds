@@ -90,23 +90,22 @@ test('Review after the session: the deliberate mistake, the expected move, its e
 
   // First opening: one deliberate mistake at your second move.
   const [first, ...rest] = ids
-  await page.getByTestId(`start-${first}`).click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', first)
   const d1 = await playDrill(page, 1)
   expect(d1.mistake).toBeDefined()
   const mistake = d1.mistake!
   let total = d1.moves
   // The remaining openings, clean; the last drill completes the session and opens the Review.
   for (const id of rest) {
-    await page.getByTestId('drill-back').click()
-    await page.getByTestId(`start-${id}`).click()
+    await page.getByTestId('drill-next').click()
+    await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', id)
     total += (await playDrill(page, null)).moves
   }
-  if (rest.length === 0) {
-    // a one-opening session ends into the review straight away
-    await expect(page.getByTestId('review')).toBeVisible()
-  }
-
-  // The Review opens by itself.
+  // Finish on the last result card shows the finish screen; the Review opens from it.
+  await page.getByTestId('drill-next').click()
+  await expect(page.getByTestId('daily-done-today')).toBeVisible()
+  await page.getByTestId('open-review').click()
   const review = page.getByTestId('review')
   await expect(review).toBeVisible({ timeout: 20_000 })
   for (const id of ids) await expect(page.getByTestId(`review-opening-${id}`)).toBeVisible()
@@ -161,10 +160,13 @@ test('Review shows a playable result (a move outside the repertoire judged playa
   const ids = await page.locator('[data-testid^="daily-opening-"]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').replace('daily-opening-', '')))
   expect(ids.length).toBeGreaterThanOrEqual(1)
   for (const [i, id] of ids.entries()) {
-    if (i > 0) await page.getByTestId('drill-back').click()
-    await page.getByTestId(`start-${id}`).click()
+    if (i === 0) await page.getByTestId('daily-start').click()
+    else await page.getByTestId('drill-next').click()
+    await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', id)
     await playDrill(page, null)
   }
+  await page.getByTestId('drill-next').click() // Finish
+  await page.getByTestId('open-review').click()
   await expect(page.getByTestId('review')).toBeVisible({ timeout: 20_000 })
 
   // Recorded results come from the engine judge; to test the playable UI deterministically,

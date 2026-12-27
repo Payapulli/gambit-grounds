@@ -3,10 +3,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { Chess } from 'chess.js'
+import { addDays, datesWithFirst } from './dailyDates'
 
 /*
  * T-406: one Vienna drill of Daily Lines with the REAL engine (no test bot,
- * no fake judge). The day is fixed with the dev-only ?testDate, so the day's
+ * no fake judge). The day is fixed with the dev-only ?testDate (a date on which
+ * the Vienna comes first, so Start opens it; e2e/dailyDates.ts), so the day's
  * session (and the planned path) is deterministic; localStorage starts empty.
  *
  * The first test plays the tree's main move at every one of its moves to the
@@ -49,8 +51,9 @@ function wantAlternatives(item: Item, played: string): string[] {
 }
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
-const DATE = '2026-12-25'
-const NEXT_DAY = '2026-12-26'
+/** Start opens the first opening of the session (T-604): the first date on which the Vienna comes first on a fresh profile. */
+const DATE = datesWithFirst('vienna', 1)[0]
+const NEXT_DAY = addDays(DATE, 1)
 /** Candidate deliberate moves (quiet pawn pushes the repertoire does not play); the first legal, non-accepted one is used. */
 const DELIBERATE = ['g2g4', 'b2b4', 'h2h4', 'a2a3', 'h2h3']
 const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'eval-bar', 'eval-bar-label', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
@@ -84,7 +87,8 @@ test('a reload mid-drill resumes the same board and the same opponent replies (T
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
   const status = page.getByTestId('drill-status')
   await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
   const fen = await boardFen(page)
@@ -105,7 +109,8 @@ test('a reload mid-correction keeps the missed move on the board and Continue st
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
   const status = page.getByTestId('drill-status')
   await expect(status).toHaveAttribute('data-phase', 'your-turn', { timeout: 15_000 })
   const fen = await boardFen(page)
@@ -134,7 +139,8 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`/?daily&testDate=${DATE}`)
   await expect(page.getByTestId('daily-date')).toContainText(DATE)
-  await page.getByTestId('start-vienna').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.getByTestId('drill')).toHaveAttribute('data-opening', 'vienna')
 
   // Criterion 1: start position, oriented to White, start moves played automatically (no bot).
   await expect(page.getByTestId('board')).toHaveAttribute('data-orientation', 'white')
@@ -273,9 +279,15 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   expect(doc.ratings.overall).toEqual({ rating: 1000, attempted: 0 })
 
   // Back on the list the opening is done; no practise again (T-602).
-  await page.getByTestId('drill-back').click()
+  // Next goes on to the following opening (or the finish screen); Exit there shows the list again.
+  await page.getByTestId('drill-next').click()
+  const leave = page.getByTestId('drill-leave')
+  // Exactly one of two screens follows: the next drill (Exit visible) or the finish/list screen (opening row visible).
+  await expect(leave.or(page.getByTestId('daily-opening-vienna'))).toBeVisible()
+  if (await leave.isVisible()) await leave.click()
   await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
-  await expect(page.getByTestId('start-vienna')).not.toContainText('Practise again')
+  await expect(page.getByTestId('daily-start')).not.toContainText('Practise again')
+  await expect(page.getByTestId('daily-practise-again')).toHaveCount(0)
 }
 
 test('Explorer mode at / is unchanged: no Daily Lines UI, its analysis tools still there', async ({ page }) => {
