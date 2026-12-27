@@ -16,13 +16,16 @@ import { diffPaths, serialise } from '../src/coach/notes/packetsFile'
  * Loop: engineFensNeeded(record) -> analyse the missing FENs at the D44
  * budget (depth 16, 1.5M nodes, MultiPV 3, Clear Hash) -> repeat until none
  * is missing (which positions are reached depends on the engine's verdicts).
+ * Then (T-661) the same loop over unusualFensNeeded(record): opponent nodes
+ * searched with MultiPV 10 (record.unusual, UNUSUAL_ENGINE_BUDGET) and the
+ * punishing-line positions with the D44 MultiPV 3 budget (record.positions).
  * Then buildLineTree with the ECO name source (src/openings/eco.ts).
  */
 const RUN = process.env.REPERTOIRE_BUILD === '1'
 const CHECK = process.env.REPERTOIRE_BUILD_CHECK === '1'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OPENING = process.env.REPERTOIRE_OPENING ?? ''
-const MODULES = { browser: '/src/engine/browser.ts', tree: '/src/repertoire/tree.ts', eco: '/src/openings/eco.ts' }
+const MODULES = { browser: '/src/engine/browser.ts', tree: '/src/repertoire/tree.ts', unusual: '/src/repertoire/unusual.ts', eco: '/src/openings/eco.ts' }
 
 interface PageEngine {
   whenReady(): Promise<void>
@@ -53,35 +56,55 @@ test('repertoire:build: record engine data and build the line tree (write, or --
       const T = (await import(/* @vite-ignore */ m.tree)) as {
         REPERTOIRE_ENGINE_BUDGET: RepertoireEngineRecord['budget']
         engineFensNeeded(c: unknown, s: unknown, r: RepertoireEngineRecord): string[]
+        unusualFensNeeded(c: unknown, s: unknown, r: RepertoireEngineRecord): { wide: string[]; top: string[] }
         buildLineTree(c: unknown, s: unknown, book: unknown, r: RepertoireEngineRecord): LineTree
       }
+      const U = (await import(/* @vite-ignore */ m.unusual)) as { UNUSUAL_ENGINE_BUDGET: RepertoireEngineRecord['budget'] }
       const E = (await import(/* @vite-ignore */ m.eco)) as { ecoNames: { lookup(fen: string): { name: string; eco: string } | null } }
       const B = T.REPERTOIRE_ENGINE_BUDGET
       const record: RepertoireEngineRecord = { engine: { name: '', package: `stockfish@${stockfish}` }, budget: { ...B }, positions: {} }
       const log: string[] = []
+      const analyse = async (engine: PageEngine, fen: string, multiPv: number, into: RepertoireEngineRecord['positions']) => {
+        const a = await engine.analyse(fen, { depth: B.depth, nodes: B.nodes }, { multiPv })
+        const t = a.topLines
+        if (!t) throw new Error(`no top lines for ${fen}`)
+        const key = fen.split(' ').slice(0, 4).join(' ')
+        into[key] = {
+          fen,
+          depth: t.depth,
+          lines: t.lines.map((l) => ({ uci: l.move.uci, san: l.move.san, scoreStm: l.scoreStm, score: l.score, pv: l.pv })),
+        }
+      }
+      const finish = (engine: PageEngine) => {
+        const name = engine.engineName()
+        engine.dispose()
+        if (!name) throw new Error('engine sent no id name')
+        if (record.engine.name && record.engine.name !== name) throw new Error(`engine name changed: ${record.engine.name} vs ${name}`)
+        record.engine.name = name
+      }
       for (let round = 1; ; round++) {
         const missing = T.engineFensNeeded(config, snapshot, record)
         if (missing.length === 0) break
         if (round > 60) throw new Error('engine FENs still missing after 60 rounds')
         const engine = createBrowserEngine()
         await engine.whenReady()
-        for (const fen of missing) {
-          const a = await engine.analyse(fen, { depth: B.depth, nodes: B.nodes }, { multiPv: B.multiPv })
-          const t = a.topLines
-          if (!t) throw new Error(`no top lines for ${fen}`)
-          const key = fen.split(' ').slice(0, 4).join(' ')
-          record.positions[key] = {
-            fen,
-            depth: t.depth,
-            lines: t.lines.map((l) => ({ uci: l.move.uci, san: l.move.san, scoreStm: l.scoreStm, score: l.score, pv: l.pv })),
-          }
-        }
-        const name = engine.engineName()
-        engine.dispose()
-        if (!name) throw new Error('engine sent no id name')
-        if (record.engine.name && record.engine.name !== name) throw new Error(`engine name changed: ${record.engine.name} vs ${name}`)
-        record.engine.name = name
+        for (const fen of missing) await analyse(engine, fen, B.multiPv, record.positions)
+        finish(engine)
         log.push(`round ${round}: analysed ${missing.length} position(s)`)
+      }
+      // T-661: unusual replies (MultiPV 10 at the first opponent nodes) and their punishing lines (D44 MultiPV 3).
+      const UB = U.UNUSUAL_ENGINE_BUDGET
+      record.unusual = { budget: { ...UB }, positions: {} }
+      for (let round = 1; ; round++) {
+        const need = T.unusualFensNeeded(config, snapshot, record)
+        if (need.wide.length === 0 && need.top.length === 0) break
+        if (round > 60) throw new Error('unusual-reply engine FENs still missing after 60 rounds')
+        const engine = createBrowserEngine()
+        await engine.whenReady()
+        for (const fen of need.wide) await analyse(engine, fen, UB.multiPv, record.unusual.positions)
+        for (const fen of need.top) await analyse(engine, fen, B.multiPv, record.positions)
+        finish(engine)
+        log.push(`unusual round ${round}: analysed ${need.wide.length} MultiPV ${UB.multiPv} + ${need.top.length} MultiPV ${B.multiPv} position(s)`)
       }
       const book = {
         lookup(fen: string) {
@@ -97,7 +120,7 @@ test('repertoire:build: record engine data and build the line tree (write, or --
   const enginePath = join(ROOT, `data/repertoire/${OPENING}.engine.json`)
   const treePath = join(ROOT, `data/repertoire/${OPENING}.tree.json`)
   for (const l of result.log) console.log(`  ${OPENING}: ${l}`)
-  console.log(`REPERTOIRE BUILD mode: ${CHECK ? 'check' : 'write'}; engine "${result.record.engine.name}", ${Object.keys(result.record.positions).length} positions, ${Object.keys(result.tree.nodes).length} tree nodes`)
+  console.log(`REPERTOIRE BUILD mode: ${CHECK ? 'check' : 'write'}; engine "${result.record.engine.name}", ${Object.keys(result.record.positions).length} positions, ${Object.keys(result.tree.nodes).length} tree nodes, ${result.tree.unusual?.length ?? 0} unusual branches`)
   const failures: string[] = []
   if (CHECK) {
     if (!existsSync(enginePath) || !existsSync(treePath)) failures.push(`${OPENING}: stored files missing (run npm run repertoire:build first)`)

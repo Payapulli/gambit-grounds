@@ -6989,5 +6989,673 @@
     }
   },
   "opening": {"colour":"black","id":"kings-indian","name":"King's Indian Defence","snapshot":"data/raw/explorer/masters-kid.json","start":["d4","Nf6","c4","g6"]},
-  "rootKey": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -"
+  "rootKey": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -",
+  "unusual": [
+    {
+      "best": {"san":"Nc3","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 98,
+      "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "from": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6"],
+      "opponentNode": 1,
+      "san": "c5",
+      "scoreStm": {"cp":-51},
+      "steps": [
+        {
+          "accepted": ["b6","Bg7","e6"],
+          "engineTop": [{"san":"b6","scoreStm":{"cp":51},"uci":"b7b6"},{"san":"Bg7","scoreStm":{"cp":20},"uci":"f8g7"},{"san":"e6","scoreStm":{"cp":12},"uci":"e7e6"}],
+          "fen": "rnbqkb1r/pppppp1p/5np1/2P5/3P4/8/PP2PPPP/RNBQKBNR b KQkq - 0 3",
+          "key": "rnbqkb1r/pppppp1p/5np1/2P5/3P4/8/PP2PPPP/RNBQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","c5"],
+          "main": "b6",
+          "moveNumber": 3,
+          "reply": {"engineOnly":true,"san":"Nc3","scoreStm":{"cp":-32},"uci":"b1c3"}
+        },
+        {
+          "accepted": ["Bb7","bxc5","Bg7"],
+          "engineTop": [{"san":"Bb7","scoreStm":{"cp":43},"uci":"c8b7"},{"san":"bxc5","scoreStm":{"cp":42},"uci":"b6c5"},{"san":"Bg7","scoreStm":{"cp":36},"uci":"f8g7"}],
+          "fen": "rnbqkb1r/p1pppp1p/1p3np1/2P5/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 4",
+          "key": "rnbqkb1r/p1pppp1p/1p3np1/2P5/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","c5","b6","Nc3"],
+          "main": "Bb7",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"cxb6","scoreStm":{"cp":-37},"uci":"c5b6"}
+        },
+        {
+          "accepted": ["axb6","cxb6"],
+          "engineTop": [{"san":"axb6","scoreStm":{"cp":47},"uci":"a7b6"},{"san":"cxb6","scoreStm":{"cp":-3},"uci":"c7b6"},{"san":"c5","scoreStm":{"cp":-58},"uci":"c7c5"}],
+          "fen": "rn1qkb1r/pbpppp1p/1P3np1/8/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq - 0 5",
+          "key": "rn1qkb1r/pbpppp1p/1P3np1/8/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","c5","b6","Nc3","Bb7","cxb6"],
+          "main": "axb6",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"e3","scoreStm":{"cp":-34},"uci":"e2e3"}
+        },
+        {
+          "accepted": ["e6","Bg7","c5"],
+          "engineTop": [{"san":"e6","scoreStm":{"cp":37},"uci":"e7e6"},{"san":"Bg7","scoreStm":{"cp":37},"uci":"f8g7"},{"san":"c5","scoreStm":{"cp":33},"uci":"c7c5"}],
+          "fen": "rn1qkb1r/1bpppp1p/1p3np1/8/3P4/2N1P3/PP3PPP/R1BQKBNR b KQkq - 0 6",
+          "key": "rn1qkb1r/1bpppp1p/1p3np1/8/3P4/2N1P3/PP3PPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","c5","b6","Nc3","Bb7","cxb6","axb6","e3"],
+          "main": "e6",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Nf3","scoreStm":{"cp":-36},"uci":"g1f3"}
+        },
+        {
+          "accepted": ["Bg7","c5","Qe7"],
+          "engineTop": [{"san":"Bg7","scoreStm":{"cp":32},"uci":"f8g7"},{"san":"c5","scoreStm":{"cp":29},"uci":"c7c5"},{"san":"Qe7","scoreStm":{"cp":23},"uci":"d8e7"}],
+          "fen": "rn1qkb1r/1bpp1p1p/1p2pnp1/8/3P4/2N1PN2/PP3PPP/R1BQKB1R b KQkq - 1 7",
+          "key": "rn1qkb1r/1bpp1p1p/1p2pnp1/8/3P4/2N1PN2/PP3PPP/R1BQKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","c5","b6","Nc3","Bb7","cxb6","axb6","e3","e6","Nf3"],
+          "main": "Bg7",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqkb1r/pppppp1p/5np1/2P5/3P4/8/PP2PPPP/RNBQKBNR b KQkq -",
+      "uci": "c4c5",
+      "unusual": true,
+      "yourMovesBefore": 0
+    },
+    {
+      "best": {"san":"Nc3","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 99,
+      "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "from": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6"],
+      "opponentNode": 1,
+      "san": "e4",
+      "scoreStm": {"cp":-52},
+      "steps": [
+        {
+          "accepted": ["Nxe4"],
+          "engineTop": [{"san":"Nxe4","scoreStm":{"cp":52},"uci":"f6e4"},{"san":"e5","scoreStm":{"cp":-17},"uci":"e7e5"},{"san":"d6","scoreStm":{"cp":-43},"uci":"d7d6"}],
+          "fen": "rnbqkb1r/pppppp1p/5np1/8/2PPP3/8/PP3PPP/RNBQKBNR b KQkq - 0 3",
+          "key": "rnbqkb1r/pppppp1p/5np1/8/2PPP3/8/PP3PPP/RNBQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","e4"],
+          "main": "Nxe4",
+          "moveNumber": 3,
+          "reply": {"engineOnly":true,"san":"Bd3","scoreStm":{"cp":-65},"uci":"f1d3"}
+        },
+        {
+          "accepted": ["Nf6","d5"],
+          "engineTop": [{"san":"Nf6","scoreStm":{"cp":84},"uci":"e4f6"},{"san":"d5","scoreStm":{"cp":39},"uci":"d7d5"},{"san":"Nd6","scoreStm":{"cp":7},"uci":"e4d6"}],
+          "fen": "rnbqkb1r/pppppp1p/6p1/8/2PPn3/3B4/PP3PPP/RNBQK1NR b KQkq - 1 4",
+          "key": "rnbqkb1r/pppppp1p/6p1/8/2PPn3/3B4/PP3PPP/RNBQK1NR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","e4","Nxe4","Bd3"],
+          "main": "Nf6",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"Nc3","scoreStm":{"cp":-66},"uci":"b1c3"}
+        },
+        {
+          "accepted": ["Bg7","b6","d6"],
+          "engineTop": [{"san":"Bg7","scoreStm":{"cp":67},"uci":"f8g7"},{"san":"b6","scoreStm":{"cp":60},"uci":"b7b6"},{"san":"d6","scoreStm":{"cp":58},"uci":"d7d6"}],
+          "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/2NB4/PP3PPP/R1BQK1NR b KQkq - 3 5",
+          "key": "rnbqkb1r/pppppp1p/5np1/8/2PP4/2NB4/PP3PPP/R1BQK1NR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","e4","Nxe4","Bd3","Nf6","Nc3"],
+          "main": "Bg7",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Nf3","scoreStm":{"cp":-65},"uci":"g1f3"}
+        },
+        {
+          "accepted": ["O-O","d6","b6"],
+          "engineTop": [{"san":"O-O","scoreStm":{"cp":61},"uci":"e8g8"},{"san":"d6","scoreStm":{"cp":57},"uci":"d7d6"},{"san":"b6","scoreStm":{"cp":45},"uci":"b7b6"}],
+          "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2NB1N2/PP3PPP/R1BQK2R b KQkq - 5 6",
+          "key": "rnbqk2r/ppppppbp/5np1/8/2PP4/2NB1N2/PP3PPP/R1BQK2R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","e4","Nxe4","Bd3","Nf6","Nc3","Bg7","Nf3"],
+          "main": "O-O",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"O-O","scoreStm":{"cp":-63},"uci":"e1g1"}
+        },
+        {
+          "accepted": ["d6","b6","Re8"],
+          "engineTop": [{"san":"d6","scoreStm":{"cp":70},"uci":"d7d6"},{"san":"b6","scoreStm":{"cp":67},"uci":"b7b6"},{"san":"Re8","scoreStm":{"cp":57},"uci":"f8e8"}],
+          "fen": "rnbq1rk1/ppppppbp/5np1/8/2PP4/2NB1N2/PP3PPP/R1BQ1RK1 b - - 7 7",
+          "key": "rnbq1rk1/ppppppbp/5np1/8/2PP4/2NB1N2/PP3PPP/R1BQ1RK1 b - -",
+          "line": ["d4","Nf6","c4","g6","e4","Nxe4","Bd3","Nf6","Nc3","Bg7","Nf3","O-O","O-O"],
+          "main": "d6",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqkb1r/pppppp1p/5np1/8/2PPP3/8/PP3PPP/RNBQKBNR b KQkq -",
+      "uci": "e2e4",
+      "unusual": true,
+      "yourMovesBefore": 0
+    },
+    {
+      "best": {"san":"Nc3","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 129,
+      "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "from": "rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6"],
+      "opponentNode": 1,
+      "san": "g4",
+      "scoreStm": {"cp":-82},
+      "steps": [
+        {
+          "accepted": ["Nxg4"],
+          "engineTop": [{"san":"Nxg4","scoreStm":{"cp":82},"uci":"f6g4"},{"san":"Bg7","scoreStm":{"cp":9},"uci":"f8g7"},{"san":"c6","scoreStm":{"cp":1},"uci":"c7c6"}],
+          "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP2P1/8/PP2PP1P/RNBQKBNR b KQkq - 0 3",
+          "key": "rnbqkb1r/pppppp1p/5np1/8/2PP2P1/8/PP2PP1P/RNBQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","g4"],
+          "main": "Nxg4",
+          "moveNumber": 3,
+          "reply": {"engineOnly":true,"san":"e4","scoreStm":{"cp":-89},"uci":"e2e4"}
+        },
+        {
+          "accepted": ["Nf6","d6"],
+          "engineTop": [{"san":"Nf6","scoreStm":{"cp":86},"uci":"g4f6"},{"san":"d6","scoreStm":{"cp":82},"uci":"d7d6"},{"san":"Nh6","scoreStm":{"cp":34},"uci":"g4h6"}],
+          "fen": "rnbqkb1r/pppppp1p/6p1/8/2PPP1n1/8/PP3P1P/RNBQKBNR b KQkq - 0 4",
+          "key": "rnbqkb1r/pppppp1p/6p1/8/2PPP1n1/8/PP3P1P/RNBQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","g4","Nxg4","e4"],
+          "main": "Nf6",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"Nc3","scoreStm":{"cp":-81},"uci":"b1c3"}
+        },
+        {
+          "accepted": ["d6","Bg7","c6"],
+          "engineTop": [{"san":"d6","scoreStm":{"cp":73},"uci":"d7d6"},{"san":"Bg7","scoreStm":{"cp":69},"uci":"f8g7"},{"san":"c6","scoreStm":{"cp":40},"uci":"c7c6"}],
+          "fen": "rnbqkb1r/pppppp1p/5np1/8/2PPP3/2N5/PP3P1P/R1BQKBNR b KQkq - 2 5",
+          "key": "rnbqkb1r/pppppp1p/5np1/8/2PPP3/2N5/PP3P1P/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","g4","Nxg4","e4","Nf6","Nc3"],
+          "main": "d6",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Bg2","scoreStm":{"cp":-80},"uci":"f1g2"}
+        },
+        {
+          "accepted": ["Nbd7","Bg7","c6"],
+          "engineTop": [{"san":"Nbd7","scoreStm":{"cp":106},"uci":"b8d7"},{"san":"Bg7","scoreStm":{"cp":80},"uci":"f8g7"},{"san":"c6","scoreStm":{"cp":61},"uci":"c7c6"}],
+          "fen": "rnbqkb1r/ppp1pp1p/3p1np1/8/2PPP3/2N5/PP3PBP/R1BQK1NR b KQkq - 1 6",
+          "key": "rnbqkb1r/ppp1pp1p/3p1np1/8/2PPP3/2N5/PP3PBP/R1BQK1NR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","g4","Nxg4","e4","Nf6","Nc3","d6","Bg2"],
+          "main": "Nbd7",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Nge2","scoreStm":{"cp":-78},"uci":"g1e2"}
+        },
+        {
+          "accepted": ["Bg7","e5","c6"],
+          "engineTop": [{"san":"Bg7","scoreStm":{"cp":111},"uci":"f8g7"},{"san":"e5","scoreStm":{"cp":99},"uci":"e7e5"},{"san":"c6","scoreStm":{"cp":94},"uci":"c7c6"}],
+          "fen": "r1bqkb1r/pppnpp1p/3p1np1/8/2PPP3/2N5/PP2NPBP/R1BQK2R b KQkq - 3 7",
+          "key": "r1bqkb1r/pppnpp1p/3p1np1/8/2PPP3/2N5/PP2NPBP/R1BQK2R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","g4","Nxg4","e4","Nf6","Nc3","d6","Bg2","Nbd7","Nge2"],
+          "main": "Bg7",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqkb1r/pppppp1p/5np1/8/2PP2P1/8/PP2PP1P/RNBQKBNR b KQkq -",
+      "uci": "g2g4",
+      "unusual": true,
+      "yourMovesBefore": 0
+    },
+    {
+      "best": {"san":"e4","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 80,
+      "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+      "from": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7"],
+      "opponentNode": 2,
+      "san": "a3",
+      "scoreStm": {"cp":-33},
+      "steps": [
+        {
+          "accepted": ["d5"],
+          "engineTop": [{"san":"d5","scoreStm":{"cp":33},"uci":"d7d5"},{"san":"O-O","scoreStm":{"cp":-28},"uci":"e8g8"},{"san":"d6","scoreStm":{"cp":-29},"uci":"d7d6"}],
+          "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/P1N5/1P2PPPP/R1BQKBNR b KQkq - 0 4",
+          "key": "rnbqk2r/ppppppbp/5np1/8/2PP4/P1N5/1P2PPPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","a3"],
+          "main": "d5",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"Nf3","scoreStm":{"cp":-30},"uci":"g1f3"}
+        },
+        {
+          "accepted": ["O-O","dxc4","c6"],
+          "engineTop": [{"san":"O-O","scoreStm":{"cp":24},"uci":"e8g8"},{"san":"dxc4","scoreStm":{"cp":-8},"uci":"d5c4"},{"san":"c6","scoreStm":{"cp":-16},"uci":"c7c6"}],
+          "fen": "rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/P1N2N2/1P2PPPP/R1BQKB1R b KQkq - 1 5",
+          "key": "rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/P1N2N2/1P2PPPP/R1BQKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","a3","d5","Nf3"],
+          "main": "O-O",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"cxd5","scoreStm":{"cp":-28},"uci":"c4d5"}
+        },
+        {
+          "accepted": ["Nxd5","Bf5"],
+          "engineTop": [{"san":"Nxd5","scoreStm":{"cp":17},"uci":"f6d5"},{"san":"Bf5","scoreStm":{"cp":-29},"uci":"c8f5"},{"san":"c6","scoreStm":{"cp":-73},"uci":"c7c6"}],
+          "fen": "rnbq1rk1/ppp1ppbp/5np1/3P4/3P4/P1N2N2/1P2PPPP/R1BQKB1R b KQ - 0 6",
+          "key": "rnbq1rk1/ppp1ppbp/5np1/3P4/3P4/P1N2N2/1P2PPPP/R1BQKB1R b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","a3","d5","Nf3","O-O","cxd5"],
+          "main": "Nxd5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"e4","scoreStm":{"cp":-22},"uci":"e2e4"}
+        },
+        {
+          "accepted": ["Nxc3"],
+          "engineTop": [{"san":"Nxc3","scoreStm":{"cp":25},"uci":"d5c3"},{"san":"Nb6","scoreStm":{"cp":-58},"uci":"d5b6"},{"san":"Nf6","scoreStm":{"cp":-63},"uci":"d5f6"}],
+          "fen": "rnbq1rk1/ppp1ppbp/6p1/3n4/3PP3/P1N2N2/1P3PPP/R1BQKB1R b KQ - 0 7",
+          "key": "rnbq1rk1/ppp1ppbp/6p1/3n4/3PP3/P1N2N2/1P3PPP/R1BQKB1R b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","a3","d5","Nf3","O-O","cxd5","Nxd5","e4"],
+          "main": "Nxc3",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppppppbp/5np1/8/2PP4/P1N5/1P2PPPP/R1BQKBNR b KQkq -",
+      "uci": "a2a3",
+      "unusual": true,
+      "yourMovesBefore": 1
+    },
+    {
+      "best": {"san":"e4","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 80,
+      "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+      "from": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7"],
+      "opponentNode": 2,
+      "san": "c5",
+      "scoreStm": {"cp":-33},
+      "steps": [
+        {
+          "accepted": ["b6","d6","O-O"],
+          "engineTop": [{"san":"b6","scoreStm":{"cp":33},"uci":"b7b6"},{"san":"d6","scoreStm":{"cp":26},"uci":"d7d6"},{"san":"O-O","scoreStm":{"cp":25},"uci":"e8g8"}],
+          "fen": "rnbqk2r/ppppppbp/5np1/2P5/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq - 0 4",
+          "key": "rnbqk2r/ppppppbp/5np1/2P5/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","c5"],
+          "main": "b6",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"e4","scoreStm":{"cp":-31},"uci":"e2e4"}
+        },
+        {
+          "accepted": ["bxc5","Bb7"],
+          "engineTop": [{"san":"bxc5","scoreStm":{"cp":46},"uci":"b6c5"},{"san":"Bb7","scoreStm":{"cp":0},"uci":"c8b7"},{"san":"O-O","scoreStm":{"cp":-6},"uci":"e8g8"}],
+          "fen": "rnbqk2r/p1ppppbp/1p3np1/2P5/3PP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 5",
+          "key": "rnbqk2r/p1ppppbp/1p3np1/2P5/3PP3/2N5/PP3PPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","c5","b6","e4"],
+          "main": "bxc5",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"dxc5","scoreStm":{"cp":-32},"uci":"d4c5"}
+        },
+        {
+          "accepted": ["Bb7","d6"],
+          "engineTop": [{"san":"Bb7","scoreStm":{"cp":41},"uci":"c8b7"},{"san":"d6","scoreStm":{"cp":36},"uci":"d7d6"},{"san":"d5","scoreStm":{"cp":-11},"uci":"d7d5"}],
+          "fen": "rnbqk2r/p1ppppbp/5np1/2P5/4P3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 6",
+          "key": "rnbqk2r/p1ppppbp/5np1/2P5/4P3/2N5/PP3PPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","c5","b6","e4","bxc5","dxc5"],
+          "main": "Bb7",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Bd3","scoreStm":{"cp":-30},"uci":"f1d3"}
+        },
+        {
+          "accepted": ["O-O","d5","d6"],
+          "engineTop": [{"san":"O-O","scoreStm":{"cp":32},"uci":"e8g8"},{"san":"d5","scoreStm":{"cp":30},"uci":"d7d5"},{"san":"d6","scoreStm":{"cp":28},"uci":"d7d6"}],
+          "fen": "rn1qk2r/pbppppbp/5np1/2P5/4P3/2NB4/PP3PPP/R1BQK1NR b KQkq - 2 7",
+          "key": "rn1qk2r/pbppppbp/5np1/2P5/4P3/2NB4/PP3PPP/R1BQK1NR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","c5","b6","e4","bxc5","dxc5","Bb7","Bd3"],
+          "main": "O-O",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppppppbp/5np1/2P5/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq -",
+      "uci": "c4c5",
+      "unusual": true,
+      "yourMovesBefore": 1
+    },
+    {
+      "best": {"san":"e4","scoreStm":{"cp":47}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 92,
+      "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+      "from": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7"],
+      "opponentNode": 2,
+      "san": "b3",
+      "scoreStm": {"cp":-45},
+      "steps": [
+        {
+          "accepted": ["c5","d5","O-O"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":45},"uci":"c7c5"},{"san":"d5","scoreStm":{"cp":44},"uci":"d7d5"},{"san":"O-O","scoreStm":{"cp":23},"uci":"e8g8"}],
+          "fen": "rnbqk2r/ppppppbp/5np1/8/2PP4/1PN5/P3PPPP/R1BQKBNR b KQkq - 0 4",
+          "key": "rnbqk2r/ppppppbp/5np1/8/2PP4/1PN5/P3PPPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","b3"],
+          "main": "c5",
+          "moveNumber": 4,
+          "reply": {"engineOnly":true,"san":"Nf3","scoreStm":{"cp":-30},"uci":"g1f3"}
+        },
+        {
+          "accepted": ["cxd4","Nc6","d5"],
+          "engineTop": [{"san":"cxd4","scoreStm":{"cp":41},"uci":"c5d4"},{"san":"Nc6","scoreStm":{"cp":32},"uci":"b8c6"},{"san":"d5","scoreStm":{"cp":32},"uci":"d7d5"}],
+          "fen": "rnbqk2r/pp1pppbp/5np1/2p5/2PP4/1PN2N2/P3PPPP/R1BQKB1R b KQkq - 1 5",
+          "key": "rnbqk2r/pp1pppbp/5np1/2p5/2PP4/1PN2N2/P3PPPP/R1BQKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","b3","c5","Nf3"],
+          "main": "cxd4",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Nxd4","scoreStm":{"cp":-29},"uci":"f3d4"}
+        },
+        {
+          "accepted": ["O-O","d5","Nc6"],
+          "engineTop": [{"san":"O-O","scoreStm":{"cp":28},"uci":"e8g8"},{"san":"d5","scoreStm":{"cp":24},"uci":"d7d5"},{"san":"Nc6","scoreStm":{"cp":14},"uci":"b8c6"}],
+          "fen": "rnbqk2r/pp1pppbp/5np1/8/2PN4/1PN5/P3PPPP/R1BQKB1R b KQkq - 0 6",
+          "key": "rnbqk2r/pp1pppbp/5np1/8/2PN4/1PN5/P3PPPP/R1BQKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","b3","c5","Nf3","cxd4","Nxd4"],
+          "main": "O-O",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"e3","scoreStm":{"cp":-32},"uci":"e2e3"}
+        },
+        {
+          "accepted": ["d5","Nc6","Re8"],
+          "engineTop": [{"san":"d5","scoreStm":{"cp":28},"uci":"d7d5"},{"san":"Nc6","scoreStm":{"cp":12},"uci":"b8c6"},{"san":"Re8","scoreStm":{"cp":0},"uci":"f8e8"}],
+          "fen": "rnbq1rk1/pp1pppbp/5np1/8/2PN4/1PN1P3/P4PPP/R1BQKB1R b KQ - 0 7",
+          "key": "rnbq1rk1/pp1pppbp/5np1/8/2PN4/1PN1P3/P4PPP/R1BQKB1R b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","b3","c5","Nf3","cxd4","Nxd4","O-O","e3"],
+          "main": "d5",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppppppbp/5np1/8/2PP4/1PN5/P3PPPP/R1BQKBNR b KQkq -",
+      "uci": "b2b3",
+      "unusual": true,
+      "yourMovesBefore": 1
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":56}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 80,
+      "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5",
+      "from": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6"],
+      "opponentNode": 3,
+      "san": "Qe2",
+      "scoreStm": {"cp":-24},
+      "steps": [
+        {
+          "accepted": ["Nc6","O-O","c5"],
+          "engineTop": [{"san":"Nc6","scoreStm":{"cp":24},"uci":"b8c6"},{"san":"O-O","scoreStm":{"cp":23},"uci":"e8g8"},{"san":"c5","scoreStm":{"cp":18},"uci":"c7c5"}],
+          "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2QPPP/R1B1KBNR b KQkq - 1 5",
+          "key": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2QPPP/R1B1KBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qe2"],
+          "main": "Nc6",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Nf3","scoreStm":{"cp":-20},"uci":"g1f3"}
+        },
+        {
+          "accepted": ["Bg4","e5","O-O"],
+          "engineTop": [{"san":"Bg4","scoreStm":{"cp":27},"uci":"c8g4"},{"san":"e5","scoreStm":{"cp":1},"uci":"e7e5"},{"san":"O-O","scoreStm":{"cp":-13},"uci":"e8g8"}],
+          "fen": "r1bqk2r/ppp1ppbp/2np1np1/8/2PPP3/2N2N2/PP2QPPP/R1B1KB1R b KQkq - 3 6",
+          "key": "r1bqk2r/ppp1ppbp/2np1np1/8/2PPP3/2N2N2/PP2QPPP/R1B1KB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qe2","Nc6","Nf3"],
+          "main": "Bg4",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"d5","scoreStm":{"cp":-11},"uci":"d4d5"}
+        },
+        {
+          "accepted": ["Ne5","Nd4","Bxf3"],
+          "engineTop": [{"san":"Ne5","scoreStm":{"cp":16},"uci":"c6e5"},{"san":"Nd4","scoreStm":{"cp":7},"uci":"c6d4"},{"san":"Bxf3","scoreStm":{"cp":-15},"uci":"g4f3"}],
+          "fen": "r2qk2r/ppp1ppbp/2np1np1/3P4/2P1P1b1/2N2N2/PP2QPPP/R1B1KB1R b KQkq - 0 7",
+          "key": "r2qk2r/ppp1ppbp/2np1np1/3P4/2P1P1b1/2N2N2/PP2QPPP/R1B1KB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qe2","Nc6","Nf3","Bg4","d5"],
+          "main": "Ne5",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP2QPPP/R1B1KBNR b KQkq -",
+      "uci": "d1e2",
+      "unusual": true,
+      "yourMovesBefore": 2
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":56}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 85,
+      "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5",
+      "from": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6"],
+      "opponentNode": 3,
+      "san": "b3",
+      "scoreStm": {"cp":-29},
+      "steps": [
+        {
+          "accepted": ["c5","O-O","Nc6"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":29},"uci":"c7c5"},{"san":"O-O","scoreStm":{"cp":28},"uci":"e8g8"},{"san":"Nc6","scoreStm":{"cp":2},"uci":"b8c6"}],
+          "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/1PN5/P4PPP/R1BQKBNR b KQkq - 0 5",
+          "key": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/1PN5/P4PPP/R1BQKBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","b3"],
+          "main": "c5",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Nge2","scoreStm":{"cp":-39},"uci":"g1e2"}
+        },
+        {
+          "accepted": ["Qa5","cxd4","O-O"],
+          "engineTop": [{"san":"Qa5","scoreStm":{"cp":42},"uci":"d8a5"},{"san":"cxd4","scoreStm":{"cp":39},"uci":"c5d4"},{"san":"O-O","scoreStm":{"cp":25},"uci":"e8g8"}],
+          "fen": "rnbqk2r/pp2ppbp/3p1np1/2p5/2PPP3/1PN5/P3NPPP/R1BQKB1R b KQkq - 1 6",
+          "key": "rnbqk2r/pp2ppbp/3p1np1/2p5/2PPP3/1PN5/P3NPPP/R1BQKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","b3","c5","Nge2"],
+          "main": "Qa5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Bd2","scoreStm":{"cp":-23},"uci":"c1d2"}
+        },
+        {
+          "accepted": ["cxd4"],
+          "engineTop": [{"san":"cxd4","scoreStm":{"cp":50},"uci":"c5d4"},{"san":"Nc6","scoreStm":{"cp":-18},"uci":"b8c6"},{"san":"Qd8","scoreStm":{"cp":-43},"uci":"a5d8"}],
+          "fen": "rnb1k2r/pp2ppbp/3p1np1/q1p5/2PPP3/1PN5/P2BNPPP/R2QKB1R b KQkq - 3 7",
+          "key": "rnb1k2r/pp2ppbp/3p1np1/q1p5/2PPP3/1PN5/P2BNPPP/R2QKB1R b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","b3","c5","Nge2","Qa5","Bd2"],
+          "main": "cxd4",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/1PN5/P4PPP/R1BQKBNR b KQkq -",
+      "uci": "b2b3",
+      "unusual": true,
+      "yourMovesBefore": 2
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":56}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 96,
+      "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5",
+      "from": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6"],
+      "opponentNode": 3,
+      "san": "Qf3",
+      "scoreStm": {"cp":-40},
+      "steps": [
+        {
+          "accepted": ["O-O","c5","Nc6"],
+          "engineTop": [{"san":"O-O","scoreStm":{"cp":40},"uci":"e8g8"},{"san":"c5","scoreStm":{"cp":35},"uci":"c7c5"},{"san":"Nc6","scoreStm":{"cp":34},"uci":"b8c6"}],
+          "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2Q2/PP3PPP/R1B1KBNR b KQkq - 1 5",
+          "key": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2Q2/PP3PPP/R1B1KBNR b KQkq -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qf3"],
+          "main": "O-O",
+          "moveNumber": 5,
+          "reply": {"engineOnly":true,"san":"Qd1","scoreStm":{"cp":-24},"uci":"f3d1"}
+        },
+        {
+          "accepted": ["c5","e5","a5"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":31},"uci":"c7c5"},{"san":"e5","scoreStm":{"cp":9},"uci":"e7e5"},{"san":"a5","scoreStm":{"cp":6},"uci":"a7a5"}],
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQ - 3 6",
+          "key": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qf3","O-O","Qd1"],
+          "main": "c5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"d5","scoreStm":{"cp":-40},"uci":"d4d5"}
+        },
+        {
+          "accepted": ["Re8","e6","a6"],
+          "engineTop": [{"san":"Re8","scoreStm":{"cp":39},"uci":"f8e8"},{"san":"e6","scoreStm":{"cp":30},"uci":"e7e6"},{"san":"a6","scoreStm":{"cp":29},"uci":"a7a6"}],
+          "fen": "rnbq1rk1/pp2ppbp/3p1np1/2pP4/2P1P3/2N5/PP3PPP/R1BQKBNR b KQ - 0 7",
+          "key": "rnbq1rk1/pp2ppbp/3p1np1/2pP4/2P1P3/2N5/PP3PPP/R1BQKBNR b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Qf3","O-O","Qd1","c5","d5"],
+          "main": "Re8",
+          "moveNumber": 7,
+          "reply": null
+        }
+      ],
+      "to": "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N2Q2/PP3PPP/R1B1KBNR b KQkq -",
+      "uci": "d1f3",
+      "unusual": true,
+      "yourMovesBefore": 2
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":46}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 86,
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6",
+      "from": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O"],
+      "opponentNode": 4,
+      "san": "b4",
+      "scoreStm": {"cp":-40},
+      "steps": [
+        {
+          "accepted": ["c5","e5","Re8"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":40},"uci":"c7c5"},{"san":"e5","scoreStm":{"cp":22},"uci":"e7e5"},{"san":"Re8","scoreStm":{"cp":5},"uci":"f8e8"}],
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/1PPPP3/2N2N2/P4PPP/R1BQKB1R b KQ - 0 6",
+          "key": "rnbq1rk1/ppp1ppbp/3p1np1/8/1PPPP3/2N2N2/P4PPP/R1BQKB1R b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b4"],
+          "main": "c5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Rb1","scoreStm":{"cp":-40},"uci":"a1b1"}
+        },
+        {
+          "accepted": ["Nh5","cxb4","cxd4"],
+          "engineTop": [{"san":"Nh5","scoreStm":{"cp":32},"uci":"f6h5"},{"san":"cxb4","scoreStm":{"cp":31},"uci":"c5b4"},{"san":"cxd4","scoreStm":{"cp":27},"uci":"c5d4"}],
+          "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/1PPPP3/2N2N2/P4PPP/1RBQKB1R b K - 1 7",
+          "key": "rnbq1rk1/pp2ppbp/3p1np1/2p5/1PPPP3/2N2N2/P4PPP/1RBQKB1R b K -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b4","c5","Rb1"],
+          "main": "Nh5",
+          "moveNumber": 7,
+          "reply": {"engineOnly":true,"san":"Be2","scoreStm":{"cp":-24},"uci":"f1e2"}
+        },
+        {
+          "accepted": ["Nc6","cxd4","Bg4"],
+          "engineTop": [{"san":"Nc6","scoreStm":{"cp":25},"uci":"b8c6"},{"san":"cxd4","scoreStm":{"cp":12},"uci":"c5d4"},{"san":"Bg4","scoreStm":{"cp":-19},"uci":"c8g4"}],
+          "fen": "rnbq1rk1/pp2ppbp/3p2p1/2p4n/1PPPP3/2N2N2/P3BPPP/1RBQK2R b K - 3 8",
+          "key": "rnbq1rk1/pp2ppbp/3p2p1/2p4n/1PPPP3/2N2N2/P3BPPP/1RBQK2R b K -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b4","c5","Rb1","Nh5","Be2"],
+          "main": "Nc6",
+          "moveNumber": 8,
+          "reply": null
+        }
+      ],
+      "to": "rnbq1rk1/ppp1ppbp/3p1np1/8/1PPPP3/2N2N2/P4PPP/R1BQKB1R b KQ -",
+      "uci": "b2b4",
+      "unusual": true,
+      "yourMovesBefore": 3
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":46}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 99,
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6",
+      "from": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O"],
+      "opponentNode": 4,
+      "san": "Rg1",
+      "scoreStm": {"cp":-53},
+      "steps": [
+        {
+          "accepted": ["c5","a6","Bg4"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":53},"uci":"c7c5"},{"san":"a6","scoreStm":{"cp":47},"uci":"a7a6"},{"san":"Bg4","scoreStm":{"cp":20},"uci":"c8g4"}],
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKBR1 b Q - 3 6",
+          "key": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKBR1 b Q -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","Rg1"],
+          "main": "c5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"dxc5","scoreStm":{"cp":-58},"uci":"d4c5"}
+        },
+        {
+          "accepted": ["Qa5","dxc5","Re8"],
+          "engineTop": [{"san":"Qa5","scoreStm":{"cp":69},"uci":"d8a5"},{"san":"dxc5","scoreStm":{"cp":63},"uci":"d6c5"},{"san":"Re8","scoreStm":{"cp":60},"uci":"f8e8"}],
+          "fen": "rnbq1rk1/pp2ppbp/3p1np1/2P5/2P1P3/2N2N2/PP3PPP/R1BQKBR1 b Q - 0 7",
+          "key": "rnbq1rk1/pp2ppbp/3p1np1/2P5/2P1P3/2N2N2/PP3PPP/R1BQKBR1 b Q -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","Rg1","c5","dxc5"],
+          "main": "Qa5",
+          "moveNumber": 7,
+          "reply": {"engineOnly":true,"san":"Nd2","scoreStm":{"cp":-55},"uci":"f3d2"}
+        },
+        {
+          "accepted": ["dxc5","Bg4","Qxc5"],
+          "engineTop": [{"san":"dxc5","scoreStm":{"cp":85},"uci":"d6c5"},{"san":"Bg4","scoreStm":{"cp":74},"uci":"c8g4"},{"san":"Qxc5","scoreStm":{"cp":74},"uci":"a5c5"}],
+          "fen": "rnb2rk1/pp2ppbp/3p1np1/q1P5/2P1P3/2N5/PP1N1PPP/R1BQKBR1 b Q - 2 8",
+          "key": "rnb2rk1/pp2ppbp/3p1np1/q1P5/2P1P3/2N5/PP1N1PPP/R1BQKBR1 b Q -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","Rg1","c5","dxc5","Qa5","Nd2"],
+          "main": "dxc5",
+          "moveNumber": 8,
+          "reply": null
+        }
+      ],
+      "to": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKBR1 b Q -",
+      "uci": "h1g1",
+      "unusual": true,
+      "yourMovesBefore": 3
+    },
+    {
+      "best": {"san":"h3","scoreStm":{"cp":46}},
+      "end": "stable",
+      "engineRank": null,
+      "evalLossCp": 107,
+      "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6",
+      "from": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ -",
+      "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O"],
+      "opponentNode": 4,
+      "san": "b3",
+      "scoreStm": {"cp":-61},
+      "steps": [
+        {
+          "accepted": ["c5","Bg4"],
+          "engineTop": [{"san":"c5","scoreStm":{"cp":61},"uci":"c7c5"},{"san":"Bg4","scoreStm":{"cp":25},"uci":"c8g4"},{"san":"Nc6","scoreStm":{"cp":10},"uci":"b8c6"}],
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/1PN2N2/P4PPP/R1BQKB1R b KQ - 0 6",
+          "key": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/1PN2N2/P4PPP/R1BQKB1R b KQ -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b3"],
+          "main": "c5",
+          "moveNumber": 6,
+          "reply": {"engineOnly":true,"san":"Rb1","scoreStm":{"cp":-61},"uci":"a1b1"}
+        },
+        {
+          "accepted": ["Qa5","Bg4","cxd4"],
+          "engineTop": [{"san":"Qa5","scoreStm":{"cp":58},"uci":"d8a5"},{"san":"Bg4","scoreStm":{"cp":56},"uci":"c8g4"},{"san":"cxd4","scoreStm":{"cp":55},"uci":"c5d4"}],
+          "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/1PN2N2/P4PPP/1RBQKB1R b K - 1 7",
+          "key": "rnbq1rk1/pp2ppbp/3p1np1/2p5/2PPP3/1PN2N2/P4PPP/1RBQKB1R b K -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b3","c5","Rb1"],
+          "main": "Qa5",
+          "moveNumber": 7,
+          "reply": {"engineOnly":true,"san":"Bd2","scoreStm":{"cp":-54},"uci":"c1d2"}
+        },
+        {
+          "accepted": ["cxd4"],
+          "engineTop": [{"san":"cxd4","scoreStm":{"cp":54},"uci":"c5d4"},{"san":"Nc6","scoreStm":{"cp":-5},"uci":"b8c6"},{"san":"Nh5","scoreStm":{"cp":-18},"uci":"f6h5"}],
+          "fen": "rnb2rk1/pp2ppbp/3p1np1/q1p5/2PPP3/1PN2N2/P2B1PPP/1R1QKB1R b K - 3 8",
+          "key": "rnb2rk1/pp2ppbp/3p1np1/q1p5/2PPP3/1PN2N2/P2B1PPP/1R1QKB1R b K -",
+          "line": ["d4","Nf6","c4","g6","Nc3","Bg7","e4","d6","Nf3","O-O","b3","c5","Rb1","Qa5","Bd2"],
+          "main": "cxd4",
+          "moveNumber": 8,
+          "reply": null
+        }
+      ],
+      "to": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/1PN2N2/P4PPP/R1BQKB1R b KQ -",
+      "uci": "b2b3",
+      "unusual": true,
+      "yourMovesBefore": 3
+    }
+  ]
 }

@@ -42,13 +42,18 @@
  *   weight w: root 1, an opponent node passes w * weight along each reply, your
  *   node passes all of w along its main move only; a merged node sums its
  *   incoming paths. Items reached only through non-main accepted moves have w 0.
+ * - UNUSUAL replies (T-661, D56): when the record has `unusual` searches the
+ *   tree also gets `unusual` branches (src/repertoire/unusual.ts), kept apart
+ *   from `nodes` and `items`; without them the tree is exactly as before.
  */
 import { Chess } from 'chess.js'
 import { explorerUciToStandard } from '../chess/explorerUci'
 import type { Score } from '../engine/uci'
 import { normaliseFen } from '../openings/book'
 import type { ExplorerSnapshot, ExplorerNode } from '../openings/explorer'
+import { ACCEPT_MAX_CP_LOSS, acceptedScore, isMate } from './engineRule'
 import { preferredLineMoves } from './openings'
+import { buildUnusualBranches, recordUnusualEngine } from './unusual'
 import type {
   Candidate,
   PreferredMove,
@@ -66,8 +71,8 @@ import type {
 
 /** Candidate threshold at your positions, percent of the node's games. */
 export const CANDIDATE_MIN_SHARE_PCT = 5
-/** Accepted: within this many centipawns of the engine's best line. */
-export const ACCEPT_MAX_CP_LOSS = 50
+/** Accepted: within this many centipawns of the engine's best line (engineRule.ts). */
+export { ACCEPT_MAX_CP_LOSS }
 /** Opponent reply thresholds. */
 export const REPLY_MIN_SHARE_PCT = 2
 export const REPLY_MIN_GAMES = 20
@@ -204,21 +209,12 @@ function recordedPosition(fen: string, record: RepertoireEngineRecord): Repertoi
   return r
 }
 
-function isMate(s: Score): s is { mate: number } {
-  return 'mate' in s
-}
-
 /**
  * Whether a move with side-to-move score `s` is accepted against the best
- * line's score `best` (both side-to-move view). See the header rule.
+ * line's score `best` (both side-to-move view). See the header rule; the
+ * code lives in engineRule.ts (shared with unusual.ts, T-661).
  */
-export function acceptedScore(s: Score, best: Score): boolean {
-  if (isMate(s) && s.mate <= 0) return false // the side to move gets mated
-  if (isMate(best) && best.mate > 0) return isMate(s) && s.mate > 0
-  if (isMate(best)) return false // best line loses by mate: nothing is acceptable
-  if (isMate(s)) return true // mate for the side to move beats any cp (cannot happen below a cp best)
-  return s.cp >= best.cp - ACCEPT_MAX_CP_LOSS
-}
+export { acceptedScore }
 
 /** Candidates of your position with their engine verdicts, most games first. */
 export function judgeCandidates(fen: string, node: ExplorerNode, engine: RepertoireEnginePosition): Candidate[] {
@@ -470,6 +466,10 @@ function walk(
   }
   const tree: LineTree = { opening: config, rootKey, nodes, items }
   if (missing.length === 0) checkPreferredLines(tree)
+  // T-661: unusual replies only when the record has the MultiPV 10 searches; missing data throws (never a guess).
+  if (!collectMissing && missing.length === 0 && record.unusual) {
+    tree.unusual = buildUnusualBranches(tree, recordUnusualEngine(record), false).branches
+  }
   return { tree, missing }
 }
 
@@ -541,4 +541,23 @@ export function engineFensNeeded(
   engineRecord: RepertoireEngineRecord,
 ): string[] {
   return [...new Set(walk(openingConfig, snapshot, null, engineRecord, true).missing)].sort()
+}
+
+/**
+ * T-661: full FENs the unusual-reply branches still need, once the main tree
+ * is complete (engineFensNeeded returns []): `wide` = opponent nodes to search
+ * with MultiPV 10 (record.unusual.positions), `top` = punishing-line
+ * positions to search with the D44 MultiPV 3 budget (record.positions). Both
+ * sorted. A generator records them and calls again until both are empty.
+ */
+export function unusualFensNeeded(
+  openingConfig: OpeningConfig,
+  snapshot: ExplorerSnapshot,
+  engineRecord: RepertoireEngineRecord,
+): { wide: string[]; top: string[] } {
+  const { unusual: _ignored, ...base } = engineRecord
+  void _ignored
+  const tree = walk(openingConfig, snapshot, null, base, false).tree
+  const r = buildUnusualBranches(tree, recordUnusualEngine(engineRecord), true)
+  return { wide: [...new Set(r.missingWide)].sort(), top: [...new Set(r.missingTop)].sort() }
 }
