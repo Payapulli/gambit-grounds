@@ -77,3 +77,6 @@ Owner wants at least 5 of his own moves per drill. The planner only guaranteed 3
 
 ## D55 (lead, 2026-12-27): replay is practice only
 Owner wants to replay daily lines with no effect on ELO. Replay (T-653) is an isolated practice mode: same line and replies, same judging UI, nothing stored except an optional practice log; no rating, schedule, strength or streak change. Reinstates replay but not the D47 practise-again scoring.
+
+## D56 (lead, 2026-12-27): unusual opponent replies from the engine, M4e
+Owner (about 1100 Elo) faces dubious moves and wants them drilled. Lichess explorer for rating bands needs a token (HTTP 401), so unusual replies are found with Stockfish: plausible moves 80 to 350 cp worse than the opponent's best at the first four opponent nodes, up to 3 per node, flagged `unusual`, with an engine-built punishing line. A setting controls the frequency (default Sometimes). Optional later: the owner's own free Lichess token for real 1000-1400 statistics. M4e (T-661..T-663) follows M4d through auto_continue_to; the M4d checkpoint is replaced by a rollover.

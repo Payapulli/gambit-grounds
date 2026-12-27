@@ -1,6 +1,6 @@
 {
-  "active_milestone": "M4d",
-  "milestone_checkpoint": true,
+  "active_milestone": "M4e",
+  "milestone_checkpoint": false,
   "tasks": [
     {
       "id": "T-000",
@@ -3309,14 +3309,14 @@
       ],
       "acceptance": [
         "e2e plays a full correct line in each of the three openings and asserts at least 5 of your moves were played (the progress strip shows >=5 steps); screenshots docs/screenshots/m4d-*.png synthetic only",
-        "docs/BRIEFING.md and docs/BRIEFING-M4d.md short: what changed, how to try, the data gaps list; M4d ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
+        "docs/BRIEFING.md and docs/BRIEFING-M4d.md short: what changed, how to try, the data gaps list; write the briefing and archive it, then roll over to the next milestone in auto_continue_to (M4e) per the rollover rule; verify.sh and CI green"
       ],
       "attempts": 0
     },
     {
       "id": "T-653",
       "title": "Replay a daily line for practice: no effect on any rating, schedule or streak",
-      "milestone": "M4d",
+      "milestone": "M4e",
       "priority": 2,
       "depends_on": [
         "T-651"
@@ -3332,6 +3332,65 @@
         "The same judging, mistake card with correct and other playable moves, take-back and eval bar as the real drill (reuse the controller with a practice flag; no duplicate drill code); a reload mid-practice resumes the practice or drops it, never counts it; leaving ends it without a summary of rating changes",
         "The finish screen and the Repertoire map (later) never show practice results as real results; the result card of a practice drill shows only 'Practice finished, N of M moves right' and a Replay again button",
         "Fail-first test: a practice drill must not move any rating (the T-603 tests stay green); e2e: finish a day, press Replay, play a mistake, finish; ratings and finish screen unchanged; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-661",
+      "title": "Unusual opponent replies: engine-found dubious moves become drillable branches",
+      "milestone": "M4e",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner (2026-12-27): at ~1100 Elo his opponents play dubious moves; Daily Lines must drill those too, not just master lines. Lichess's rating-band explorer now needs an account token (401), so this uses Stockfish only (D17/D45 allow engine analysis).",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Pipeline (offline, committed data, like the existing tree build): at each opponent decision node among the first 4 opponent nodes of every opening tree, analyse with Stockfish (D44 budget, MultiPV 10) and take up to 3 legal moves that are NOT already tree replies and whose evaluation is 80 to 350 cp worse for the opponent than their best (a dubious but plausible move, not a random blunder or a hung queen); each becomes an `unusual` reply branch flagged `unusual: true`, with its engine eval loss stored",
+        "Under each unusual reply build the punishing line from the engine: your accepted replies = engine top 3 within 50 cp (as the D44/T-401 rule), main = best; follow the engine's best line for at least 3 of your moves (opponent replies in that stretch are the engine's best replies, flagged engine-only), stop where the eval stabilises or after 6 of your moves",
+        "No invented opening names or theory claims: branches carry the engine eval only; the card sentence comes from the existing engine+detector reason pipeline; unit tests with a fake engine for selection (window 80..350 cp, at most 3, none duplicate a master reply, none a legal-move blunder beyond 350 cp) and a data test that every opening has at least 5 unusual branches; verify.sh and CI green",
+        "Engine data that agents cannot produce is reported in evidence for the lead to run; the committed tree files stay under 1.5 MB each"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-662",
+      "title": "Daily Lines plays unusual replies sometimes, labels them, and lets you set how often",
+      "milestone": "M4e",
+      "priority": 2,
+      "depends_on": [
+        "T-661"
+      ],
+      "owner_agent": "backend-data",
+      "model": "sonnet",
+      "why": "Planner and UI for T-661 branches.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Planner: a setting 'Unusual replies: Off / Sometimes / Often' (default Sometimes = about 1 in 3 of an opening's daily lines, Often = about 1 in 2; deterministic from the date seed; stored with the progress settings, schema migrated safely); when a drill takes an unusual reply the planned line reaches at least 5 of your moves (T-651 rule) wherever the engine-built branch allows",
+        "Drill UI: when the opponent plays an unusual reply a small tag says 'Unusual reply' and, after you answer, the card says how much worse Stockfish rates it for them (in pawns) and how to punish it; such items are scored, scheduled and rated exactly like any other item (same formulas, their own item keys), and are never shown as 'book'",
+        "Replay (T-653) of a line with an unusual reply replays that same reply; the Repertoire map and leak finder (M5b) can show unusual items later (not in this task)",
+        "Fail-first tests for the setting (Off never plans an unusual reply; Sometimes does about one third over 300 dates; deterministic per date); e2e that an unusual drill can be played to the end; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-663",
+      "title": "M4e check: e2e of an unusual-reply drill, screenshots, owner briefing",
+      "milestone": "M4e",
+      "priority": 3,
+      "depends_on": [
+        "T-662"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Assembly.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e plays a full drill in each opening with the setting at Often and sees the 'Unusual reply' tag at least once; screenshots docs/screenshots/m4e-*.png synthetic only",
+        "docs/BRIEFING.md and docs/BRIEFING-M4e.md: what changed, how to try, the optional Lichess-token idea for real 1000-1400 statistics (needs the owner to create a free personal token; nothing done without his say), M4e ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
       ],
       "attempts": 0
     }
