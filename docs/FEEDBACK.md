@@ -35,3 +35,4 @@
 - 2026-12-26 [CONVERTED 2026-12-26: M5b, T-701..T-704, D53]: Repertoire and Games and gaps pages: cannot tell what value they bring; does not want explanatory text. Repertoire: wants the opening map (visual tree) coloured by how well each line is known, ideally also from the Chess.com import (accuracy per line). Games and gaps: wants the leak finder (top holes, each feeding Daily Lines). Daily-Lines-style focus dashboard rejected as overlapping.
 - 2026-12-27 [CONVERTED 2026-12-27: M4d, T-651, D54]: Daily Lines looks 'way way better'. Wants at least 5 moves in the opening per drill, not just two.
 - 2026-12-27 [CONVERTED 2026-12-27: M4d T-653, D55]: Wants to replay the daily lines; the replay must have no effect on ELO.
+- 2026-12-27 [CONVERTED 2026-12-27: M4e, T-661..T-663, D56]: Daily Lines must also play dubious/unusual lines because at ~1100 Elo his opponents play weird moves.
