@@ -171,6 +171,12 @@ export interface DrillOptions<D> {
    * the other playable moves after a miss. Without it only explorer moves are listed.
    */
   engine?: Pick<RepertoireEngineRecord, 'positions'>
+  /**
+   * T-653 practice replay: plays the day's line again (same plan, attempt 0) but
+   * writes NOTHING to the store: no attempts, no drill progress, no scheduling,
+   * no ratings, no session changes. A reload drops it.
+   */
+  practice?: boolean
 }
 
 function uciOf(m: { from: string; to: string; promotion?: string }): string {
@@ -218,9 +224,23 @@ export class DrillController<D> {
    */
   static begin<D>(openingId: string, opts: DrillOptions<D>): DrillController<D> {
     if (opts.tree.opening.id !== openingId) throw new Error(`tree is ${opts.tree.opening.id}, not ${openingId}`)
+    if (opts.practice) {
+      const session = opts.store.getSession()
+      if (!session?.plans[openingId]) throw new Error(`no planned line for ${openingId} in today's session`)
+      return new DrillController(openingId, 0, session, opts, null)
+    }
     const attempt = startDrill(opts.store, openingId)
     const session = opts.store.getSession() as DailySession
     return new DrillController(openingId, attempt, session, opts, session.drillProgress?.[openingId]?.moves ?? null)
+  }
+
+  /** True for a practice replay (T-653): nothing it does is stored. */
+  readonly practice: boolean
+
+  /** Practice result (T-653): set when a practice drill is over; never a rating change. */
+  get practiceResult(): { right: number; total: number } | null {
+    if (!this.practice || this.phaseValue !== 'done') return null
+    return { right: this.judged.filter((r) => r.result === 'correct').length, total: this.judged.length }
   }
 
   /**
@@ -233,6 +253,7 @@ export class DrillController<D> {
 
   private constructor(openingId: string, attempt: number, session: DailySession, opts: DrillOptions<D>, saved: readonly DrillProgressMove[] | null) {
     this.openingId = openingId
+    this.practice = opts.practice === true
     this.attempt = attempt
     this.store = opts.store
     this.tree = opts.tree
@@ -438,7 +459,7 @@ export class DrillController<D> {
     const wrong = this.plies.pop()
     if (wrong) this.chess.undo()
     this.takenBackAt.add(this.judged.length - 1)
-    if (!this.restoring) saveDrillProgress(this.store, this.openingId, this.progressMoves())
+    if (!this.restoring && !this.practice) saveDrillProgress(this.store, this.openingId, this.progressMoves())
     const edge = this.walker.playYourMove(item.main)
     if (edge === null) {
       // Cannot happen (every item's main move is an edge); end the drill rather than leave it stuck.
@@ -456,7 +477,7 @@ export class DrillController<D> {
    * nothing on a throw); retryFinish() runs it again (T-416).
    */
   get finishPending(): boolean {
-    return !this.disposed && this.phaseValue === 'done' && this.summaryValue === null
+    return !this.practice && !this.disposed && this.phaseValue === 'done' && this.summaryValue === null
   }
 
   /** Runs the failed drill-end bookkeeping again (see finishPending); a no-op otherwise. */
@@ -522,7 +543,7 @@ export class DrillController<D> {
       detail: (answer?.detail ?? null) as D,
       timestamp,
     }
-    if (!this.restoring) {
+    if (!this.restoring && !this.practice) {
       // The attempt and your move list are saved together, after every move (T-602).
       this.store.transaction(() => {
         this.store.addAttempt({
@@ -577,6 +598,8 @@ export class DrillController<D> {
 
   /** Drill end: scheduling, opening rating, session bookkeeping, overall rating at session completion. */
   private finish(): void {
+    // A practice replay never schedules, rates or records anything (T-653).
+    if (this.practice) return
     // A second end event never rates again (T-603).
     if (this.summaryValue !== null) return
     // The stored session is the truth: an opening already finished there (another tab, or a drill with no

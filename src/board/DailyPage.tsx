@@ -65,10 +65,10 @@ function signed(n: number): string {
 }
 
 /** Creates the day's drill of `tree` (resumed or restored from the saved moves) with its judge; disposes the judge on failure. */
-function makeDrill(tree: LineTree, store: LocalStorageProgressStore, clock: Clock, engine: Pick<RepertoireEngineRecord, 'positions'> | undefined) {
+function makeDrill(tree: LineTree, store: LocalStorageProgressStore, clock: Clock, engine: Pick<RepertoireEngineRecord, 'positions'> | undefined, practice = false) {
   const judge = new DrillFeedback({ createEngine: () => createBrowserEngine() })
   try {
-    const drill: Drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine })
+    const drill: Drill = DrillController.begin(tree.opening.id, { store, tree, judge, clock, engine, practice })
     return { drill, judge, tree }
   } catch (e) {
     judge.dispose()
@@ -148,6 +148,14 @@ export function DailyPage() {
   const start = (tree: LineTree) => {
     void guard.run(`${tree.opening.name} could not start`, () => setActive(makeDrill(tree, store, clock, engines.current.get(tree.opening.id) ?? undefined)))
   }
+  /** Replay (T-653): the day's line again as practice. It writes nothing, so it never touches a rating, schedule or streak. */
+  const [practiceRun, setPracticeRun] = useState(0)
+  const replay = (tree: LineTree) => {
+    void guard.run(`${tree.opening.name} could not start`, () => {
+      setPracticeRun((n) => n + 1)
+      setActive(makeDrill(tree, store, clock, engines.current.get(tree.opening.id) ?? undefined, true))
+    })
+  }
   /** Plays your drill move; a failure is shown with Retry (the controller rolls the move back). */
   const playMove = (drill: Drill, uci: string) => {
     void guard.run('Your move could not be checked', drillMoveOp(drill, uci))
@@ -223,8 +231,9 @@ export function DailyPage() {
       <>
         {notices}
         <DrillView
-          key={`${active.tree.opening.id}-${active.drill.attempt}`}
+          key={`${active.tree.opening.id}-${active.drill.attempt}${active.drill.practice ? `-practice-${practiceRun}` : ''}`}
           drill={active.drill}
+          onReplay={() => replay(active.tree)}
           judge={active.judge}
           tree={active.tree}
           onPlay={(uci) => playMove(active.drill, uci)}
@@ -249,7 +258,7 @@ export function DailyPage() {
     <ul className="daily-list" aria-label="Today's openings">
       {rows.map((r) => {
         const tree = names.get(r.openingId)
-        return tree ? <OpeningRow key={r.openingId} row={r} tree={tree} /> : null
+        return tree ? <OpeningRow key={r.openingId} row={r} tree={tree} onReplay={session.completed ? () => replay(tree) : undefined} /> : null
       })}
     </ul>
   )
@@ -350,7 +359,7 @@ export function DailyPage() {
 }
 
 /** One of today's openings: its name, the colour you play, its status and (when done) its result. Never the moves. */
-function OpeningRow({ row, tree }: { row: OpeningProgress; tree: LineTree }) {
+function OpeningRow({ row, tree, onReplay }: { row: OpeningProgress; tree: LineTree; onReplay?: () => void }) {
   const status =
     row.status === 'done'
       ? row.total > 0
@@ -367,6 +376,11 @@ function OpeningRow({ row, tree }: { row: OpeningProgress; tree: LineTree }) {
       <span className={`daily-status daily-status-${row.status}`} data-testid={`daily-status-${row.openingId}`}>
         {status}
       </span>
+      {onReplay && row.status === 'done' && (
+        <button type="button" className="daily-secondary" data-testid={`replay-${row.openingId}`} onClick={onReplay}>
+          Replay<span className="visually-hidden"> {tree.opening.name} (practice, does not count)</span>
+        </button>
+      )}
     </li>
   )
 }
@@ -378,9 +392,11 @@ function DrillView({
   onPlay,
   onLeave,
   onNext,
+  onReplay,
   hasNext,
   onEnded,
 }: {
+  onReplay: () => void
   drill: Drill
   judge: DrillFeedback
   tree: LineTree
@@ -453,8 +469,13 @@ function DrillView({
             <p className="drill-title" data-testid="drill-title">
               {tree.opening.name}: you play {colourWord(drill.colour)}
             </p>
+            {drill.practice && (
+              <p className="drill-practice-label" data-testid="drill-practice-label">
+                <strong>Practice, does not count</strong>
+              </p>
+            )}
           </div>
-          {!drill.summary && (
+          {!drill.summary && !(drill.practice && drill.phase === 'done') && (
             <button type="button" className="drill-exit" data-testid="drill-leave" onClick={onLeave}>
               Exit
               <span className="visually-hidden"> (your progress is kept)</span>
@@ -515,7 +536,21 @@ function DrillView({
             </li>
           ))}
         </ol>
-        {drill.summary && <DrillSummaryView drill={drill} onNext={onNext} nextLabel={hasNext() ? 'Next opening' : 'Finish'} />}
+        {drill.summary && <DrillSummaryView drill={drill} onNext={onNext} onReplay={onReplay} nextLabel={hasNext() ? 'Next opening' : 'Finish'} />}
+        {drill.practiceResult && (
+          <section className="drill-summary" aria-labelledby="drill-practice-heading" data-testid="drill-practice-result">
+            <h2 id="drill-practice-heading">Practice finished</h2>
+            <p data-testid="drill-practice-counts">
+              Practice finished, {drill.practiceResult.right} of {drill.practiceResult.total} moves right
+            </p>
+            <button type="button" className="daily-secondary" data-testid="drill-replay-again" onClick={onReplay}>
+              Replay again
+            </button>
+            <button type="button" className="daily-primary" data-testid="drill-practice-back" onClick={onLeave}>
+              Back
+            </button>
+          </section>
+        )}
       </aside>
     </div>
   )
@@ -606,7 +641,7 @@ function DrillEvalsView({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
 }
 
 /** The result card after an opening (T-601 content) with the Next button. */
-function DrillSummaryView({ drill, onNext, nextLabel }: { drill: Drill; onNext: () => void; nextLabel: string }) {
+function DrillSummaryView({ drill, onNext, onReplay, nextLabel }: { drill: Drill; onNext: () => void; onReplay: () => void; nextLabel: string }) {
   const s = drill.summary!
   const count = (x: AttemptResult) => s.record.moves.filter((m) => m.result === x).length
   const before = displayRating(s.record.ratingBefore)
@@ -628,6 +663,9 @@ function DrillSummaryView({ drill, onNext, nextLabel }: { drill: Drill; onNext: 
       )}
       <button type="button" className="daily-primary" data-testid="drill-next" onClick={onNext}>
         {nextLabel}
+      </button>
+      <button type="button" className="daily-secondary" data-testid="drill-replay" onClick={onReplay}>
+        Replay (practice, does not count)
       </button>
     </section>
   )
