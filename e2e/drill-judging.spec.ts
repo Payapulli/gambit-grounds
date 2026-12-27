@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { Chess } from 'chess.js'
+import { datesWithFirst } from './dailyDates'
 
 /*
  * T-607 (D51 addendum): Daily Lines judges by the engine's win-chance drop
@@ -20,6 +21,7 @@ import { Chess } from 'chess.js'
  * checked below with chess.js); the engine must call it a mistake or blunder.
  *
  * The day is fixed with the dev-only ?testDate; the test takes the first date
+ * (among those on which the Vienna comes first in the session, e2e/dailyDates.ts)
  * on which the opponent's first reply is 2...Nf6.
  */
 interface Item {
@@ -34,7 +36,8 @@ const VIENNA = JSON.parse(readFileSync('data/repertoire/vienna.tree.json', 'utf8
 const BOOK = JSON.parse(readFileSync('data/openings/vienna.json', 'utf8')) as { lines: { moves: string[] }[] }
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
-const DATES = ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']
+/** Start opens the first opening of the session (T-604): only dates on which the Vienna comes first on a fresh profile. */
+const DATES = datesWithFirst('vienna', 10)
 const STEM = ['e4', 'e5', 'Nc3', 'Nf6']
 const BEFORE = (() => {
   const c = new Chess()

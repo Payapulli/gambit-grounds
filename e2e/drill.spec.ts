@@ -3,10 +3,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { Chess } from 'chess.js'
+import { addDays, datesWithFirst } from './dailyDates'
 
 /*
  * T-406: one Vienna drill of Daily Lines with the REAL engine (no test bot,
- * no fake judge). The day is fixed with the dev-only ?testDate, so the day's
+ * no fake judge). The day is fixed with the dev-only ?testDate (a date on which
+ * the Vienna comes first, so Start opens it; e2e/dailyDates.ts), so the day's
  * session (and the planned path) is deterministic; localStorage starts empty.
  *
  * The first test plays the tree's main move at every one of its moves to the
@@ -49,8 +51,9 @@ function wantAlternatives(item: Item, played: string): string[] {
 }
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
-const DATE = '2026-12-25'
-const NEXT_DAY = '2026-12-26'
+/** Start opens the first opening of the session (T-604): the first date on which the Vienna comes first on a fresh profile. */
+const DATE = datesWithFirst('vienna', 1)[0]
+const NEXT_DAY = addDays(DATE, 1)
 /** Candidate deliberate moves (quiet pawn pushes the repertoire does not play); the first legal, non-accepted one is used. */
 const DELIBERATE = ['g2g4', 'b2b4', 'h2h4', 'a2a3', 'h2h3']
 const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'eval-bar', 'eval-bar-label', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
