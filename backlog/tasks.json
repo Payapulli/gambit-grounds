@@ -1,6 +1,6 @@
 {
   "active_milestone": "M4d",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -3296,8 +3296,16 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Assembly.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-652-m4d-e2e",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "15655f802d047be443c76672ba27209789382ac3",
+        "notes": "Sonnet independent-reviewer: spec not weakened, stale-server guard sound, minFive.test.ts 9/9, no stray files committed."
+      },
+      "evidence": [
+        "PR #135. e2e/m4d-acceptance.spec.ts passes at 1280x720 and 390x844 on a fresh server (qa/chess-domain run): full main-move line in vienna, kings-indian, caro-kann, >=5 done progress dots and >=5 attempts each, no mistake cards. Screenshots docs/screenshots/m4d-{vienna,kings-indian,caro-kann}-1280.png and m4d-kings-indian-390.png. First failure was a stale dev server on :5173 serving MIN_PATH_YOUR_MOVES=3; spec now fails fast on that mismatch. scripts/verify.sh passed on 15655f8. docs/BRIEFING.md and docs/BRIEFING-M4d.md written; milestone_checkpoint true."
+      ],
       "acceptance": [
         "e2e plays a full correct line in each of the three openings and asserts at least 5 of your moves were played (the progress strip shows >=5 steps); screenshots docs/screenshots/m4d-*.png synthetic only",
         "docs/BRIEFING.md and docs/BRIEFING-M4d.md short: what changed, how to try, the data gaps list; M4d ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
