@@ -1,6 +1,6 @@
 {
   "active_milestone": "M4c",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -3045,8 +3045,14 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "End-to-end assembly and documentation.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-605-m4c-acceptance",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "c22879fb73caa111eacf6a556175e9436555905c",
+        "notes": "Sonnet independent-reviewer (static; Bash denied): spec covers every scenario at both viewports with strict assertions, 10 m4c-accept screenshots, briefings accurate. PR #131."
+      },
+      "evidence": "PR #131 at c22879f. scripts/verify.sh OK (97 files, 1713 tests). e2e/m4c-acceptance.spec.ts 2 passed (1280x720 and 390x844, real engine, fresh vite port 6905): fresh start, correct line without mistake card, reload mid-drill keeps line and replies, wrong move card + Continue, finish screen, reload after end keeps ratings byte-equal, next day (testDate) gives different plans with ratings unchanged. 10 screenshots docs/screenshots/m4c-accept-*.png. docs/BRIEFING.md and BRIEFING-M4c.md written. Full e2e and CI not run by the TPM before review.",
       "acceptance": [
         "e2e/m4c-acceptance.spec.ts: fresh start, start screen, play a full correct line, play a wrong move, reload mid-drill keeps line and replies, reload after the end keeps ratings, finish screen, next-day (fixed clock) gives new lines",
         "Screenshots docs/screenshots/m4c-*.png at 1280x720 and 390x844, synthetic data only",
