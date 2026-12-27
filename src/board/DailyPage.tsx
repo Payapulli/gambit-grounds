@@ -9,15 +9,17 @@
  * review, "Come back tomorrow for new lines"); reopening the page the same day
  * shows the finish screen (no practise again, T-602).
  *
- * The drill shows no free analysis tools at all: no engine arrows, no top
- * lines, no eval bar and no Explore tab (M4 section 2). The only engine
- * output is the feedback card of a move after it has been judged.
+ * The drill shows no free analysis tools: no engine arrows, no top lines and
+ * no Explore tab (M4 section 2). The eval bar (T-608, owner request) shows only
+ * the evaluation of the position on the board, never a best move. The other
+ * engine output is the feedback card of a move after it has been judged.
  * Opponent moves come from the drill walker (src/repertoire/drill.ts), never
  * from the Stockfish bot; the engine is used only to judge your moves
  * (src/coach/drillFeedback.ts). A pawn reaching the last rank is promoted to
  * a queen (no picker: opening lines end long before that).
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { EvalBar } from './EvalBarView'
 import { Game, type Color, type Square } from '../chess/game'
 import type { MoveClass } from '../coach/classify'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
@@ -222,6 +224,7 @@ export function DailyPage() {
         <DrillView
           key={`${active.tree.opening.id}-${active.drill.attempt}`}
           drill={active.drill}
+          judge={active.judge}
           tree={active.tree}
           onPlay={(uci) => playMove(active.drill, uci)}
           onLeave={leave}
@@ -369,6 +372,7 @@ function OpeningRow({ row, tree }: { row: OpeningProgress; tree: LineTree }) {
 
 function DrillView({
   drill,
+  judge,
   tree,
   onPlay,
   onLeave,
@@ -377,6 +381,7 @@ function DrillView({
   onEnded,
 }: {
   drill: Drill
+  judge: DrillFeedback
   tree: LineTree
   onPlay: (uci: string) => void
   onLeave: () => void
@@ -388,6 +393,9 @@ function DrillView({
     (cb) => drill.subscribe(cb),
     () => drill.getVersion(),
   )
+  // The eval bar re-renders when a new analysis lands (T-608); it reads the cache only.
+  const [analysisTick, setAnalysisTick] = useState(0)
+  useEffect(() => judge.onAnalysis(() => setAnalysisTick((n) => n + 1)), [judge])
   const [selected, setSelected] = useState<Square | null>(null)
   // A new drill (Start, Continue, Next) takes focus on its prompt, so a keyboard user is not left on a button that has gone.
   const promptRef = useRef<HTMLParagraphElement>(null)
@@ -464,20 +472,23 @@ function DrillView({
             )
           })}
         </ol>
-        <div className="board-slot">
-          <Board
-            placement={placement}
-            bottom={mine}
-            selected={selected}
-            targets={targets}
-            lastMove={last ? { from: last.uci.slice(0, 2) as Square, to: last.uci.slice(2, 4) as Square } : null}
-            checkSquare={game.inCheck() ? kingSquare(placement, game.turn()) : null}
-            canPickUp={(sq) => interactive && ownPiece(sq)}
-            onPickUp={setSelected}
-            onActivate={activate}
-            onDrop={attemptMove}
-            onEscape={() => setSelected(null)}
-          />
+        <div className="board-row" data-analysis-tick={analysisTick}>
+          <EvalBar value={judge.evalFor(fen)} bottom={mine} />
+          <div className="board-slot">
+            <Board
+              placement={placement}
+              bottom={mine}
+              selected={selected}
+              targets={targets}
+              lastMove={last ? { from: last.uci.slice(0, 2) as Square, to: last.uci.slice(2, 4) as Square } : null}
+              checkSquare={game.inCheck() ? kingSquare(placement, game.turn()) : null}
+              canPickUp={(sq) => interactive && ownPiece(sq)}
+              onPickUp={setSelected}
+              onActivate={activate}
+              onDrop={attemptMove}
+              onEscape={() => setSelected(null)}
+            />
+          </div>
         </div>
       </div>
       <aside className="side-panel" aria-label="Drill">

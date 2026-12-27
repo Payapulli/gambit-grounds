@@ -25,7 +25,7 @@ import { viennaBook, type OpeningBook } from '../openings/book'
 import { explorerBook, theoryNote, type ExplorerBook } from '../openings/explorer'
 import type { DrillJudge, JudgeAnswer, JudgeRequest } from '../repertoire/drill'
 import { withPreferredBook } from '../repertoire/preferredNote'
-import { bookInfoFromReport, engineView, type BookInfo } from './classify'
+import { bookInfoFromReport, engineView, resolveScore, type BookInfo, type Eval } from './classify'
 import type { DrillEvals } from './drillEvals'
 import { bookFeedback, moveFeedback, needsTopMoves, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
@@ -56,12 +56,30 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   private readonly cache = new Map<string, Analysis>()
   private inflight: { fen: string; promise: Promise<Analysis>; engine: CoachEngine } | null = null
   private disposed = false
+  private readonly listeners = new Set<() => void>()
 
   constructor(opts: DrillFeedbackOptions) {
     this.createEngine = opts.createEngine
     this.book = opts.book ?? viennaBook
     this.explorer = opts.explorer ?? explorerBook
     this.budget = opts.budget ?? ANALYSIS_BUDGET
+  }
+
+  /**
+   * The engine eval of `fen` from the cache only (T-608: the Daily eval bar); null while not analysed.
+   * It reads the position's own score, never a best move or candidate.
+   */
+  evalFor(fen: string): Eval | null {
+    const a = this.cache.get(fen)
+    return a ? resolveScore(fen, a.score) : null
+  }
+
+  /** Calls `cb` whenever a new analysis lands in the cache; returns the unsubscribe function. */
+  onAnalysis(cb: () => void): () => void {
+    this.listeners.add(cb)
+    return () => {
+      this.listeners.delete(cb)
+    }
   }
 
   /** Analyse `fen` in advance (errors are ignored; judge() asks again). */
@@ -128,6 +146,7 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
         const a = await p
         if (this.inflight?.promise === p) this.inflight = null
         this.cache.set(fen, a)
+        for (const cb of this.listeners) cb()
         return a
       } catch (e) {
         // Clear only this request's search: another waiter may already have started a new one (T-416).

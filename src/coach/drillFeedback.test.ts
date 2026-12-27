@@ -151,3 +151,19 @@ describe('DrillFeedback (T-406)', () => {
     expect(b.engineClass).toBe('blunder')
   })
 })
+
+describe('DrillFeedback eval for the Daily eval bar (T-608)', () => {
+  it("evalFor reads the cache only, returns the position score from White's view, and onAnalysis fires on arrival", async () => {
+    const eng = new FakeEngine(new Map([[KID_ROOT, -135]]))
+    const f = new DrillFeedback({ createEngine: () => eng })
+    expect(f.evalFor(KID_ROOT)).toBeNull()
+    let ticks = 0
+    const off = f.onAnalysis(() => ticks++)
+    f.prefetch(KID_ROOT)
+    await new Promise((r) => setTimeout(r, 0))
+    expect(f.evalFor(KID_ROOT)).toEqual({ cp: -135 })
+    expect(ticks).toBe(1)
+    off()
+    expect(eng.calls).toEqual([KID_ROOT])
+  })
+})

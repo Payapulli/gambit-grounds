@@ -17,7 +17,7 @@ import { addDays, datesWithFirst } from './dailyDates'
  * card shows the correct moves and the other playable moves (recorded engine top
  * lines within 50 cp, explorer candidates >= 5 %); Continue takes it back (labelled)
  * and the correct line is played to its end. Before every move each test checks that no engine
- * arrows, top lines, eval bar (numbers) or Explore tab exist; after every move
+ * arrows, top lines or Explore tab exist (the T-608 eval bar is present); after every move
  * it checks the judgement (colour class, label, expected moves) and that it
  * arrived within the 2 s feedback budget. At the end it reads the stored
  * progress document.
@@ -56,7 +56,7 @@ const DATE = datesWithFirst('vienna', 1)[0]
 const NEXT_DAY = addDays(DATE, 1)
 /** Candidate deliberate moves (quiet pawn pushes the repertoire does not play); the first legal, non-accepted one is used. */
 const DELIBERATE = ['g2g4', 'b2b4', 'h2h4', 'a2a3', 'h2h3']
-const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'eval-bar', 'eval-bar-label', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
+const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
 
 const RESULT_CLASS: Record<string, string> = { correct: 'drill-correct', playable: 'drill-playable', mistake: 'drill-mistake' }
 const RESULT_LABEL: Record<string, string> = { correct: 'Correct', playable: 'Playable, not your line', mistake: 'Mistake' }
@@ -70,6 +70,8 @@ async function boardFen(page: Page): Promise<string> {
 
 async function expectNoAnalysisTools(page: Page): Promise<void> {
   for (const id of ANALYSIS_TOOLS) await expect(page.getByTestId(id), `${id} hidden during the drill`).toHaveCount(0)
+  // The eval bar is the one analysis element shown in the drill (T-608): present, never an arrow or a move.
+  await expect(page.getByTestId('eval-bar')).toHaveCount(1)
   await expect(page.getByRole('tab')).toHaveCount(0)
 }
 
