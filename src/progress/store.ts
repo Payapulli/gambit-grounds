@@ -1,4 +1,4 @@
-import type { Attempt, DailySession, GameSummary, ImportedGames, ItemState, RatingState, Ratings, StreakState } from './types'
+import type { Attempt, DailySession, GameSummary, ImportedGames, ItemState, ProgressSettings, RatingState, Ratings, StreakState } from './types'
 
 /** Outcome of importProgress: stored data is unchanged unless ok is true. */
 export type ImportResult = { ok: true } | { ok: false; error: string }
@@ -47,6 +47,10 @@ export interface ProgressStore {
   // streak
   getStreak(): StreakState
   setStreak(streak: StreakState): void
+
+  // settings (T-662; optional section of the document, defaults when absent)
+  getSettings(): ProgressSettings
+  setSettings(settings: ProgressSettings): void
 
   // imported games (schema v3)
   getImportedGames(): ImportedGames

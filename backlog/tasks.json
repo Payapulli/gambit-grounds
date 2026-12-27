@@ -3377,8 +3377,14 @@
       "owner_agent": "backend-data",
       "model": "sonnet",
       "why": "Planner and UI for T-661 branches.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-662-unusual-daily",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "18adb3af775363a95aadc1e130490eb5c0c10f8e",
+        "notes": "Re-review after merging origin/main (T-653) at 18adb3a: APPROVE, merge resolution keeps unusual + practice; practice replay regrafts the plan's unusual branch and writes nothing (no combined test; non-blocking). Earlier APPROVE at 99cca27: independent-reviewer (Sonnet), first attempt. All four criteria met by code and tests. Non-blocking: when the branch is shorter than the target the day falls back to a normal line (effective rate slightly below nominal); T-653 replay not checked here (separate task)."
+      },
+      "evidence": "PR #138, branch task/T-662-unusual-daily at 99cca27. scripts/verify.sh OK (102 files, 1769 tests passed). src/repertoire/unusualDrill.test.ts: Off never plans unusual over 300 dates, Sometimes 0.26-0.41, Often 0.43-0.57, deterministic per date, 5-move rule, migration round trip. e2e/unusual-replies.spec.ts: tag, punish note, plays to drill-summary, setting persists.",
       "acceptance": [
         "Planner: a setting 'Unusual replies: Off / Sometimes / Often' (default Sometimes = about 1 in 3 of an opening's daily lines, Often = about 1 in 2; deterministic from the date seed; stored with the progress settings, schema migrated safely); when a drill takes an unusual reply the planned line reaches at least 5 of your moves (T-651 rule) wherever the engine-built branch allows",
         "Drill UI: when the opponent plays an unusual reply a small tag says 'Unusual reply' and, after you answer, the card says how much worse Stockfish rates it for them (in pawns) and how to punish it; such items are scored, scheduled and rated exactly like any other item (same formulas, their own item keys), and are never shown as 'book'",

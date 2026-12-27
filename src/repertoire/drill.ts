@@ -79,7 +79,7 @@ import {
 } from './strength'
 import { otherPlayableMoves, type AlternativeMove } from './alternatives'
 import { isExplorerBookMove } from './tree'
-import type { Colour, LineItem, LineTree, RepertoireEngineRecord, TreeMove } from './types'
+import type { Colour, LineItem, LineTree, RepertoireEngineRecord, TreeMove, UnusualBranch } from './types'
 
 /** The move to judge, in the position before it. */
 export interface JudgeRequest {
@@ -172,6 +172,12 @@ export interface DrillOptions<D> {
    */
   engine?: Pick<RepertoireEngineRecord, 'positions'>
   /**
+   * The unusual-reply branch grafted into `tree` for today's line (T-662,
+   * src/repertoire/unusualDrill.ts treeForPlan). Its items are scored like any
+   * other; the drill reports when its reply was played (`unusualReply`).
+   */
+  unusual?: UnusualBranch | null
+  /**
    * T-653 practice replay: plays the day's line again (same plan, attempt 0) but
    * writes NOTHING to the store: no attempts, no drill progress, no scheduling,
    * no ratings, no session changes. A reload drops it.
@@ -213,6 +219,9 @@ export class DrillController<D> {
   private restoredDone = false
   private takeBackValue: TakeBack | null = null
   private readonly takenBackAt = new Set<number>()
+  private readonly unusualBranch: UnusualBranch | null
+  private readonly unusualKeys: ReadonlySet<string>
+  private unusualPlayed = false
   private version = 0
   private readonly listeners = new Set<() => void>()
 
@@ -265,6 +274,8 @@ export class DrillController<D> {
     this.items = new Map(opts.tree.items.map((it) => [it.key, it]))
     this.wMax = maxReachWeight(opts.tree.items)
     this.engine = opts.engine ?? null
+    this.unusualBranch = opts.unusual ?? null
+    this.unusualKeys = new Set(this.unusualBranch?.steps.map((s) => s.key) ?? [])
     this.restoring = saved !== null && saved.length > 0
     for (const san of opts.tree.opening.start) this.push(san, 'start')
     this.runOpponent()
@@ -364,6 +375,16 @@ export class DrillController<D> {
    */
   get bookEnded(): boolean {
     return this.phaseValue === 'done' && this.walker.endedShort
+  }
+
+  /** The unusual branch of this drill once the opponent has played its unusual reply, else null (T-662). */
+  get unusualReply(): UnusualBranch | null {
+    return this.unusualPlayed ? this.unusualBranch : null
+  }
+
+  /** True when the position item `key` belongs to the unusual punishing line. */
+  isUnusualItem(key: string): boolean {
+    return this.unusualKeys.has(key)
   }
 
   /** Your moves played (judged) so far. */
@@ -501,7 +522,9 @@ export class DrillController<D> {
    * the attempt is saved (the store's writes never throw, T-415).
    */
   private record(item: LineItem, fenBefore: string, uci: string, answer: JudgeAnswer<D> | null): DrillMoveResult<D> {
-    const engineClass = answer ? answer.engineClass : null
+    // An unusual-line item is never shown as "book" (T-662): the engine verdict counts as a good move.
+    const rawClass = answer ? answer.engineClass : null
+    const engineClass = rawClass === 'book' && this.unusualKeys.has(item.key) ? 'good' : rawClass
     const playedSan = uciToSan(item.fen, uci)
     // T-607: an explorer book move (share >= 5 % at the item) is playable whatever the engine class.
     const explorerBook = isExplorerBookMove(this.tree.nodes[item.key], playedSan)
@@ -578,6 +601,7 @@ export class DrillController<D> {
       const reply = this.walker.opponentReply()
       if (!reply) break
       this.push(reply.san, 'opponent')
+      if (this.unusualBranch && reply.to === this.unusualBranch.to) this.unusualPlayed = true
     }
     if (this.walker.yourTurn) {
       this.phaseValue = 'your-turn'

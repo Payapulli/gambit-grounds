@@ -2,6 +2,8 @@ import { assertGameSummary } from './validation'
 import { parseProgress, serializeProgress } from './exportImport'
 import type { CorruptionInfo, ImportResult, ProgressStore, StoreHealth } from './store'
 import {
+  DEFAULT_UNUSUAL_SETTING,
+  type ProgressSettings,
   emptyDocument,
   emptyImportedGames,
   type GameSummary,
@@ -156,6 +158,15 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   setStreak(streak: StreakState): void {
     this.doc.streak = clone(streak)
+    this.changed()
+  }
+
+  getSettings(): ProgressSettings {
+    return { unusualReplies: DEFAULT_UNUSUAL_SETTING, ...clone(this.doc.settings ?? {}) }
+  }
+
+  setSettings(settings: ProgressSettings): void {
+    this.doc.settings = clone(settings)
     this.changed()
   }
 

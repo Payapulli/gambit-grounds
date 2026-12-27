@@ -305,11 +305,13 @@ describe('userLeft counts from imported games', () => {
   it('getOrCreateDailySession plans with the stored games (bonus at the left line) and without games as before', () => {
     const [a] = ROOT_REPLIES
     const plain = new InMemoryProgressStore()
+    plain.setSettings({ unusualReplies: 'off' }) // this test is about the left-line bonus; unusual replies have their own tests (T-662)
     const s0 = getOrCreateDailySession(plain, ALL_TREES, at(2026, 12, 25))
     expect(s0).toEqual(planSession(ALL_TREES, progressSnapshot(plain, ALL_TREES), '2026-12-25'))
     expect(storedLeftCounts(plain, ALL_TREES)).toEqual({})
 
     const store = new InMemoryProgressStore()
+    store.setSettings({ unusualReplies: 'off' })
     const games = Array.from({ length: 5 }, () => viennaLeftAt(a))
     store.mergeImportedGames('test_user_1', games, '2026-12-25T08:00:00.000Z')
     const left = storedLeftCounts(store, ALL_TREES)
@@ -379,6 +381,7 @@ describe('userLeft counts from imported games', () => {
   it('trees that are not the full matched set give no bonus instead of failing the session', () => {
     const [a] = ROOT_REPLIES
     const store = new InMemoryProgressStore()
+    store.setSettings({ unusualReplies: 'off' })
     store.mergeImportedGames('test_user_1', [viennaLeftAt(a)], '2026-12-25T08:00:00.000Z')
     const two = ALL_TREES.filter((t) => t.opening.id !== 'caro-kann')
     expect(storedLeftCounts(store, two)).toEqual({})

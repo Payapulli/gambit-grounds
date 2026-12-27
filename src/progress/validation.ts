@@ -1,6 +1,8 @@
 import {
   ATTEMPT_RESULTS,
   CURRENT_SCHEMA_VERSION,
+  DEFAULT_UNUSUAL_SETTING,
+  UNUSUAL_SETTINGS,
   GAME_RESULTS,
   GAME_URL_PREFIX,
   MAX_SAN_PLIES,
@@ -20,6 +22,8 @@ import {
   type ImportedGames,
   type ItemState,
   type ProgressDocument,
+  type ProgressSettings,
+  type UnusualSetting,
   type RatingState,
   type SessionPlan,
   type StreakState,
@@ -127,7 +131,20 @@ function sessionPlan(v: unknown, path: string): SessionPlan {
   const targetLength = int(field(o, 'targetLength', path), `${path}.targetLength`, MIN_TARGET_LENGTH, MAX_TARGET_LENGTH)
   const itemKeys = strArr(field(o, 'itemKeys', path), `${path}.itemKeys`)
   if (itemKeys.length > targetLength) fail(`${path}.itemKeys`, `more items (${itemKeys.length}) than the target length ${targetLength}`)
-  return { targetLength, moves: strArr(field(o, 'moves', path), `${path}.moves`), itemKeys }
+  const plan: SessionPlan = { targetLength, moves: strArr(field(o, 'moves', path), `${path}.moves`), itemKeys }
+  // Optional (T-662): kept only when present, so older documents stay byte-identical.
+  if (o.unusual !== undefined) {
+    const u = obj(o.unusual, `${path}.unusual`)
+    plan.unusual = { from: str(field(u, 'from', `${path}.unusual`), `${path}.unusual.from`), san: str(field(u, 'san', `${path}.unusual`), `${path}.unusual.san`) }
+  }
+  return plan
+}
+
+function settings(v: unknown, path: string): ProgressSettings {
+  const o = obj(v, path)
+  const u = o.unusualReplies === undefined ? DEFAULT_UNUSUAL_SETTING : str(o.unusualReplies, `${path}.unusualReplies`)
+  if (!(UNUSUAL_SETTINGS as readonly string[]).includes(u)) fail(`${path}.unusualReplies`, 'expected off, sometimes or often')
+  return { unusualReplies: u as UnusualSetting }
 }
 
 function num(v: unknown, path: string, min = -Infinity): number {
@@ -355,9 +372,11 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
     }
     const sessionRaw = field(o, 'session', 'document')
     if (options.knownOpeningIds) checkKnownOpenings(sessionRaw, options.knownOpeningIds)
+    const settingsOut = o.settings === undefined ? {} : { settings: settings(o.settings, 'document.settings') }
     return {
       ok: true,
       doc: {
+        ...settingsOut,
         schemaVersion: CURRENT_SCHEMA_VERSION,
         attempts: arr(field(o, 'attempts', 'document'), 'document.attempts').map((a, i) =>
           attempt(a, `document.attempts[${i}]`),
