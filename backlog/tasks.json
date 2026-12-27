@@ -3261,8 +3261,8 @@
       "owner_agent": "backend-data",
       "model": "opus",
       "why": "Owner (2026-12-27): drills sometimes give only two moves; he needs at least 5. Cause found by the lead: src/repertoire/daily.ts MIN_PATH_YOUR_MOVES = 3, so replies are only steered to paths of 3 of your moves; any branch that ends early (end: not-in-snapshot) ends the drill short.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-651-min-five-moves",
       "acceptance": [
         "Audit first (write the numbers into the task evidence): for each opening (vienna, kings-indian, caro-kann) and each opponent reply at the first three opponent nodes, the longest and shortest number of your moves reachable (maxYourMoves), and which branches end with fewer than 5 and why (end reason)",
         "Change MIN_PATH_YOUR_MOVES from 3 to 5 in src/repertoire/daily.ts and the normative text in docs/milestones/M4-daily-lines.md (D47 addendum in docs/DECISIONS.md); eligibleReplies must keep the 'otherwise the longest path available' fallback; a drill's target length stays 5..10",
@@ -3270,7 +3270,20 @@
         "Where a branch cannot reach 5 because the explorer snapshot ends, DO NOT invent moves: list those branches (opening, line, ply, games) in docs/DATA_GAPS.md so the lead can fetch deeper masters data; the drill then ends there with the longest path available and the card says why in one sentence ('book data ends here')",
         "verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "pr": 133,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2f9cd5934da9cc74dc058e3fe0593ba2e99ed187",
+        "notes": "independent-reviewer (Opus), first attempt. All criteria met; no existing test weakened (leftBonus golden re-pinned with added >=5-items check; left-reply and dailySession reload tests moved to non-trivial cases with guards). Non-blocking/briefing: Vienna 2...Nc6 (1880 games, max 4) and 3.Bc4 Bc5 no longer drilled until deeper masters data; left-line bonus has no effect at the Vienna root; practise-again tested only at target 5. Verdict posted on PR #133."
+      },
+      "evidence": [
+        "AC1 audit: `npm run repertoire:audit` (src/repertoire/pathAudit.ts); pathAudit.test.ts asserts docs/DATA_GAPS.md matches it and every short line ends not-in-snapshot. Root reach (maxYourMoves): vienna 7, kings-indian 6, caro-kann 7. First opponent node: Vienna 2...Nf6 6151 games max 7 / min 1; 2...Nc6 1880 max 4; 2...Bc5 317 max 0. KID 3.Nc3 125218 max 6 / min 1; 3.g3 13620, 3.Nf3 12305, 3.f3 4395 max 0. Caro-Kann 2.d4 89940 max 7 / min 1; 2.Nc3 8182, 2.Nf3 5598, 2.c4 4408, 2.d3 2710 max 0. Second/third nodes: Vienna 3.Bc4 Nxe4 max 5, 3.Bc4 Bc5 412 max 4, 3.g3 Bc5 350 max 4; KID 4.e4 75918 max 6, 4.Nf3 4418 max 1, 5.Nf3/Be2/f3 max 6 min 4, 5.h3/f4/Bd3/Nge2 max 2; Caro-Kann 3.e5/Nc3/exd5/Nd2 max 7, 3.f3 2639 max 1. All short ends: not-in-snapshot (full table in docs/DATA_GAPS.md and the builder report).",
+        "AC2: daily.ts MIN_PATH_YOUR_MOVES = 5; eligibleReplies keeps need = min(MIN, max reach) fallback; checkTargetLength 5..10 unchanged; M4-daily-lines.md section 2 and D54 addendum in DECISIONS.md updated; daily.test.ts adds '4-move branch never drawn when a 5 exists' and 'longest used when none reaches 5'.",
+        "AC3: `npx vitest run src/repertoire/minFive.test.ts` (every date of 2027 x 3 openings; planned line, Vienna 3.f4 branch, first non-main accepted move, practise again, drill controller): 8/8 pass with 5; builder ran it with 3: 6/8 fail (256 short planned lines on 241 of 365 dates; 151 short after 3.f4). TPM run of minFive + pathAudit + daily + leftBonus + dailySession: 5 files, 59 tests passed.",
+        "AC4: docs/DATA_GAPS.md lists 49 lines (Vienna 18, KID 12, Caro-Kann 19) that can end before 5, each only after a non-main accepted move, with opening, SAN line, ply, games, end reason; no data/ files changed. src/board/BookEndNote.tsx shows 'Book data ends here.' when drill.bookEnded (done, not ended by repeat, yours < target and < 5); minFive.test.ts covers render on/off and the controller flag (dead branch sets it, main line never).",
+        "AC5: TPM scripts/verify.sh at 2f9cd59: verify OK (99 files, 1726 tests). Daily e2e `npx playwright test e2e/drill.spec.ts e2e/daily-eval-bar.spec.ts e2e/m4c-acceptance.spec.ts -c .tmp-pw-608.config.ts`: 9/9 passed. CI: runs on PR #133; the loop runner merges only on green."
+      ]
     },
     {
       "id": "T-652",
