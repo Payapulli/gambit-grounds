@@ -14,7 +14,7 @@ import { coachCardFor, lineIdeaFor, sourcesForPosition } from '../coach/coachNot
 import { ideasForPanel, lineNoteFor } from '../ideas/panel'
 import type { Source } from '../ideas/schema'
 import { Board } from './Board'
-import { evalAria, evalLabel, leader, whiteShare, type BarEval } from './evalBar'
+import { EvalBar } from './EvalBarView'
 import { GlossaryText } from './GlossaryText'
 import { cardSlots, LABEL_META, moveName, NOT_EVALUATED_META, type LabelMeta } from './feedbackView'
 import { buildMoveRows } from './moveList'
@@ -172,36 +172,6 @@ function clearOldEvalBarPref(): void {
   } catch {
     // storage unavailable: nothing to clear
   }
-}
-
-/** Vertical bar beside the board (T-216). White's segment grows from White's side. */
-function EvalBar({ value, bottom }: { value: BarEval | null; bottom: Color }) {
-  const share = value ? whiteShare(value) : 50
-  const who = value ? leader(value) : null
-  const label = value ? evalLabel(value) : '-'
-  // The number sits at the winning side's end; equal and unknown sit at White's end.
-  const labelSide: Color = who ?? 'w'
-  const at = (c: Color) => (c === bottom ? 'bottom' : 'top')
-  return (
-    <div
-      className="eval-bar"
-      role="img"
-      aria-label={evalAria(value)}
-      data-testid="eval-bar"
-      data-state={value ? 'ready' : 'none'}
-      data-white-share={share.toFixed(1)}
-      data-bottom={bottom}
-    >
-      <div className={`eval-white from-${at('w')}`} style={{ height: `${share}%` }} data-testid="eval-bar-white" />
-      <span
-        className={`eval-label at-${at(labelSide)} ${labelSide === 'w' ? 'on-white' : 'on-black'}`}
-        data-testid="eval-bar-label"
-        aria-hidden="true"
-      >
-        {label}
-      </span>
-    </div>
-  )
 }
 
 function feedbackMeta(f: FeedbackState): LabelMeta | null {
