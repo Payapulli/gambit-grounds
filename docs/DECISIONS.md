@@ -70,3 +70,6 @@ A mistake, blunder or off-repertoire move in Daily Lines is shown, explained, vi
 
 ## D53 (lead, 2026-12-26): M5b repertoire map and leak finder
 Owner picked the opening map for the Repertoire page (coloured by drills and by real games) and the leak finder for Games and gaps. See docs/milestones/M5b-map-and-leaks.md. T-610 (explanatory copy) dropped. M5b starts after the M4c checkpoint.
+
+## D54 (lead, 2026-12-27): drills reach at least 5 of your moves
+Owner wants at least 5 of his own moves per drill. The planner only guaranteed 3 (MIN_PATH_YOUR_MOVES). M4d (T-651, T-652) raises it to 5 where the data allows and lists shallow branches in docs/DATA_GAPS.md instead of inventing moves. Supersedes the 3 in the M4 formulas.
