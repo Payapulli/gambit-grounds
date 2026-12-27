@@ -3017,7 +3017,9 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner wants it to feel like chess.com Daily Puzzles: start screen with rating, then play lines, then done for the day.",
-      "status": "in_progress",
+      "status": "done",
+      "review": {"verdict": "APPROVE", "sha": "35d8f8f437d4ac9106a24f7580c2296a752891cb", "notes": "independent-reviewer (Sonnet): all 5 criteria met; existing e2e updated not weakened; minor: reload not tested on result/mistake card"},
+      "evidence": "scripts/verify.sh OK (97 files, 1712 tests); full Playwright e2e 192 passed / 8 skipped (incl. e2e/daily-redesign.spec.ts at 1280x720 and 390x844: start screen, drill, mistake card, finish screen, reload, same-day reopen); screenshots docs/screenshots/m4c-daily-*.png; PR #129",
       "branch": "task/T-604-daily-redesign",
       "acceptance": [
         "Start screen at /?daily: overall rating (the number only, from the store), streak, today's openings with status (not started, in progress, done with result), and one clear Start or Continue button; it never shows the line or moves before you play",
