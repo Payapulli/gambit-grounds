@@ -282,7 +282,9 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
   // Next goes on to the following opening (or the finish screen); Exit there shows the list again.
   await page.getByTestId('drill-next').click()
   const leave = page.getByTestId('drill-leave')
-  if (await leave.isVisible().catch(() => false)) await leave.click()
+  // Exactly one of two screens follows: the next drill (Exit visible) or the finish/list screen (opening row visible).
+  await expect(leave.or(page.getByTestId('daily-opening-vienna'))).toBeVisible()
+  if (await leave.isVisible()) await leave.click()
   await expect(page.getByTestId('daily-opening-vienna')).toHaveAttribute('data-done', 'true')
   await expect(page.getByTestId('daily-start')).not.toContainText('Practise again')
   await expect(page.getByTestId('daily-practise-again')).toHaveCount(0)
