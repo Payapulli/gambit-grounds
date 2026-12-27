@@ -39,6 +39,7 @@ import { loadRepertoireEngine, loadRepertoireTrees } from '../repertoire/trees'
 import type { LineTree, RepertoireEngineRecord } from '../repertoire/types'
 import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
+import { BookEndNote } from './BookEndNote'
 import { LABEL_META, moveName } from './feedbackView'
 import { FeedbackBody } from './GamePage'
 import { drillEvalText } from '../coach/drillEvals'
@@ -613,6 +614,7 @@ function DrillSummaryView({ drill, onNext, nextLabel }: { drill: Drill; onNext: 
   return (
     <section className="drill-summary" aria-labelledby="drill-summary-heading" data-testid="drill-summary">
       <h2 id="drill-summary-heading">Drill complete</h2>
+      <BookEndNote show={drill.bookEnded} />
       <p data-testid="drill-counts">
         {count('correct')} correct, {count('playable')} playable, {count('mistake')} mistakes
       </p>

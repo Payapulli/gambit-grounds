@@ -15,6 +15,7 @@ import type { GameSummary, ItemState } from '../progress/types'
 import {
   LEFT_BONUS_CAP,
   branchWeight,
+  eligibleReplies,
   firstItems,
   leftBonus,
   mulberry32,
@@ -234,7 +235,9 @@ describe('path choice with the bonus', () => {
   // Golden hashes of planSession(ALL_TREES, progress, date) over 40 dates. The same hashes are
   // produced by the pre-T-509 daily.ts (origin/main f9ea827; checked by running this test with that
   // file, see the T-509 evidence): with no imported games the selection did not change by one byte.
-  it('golden: daily sessions on the real trees equal the pre-T-509 output (no progress and with progress)', () => {
+  // Re-pinned by T-651 (D54): MIN_PATH_YOUR_MOVES 3 -> 5 changes which replies may be drawn, so the
+  // planned paths change; the previous hashes (da49710e..., ad7f124e...) are those of the 3-move rule.
+  it('golden: daily sessions on the real trees equal the pinned output (no progress and with progress)', () => {
     const progress: Record<string, Record<string, ItemState>> = {}
     for (const t of ALL_TREES) {
       const states: Record<string, ItemState> = {}
@@ -257,7 +260,12 @@ describe('path choice with the bonus', () => {
     }
     const digest = (p: Record<string, Record<string, ItemState>>): string => {
       const h = createHash('sha256')
-      for (let d = 0; d < 40; d++) h.update(JSON.stringify(planSession(ALL_TREES, p, addDays(TODAY, d))))
+      for (let d = 0; d < 40; d++) {
+        const s = planSession(ALL_TREES, p, addDays(TODAY, d))
+        // D54 (T-651): every golden plan has at least 5 of your moves (all three roots reach 6 or 7)
+        for (const id of s.openings) expect(s.plans[id].itemKeys.length).toBeGreaterThanOrEqual(5)
+        h.update(JSON.stringify(s))
+      }
       return h.digest('hex')
     }
     expect(digest({})).toBe(GOLDEN_NO_PROGRESS)
@@ -265,8 +273,8 @@ describe('path choice with the bonus', () => {
   })
 })
 
-const GOLDEN_NO_PROGRESS = 'da49710e59c79e6c18f90a94395e787ec2f76d5dd6b874d3b2ee508be13e42cd'
-const GOLDEN_WITH_PROGRESS = 'ad7f124e15c31f28f9c73cdc5e6a8f845b069e709368d1ee8d682cdd0c5601e0'
+const GOLDEN_NO_PROGRESS = '42e47decaeb20f76ab83c14467c9c244d22d6b065e938cc92adbbe675fe3db61'
+const GOLDEN_WITH_PROGRESS = '553d7505d1acdeb427c3fecdcceeff2c98c8223b055aaa21d723868948094c09'
 
 describe('userLeft counts from imported games', () => {
   it('the real Vienna root has at least two replies that lead to line items', () => {
@@ -314,18 +322,57 @@ describe('userLeft counts from imported games', () => {
     for (const id of s.openings) expect(s.plans[id].targetLength).toBe(s0.plans[id].targetLength)
   })
 
-  it('over 100 dates the real Vienna plan starts with the left reply more often with 5 games left there', () => {
-    // the least played root reply that leads to an item, so the effect is not hidden by a reply drawn almost always
-    const a = [...ROOT_REPLIES].sort((x, y) => (x.weight as number) - (y.weight as number))[0]
-    const left = userLeftCounts(Array.from({ length: 5 }, () => viennaLeftAt(a)), ALL_TREES)
+  it('over 100 dates the real Vienna plan takes the left reply more often with 5 games left there', () => {
+    // D54 (T-651): only replies that can reach 5 of your moves are drawn, which leaves one at the Vienna
+    // root (2...Nc6 reaches 4). So the bonus is checked at the first opponent position on the planned
+    // path (most played eligible reply, then your main move) that has at least two eligible replies.
+    const path: string[] = []
+    let key = VIENNA.rootKey
+    let yours = 0
+    let eligible: TreeMove[] = []
+    for (;;) {
+      const n = VIENNA.nodes[key]
+      if (n.yours) {
+        const main = n.moves.find((m) => m.main) as TreeMove
+        path.push(main.san)
+        yours++
+        key = main.to
+        continue
+      }
+      eligible = eligibleReplies(VIENNA, n, yours).filter((m) => !m.repeats && VIENNA.items.some((i) => i.key === m.to))
+      if (eligible.length >= 2) break
+      const top = [...eligibleReplies(VIENNA, n, yours)].sort((x, y) => y.games - x.games)[0]
+      path.push(top.san)
+      key = top.to
+    }
+    // the least played eligible reply, so the effect is not hidden by a reply drawn almost always
+    const a = [...eligible].sort((x, y) => (x.weight as number) - (y.weight as number))[0]
+    const line = [...VIENNA.opening.start, ...path, a.san]
+    const c = new Chess()
+    for (const s of line) c.move(s)
+    const off = c.moves().find((m) => {
+      if (VIENNA.nodes[a.to].moves.some((e) => e.san === m)) return false
+      c.move(m)
+      const onTree = VIENNA.nodes[normaliseFen(c.fen())] !== undefined
+      c.undo()
+      return !onTree
+    }) as string
+    const left = userLeftCounts(Array.from({ length: 5 }, () => game('white', [...line, off])), ALL_TREES)
+    expect(left.vienna[a.to]).toBe(5)
+    let reached = 0
     let without = 0
     let withBonus = 0
+    const idx = path.length
+    const samePrefix = (moves: string[]) => path.every((s, i) => moves[i] === s)
     for (let d = 0; d < 100; d++) {
       const date = addDays(TODAY, d)
-      // plan moves start at the tree root (the Vienna root is an opponent position), so moves[0] is the reply
-      if (planSession(ALL_TREES, {}, date).plans.vienna.moves[0] === a.san) without++
-      if (planSession(ALL_TREES, {}, date, left).plans.vienna.moves[0] === a.san) withBonus++
+      const plain = planSession(ALL_TREES, {}, date).plans.vienna.moves
+      const bonus = planSession(ALL_TREES, {}, date, left).plans.vienna.moves
+      if (samePrefix(plain)) reached++
+      if (samePrefix(plain) && plain[idx] === a.san) without++
+      if (samePrefix(bonus) && bonus[idx] === a.san) withBonus++
     }
+    expect(reached).toBeGreaterThan(20)
     expect(withBonus).toBeGreaterThan(without)
   })
 

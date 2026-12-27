@@ -29,17 +29,25 @@ describe('getOrCreateDailySession', () => {
   })
 
   it('a reload on the same date returns the stored session even when progress changed', () => {
-    const storage = new FakeStorage()
-    const first = getOrCreateDailySession(new LocalStorageProgressStore(storage), TREES, at(2026, 12, 25, 8))
-    const store = new LocalStorageProgressStore(storage) // reload
-    for (const t of TREES) {
-      for (const item of t.items) store.setItemState(t.opening.id, item.key, { box: 5, lastSeen: '2026-12-25', nextDue: '2027-01-24' })
+    // T-651 (D54): with fewer eligible replies the change below no longer alters every date's plan
+    // (it did on 12-25 under the 3-move rule), so the test uses the first December date where it does.
+    let checked = 0
+    for (let day = 25; day <= 31 && checked === 0; day++) {
+      const date = `2026-12-${day}`
+      const storage = new FakeStorage()
+      const first = getOrCreateDailySession(new LocalStorageProgressStore(storage), TREES, at(2026, 12, day, 8))
+      const store = new LocalStorageProgressStore(storage) // reload
+      for (const t of TREES) {
+        for (const item of t.items) store.setItemState(t.opening.id, item.key, { box: 5, lastSeen: date, nextDue: '2027-02-24' })
+      }
+      const fresh = planSession(TREES, progressSnapshot(store, TREES), date)
+      // the progress change must matter to planning, so the stored session is not just a coincidence
+      if (JSON.stringify([fresh.openings, fresh.plans]) === JSON.stringify([first.openings, first.plans])) continue
+      const again = getOrCreateDailySession(new LocalStorageProgressStore(storage), TREES, at(2026, 12, day, 22))
+      expect(again).toEqual(first)
+      checked++
     }
-    const fresh = planSession(TREES, progressSnapshot(store, TREES), '2026-12-25')
-    const again = getOrCreateDailySession(new LocalStorageProgressStore(storage), TREES, at(2026, 12, 25, 22))
-    expect(again).toEqual(first)
-    // the progress change matters to planning, so the stored session is not just a coincidence
-    expect(JSON.stringify([fresh.openings, fresh.plans])).not.toBe(JSON.stringify([first.openings, first.plans]))
+    expect(checked).toBe(1)
   })
 
   it('a new local date creates a new session', () => {

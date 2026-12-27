@@ -15,6 +15,7 @@ import {
   itemDueness,
   MAX_TARGET_LENGTH,
   maxYourMoves,
+  MIN_PATH_YOUR_MOVES,
   mulberry32,
   NEVER_SEEN_DAYS,
   openingSeed,
@@ -416,6 +417,26 @@ describe('path choice', () => {
 
   it('the real trees have no cycle of non-repeat edges (every maxYourMoves value is memoised)', () => {
     for (const tree of [VIENNA, KID, CARO]) expect(cyclicNodes(tree).size).toBe(0)
+  })
+
+  it('D54: paths of 4 of your moves are not chosen while one of 5 exists; otherwise the longest available', () => {
+    expect(MIN_PATH_YOUR_MOVES).toBe(5)
+    const spec: Spec = { root: { yours: false, moves: [['four', 'Fy1', 95], ['five', 'Vy1', 5]] } }
+    chain(spec, 'F', 4)
+    chain(spec, 'V', 5)
+    const tree = mkTree(spec)
+    for (let seed = 0; seed < 300; seed++) {
+      const plan = planPath(tree, {}, TODAY, 10, mulberry32(seed))
+      expect(plan.moves[0]).toBe('five')
+      expect(plan.itemKeys).toHaveLength(5)
+      expect(drawReply(tree, 'root', 0, mulberry32(seed))?.san).toBe('five')
+    }
+    // no branch reaches 5: the longest (4) is kept, the 3 is not drawn
+    const spec2: Spec = { root: { yours: false, moves: [['three', 'Ty1', 95], ['four', 'Fy1', 5]] } }
+    chain(spec2, 'T', 3)
+    chain(spec2, 'F', 4)
+    const tree2 = mkTree(spec2)
+    for (let seed = 0; seed < 100; seed++) expect(planPath(tree2, {}, TODAY, 5, mulberry32(seed)).moves[0]).toBe('four')
   })
 
   it('paths shorter than 3 of your moves are not chosen while a longer one exists', () => {

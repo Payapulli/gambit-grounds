@@ -31,8 +31,11 @@
  * move; at opponent positions draw a reply with weight = reply weight (game
  * count share) * branch weight, where branch weight = 1 + sum of due-ness of
  * the branch's FIRST ITEMS. End after N of your moves or when the tree ends.
- * Replies that cannot reach 3 of your moves in total are excluded while
- * another reply can (MIN_PATH_YOUR_MOVES; "reach" assumes you play main).
+ * Replies that cannot reach 5 of your moves in total are excluded while
+ * another reply can; otherwise only the replies reaching the longest path
+ * available are kept (MIN_PATH_YOUR_MOVES = 5, D54, was 3; "reach" assumes
+ * you play main). So whenever the tree has a path of 5 of your moves from
+ * the root, the planned path has at least 5 (N is 5..10).
  * - DUE-NESS of an item on `today`: (1 if new or nextDue <= today, else 0) +
  *   (100 - itemStrength) / 100. So new = 2, a due box-1 item about 1.8 to 1.9,
  *   a not-yet-due box-5 item 0.
@@ -49,8 +52,12 @@
  * Drill walker: follows the planned path on the first try (attempt 0) while
  * you stay on it; elsewhere (practise again, or after you played another
  * accepted move) each reply is drawn by the reply weights alone (game counts)
- * from the attempt's reply stream, with the same 3-move rule. An accepted move
- * that is not main continues in that branch when the tree follows it.
+ * from the attempt's reply stream, with the same 5-move rule (counting your
+ * moves already played). An accepted move that is not main continues in that
+ * branch when the tree follows it, and its replies are steered the same way.
+ * A drill that ends before 5 of your moves because the tree ends there
+ * (`endedShort`) is a data gap (docs/DATA_GAPS.md), never filled with
+ * invented moves.
  */
 import type { DailySession, ItemState, SessionPlan } from '../progress/types'
 import { MAX_TARGET_LENGTH, MIN_TARGET_LENGTH } from '../progress/types'
@@ -68,8 +75,8 @@ export const SESSION_SIZE = 3
 export const NEVER_SEEN_DAYS = 14
 /** Cap of the days-since-last-seen term. */
 export const DAYS_SEEN_CAP = 14
-/** A planned or drawn path reaches at least this many of your moves while the tree allows it. */
-export const MIN_PATH_YOUR_MOVES = 3
+/** A planned or drawn path reaches at least this many of your moves while the tree allows it (D54: 5, was 3). */
+export const MIN_PATH_YOUR_MOVES = 5
 /** Your decision positions of a branch whose items count for the branch weight. */
 export const FIRST_ITEMS_DEPTH = 2
 
@@ -566,6 +573,17 @@ export class DrillWalker {
     const n = this.node
     if (this.ended || !n || this.yours >= this.target || n.moves.length === 0) return true
     return n.yours ? mainMove(n) === undefined : false
+  }
+
+  /**
+   * True when the drill is over before MIN_PATH_YOUR_MOVES of your moves
+   * because the tree ends here (a position outside the explorer snapshot, or
+   * one without moves): the book data ends, not the target length. False
+   * while the drill runs, when it reached its length, or after a repeat edge.
+   */
+  get endedShort(): boolean {
+    // done, not by a repeat edge, and short of N (N >= 5): so the tree ended
+    return this.done && !this.ended && this.yours < this.target && this.yours < MIN_PATH_YOUR_MOVES
   }
 
   get yourTurn(): boolean {

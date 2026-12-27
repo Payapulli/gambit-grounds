@@ -18,6 +18,7 @@
     "explorer:snapshot": "cd data/raw/explorer && python3 fetch_snapshot.py",
     "explorer:depth": "vitest run src/openings/depth.test.ts --reporter=verbose",
     "data:eco": "node scripts/generate-eco.ts",
+    "repertoire:audit": "AUDIT_PRINT=1 vitest run src/repertoire/pathAudit.test.ts",
     "repertoire:build": "node scripts/repertoire-build.ts",
     "notes:packets": "node scripts/notes-packets.ts",
     "notes:scope": "node scripts/notes-scope.ts",
