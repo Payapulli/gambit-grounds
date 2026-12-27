@@ -82,6 +82,16 @@ export interface RepertoireEngineRecord {
   }
   budget: RepertoireEngineBudget
   positions: Record<string, RepertoireEnginePosition>
+  /**
+   * T-661 (D56): the MultiPV 10 searches of the opponent nodes where unusual
+   * replies are looked for (same depth/nodes/Clear Hash as the D44 budget,
+   * MultiPV 10). Optional: absent = the tree has no unusual branches. The
+   * MultiPV 3 searches of the punishing lines live in `positions`.
+   */
+  unusual?: {
+    budget: RepertoireEngineBudget
+    positions: Record<string, RepertoireEnginePosition>
+  }
 }
 
 // ---- the line tree ---------------------------------------------------------------------
@@ -215,6 +225,91 @@ export interface LineTree {
   nodes: Record<string, TreeNode>
   /** Your decision positions in first-discovery order (root first when it is yours). */
   items: LineItem[]
+  /**
+   * T-661 (D56): engine-found unusual opponent replies with their punishing
+   * lines. Kept apart from `nodes`/`items`, so nothing that reads the tree
+   * plays them until a consumer opts in (T-662). Absent when the engine
+   * record has no `unusual` searches.
+   */
+  unusual?: UnusualBranch[]
+}
+
+// ---- unusual replies (T-661, D56) -------------------------------------------------------
+
+/** An engine line at a punishing-line position (side-to-move view = yours). */
+export interface UnusualEngineMove {
+  san: string
+  uci: string
+  scoreStm: Score
+}
+
+/**
+ * One of YOUR positions on a punishing line. The drill asks it like a line
+ * item: `main` = the engine's best move, `accepted` = recorded engine top 3
+ * within 50 cp of the best (main first). Engine data only: no names.
+ */
+export interface UnusualStep {
+  /** First four FEN fields. */
+  key: string
+  fen: string
+  /** SAN moves from the initial position to this position. */
+  line: string[]
+  /** Full-move number of your move here (from `fen`). */
+  moveNumber: number
+  main: string
+  /** SAN of every accepted move, main first. */
+  accepted: string[]
+  /** The recorded engine top lines here (best first, your view). */
+  engineTop: UnusualEngineMove[]
+  /**
+   * The opponent's reply after `main`: the engine's best move there
+   * (`engineOnly`: not from games). Null on the last step (the line ends
+   * after your move).
+   */
+  reply: { san: string; uci: string; engineOnly: true; scoreStm: Score } | null
+}
+
+/** Why a punishing line ends. */
+export type UnusualEnd =
+  /** The best-line eval (your view) moved by at most UNUSUAL_STABLE_CP since your previous move, after the minimum. */
+  | 'stable'
+  /** UNUSUAL_MAX_YOUR_MOVES of your moves were reached. */
+  | 'max-moves'
+  /** No legal move (mate or stalemate) after a move of the line. */
+  | 'game-over'
+  /** The next position repeats one on the branch. */
+  | 'repeat'
+
+/** An engine-found unusual opponent reply at an opponent node of the tree, with its punishing line. */
+export interface UnusualBranch {
+  unusual: true
+  /** 1..4: which opponent node on the main path (D49 main path) the reply is played at. */
+  opponentNode: number
+  /** Key and full FEN of that opponent node (a node of `LineTree.nodes`). */
+  from: string
+  fen: string
+  /** SAN moves from the initial position to `from`. */
+  line: string[]
+  /** Your moves from the tree root to `from` on the main path. */
+  yourMovesBefore: number
+  san: string
+  uci: string
+  /** Key of the position after the unusual reply (= steps[0].key). */
+  to: string
+  /**
+   * 1-based rank among the MultiPV 10 lines at `from`, or null when the reply
+   * is outside them and was scored by the recorded search of the position
+   * after it (negated).
+   */
+  engineRank: number | null
+  /** Engine score of the reply and of the best move, opponent (side-to-move) view, centipawns. */
+  scoreStm: Score
+  best: { san: string; scoreStm: Score }
+  /** best - reply, centipawns, opponent view (80..350). */
+  evalLossCp: number
+  /** Your positions of the punishing line in order (3..6 unless it ends by game over/repeat). */
+  steps: UnusualStep[]
+  end: UnusualEnd
 }
 
 /** Optional name source; src/openings/book.ts OpeningBook satisfies it. */

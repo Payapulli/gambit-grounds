@@ -3344,14 +3344,20 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner (2026-12-27): at ~1100 Elo his opponents play dubious moves; Daily Lines must drill those too, not just master lines. Lichess's rating-band explorer now needs an account token (401), so this uses Stockfish only (D17/D45 allow engine analysis).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-661-unusual-replies",
       "acceptance": [
         "Pipeline (offline, committed data, like the existing tree build): at each opponent decision node among the first 4 opponent nodes of every opening tree, analyse with Stockfish (D44 budget, MultiPV 10) and take up to 3 legal moves that are NOT already tree replies and whose evaluation is 80 to 350 cp worse for the opponent than their best (a dubious but plausible move, not a random blunder or a hung queen); each becomes an `unusual` reply branch flagged `unusual: true`, with its engine eval loss stored",
         "Under each unusual reply build the punishing line from the engine: your accepted replies = engine top 3 within 50 cp (as the D44/T-401 rule), main = best; follow the engine's best line for at least 3 of your moves (opponent replies in that stretch are the engine's best replies, flagged engine-only), stop where the eval stabilises or after 6 of your moves",
         "No invented opening names or theory claims: branches carry the engine eval only; the card sentence comes from the existing engine+detector reason pipeline; unit tests with a fake engine for selection (window 80..350 cp, at most 3, none duplicate a master reply, none a legal-move blunder beyond 350 cp) and a data test that every opening has at least 5 unusual branches; verify.sh and CI green",
         "Engine data that agents cannot produce is reported in evidence for the lead to run; the committed tree files stay under 1.5 MB each"
       ],
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "074eb508a6635ffe97875470e32aa60c7632bac0",
+        "notes": "independent-reviewer (Opus), first attempt. All four criteria met by code and committed data. Selection window 80..350 cp inclusive, max 3, no tree replies or tree positions, first 4 opponent nodes on the main path; punishing line top-3 within 50 cp, engine-only replies, 3..6 moves. Documented deviation (D56 addendum): moves outside the 10 MultiPV lines are scored by the D44 search of the position after them. Non-blocking: reviewer's Bash was denied (read statically); plausibility of odd picks like ...Ke7 worth a note in the M4e briefing."
+      },
+      "evidence": "PR #137, branch task/T-661-unusual-replies at 074eb50. scripts/verify.sh OK (101 files, 1755 tests passed). 12 unusual branches in each of vienna, caro-kann and kings-indian trees; tree files 430 KB, 527 KB, 369 KB (limit 1.5 MB). Fake-engine unit tests in src/repertoire/unusual.test.ts; data tests in src/repertoire/unusualData.test.ts. No existing test files edited (diff stat: only new test files plus the e2e build spec). Engine data was produced locally with Stockfish via e2e/repertoire-build.spec.ts.",
       "attempts": 0
     },
     {
