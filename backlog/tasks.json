@@ -1,6 +1,6 @@
 {
-  "active_milestone": "M4c",
-  "milestone_checkpoint": true,
+  "active_milestone": "M4d",
+  "milestone_checkpoint": false,
   "tasks": [
     {
       "id": "T-000",
@@ -3249,6 +3249,45 @@
       "acceptance": [
         "e2e/m5b-acceptance.spec.ts with mocked Chess.com: import, map colours in all three modes, node panel, pin a gap, next day's session contains the pinned line",
         "Screenshots docs/screenshots/m5b-*.png synthetic only; docs/BRIEFING.md and docs/BRIEFING-M5b.md; M5b ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-651",
+      "title": "Daily Lines drills must give you at least 5 of your own moves wherever the data allows",
+      "milestone": "M4d",
+      "priority": 1,
+      "depends_on": [],
+      "owner_agent": "backend-data",
+      "model": "opus",
+      "why": "Owner (2026-12-27): drills sometimes give only two moves; he needs at least 5. Cause found by the lead: src/repertoire/daily.ts MIN_PATH_YOUR_MOVES = 3, so replies are only steered to paths of 3 of your moves; any branch that ends early (end: not-in-snapshot) ends the drill short.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Audit first (write the numbers into the task evidence): for each opening (vienna, kings-indian, caro-kann) and each opponent reply at the first three opponent nodes, the longest and shortest number of your moves reachable (maxYourMoves), and which branches end with fewer than 5 and why (end reason)",
+        "Change MIN_PATH_YOUR_MOVES from 3 to 5 in src/repertoire/daily.ts and the normative text in docs/milestones/M4-daily-lines.md (D47 addendum in docs/DECISIONS.md); eligibleReplies must keep the 'otherwise the longest path available' fallback; a drill's target length stays 5..10",
+        "Fail-first test over EVERY session date for a year (seeded, local date) and every opening: whenever the tree has any path of at least 5 of your moves from the root, the planned line has at least 5 of your moves; also at least 5 when you play an accepted non-main move (e.g. 3.f4 in the Vienna) and the drill continues in its own branch (replies there are steered the same way)",
+        "Where a branch cannot reach 5 because the explorer snapshot ends, DO NOT invent moves: list those branches (opening, line, ply, games) in docs/DATA_GAPS.md so the lead can fetch deeper masters data; the drill then ends there with the longest path available and the card says why in one sentence ('book data ends here')",
+        "verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-652",
+      "title": "M4d check: e2e of a 5+ move drill in each opening, screenshots, short owner briefing",
+      "milestone": "M4d",
+      "priority": 2,
+      "depends_on": [
+        "T-651"
+      ],
+      "owner_agent": "qa-tester",
+      "model": "sonnet",
+      "why": "Assembly.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "e2e plays a full correct line in each of the three openings and asserts at least 5 of your moves were played (the progress strip shows >=5 steps); screenshots docs/screenshots/m4d-*.png synthetic only",
+        "docs/BRIEFING.md and docs/BRIEFING-M4d.md short: what changed, how to try, the data gaps list; M4d ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
       ],
       "attempts": 0
     }
