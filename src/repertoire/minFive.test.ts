@@ -117,6 +117,25 @@ describe('at least 5 of your moves (T-651, D54)', () => {
     expect(failures, `${failures.length} short lines after a non-main move`).toEqual([])
   })
 
+  it('T-652 e2e day 2026-12-25: every planned line has 5+ of your moves; the Vienna plan avoids 6...Bc5 (reach 4)', () => {
+    const s = planSession(TREES, {}, '2026-12-25')
+    for (const t of TREES) {
+      expect(s.plans[t.opening.id].itemKeys.length, t.opening.id).toBeGreaterThanOrEqual(MIN)
+      const w = playOut(createDrillWalker(t, s, t.opening.id, 0))
+      expect(w.yourMoves, t.opening.id).toBeGreaterThanOrEqual(MIN)
+      expect(w.endedShort, t.opening.id).toBe(false)
+    }
+    // The line a stale MIN = 3 planner chose on this day (seen in the e2e against an old dev server):
+    // after 5...Na5 6.Nge2 Bc5 7.O-O O-O the snapshot ends with 4 of your moves.
+    const stale = ['Nf6', 'Bc4', 'Nc6', 'd3', 'Na5', 'Nge2', 'Bc5', 'O-O', 'O-O']
+    expect(s.plans.vienna.moves.slice(0, 7)).not.toEqual(stale.slice(0, 7))
+    const vienna = TREES[0]
+    const forced = playOut(new DrillWalker({ tree: vienna, targetLength: 10, rng: () => 0, plan: stale }))
+    expect(forced.moves).toEqual(stale)
+    expect(forced.yourMoves).toBe(4)
+    expect(forced.endedShort).toBe(true) // so that line would show "Book data ends here."
+  })
+
   it('practise-again streams (no plan) are steered the same way', () => {
     for (const date of DATES_2027.slice(0, 60)) {
       for (const t of TREES) {
