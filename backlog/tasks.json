@@ -3316,7 +3316,7 @@
     {
       "id": "T-653",
       "title": "Replay a daily line for practice: no effect on any rating, schedule or streak",
-      "milestone": "M4d",
+      "milestone": "M4e",
       "priority": 2,
       "depends_on": [
         "T-651"
