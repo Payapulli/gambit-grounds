@@ -3121,8 +3121,14 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner asked for an eval bar on Daily Lines (the Play screen already has one).",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-608-daily-eval-bar",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "42256a38fcb032a03af2113a58d6c19bbb0050ac",
+        "notes": "Sonnet independent-reviewer (read-only, no Bash): bar reuses the Play component, reads only the cached eval of the current position (never best move/candidate), flips with orientation, aria label, existing prefetch/judge budget. Non-blocking: final position may show '-' if unanalysed; leftover stub src/board/EvalBar.tsx to delete; reviewer could not run tests."
+      },
+      "evidence": "PR #130 at 42256a3. scripts/verify.sh OK: lint, typecheck, 97 files / 1713 unit tests. Full Playwright e2e on a fresh server (port 6820): 189 passed / 8 skipped, including new e2e/daily-eval-bar.spec.ts at 1280x720 and 390x844 (bar visible, ready, aria-label, no arrows/lines, share changes after a move) and updated e2e/drill.spec.ts. Screenshots docs/screenshots/m4c-eval-bar-desktop.png and -mobile.png.",
       "acceptance": [
         "Reuse the existing eval bar component and engine analysis path from the Play screen (src/board/GamePage.tsx, evalBar); it shows the engine evaluation of the position on the board, from White's view, flipped with the board orientation, updating after every ply (yours and the opponent's)",
         "It never reveals your answer: while you are choosing a move it shows the evaluation of the CURRENT position only (not the best move and not any candidate); after you move it updates to the position after your move; the number is hidden until the move is judged if that is simpler, but the bar itself is always visible",
