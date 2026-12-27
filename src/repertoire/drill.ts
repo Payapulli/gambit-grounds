@@ -336,6 +336,15 @@ export class DrillController<D> {
     return this.summaryValue
   }
 
+  /**
+   * True once the drill is over with fewer than 5 of your moves because the
+   * book data (the line tree) ends there, not because the target length was
+   * reached (daily.ts DrillWalker.endedShort, D54). The end card says so.
+   */
+  get bookEnded(): boolean {
+    return this.phaseValue === 'done' && this.walker.endedShort
+  }
+
   /** Your moves played (judged) so far. */
   get yourMoves(): number {
     return this.judged.length
