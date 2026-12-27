@@ -1,22 +1,26 @@
-# Briefing: M4d five-move drills
+# Briefing: M4e unusual replies and replay
 
-See docs/BRIEFING-M4d.md (identical content).
+See docs/BRIEFING-M4e.md (identical content).
 
 ## What changed
-- Every Daily Lines drill now gives you at least 5 of your own moves wherever the book data allows (T-651, D54). Where data runs out first, the end card says "Book data ends here."
-- An end-to-end test (T-652) plays a full correct line in each of the three openings and checks 5 or more of your moves.
+- Daily Lines now sometimes plays an engine-found unusual reply instead of the book reply (T-662). It is tagged "Unusual reply". After your answer the app shows how much worse Stockfish rates it for them (in pawns) and the move that punishes it.
+- A setting (Off / Sometimes / Often) controls how often. Default is Sometimes. It is saved with your progress (Settings page).
+- You can replay a finished daily line as practice (T-653). The replay plays the same unusual reply and does not change your spaced-repetition schedule.
+- An end-to-end test plays a full drill in each opening with the setting at Often and checks the tag appears (T-663).
 
 ## How to try it
-`cd /Users/payapullijoshua/gambit-grounds && npm run start`, open http://localhost:5173. Stop any old dev server on port 5173 first. Screenshots: docs/screenshots/m4d-*.png.
+`cd /Users/payapullijoshua/gambit-grounds && npm run start`, open http://localhost:5173 (stop any old server on port 5173 first). Open Settings, choose "Often", then Daily Lines and Start. Screenshots: docs/screenshots/m4e-*.png (synthetic only).
 
 ## What was verified
-- scripts/verify.sh passes; `e2e/m4d-acceptance.spec.ts` passes at 1280x720 and 390x844 on a fresh server; independent-reviewer APPROVE on T-651 and T-652.
-
-## Data gaps
-Listed in docs/DATA_GAPS.md (Vienna 2...Nc6, 3.Bc4 Bc5, KID 4.Nf3, Caro-Kann 3.f3 no longer drilled until deeper data is fetched).
+- scripts/verify.sh passes (about 1773 unit tests); CI green on each task PR.
+- e2e/unusual-replies.spec.ts and e2e/m4e-acceptance.spec.ts (all three openings, setting at Often, tag seen).
+- independent-reviewer APPROVE on T-662 (at the merge commit) and T-653.
+- All unusual-reply numbers come from Stockfish analysis; no invented chess claims.
 
 ## Known issues
-- Stale dev server on :5173 serves old code. Untracked `.tmp-*` and zzprobe files need deleting by the lead.
+- When the unusual branch is shorter than the target length the day falls back to a normal line, so the real rate is slightly below the nominal one.
+- Data gaps from M4d are still listed in docs/DATA_GAPS.md.
 
 ## Decisions needed
-- Fetch deeper masters data for the gaps? Recommended next: close the gaps, then the draft coach notes.
+- Optional: real 1000-1400 rating statistics for the unusual replies need a Lichess personal token. You would create a free token at lichess.org; nothing is done without your say.
+- Next milestone: M5b (repertoire map and leak finder) is queued. M4e ends at an OWNER CHECKPOINT; approve to continue.

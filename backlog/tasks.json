@@ -1,6 +1,6 @@
 {
   "active_milestone": "M4e",
-  "milestone_checkpoint": false,
+  "milestone_checkpoint": true,
   "tasks": [
     {
       "id": "T-000",
@@ -3404,8 +3404,14 @@
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Assembly.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-663-m4e-check",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "9ff133bd44d450fff1823e75b3878172a03bc20a",
+        "notes": "Independent reviewer (Sonnet) read-only: e2e covers all three openings at Often with tag asserted, synthetic screenshots, briefings complete. PR #140."
+      },
+      "evidence": "PR #140. scripts/verify.sh OK on 9ff133b (1773 tests). e2e/m4e-acceptance.spec.ts 3/3 passed (vienna, caro-kann, kings-indian at Often, 'Unusual reply' tag seen). Screenshots docs/screenshots/m4e-{vienna,caro-kann,kings-indian}-unusual.png. docs/BRIEFING.md and docs/BRIEFING-M4e.md written; milestone_checkpoint true.",
       "acceptance": [
         "e2e plays a full drill in each opening with the setting at Often and sees the 'Unusual reply' tag at least once; screenshots docs/screenshots/m4e-*.png synthetic only",
         "docs/BRIEFING.md and docs/BRIEFING-M4e.md: what changed, how to try, the optional Lichess-token idea for real 1000-1400 statistics (needs the owner to create a free personal token; nothing done without his say), M4e ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
