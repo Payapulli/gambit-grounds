@@ -2,27 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import { normaliseFen, viennaBook } from '../openings/book'
 import type { ExplorerNode, ExplorerSnapshot } from '../openings/explorer'
-import viennaSnapshot from '../../data/raw/explorer/masters-vienna.json'
+import viennaSnapshot from '../../data/raw/explorer/masters-vienna-deep.json'
 import kidSnapshot from '../../data/raw/explorer/masters-kid.json'
-import caroKannSnapshot from '../../data/raw/explorer/masters-caro-kann.json'
+import caroKannSnapshot from '../../data/raw/explorer/masters-caro-kann-deep.json'
 import { parseOpenings, REPERTOIRE_OPENINGS } from './openings'
 import { buildLineTree, engineFensNeeded, REPERTOIRE_ENGINE_BUDGET, standardUci } from './tree'
 import { rootToLeafPaths } from './testFixtures'
 import type { OpeningConfig, RepertoireEngineRecord } from './types'
 
 const SNAPSHOTS: Record<string, ExplorerSnapshot> = {
-  'data/raw/explorer/masters-vienna.json': viennaSnapshot as ExplorerSnapshot,
+  'data/raw/explorer/masters-vienna-deep.json': viennaSnapshot as ExplorerSnapshot,
   'data/raw/explorer/masters-kid.json': kidSnapshot as ExplorerSnapshot,
-  'data/raw/explorer/masters-caro-kann.json': caroKannSnapshot as ExplorerSnapshot,
+  'data/raw/explorer/masters-caro-kann-deep.json': caroKannSnapshot as ExplorerSnapshot,
 }
 
 describe('data/repertoire/openings.json', () => {
   // Until T-410 this test also asserted "no Caro-Kann"; T-410 adds it (M4: Caro-Kann is added by its own last task).
   it('lists Vienna (white, 1.e4 e5 2.Nc3), KID (black, the masters-kid start) and Caro-Kann (black, 1.e4 c6), in that order', () => {
     expect(REPERTOIRE_OPENINGS.map((o) => [o.id, o.colour, o.start.join(' '), o.snapshot])).toEqual([
-      ['vienna', 'white', 'e4 e5 Nc3', 'data/raw/explorer/masters-vienna.json'],
+      ['vienna', 'white', 'e4 e5 Nc3', 'data/raw/explorer/masters-vienna-deep.json'],
       ['kings-indian', 'black', 'd4 Nf6 c4 g6', 'data/raw/explorer/masters-kid.json'],
-      ['caro-kann', 'black', 'e4 c6', 'data/raw/explorer/masters-caro-kann.json'],
+      ['caro-kann', 'black', 'e4 c6', 'data/raw/explorer/masters-caro-kann-deep.json'],
     ])
     expect(REPERTOIRE_OPENINGS.filter((o) => /caro/i.test(o.id) || /caro/i.test(o.name))).toHaveLength(1)
     for (const o of REPERTOIRE_OPENINGS) {

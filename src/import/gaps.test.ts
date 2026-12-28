@@ -471,7 +471,7 @@ describe('real data: seeded gaps and reply coverage', () => {
         for (const g of here) expect(g.masterShare!).toBeGreaterThanOrEqual(SEED_MIN_SHARE)
       }
     }
-  })
+  }, 60_000) // T-705: the deeper snapshots make this scan take ~5 s; the default 5 s timeout failed under full-suite load
 
   it('reply coverage per opening and overall lie in [0, 1]; prints the decision nodes and seeded sets', () => {
     const s = scores([], REAL_TREES, REAL_MASTERS)
