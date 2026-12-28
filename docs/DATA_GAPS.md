@@ -58,9 +58,9 @@ positions.
 Root reach (most of your moves from the root, main moves): Vienna 7 to 9,
 Caro-Kann 7 to 8, King's Indian 6 (unchanged). The drill-reachable short lines
 (second table) went from 18 to 70 in the Vienna and from 17 to 20 in the
-Caro-Kann: the deeper data adds many more branches (for example 2...Nc6 3.Nf3
-and 3.f4, 2...Bc5 3.Nf3), and some of their side lines still end before 5 of
-your moves. Every one of them starts with an accepted move of yours that is not
+Caro-Kann: the deeper data adds many more branches (for example the Vienna
+lines 2...Nc6 3.Nf3 and 3.f4, 2...Bc5 3.Nf3), and some of their side lines
+still end before 5 of your moves. Every one of them starts with an accepted move of yours that is not
 the main move, as before.
 
 Remaining gaps
