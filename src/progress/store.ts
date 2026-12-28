@@ -68,6 +68,12 @@ export interface ProgressStore {
   /** Stores one loss (throws, changing nothing, on a malformed key or value). */
   setDeviationLoss(key: string, loss: DeviationLoss): void
 
+  // pinned focus lines (T-702; optional section, empty when absent)
+  /** Openings with a line pinned for the next daily session: openingId -> SAN plies from the initial position. */
+  getPinnedLines(): Record<string, string[]>
+  /** Pins `line` for the opening (replacing any pin), or removes the pin when `line` is null. Throws on a malformed line. */
+  setPinnedLine(openingId: string, line: readonly string[] | null): void
+
   getHealth(): StoreHealth
   subscribeHealth(listener: () => void): () => void
   /** The unreadable saved text when getHealth().corruption is set, else null. */

@@ -54,7 +54,7 @@ import type { GameSummary } from '../progress/types'
 import type { ProgressStore } from '../progress/store'
 import { REPERTOIRE_ENGINE_BUDGET } from '../repertoire/tree'
 import type { LineTree } from '../repertoire/types'
-import { matchGames, readGame, type MatchOutcome } from './match'
+import { checkStems, matchGames, readGame, type MatchOutcome } from './match'
 
 /** realHealth needs at least this many games at the node. */
 export const REAL_HEALTH_MIN_GAMES = 3
@@ -367,7 +367,20 @@ export function realGameSignal(summaries: readonly GameSummary[], trees: readonl
 /** App entry point: evaluate the missing losses (cached in the store), then compute the signal. */
 export async function computeRealGameSignal(store: ProgressStore, trees: readonly LineTree[], evaluate: EvaluateFn): Promise<SignalByOpening> {
   const games = store.getImportedGames().games
-  const cache = storeDeviationCache(store)
+  // Matching needs the full tree set (checkStems); with a partial one there is no signal rather than a throw.
+  try {
+    checkStems(trees)
+  } catch {
+    return {}
+  }
+  const base = storeDeviationCache(store)
+  const pending = new Map<string, number>()
+  const cache: DeviationLossCache = {
+    get: (key) => pending.get(key) ?? base.get(key),
+    set: (key, lossCp) => void pending.set(key, lossCp),
+  }
   await evaluateDeviationLosses(collectNodeStats(games, trees), cache, evaluate)
+  // one store write for the whole batch
+  if (pending.size > 0) store.transaction(() => pending.forEach((lossCp, key) => base.set(key, lossCp)))
   return realGameSignal(games, trees, cache)
 }
