@@ -434,6 +434,7 @@ describe('DrillController (T-406)', () => {
 
   it('a failed drill end (rolled back) can be retried with retryFinish (T-416)', async () => {
     const store = new InMemoryProgressStore()
+    store.setSettings({ unusualReplies: 'off' }) // T-705: the rebuilt tree rolls an unusual drill on this date; this test drills the plain line
     let failIn = 0
     const flaky = () => {
       if (failIn > 0 && --failIn === 0) throw new Error('clock failed')

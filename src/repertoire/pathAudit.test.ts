@@ -4,7 +4,7 @@
  * exactly the printed tables between its audit markers, so the gaps list
  * cannot drift from the data.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MIN_PATH_YOUR_MOVES } from './daily'
 import { auditMarkdown, auditTree, moveText } from './pathAudit'
@@ -61,7 +61,15 @@ describe('path audit (T-651)', () => {
   })
 
   it('docs/DATA_GAPS.md holds the current audit tables', () => {
-    const doc = readFileSync(new URL('../../docs/DATA_GAPS.md', import.meta.url), 'utf8')
+    const docUrl = new URL('../../docs/DATA_GAPS.md', import.meta.url)
+    let doc = readFileSync(docUrl, 'utf8')
+    if (process.env.AUDIT_WRITE) {
+      // T-705: `npm run repertoire:audit:write` regenerates the tables in place (the check below then passes).
+      const a = doc.indexOf(START)
+      const b = doc.indexOf(END)
+      doc = `${doc.slice(0, a + START.length)}\n${md.trim()}\n${doc.slice(b)}`
+      writeFileSync(docUrl, doc)
+    }
     const from = doc.indexOf(START)
     const to = doc.indexOf(END)
     expect(from).toBeGreaterThanOrEqual(0)

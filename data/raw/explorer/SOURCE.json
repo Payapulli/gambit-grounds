@@ -12,6 +12,24 @@
       "max_ply": 18,
       "other_filters": "none (no date or rating filter)"
     },
+    "masters-vienna-deep.json": {
+      "start": "1.e4 e5 2.Nc3",
+      "min_games": 80,
+      "min_share": 0.03,
+      "max_ply": 20,
+      "positions": 2024,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-28"
+    },
+    "masters-caro-kann-deep.json": {
+      "start": "1.e4 c6",
+      "min_games": 150,
+      "min_share": 0.04,
+      "max_ply": 18,
+      "positions": 1820,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-28"
+    },
     "masters-kid.json": {
       "start": "1.d4 Nf6 2.c4 g6",
       "min_games": 300,
