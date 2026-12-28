@@ -92,6 +92,13 @@ export interface RepertoireEngineRecord {
     budget: RepertoireEngineBudget
     positions: Record<string, RepertoireEnginePosition>
   }
+  /**
+   * T-707 (D57): present when the record also holds the D44 searches of the
+   * engine continuation past the end of the explorer data (in `positions`).
+   * Absent = the tree is built without the continuation (exactly as before).
+   * `targetYourMoves` must equal continuation.ts CONTINUE_TARGET_YOUR_MOVES.
+   */
+  continuation?: { targetYourMoves: number }
 }
 
 // ---- the line tree ---------------------------------------------------------------------

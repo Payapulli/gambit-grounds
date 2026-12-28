@@ -34,28 +34,25 @@ describe('path audit (T-651)', () => {
     }
   })
 
-  it('every short line ends because the explorer snapshot ends there (no repeats, no missing nodes)', () => {
+  it('every short line ends where the explorer snapshot ends or on a decided position (no repeats, no missing nodes)', () => {
     for (const a of audits) {
       for (const s of [...a.drillShortEnds, ...a.replies.flatMap((r) => r.shortEnds)]) {
-        expect(s.reason, `${a.openingId} ${moveText(s.line)}`).toBe('not-in-snapshot')
+        expect(['not-in-snapshot', 'decided'], `${a.openingId} ${moveText(s.line)}`).toContain(s.reason)
       }
     }
   })
 
-  it('a drill can end before the minimum only after an accepted move of yours that is not main (root max is enough)', () => {
+  it('T-707 fail-first: no opening has a drill-reachable path under 8 of your moves except decided positions', () => {
+    expect(MIN_PATH_YOUR_MOVES).toBe(8)
     TREES.forEach((tree, i) => {
       const a = audits[i]
       expect(a.rootMax).toBeGreaterThanOrEqual(MIN_PATH_YOUR_MOVES)
       for (const s of a.drillShortEnds) {
+        expect(s.reason, `${a.openingId} ${moveText(s.line)} ends with ${s.yourMoves} of your moves`).toBe('decided')
+        // a decided end is a Stockfish line, never the book data
         let key = tree.rootKey
-        let offMain = false
-        for (const san of s.line.slice(tree.opening.start.length)) {
-          const n = tree.nodes[key]
-          const edge = n.moves.find((m) => m.san === san)!
-          if (n.yours && !edge.main) offMain = true
-          key = edge.to
-        }
-        expect(offMain, `${a.openingId} ${moveText(s.line)}`).toBe(true)
+        for (const san of s.line.slice(tree.opening.start.length)) key = tree.nodes[key].moves.find((m) => m.san === san)!.to
+        expect(tree.nodes[key].engine).toBe(true)
       }
     })
   })

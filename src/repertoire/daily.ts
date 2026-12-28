@@ -30,12 +30,13 @@
  * Path (planPath): start at the tree root; at your positions play the MAIN
  * move; at opponent positions draw a reply with weight = reply weight (game
  * count share) * branch weight, where branch weight = 1 + sum of due-ness of
- * the branch's FIRST ITEMS. End after N of your moves or when the tree ends.
- * Replies that cannot reach 5 of your moves in total are excluded while
+ * the branch's FIRST ITEMS. End after drillLength(N) = max(N, 8) of your
+ * moves (T-707; N stays 5..10) or when the tree ends.
+ * Replies that cannot reach 8 of your moves in total are excluded while
  * another reply can; otherwise only the replies reaching the longest path
- * available are kept (MIN_PATH_YOUR_MOVES = 5, D54, was 3; "reach" assumes
- * you play main). So whenever the tree has a path of 5 of your moves from
- * the root, the planned path has at least 5 (N is 5..10).
+ * available are kept (MIN_PATH_YOUR_MOVES = 8, T-707/D57; 5 in D54, 3
+ * before; "reach" assumes you play main). So whenever the tree has a path of
+ * 8 of your moves from the root, the planned path has at least 8.
  * - DUE-NESS of an item on `today`: (1 if new or nextDue <= today, else 0) +
  *   (100 - itemStrength) / 100. So new = 2, a due box-1 item about 1.8 to 1.9,
  *   a not-yet-due box-5 item 0.
@@ -52,12 +53,15 @@
  * Drill walker: follows the planned path on the first try (attempt 0) while
  * you stay on it; elsewhere (practise again, or after you played another
  * accepted move) each reply is drawn by the reply weights alone (game counts)
- * from the attempt's reply stream, with the same 5-move rule (counting your
+ * from the attempt's reply stream, with the same 8-move rule (counting your
  * moves already played). An accepted move that is not main continues in that
  * branch when the tree follows it, and its replies are steered the same way.
- * A drill that ends before 5 of your moves because the tree ends there
- * (`endedShort`) is a data gap (docs/DATA_GAPS.md), never filled with
- * invented moves.
+ * A drill that ends before 8 of your moves because the BOOK data ends there
+ * (`endedShort`: a not-in-snapshot leaf the engine continuation did not
+ * extend, or a snapshot position without moves) is a data gap
+ * (docs/DATA_GAPS.md), never filled with invented moves. Past the end of
+ * the explorer data the tree holds Stockfish's recorded line (T-707,
+ * `engine: true`), which is engine data, not book.
  */
 import type { DailySession, ItemState, SessionPlan } from '../progress/types'
 import { MAX_TARGET_LENGTH, MIN_TARGET_LENGTH } from '../progress/types'
@@ -75,8 +79,22 @@ export const SESSION_SIZE = 3
 export const NEVER_SEEN_DAYS = 14
 /** Cap of the days-since-last-seen term. */
 export const DAYS_SEEN_CAP = 14
-/** A planned or drawn path reaches at least this many of your moves while the tree allows it (D54: 5, was 3). */
-export const MIN_PATH_YOUR_MOVES = 5
+/**
+ * A planned or drawn path reaches at least this many of your moves while the
+ * tree allows it (T-707, D57: 8, was 5 in D54 and 3 before). The engine
+ * continuation (continuation.ts) extends the trees so that 8 is reachable on
+ * every drill path except decided positions.
+ */
+export const MIN_PATH_YOUR_MOVES = 8
+
+/**
+ * The drill length of a drawn target N (T-707): N stays 5..10 (targetLength),
+ * but a planned line never stops before MIN_PATH_YOUR_MOVES of your moves while
+ * the tree goes on: max(N, 8), at most MAX_TARGET_LENGTH.
+ */
+export function drillLength(target: number): number {
+  return Math.min(MAX_TARGET_LENGTH, Math.max(target, MIN_PATH_YOUR_MOVES))
+}
 /** Your decision positions of a branch whose items count for the branch weight. */
 export const FIRST_ITEMS_DEPTH = 2
 
@@ -450,7 +468,8 @@ export function planPath(
   const pinPlies = rootNode && pin.length > rootNode.line.length ? pin.slice(rootNode.line.length) : []
   let pinIx = 0
   const pinOwn = rootNode?.yours ? Math.ceil(pinPlies.length / 2) : Math.floor(pinPlies.length / 2)
-  const planTarget = Math.min(MAX_TARGET_LENGTH, Math.max(target, pinOwn))
+  // T-707: the plan's length is max(N, 8) (drillLength), or the pinned line's own length when longer (max 10).
+  const planTarget = Math.min(MAX_TARGET_LENGTH, Math.max(drillLength(target), pinOwn))
   target = planTarget
   for (;;) {
     const n = tree.nodes[key]
@@ -609,7 +628,11 @@ export class DrillWalker {
    */
   get endedShort(): boolean {
     // done, not by a repeat edge, and short of N (N >= 5): so the tree ended
-    return this.done && !this.ended && this.yours < this.target && this.yours < MIN_PATH_YOUR_MOVES
+    if (!(this.done && !this.ended && this.yours < this.target && this.yours < MIN_PATH_YOUR_MOVES)) return false
+    // T-707: only where the BOOK data ends (a position outside the snapshot, or a snapshot position without
+    // moves); an engine line that stops on a decided position, or an engine-only unusual line, is not a book end.
+    const n = this.node
+    return !n || n.end === 'not-in-snapshot' || (n.end === 'no-moves' && n.inSnapshot) || (n.yours && n.moves.length > 0)
   }
 
   get yourTurn(): boolean {

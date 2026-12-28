@@ -27,7 +27,15 @@
  */
 import { Chess } from 'chess.js'
 import type { DailySession, SessionPlan, UnusualSetting } from '../progress/types'
-import { fnv1a32, MIN_PATH_YOUR_MOVES, mulberry32, targetLength } from './daily'
+import { fnv1a32, mulberry32, targetLength } from './daily'
+import { UNUSUAL_TARGET_TOTAL_MOVES } from './unusual'
+
+/**
+ * Branch choice threshold: the T-651 minimum of 5 the punishing lines are
+ * built for (unusual.ts UNUSUAL_TARGET_TOTAL_MOVES). T-707 raised the daily
+ * minimum to 8 for the book tree only; the unusual branches are unchanged.
+ */
+const MIN_PATH_YOUR_MOVES = UNUSUAL_TARGET_TOTAL_MOVES
 import type { LineItem, LineTree, TreeMove, TreeNode, UnusualBranch } from './types'
 
 /** Share of an opening's daily lines that take an unusual reply, per setting. */

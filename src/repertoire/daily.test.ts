@@ -11,6 +11,7 @@ import {
   DrillWalker,
   drawReply,
   firstItems,
+  drillLength,
   fnv1a32,
   itemDueness,
   MAX_TARGET_LENGTH,
@@ -276,7 +277,8 @@ describe('daily session selection', () => {
       expect(new Set(s.openings)).toEqual(new Set(['vienna', 'kings-indian', 'caro-kann']))
       expect(Object.keys(s.plans).sort()).toEqual(['caro-kann', 'kings-indian', 'vienna'])
       const plan = s.plans[CARO.opening.id]
-      expect(plan.targetLength).toBe(targetLength(date, CARO.opening.id))
+      // T-707: the plan length is max(N, 8) (drillLength), N = targetLength stays 5..10
+      expect(plan.targetLength).toBe(drillLength(targetLength(date, CARO.opening.id)))
       expect(plan.itemKeys.length).toBeLessThanOrEqual(plan.targetLength)
       expect(plan.itemKeys.length).toBeGreaterThanOrEqual(Math.min(3, maxYourMoves(CARO, CARO.rootKey)))
       checkPlanLegal(CARO, plan.moves, plan.itemKeys)
@@ -308,7 +310,7 @@ describe('daily session selection', () => {
       let flaggedInSession = 0
       for (const id of s.openings) {
         const plan = s.plans[id]
-        expect(plan.targetLength).toBe(targetLength(date, id))
+        expect(plan.targetLength).toBe(drillLength(targetLength(date, id)))
         expect(plan.targetLength).toBeLessThanOrEqual(MAX_TARGET_LENGTH)
         expect(plan.itemKeys.length).toBeLessThanOrEqual(plan.targetLength)
         const tree = trees.find((t) => t.opening.id === id) as LineTree
@@ -341,7 +343,7 @@ describe('daily session selection', () => {
       expect(s).toMatchObject({ date, attemptCounters: {}, completedOpenings: [], completed: false })
       for (const tree of [VIENNA, KID]) {
         const plan = s.plans[tree.opening.id]
-        expect(plan.targetLength).toBe(targetLength(date, tree.opening.id))
+        expect(plan.targetLength).toBe(drillLength(targetLength(date, tree.opening.id)))
         expect(plan.itemKeys.length).toBeLessThanOrEqual(plan.targetLength)
         expect(plan.itemKeys.length).toBeGreaterThanOrEqual(Math.min(3, maxYourMoves(tree, tree.rootKey)))
         checkPlanLegal(tree, plan.moves, plan.itemKeys)
@@ -419,35 +421,36 @@ describe('path choice', () => {
     for (const tree of [VIENNA, KID, CARO]) expect(cyclicNodes(tree).size).toBe(0)
   })
 
-  it('D54: paths of 4 of your moves are not chosen while one of 5 exists; otherwise the longest available', () => {
-    expect(MIN_PATH_YOUR_MOVES).toBe(5)
-    const spec: Spec = { root: { yours: false, moves: [['four', 'Fy1', 95], ['five', 'Vy1', 5]] } }
-    chain(spec, 'F', 4)
-    chain(spec, 'V', 5)
+  it('T-707 (D57, was D54 with 5): paths of 7 of your moves are not chosen while one of 8 exists; otherwise the longest available', () => {
+    expect(MIN_PATH_YOUR_MOVES).toBe(8)
+    const spec: Spec = { root: { yours: false, moves: [['seven', 'Fy1', 95], ['eight', 'Vy1', 5]] } }
+    chain(spec, 'F', 7)
+    chain(spec, 'V', 8)
     const tree = mkTree(spec)
     for (let seed = 0; seed < 300; seed++) {
       const plan = planPath(tree, {}, TODAY, 10, mulberry32(seed))
-      expect(plan.moves[0]).toBe('five')
-      expect(plan.itemKeys).toHaveLength(5)
-      expect(drawReply(tree, 'root', 0, mulberry32(seed))?.san).toBe('five')
+      expect(plan.moves[0]).toBe('eight')
+      expect(plan.itemKeys).toHaveLength(8)
+      expect(drawReply(tree, 'root', 0, mulberry32(seed))?.san).toBe('eight')
     }
-    // no branch reaches 5: the longest (4) is kept, the 3 is not drawn
-    const spec2: Spec = { root: { yours: false, moves: [['three', 'Ty1', 95], ['four', 'Fy1', 5]] } }
-    chain(spec2, 'T', 3)
-    chain(spec2, 'F', 4)
+    // no branch reaches 8: the longest (7) is kept, the 6 is not drawn
+    const spec2: Spec = { root: { yours: false, moves: [['six', 'Ty1', 95], ['seven', 'Fy1', 5]] } }
+    chain(spec2, 'T', 6)
+    chain(spec2, 'F', 7)
     const tree2 = mkTree(spec2)
-    for (let seed = 0; seed < 100; seed++) expect(planPath(tree2, {}, TODAY, 5, mulberry32(seed)).moves[0]).toBe('four')
+    for (let seed = 0; seed < 100; seed++) expect(planPath(tree2, {}, TODAY, 5, mulberry32(seed)).moves[0]).toBe('seven')
   })
 
   it('paths shorter than 3 of your moves are not chosen while a longer one exists', () => {
     const spec: Spec = { root: { yours: false, moves: [['short', 'Sy1', 90], ['long', 'Ly1', 10]] } }
     chain(spec, 'S', 2)
-    chain(spec, 'L', 6)
+    chain(spec, 'L', 9)
     const tree = mkTree(spec)
     for (let seed = 0; seed < 300; seed++) {
       const plan = planPath(tree, {}, TODAY, 5, mulberry32(seed))
       expect(plan.moves[0]).toBe('long')
-      expect(plan.itemKeys).toHaveLength(5)
+      // T-707: N = 5 plans max(5, 8) = 8 of your moves where the tree allows
+      expect(plan.itemKeys).toHaveLength(8)
     }
     // when no branch reaches 3, the short ones are used
     const spec2: Spec = { root: { yours: false, moves: [['x', 'Xy1'], ['y', 'Yy1']] } }
@@ -459,13 +462,20 @@ describe('path choice', () => {
     expect(firsts).toEqual(new Set(['x']))
   })
 
-  it('ends at N of your moves or where the tree ends', () => {
+  it('ends at max(N, 8) of your moves (T-707) or where the tree ends', () => {
     const spec: Spec = { root: { yours: false, moves: [['a', 'Ay1']] } }
     chain(spec, 'A', 9)
     const tree = mkTree(spec)
-    expect(planPath(tree, {}, TODAY, 5, mulberry32(1)).itemKeys).toEqual(['Ay1', 'Ay2', 'Ay3', 'Ay4', 'Ay5'])
-    expect(planPath(tree, {}, TODAY, 5, mulberry32(1)).moves).toEqual(['a', 'Am1', 'Ar1', 'Am2', 'Ar2', 'Am3', 'Ar3', 'Am4', 'Ar4', 'Am5'])
+    const p5 = planPath(tree, {}, TODAY, 5, mulberry32(1))
+    expect(p5.itemKeys).toEqual(['Ay1', 'Ay2', 'Ay3', 'Ay4', 'Ay5', 'Ay6', 'Ay7', 'Ay8'])
+    expect(p5.targetLength).toBe(8)
+    expect(p5.moves).toEqual(['a', 'Am1', 'Ar1', 'Am2', 'Ar2', 'Am3', 'Ar3', 'Am4', 'Ar4', 'Am5', 'Ar5', 'Am6', 'Ar6', 'Am7', 'Ar7', 'Am8'])
+    expect(planPath(tree, {}, TODAY, 9, mulberry32(1)).itemKeys).toHaveLength(9)
     expect(planPath(tree, {}, TODAY, 10, mulberry32(1)).itemKeys).toHaveLength(9)
+    // a tree shorter than 8: the plan ends where the tree ends
+    const short: Spec = { root: { yours: false, moves: [['a', 'Ay1']] } }
+    chain(short, 'A', 6)
+    expect(planPath(mkTree(short), {}, TODAY, 5, mulberry32(1)).itemKeys).toHaveLength(6)
     expect(() => planPath(tree, {}, TODAY, 4, mulberry32(1))).toThrow()
     expect(() => planPath(tree, {}, TODAY, 11, mulberry32(1))).toThrow()
   })

@@ -22,7 +22,7 @@ import { eligibleReplies, maxYourMoves, MIN_PATH_YOUR_MOVES } from './daily'
 import type { LineTree, TreeNode } from './types'
 
 /** Why a line ends: the node's `end` reason, or the walker's own stops. */
-export type EndReason = 'not-in-snapshot' | 'no-moves' | 'no-main' | 'repeat' | 'missing-node'
+export type EndReason = 'not-in-snapshot' | 'no-moves' | 'decided' | 'engine-length' | 'no-main' | 'repeat' | 'missing-node'
 
 /** A line that ends with fewer than MIN_PATH_YOUR_MOVES of your moves. */
 export interface ShortEnd {
