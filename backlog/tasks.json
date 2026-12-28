@@ -3556,8 +3556,19 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner (2026-12-28) saw T-706: 'the moves table is too high up, replicate what chess.com does' and showed a chess.com analysis screenshot (not stored in the repo, it contains real usernames). Not a copy of their UI: the structure below.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-708-panel-layout",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "b576741a0f3f704be7a4f1b8e1614a187a01a54b",
+        "notes": "independent-reviewer (Sonnet), static (Bash denied). View-only stepping, layout order, a11y labels correct; no tests weakened. Low notes: eval bar still shows the live position while viewing an earlier ply; scroll-in-view e2e not exercised with an overflowing list at 1280; a no-op focus line in the spec."
+      },
+      "evidence": [
+        "scripts/verify.sh at b576741: verify OK, 1873 passed",
+        "e2e/drill-panel-layout.spec.ts: 2 passed (1280x720, 390x844): order lines/comment/table/nav, table scrolls (overflow auto) and keeps current move in view, prev/first/next/last and arrow keys change no progress or storage, drill resumes live; no horizontal overflow; table >=6 rows at 390",
+        "drill-panel, daily-redesign, drill-judging e2e passed (7 tests) on a fresh port",
+        "screenshots docs/screenshots/m5b-panel-1280.png and m5b-panel-390.png (synthetic data); PR #153"
+      ],
       "acceptance": [
         "The right panel is one tall column. TOP: the engine's top 3 moves as three compact rows: an eval badge (for example +0.34, light badge when White is better, dark when Black is), then the move and the first few moves of its line in SAN truncated with an ellipsis; the row of the move you played is marked; a repertoire move outside the top 3 is a fourth row tagged 'Your repertoire' (T-706 rule stays)",
         "BELOW the top 3: the one-sentence comment on your move in a small card (T-706 content rules unchanged)",
