@@ -37,10 +37,12 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
     expect(rebuilt).toEqual(stored)
   })
 
-  it('the engine record uses the D44 budget and the tree files are under 1 MB', () => {
+  // T-705 acceptance criterion: every tree file stays under 2 MB (the limit was 1 MB before the deeper
+  // masters snapshots); the app bundle size check is separate and still applies.
+  it('the engine record uses the D44 budget and the tree files are under 2 MB', () => {
     expect(record.budget).toMatchObject({ depth: 16, nodes: 1_500_000, multiPv: 3, clearHash: true })
     for (const f of [`data/repertoire/${id}.tree.json`, `data/repertoire/${id}.engine.json`]) {
-      expect(readFileSync(new URL(`../../${f}`, import.meta.url)).length).toBeLessThan(1_000_000)
+      expect(readFileSync(new URL(`../../${f}`, import.meta.url)).length).toBeLessThan(2_000_000)
     }
   })
 

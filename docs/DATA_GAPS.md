@@ -22,20 +22,58 @@ How to read the tables
   reach (you may play any accepted move; the opponent plays only replies the
   walker may draw) and that end before 5 of your moves. With you playing the
   main move every time, no drill ends before 5 of your moves in any of the
-  three openings (all three roots reach 6 or 7). Every line in the second table
-  starts with an accepted move of yours that is not the main move (for example
-  3.f4 or 3.Nf3 in the Vienna, 4...O-O in the King's Indian).
+  three openings (the roots reach 9 in the Vienna, 6 in the King's Indian, 8 in
+  the Caro-Kann). Every line in the second table starts with an accepted move
+  of yours that is not the main move (for example 3.f4 or 3.Nf3 in the Vienna,
+  4...O-O in the King's Indian).
 - Ply = plies from the initial position; "Games of last move" = explorer games
   of the line's last move at its parent position.
 
-Replies that are no longer drawn while a sibling reaches 5 (Max yours below 5
-in the first table, at a position where another reply reaches 5). The most
-played ones: Vienna 2...Nc6 (1880 games, max 4), Vienna 3.Bc4 Bc5 (412, max 4),
-King's Indian 4.Nf3 after 3.Nc3 Bg7 (4418, max 1), Caro-Kann 3.f3 (2639, max 1).
-Deeper masters data in those branches would bring them back into the drills.
-Already excluded under the old 3-move rule (the snapshot ends right after the
-reply, max 0): King's Indian 3.g3 (13620 games), 3.Nf3 (12305), 3.f3 (4395);
-Caro-Kann 2.Nc3 (8182), 2.Nf3 (5598), 2.c4 (4408), 2.d3 (2710); Vienna 2...Bc5 (317).
+## T-705: deeper Vienna and Caro-Kann snapshots (before / after)
+
+The Vienna and Caro-Kann trees are now built from
+data/raw/explorer/masters-vienna-deep.json (min 80 games, 3 percent share, ply
+20) and masters-caro-kann-deep.json (min 150 games, 4 percent share, ply 18);
+parameters in data/raw/explorer/SOURCE.json. The King's Indian tree is
+unchanged (its deeper snapshot comes later). "Max yours" in the first table,
+before (M4d audit, old snapshots) and after:
+
+| Gap listed by the M4d audit | Games | Max yours before | Max yours after | Status |
+|---|---|---|---|---|
+| Vienna 2...Nc6 | 1880 | 4 | 5 | closed |
+| Vienna 3.Bc4 Bc5 | 412 | 4 | 9 | closed |
+| Caro-Kann 2.Nc3 | 8182 | 0 | 8 | closed |
+| Caro-Kann 2.Nf3 | 5598 | 0 | 7 | closed |
+| Caro-Kann 2.c4 | 4408 | 0 | 0 | open |
+| Caro-Kann 2.d3 | 2710 | 0 | 0 | open |
+| Caro-Kann 3.f3 | 2639 | 1 | 1 | open |
+
+The three open Caro-Kann gaps are below the deep snapshot's 4 percent share
+filter at their parent position, so the fetch did not expand them (counts from
+masters-caro-kann-deep.json): 2.c4 4408 of 111624 games after 1.e4 c6 (3.9
+percent), 2.d3 2710 of 111624 (2.4 percent), 3.f3 2639 of 88187 after 2.d4 d5
+(3.0 percent). Closing them needs a fetch with a lower share filter at those
+positions.
+
+Root reach (most of your moves from the root, main moves): Vienna 7 to 9,
+Caro-Kann 7 to 8, King's Indian 6 (unchanged). The drill-reachable short lines
+(second table) went from 18 to 70 in the Vienna and from 17 to 20 in the
+Caro-Kann: the deeper data adds many more branches (for example 2...Nc6 3.Nf3
+and 3.f4, 2...Bc5 3.Nf3), and some of their side lines still end before 5 of
+your moves. Every one of them starts with an accepted move of yours that is not
+the main move, as before.
+
+Remaining gaps
+- Replies still not drawn while a sibling reaches 5 (Max yours below 5 in the
+  first table): Caro-Kann 2.c4 (4408 games, max 0), 2.d3 (2710, max 0), 3.f3
+  (2639, max 1); Vienna 2...Bc5 (317, max 2, was 0); King's Indian 3.g3
+  (13620, max 0), 3.Nf3 (12305, max 0), 3.f3 (4395, max 0) and 4.Nf3 after
+  3.Nc3 Bg7 (4418, max 1).
+- Smaller replies deeper in the first table with Max yours below 5 (for example
+  Vienna 3.Bc4 Bb4, Caro-Kann 2.Nf3 d5 3.exd5) and the drill-reachable short
+  lines of the second table.
+
+## Earlier history (T-651)
 
 Before the change (minimum 3), the same audit found 6 drill-reachable lines
 ending before 3 of your moves (Vienna 5, King's Indian 1, Caro-Kann 0). With the
@@ -53,34 +91,37 @@ Minimum: 5 of your moves (daily.ts MIN_PATH_YOUR_MOVES).
 
 | Opening | Node | Line (through the reply) | Games | Max yours | Min yours | Lines < 5 (end reason) |
 |---|---|---|---|---|---|---|
-| vienna | 1 | 1.e4 e5 2.Nc3 Nf6 | 6151 | 7 | 1 | 18 (not-in-snapshot 18) |
-| vienna | 1 | 1.e4 e5 2.Nc3 Nc6 | 1880 | 4 | 1 | 12 (not-in-snapshot 12) |
-| vienna | 1 | 1.e4 e5 2.Nc3 Bc5 | 317 | 0 | 0 | 1 (not-in-snapshot 1) |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 | 1015 | 7 | 2 | 11 (not-in-snapshot 11) |
+| vienna | 1 | 1.e4 e5 2.Nc3 Nf6 | 6151 | 9 | 1 | 23 (not-in-snapshot 23) |
+| vienna | 1 | 1.e4 e5 2.Nc3 Nc6 | 1880 | 5 | 1 | 10 (not-in-snapshot 10) |
+| vienna | 1 | 1.e4 e5 2.Nc3 Bc5 | 317 | 2 | 1 | 2 (not-in-snapshot 2) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 | 1015 | 9 | 3 | 13 (not-in-snapshot 13) |
 | vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4 | 494 | 5 | 5 | 0 |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 | 412 | 4 | 2 | 5 (not-in-snapshot 5) |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bb4 | 126 | 1 | 1 | 1 (not-in-snapshot 1) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 | 412 | 9 | 2 | 8 (not-in-snapshot 8) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bb4 | 126 | 2 | 2 | 1 (not-in-snapshot 1) |
 | vienna | 2 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 c6 | 47 | 1 | 1 | 1 (not-in-snapshot 1) |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 | 350 | 4 | 2 | 7 (not-in-snapshot 7) |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 | 126 | 4 | 3 | 3 (not-in-snapshot 3) |
-| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 g6 | 87 | 1 | 1 | 1 (not-in-snapshot 1) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 | 350 | 5 | 2 | 6 (not-in-snapshot 6) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 | 126 | 5 | 3 | 2 (not-in-snapshot 2) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 g6 | 87 | 3 | 3 | 1 (not-in-snapshot 1) |
 | vienna | 2 | 1.e4 e5 2.Nc3 Nc6 3.g3 h5 | 30 | 1 | 1 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Na5 | 1516 | 5 | 3 | 8 (not-in-snapshot 8) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Bc5 3.Nf3 d6 | 103 | 2 | 2 | 1 (not-in-snapshot 1) |
+| vienna | 2 | 1.e4 e5 2.Nc3 Bc5 3.Nf3 Nc6 | 23 | 1 | 1 | 1 (not-in-snapshot 1) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Na5 | 1516 | 5 | 3 | 7 (not-in-snapshot 7) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bb4 | 730 | 7 | 3 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 | 559 | 3 | 3 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Be7 | 112 | 2 | 2 | 1 (not-in-snapshot 1) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 | 559 | 9 | 4 | 4 (not-in-snapshot 4) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Be7 | 112 | 3 | 3 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4 4.Qh5 Nd6 | 467 | 5 | 5 | 0 |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 c6 | 229 | 4 | 4 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 d6 | 215 | 3 | 3 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 | 119 | 3 | 3 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 O-O | 84 | 2 | 2 | 1 (not-in-snapshot 1) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 | 119 | 9 | 4 | 4 (not-in-snapshot 4) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 O-O | 84 | 3 | 3 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 h6 | 27 | 2 | 2 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 d6 | 136 | 3 | 3 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 a6 | 112 | 3 | 3 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 | 41 | 4 | 3 | 3 (not-in-snapshot 3) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 | 41 | 5 | 3 | 2 (not-in-snapshot 2) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 h5 | 31 | 2 | 2 | 1 (not-in-snapshot 1) |
 | vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nge7 | 23 | 2 | 2 | 1 (not-in-snapshot 1) |
-| vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 | 368 | 4 | 3 | 3 (not-in-snapshot 3) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 | 368 | 5 | 3 | 2 (not-in-snapshot 2) |
+| vienna | 3 | 1.e4 e5 2.Nc3 Nc6 3.g3 g6 4.Bg2 Bg7 | 83 | 3 | 3 | 1 (not-in-snapshot 1) |
 | kings-indian | 1 | 1.d4 Nf6 2.c4 g6 3.Nc3 | 125218 | 6 | 1 | 14 (not-in-snapshot 14) |
 | kings-indian | 1 | 1.d4 Nf6 2.c4 g6 3.g3 | 13620 | 0 | 0 | 1 (not-in-snapshot 1) |
 | kings-indian | 1 | 1.d4 Nf6 2.c4 g6 3.Nf3 | 12305 | 0 | 0 | 1 (not-in-snapshot 1) |
@@ -94,28 +135,44 @@ Minimum: 5 of your moves (daily.ts MIN_PATH_YOUR_MOVES).
 | kings-indian | 3 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f4 | 4030 | 2 | 2 | 1 (not-in-snapshot 1) |
 | kings-indian | 3 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Bd3 | 2590 | 2 | 2 | 1 (not-in-snapshot 1) |
 | kings-indian | 3 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nge2 | 1804 | 2 | 2 | 1 (not-in-snapshot 1) |
-| caro-kann | 1 | 1.e4 c6 2.d4 | 89940 | 7 | 1 | 22 (not-in-snapshot 22) |
-| caro-kann | 1 | 1.e4 c6 2.Nc3 | 8182 | 0 | 0 | 1 (not-in-snapshot 1) |
-| caro-kann | 1 | 1.e4 c6 2.Nf3 | 5598 | 0 | 0 | 1 (not-in-snapshot 1) |
+| caro-kann | 1 | 1.e4 c6 2.d4 | 89940 | 8 | 1 | 11 (not-in-snapshot 11) |
+| caro-kann | 1 | 1.e4 c6 2.Nc3 | 8182 | 8 | 1 | 8 (not-in-snapshot 8) |
+| caro-kann | 1 | 1.e4 c6 2.Nf3 | 5598 | 7 | 1 | 10 (not-in-snapshot 10) |
 | caro-kann | 1 | 1.e4 c6 2.c4 | 4408 | 0 | 0 | 1 (not-in-snapshot 1) |
 | caro-kann | 1 | 1.e4 c6 2.d3 | 2710 | 0 | 0 | 1 (not-in-snapshot 1) |
-| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.e5 | 34936 | 7 | 2 | 7 (not-in-snapshot 7) |
-| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.Nc3 | 20890 | 7 | 3 | 4 (not-in-snapshot 4) |
-| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.exd5 | 17742 | 7 | 2 | 6 (not-in-snapshot 6) |
-| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.Nd2 | 11940 | 7 | 3 | 4 (not-in-snapshot 4) |
+| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.e5 | 34936 | 8 | 2 | 4 (not-in-snapshot 4) |
+| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.Nc3 | 20890 | 8 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.exd5 | 17742 | 8 | 2 | 4 (not-in-snapshot 4) |
+| caro-kann | 2 | 1.e4 c6 2.d4 d5 3.Nd2 | 11940 | 8 | 3 | 1 (not-in-snapshot 1) |
 | caro-kann | 2 | 1.e4 c6 2.d4 d5 3.f3 | 2639 | 1 | 1 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nf3 | 13414 | 7 | 4 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 | 5405 | 7 | 3 | 2 (not-in-snapshot 2) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nc3 | 2715 | 2 | 2 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nd2 | 2081 | 2 | 2 | 1 (not-in-snapshot 1) |
+| caro-kann | 2 | 1.e4 c6 2.Nc3 d5 3.Nf3 | 6574 | 7 | 2 | 5 (not-in-snapshot 5) |
+| caro-kann | 2 | 1.e4 c6 2.Nc3 d5 3.d4 | 766 | 8 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 2 | 1.e4 c6 2.Nc3 d5 3.Qf3 | 373 | 3 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 2 | 1.e4 c6 2.Nc3 d5 3.Qe2 | 222 | 1 | 1 | 1 (not-in-snapshot 1) |
+| caro-kann | 2 | 1.e4 c6 2.Nf3 d5 3.Nc3 | 3021 | 7 | 2 | 5 (not-in-snapshot 5) |
+| caro-kann | 2 | 1.e4 c6 2.Nf3 d5 3.d3 | 1624 | 5 | 5 | 0 |
+| caro-kann | 2 | 1.e4 c6 2.Nf3 d5 3.exd5 | 719 | 4 | 2 | 4 (not-in-snapshot 4) |
+| caro-kann | 2 | 1.e4 c6 2.Nf3 d5 3.e5 | 160 | 1 | 1 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nf3 | 13414 | 8 | 5 | 0 |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 | 5405 | 8 | 4 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nc3 | 2715 | 8 | 7 | 0 |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nd2 | 2081 | 6 | 4 | 1 (not-in-snapshot 1) |
 | caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Be3 | 909 | 2 | 2 | 1 (not-in-snapshot 1) |
 | caro-kann | 3 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.c4 | 791 | 2 | 2 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 | 20322 | 7 | 3 | 4 (not-in-snapshot 4) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 | 10023 | 7 | 4 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 | 6429 | 7 | 4 | 3 (not-in-snapshot 3) |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 | 20322 | 8 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4 | 10023 | 8 | 5 | 0 |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 | 6429 | 8 | 4 | 2 (not-in-snapshot 2) |
 | caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Nf3 | 674 | 2 | 2 | 1 (not-in-snapshot 1) |
 | caro-kann | 3 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c3 | 426 | 2 | 2 | 1 (not-in-snapshot 1) |
-| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.Nd2 dxe4 4.Nxe4 | 11242 | 7 | 3 | 4 (not-in-snapshot 4) |
+| caro-kann | 3 | 1.e4 c6 2.d4 d5 3.Nd2 dxe4 4.Nxe4 | 11242 | 8 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.Nc3 d5 3.Nf3 Bg4 4.h3 | 4858 | 7 | 4 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.Nc3 d5 3.Nf3 Bg4 4.Be2 | 270 | 3 | 3 | 3 (not-in-snapshot 3) |
+| caro-kann | 3 | 1.e4 c6 2.Nc3 d5 3.Nf3 Bg4 4.d4 | 211 | 2 | 2 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.Nc3 d5 3.Qf3 dxe4 4.Nxe4 | 203 | 3 | 3 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.dxe4 | 723 | 5 | 5 | 0 |
+| caro-kann | 3 | 1.e4 c6 2.Nf3 d5 3.exd5 cxd5 4.Ne5 | 570 | 4 | 3 | 2 (not-in-snapshot 2) |
+| caro-kann | 3 | 1.e4 c6 2.Nf3 d5 3.exd5 cxd5 4.d4 | 109 | 2 | 2 | 1 (not-in-snapshot 1) |
+| caro-kann | 3 | 1.e4 c6 2.Nf3 d5 3.exd5 cxd5 4.c4 | 21 | 2 | 2 | 1 (not-in-snapshot 1) |
 
 ### Where a drill can still end before 5 of your moves
 
@@ -123,24 +180,76 @@ Drill walker rules: you play any accepted move; each opponent reply is one the w
 
 | Opening | Max from root | Line where the book data ends | Ply | Your moves | Games of last move | End reason |
 |---|---|---|---|---|---|---|
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bb4 5.Nf3 d6 | 10 | 3 | 64 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bb4 5.Nf3 d5 | 10 | 3 | 58 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.d4 | 11 | 4 | 69 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.d3 | 11 | 4 | 25 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Qf3 Nxc3 6.dxc3 | 11 | 4 | 98 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Qf3 Nxc3 6.bxc3 | 11 | 4 | 45 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Qf3 Nc6 6.Bb5 | 11 | 4 | 99 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.d3 Nxc3 6.bxc3 d4 | 12 | 4 | 97 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.d3 Nxc3 6.bxc3 c5 | 12 | 4 | 33 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.d3 Nxc3 6.bxc3 Be7 | 12 | 4 | 22 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.exd5 | 7 | 2 | 87 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Nd4 5.O-O c6 6.Bc4 | 11 | 4 | 60 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bd6 5.d3 O-O 6.Ba4 | 11 | 4 | 18 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 exd4 5.Nd5 | 9 | 3 | 494 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 Bb4 5.d5 Ne7 | 10 | 3 | 84 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 Bb4 5.d5 Nb8 | 10 | 3 | 37 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Bb4 4.Nxe5 O-O 5.Be2 Re8 6.Nf3 | 11 | 4 | 24 | not-in-snapshot |
-| vienna | 7 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Bb4 4.Bc4 O-O 5.O-O | 9 | 3 | 79 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bb4 5.Nf3 d6 | 10 | 3 | 64 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bb4 5.Nf3 d5 | 10 | 3 | 58 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 5.Nf3 h6 6.a3 a6 | 12 | 4 | 63 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 5.Nf3 h6 6.a3 d6 | 12 | 4 | 29 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 5.Nf3 a6 6.O-O | 11 | 4 | 52 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nc6 4.d3 Bc5 5.Nf3 a6 6.Nd5 | 11 | 4 | 34 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 5.Nf3 h6 6.a3 a6 | 12 | 4 | 63 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 5.Nf3 h6 6.a3 d6 | 12 | 4 | 29 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 5.Nf3 a6 6.O-O | 11 | 4 | 52 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.d3 Nc6 5.Nf3 a6 6.Nd5 | 11 | 4 | 34 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Bc4 Bc5 4.Nf3 | 7 | 2 | 44 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.d4 | 11 | 4 | 69 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Be7 6.d3 | 11 | 4 | 25 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.fxe5 Nxe4 5.Nf3 Bc5 6.Qe2 | 11 | 4 | 41 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.exd5 exf4 | 8 | 2 | 34 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.exd5 Nxd5 | 8 | 2 | 28 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.f4 d5 4.exd5 e4 | 8 | 2 | 25 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Nd4 5.O-O c6 6.Bc4 | 11 | 4 | 60 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bd6 5.d3 a6 6.Bc4 | 11 | 4 | 33 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bd6 5.d3 a6 6.Bxc6 | 11 | 4 | 32 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bd6 5.d3 O-O 6.Ba4 | 11 | 4 | 18 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bc5 5.O-O O-O 6.d3 | 11 | 4 | 61 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bc5 5.O-O O-O 6.Bxc6 | 11 | 4 | 36 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 Bc5 5.Bxc6 | 9 | 3 | 30 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 d6 5.d4 exd4 6.Qxd4 | 11 | 4 | 38 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.Bb5 d6 5.O-O | 9 | 3 | 16 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 exd4 5.Nd5 Be7 6.Bc4 | 11 | 4 | 71 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 exd4 5.Nd5 Be7 6.Nxd4 | 11 | 4 | 43 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 exd4 5.Nd5 Nb4 6.Bc4 | 11 | 4 | 70 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 exd4 5.Nd5 Nb4 6.Nxf6+ | 11 | 4 | 40 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 Bb4 5.d5 Ne7 6.Nxe5 | 11 | 4 | 38 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 Bb4 5.d5 Ne7 6.Bd3 | 11 | 4 | 24 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.d4 Bb4 5.d5 Ne7 6.Qd3 | 11 | 4 | 16 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Bb4 4.Nxe5 O-O 5.Be2 Re8 6.Nf3 | 11 | 4 | 24 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 Bb4 4.Bc4 O-O 5.O-O | 9 | 3 | 79 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 d6 4.d4 exd4 5.Qxd4 Be7 6.Bf4 | 11 | 4 | 78 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nf6 3.Nf3 d6 4.Bc4 | 7 | 2 | 44 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.Nge2 a6 6.d3 | 11 | 4 | 55 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.Nge2 a6 6.h3 | 11 | 4 | 14 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.d3 d6 6.Na4 | 11 | 4 | 56 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.d3 d6 6.h3 | 11 | 4 | 22 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.d3 a6 6.h3 | 11 | 4 | 29 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Bc5 4.Bg2 Nf6 5.d3 a6 6.Nge2 | 11 | 4 | 27 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.Nge2 a6 6.d3 | 11 | 4 | 55 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.Nge2 a6 6.h3 | 11 | 4 | 14 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.d3 d6 6.Na4 | 11 | 4 | 56 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.d3 d6 6.h3 | 11 | 4 | 22 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.d3 a6 6.h3 | 11 | 4 | 29 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.g3 Nf6 4.Bg2 Bc5 5.d3 a6 6.Nge2 | 11 | 4 | 27 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Nd4 5.O-O c6 6.Bc4 | 11 | 4 | 60 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bd6 5.d3 a6 6.Bc4 | 11 | 4 | 33 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bd6 5.d3 a6 6.Bxc6 | 11 | 4 | 32 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bd6 5.d3 O-O 6.Ba4 | 11 | 4 | 18 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bc5 5.O-O O-O 6.d3 | 11 | 4 | 61 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bc5 5.O-O O-O 6.Bxc6 | 11 | 4 | 36 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 Bc5 5.Bxc6 | 9 | 3 | 30 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 d6 5.d4 exd4 6.Qxd4 | 11 | 4 | 38 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.Bb5 d6 5.O-O | 9 | 3 | 16 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 exd4 5.Nd5 Be7 6.Bc4 | 11 | 4 | 71 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 exd4 5.Nd5 Be7 6.Nxd4 | 11 | 4 | 43 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 exd4 5.Nd5 Nb4 6.Bc4 | 11 | 4 | 70 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 exd4 5.Nd5 Nb4 6.Nxf6+ | 11 | 4 | 40 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 Bb4 5.d5 Ne7 6.Nxe5 | 11 | 4 | 38 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 Bb4 5.d5 Ne7 6.Bd3 | 11 | 4 | 24 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 4.d4 Bb4 5.d5 Ne7 6.Qd3 | 11 | 4 | 16 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.Nf3 g6 4.d4 exd4 5.Nxd4 Bg7 6.Nxc6 | 11 | 4 | 52 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.f4 exf4 4.Nf3 g5 5.g3 | 9 | 3 | 76 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.f4 exf4 4.Nf3 g5 5.h4 | 9 | 3 | 37 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.f4 exf4 4.d4 Qh4+ 5.Ke2 b6 | 10 | 3 | 36 | not-in-snapshot |
+| vienna | 9 | 1.e4 e5 2.Nc3 Nc6 3.f4 exf4 4.d4 Qh4+ 5.Ke2 d6 | 10 | 3 | 28 | not-in-snapshot |
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.h3 Na6 | 12 | 4 | 964 | not-in-snapshot |
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Be2 O-O 6.Be3 Na6 7.Nf3 | 13 | 4 | 207 | not-in-snapshot |
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Be2 O-O 6.Be3 Na6 7.h4 | 13 | 4 | 84 | not-in-snapshot |
@@ -154,21 +263,24 @@ Drill walker rules: you play any accepted move; each opponent reply is one the w
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 O-O | 8 | 2 | 6477 | not-in-snapshot |
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 d5 4.Nf3 Bg7 5.Bg5 Ne4 6.Bh4 c5 | 12 | 4 | 77 | not-in-snapshot |
 | kings-indian | 6 | 1.d4 Nf6 2.c4 g6 3.Nc3 d5 4.Nf3 Bg7 5.Bg5 dxc4 | 10 | 3 | 475 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h5 5.c4 dxc4 | 10 | 4 | 113 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bd7 6.h5 | 11 | 4 | 159 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bd7 6.Nc3 | 11 | 4 | 121 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bd7 6.Be3 | 11 | 4 | 44 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bd7 6.Nd2 | 11 | 4 | 42 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bd7 6.c4 | 11 | 4 | 25 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Be4 | 10 | 4 | 192 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bh7 | 10 | 4 | 35 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.dxc5 e6 5.a3 Nc6 | 10 | 4 | 255 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.dxc5 Nc6 5.Nf3 e6 | 10 | 4 | 199 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 cxd4 5.Nxd4 e6 | 10 | 4 | 121 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 cxd4 5.Qxd4 e6 | 10 | 4 | 22 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 Nc6 5.dxc5 e6 | 10 | 4 | 199 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 Bg4 | 8 | 3 | 223 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nf6 5.c3 Bg4 6.Qb3 | 11 | 4 | 239 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nf6 5.c3 Bg4 6.Ne2 | 11 | 4 | 44 | not-in-snapshot |
-| caro-kann | 7 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nf6 5.c3 Bg4 6.Nf3 | 11 | 4 | 20 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h5 5.c4 dxc4 | 10 | 4 | 113 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.h4 h6 5.g4 Bh7 | 10 | 4 | 35 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 Bf5 4.Nc3 h5 | 8 | 3 | 143 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.dxc5 e6 5.Be3 Nh6 6.c3 | 11 | 4 | 120 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.dxc5 e6 5.Be3 Nh6 6.Nf3 | 11 | 4 | 86 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.dxc5 e6 5.Be3 Ne7 | 10 | 4 | 66 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 cxd4 5.Nxd4 e6 | 10 | 4 | 121 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 cxd4 5.Qxd4 e6 | 10 | 4 | 22 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 Bg4 5.dxc5 | 9 | 3 | 141 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.e5 c5 4.Nf3 Bg4 5.c4 | 9 | 3 | 61 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Bd3 Ndf6 | 10 | 4 | 65 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nf6 5.h3 g6 | 10 | 4 | 48 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Bd3 Nf6 5.h3 e6 | 10 | 4 | 14 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.d4 d5 3.Nd2 dxe4 4.Nxe4 Nd7 5.Bd3 Ndf6 | 10 | 4 | 65 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nc3 d5 3.d4 dxe4 4.Nxe4 Nd7 5.Bd3 Ndf6 | 10 | 4 | 65 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.dxe4 Qxd1+ 5.Kxd1 Bg4 6.Be2 | 11 | 4 | 118 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.dxe4 Qxd1+ 5.Kxd1 Bg4 6.Nd2 | 11 | 4 | 20 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.dxe4 Qxd1+ 5.Kxd1 g6 | 10 | 4 | 42 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nf3 d5 3.d3 Bg4 4.h3 Bh5 | 8 | 3 | 96 | not-in-snapshot |
+| caro-kann | 8 | 1.e4 c6 2.Nf3 d5 3.d3 Bg4 4.h3 Bxf3 | 8 | 3 | 95 | not-in-snapshot |
 <!-- audit:end -->

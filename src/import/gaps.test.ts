@@ -389,17 +389,34 @@ const REAL_MASTERS: MastersData = {
 const ROOT_NODES = (REAL_MASTERS.roots as MastersFile).nodes
 
 /** The raw explorer node of a file at a position key (play replayed with chess.js; largest total on a duplicate). */
+// The test's own key index of a data file (independent of gaps.ts), built once per file: replaying every
+// node per lookup timed out with the T-705 deep snapshots (2024 and 1820 nodes, up to ply 20).
+const rawIndexCache = new WeakMap<MastersFile, Map<string, ExplorerNode>>()
+
 function rawNodeAt(file: MastersFile, key: string): ExplorerNode | null {
-  let best: ExplorerNode | null = null
-  for (const n of file.nodes) {
-    const c = new Chess()
-    for (const raw of n.play) {
-      const uci = explorerUciToStandard(c.fen(), raw)
+  let index = rawIndexCache.get(file)
+  if (!index) {
+    index = new Map<string, ExplorerNode>()
+    // FEN after each play prefix, so each node replays only its last move from its parent's position.
+    const fenAfter = new Map<string, string>([['', new Chess().fen()]])
+    const fenOf = (play: readonly string[]): string => {
+      const id = play.join(' ')
+      const known = fenAfter.get(id)
+      if (known !== undefined) return known
+      const c = new Chess(fenOf(play.slice(0, -1)))
+      const uci = explorerUciToStandard(c.fen(), play[play.length - 1])
       c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) })
+      fenAfter.set(id, c.fen())
+      return c.fen()
     }
-    if (normaliseFen(c.fen()) === key && (!best || best.total < n.total)) best = n
+    for (const n of file.nodes) {
+      const k = normaliseFen(fenOf(n.play))
+      const best = index.get(k)
+      if (!best || best.total < n.total) index.set(k, n)
+    }
+    rawIndexCache.set(file, index)
   }
-  return best
+  return index.get(key) ?? null
 }
 
 /** Replies at a roots node (by UCI play) with share >= SEED_MIN_SHARE, from the file, most games first. */

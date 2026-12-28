@@ -237,6 +237,9 @@ describe('path choice with the bonus', () => {
   // file, see the T-509 evidence): with no imported games the selection did not change by one byte.
   // Re-pinned by T-651 (D54): MIN_PATH_YOUR_MOVES 3 -> 5 changes which replies may be drawn, so the
   // planned paths change; the previous hashes (da49710e..., ad7f124e...) are those of the 3-move rule.
+  // Re-pinned by T-705: the Vienna and Caro-Kann trees were rebuilt from the deeper masters snapshots.
+  // The code is unchanged: this test's digests with main's tree files (1319235^) are still the previous
+  // hashes (42e47dec..., 553d7505...); swapping in either rebuilt tree alone changes them.
   it('golden: daily sessions on the real trees equal the pinned output (no progress and with progress)', () => {
     const progress: Record<string, Record<string, ItemState>> = {}
     for (const t of ALL_TREES) {
@@ -273,8 +276,8 @@ describe('path choice with the bonus', () => {
   })
 })
 
-const GOLDEN_NO_PROGRESS = '42e47decaeb20f76ab83c14467c9c244d22d6b065e938cc92adbbe675fe3db61'
-const GOLDEN_WITH_PROGRESS = '553d7505d1acdeb427c3fecdcceeff2c98c8223b055aaa21d723868948094c09'
+const GOLDEN_NO_PROGRESS = '746792f17e292c65c1e7b8f050087146d7405298a0930cc2b4bf9fbecee1a824'
+const GOLDEN_WITH_PROGRESS = '1d61440134773e400685c968a1b7495634f908eb94251abf4592865d670628f7'
 
 describe('userLeft counts from imported games', () => {
   it('the real Vienna root has at least two replies that lead to line items', () => {

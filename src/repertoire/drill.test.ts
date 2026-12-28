@@ -434,6 +434,10 @@ describe('DrillController (T-406)', () => {
 
   it('a failed drill end (rolled back) can be retried with retryFinish (T-416)', async () => {
     const store = new InMemoryProgressStore()
+    // This test drills the ungrafted tree, so the plan must be a tree path (as in setup()). With unusual
+    // replies on, the 2026-12-25 plan takes 2...h5, the walker leaves the plan and the drill length no
+    // longer equals the planned item count (exposed by the T-705 deeper tree).
+    store.setSettings({ unusualReplies: 'off' })
     let failIn = 0
     const flaky = () => {
       if (failIn > 0 && --failIn === 0) throw new Error('clock failed')

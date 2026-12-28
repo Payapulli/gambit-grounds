@@ -43,10 +43,21 @@ async function playToEnd(d: DrillController<string>, planned: number, beforeLast
   }
 }
 
+/**
+ * These tests drill the ungrafted tree, so the plan must be a tree path: unusual replies off (as in
+ * drill.test.ts setup()). With them on, the 2026-12-25 plan takes 2...h5, the walker leaves the plan and
+ * the drill length no longer equals the planned item count (exposed by the T-705 deeper tree).
+ */
+function newStore(storage: FlakyStorage): LocalStorageProgressStore {
+  const store = new LocalStorageProgressStore(storage)
+  store.setSettings({ unusualReplies: 'off' })
+  return store
+}
+
 describe('finishing a drill is one store write (T-415)', () => {
   it('writes items, rating and session in a single setItem', async () => {
     const storage = new FlakyStorage()
-    const store = new LocalStorageProgressStore(storage)
+    const store = newStore(storage)
     const session = getOrCreateDailySession(store, [VIENNA], clock)
     expect(session.openings).toEqual(['vienna'])
     const d = DrillController.begin('vienna', { store, tree: VIENNA, judge, clock })
@@ -57,7 +68,7 @@ describe('finishing a drill is one store write (T-415)', () => {
 
   it('a storage that fails on the finish write leaves the earlier persisted state intact and the session continues in memory', async () => {
     const storage = new FlakyStorage()
-    const store = new LocalStorageProgressStore(storage)
+    const store = newStore(storage)
     const session = getOrCreateDailySession(store, [VIENNA], clock)
     const d = DrillController.begin('vienna', { store, tree: VIENNA, judge, clock })
     await playToEnd(d, session.plans.vienna.itemKeys.length, () => storage.arm(2)) // attempt = write 1, finish = write 2

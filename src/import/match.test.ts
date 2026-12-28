@@ -312,7 +312,9 @@ describe('tree outcomes (real trees)', () => {
     for (const tree of TREES) {
       const deepest = Object.values(tree.nodes).reduce((a, b) => (b.line.length > a.line.length ? b : a))
       const o = matchGame(game(tree.opening.colour, [...deepest.line]), TREES)
-      expect(o).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: deepest.line.length })
+      // The walk stops at MATCH_MAX_PLY (brief item 2, see 'ply limit'). Since T-705 (ply-20 masters snapshot)
+      // the deepest Vienna node is at ply 21, so the game is in book for all MATCH_MAX_PLY plies it reads.
+      expect(o).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: Math.min(deepest.line.length, MATCH_MAX_PLY) })
     }
   })
 })
