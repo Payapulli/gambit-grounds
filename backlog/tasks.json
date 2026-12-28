@@ -3247,15 +3247,26 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner chose option B (leak finder) for the Games and gaps page. Replaces the current page layout; keeps the import box and coverage number.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-703-leak-finder",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "e255abf9e9e7e4538ff836c0fefc3bab88be1b4b",
+        "notes": "independent-reviewer (Sonnet), attempt 2. Attempt 1 (86f8ac7) CHANGES_REQUESTED: no pinning unit test; fixed with isPinned/setLeakPin tests. Accepted low: score line sits above the holes, not in a page header; one pin per opening replaces the earlier pin (T-602 design)."
+      },
+      "evidence": [
+        "scripts/verify.sh at e255abf: verify OK, 1841 passed / 1 todo (lint, typecheck, vitest)",
+        "Unit tests src/import/leaks.test.ts: ranking by games x (1 - coverage), unknown coverage, never-faced dropped, top 5, tie order, pin/replace/undo, no-opening no-op",
+        "e2e/leaks.spec.ts (mocked Chess.com, fake names, no unexpected requests) passes at 1280x720 and 390x844: score, card, count, pin, reload keeps pin, undo, engine lines; gaps.spec and gap-view.spec still pass (run on scratch port 5180 because 5173 holds a stale server)",
+        "PR #145; reviewer verdict posted as PR comment"
+      ],
       "acceptance": [
         "/?gaps: import box at top (as now); then 'Your biggest holes' = top 5 gaps ranked by timesFaced x (1 minus how prepared you are) using the M5 gap detection; each card: the position on a mini board, who plays what against you, how many times it happened in YOUR games and the masters share, the engine's best 3 replies, and an 'Add to Daily Lines' button",
         "'Add to Daily Lines' pins that line as the focus line of its opening for the next daily session (the session planner takes pinned lines, one fixed line per opening per day, T-602); the button then shows 'Pinned for tomorrow' and can be undone; a pinned line is never silently dropped",
         "Left lines (games where you left your line) appear as a second smaller list under the holes with 'Open in Explorer'; the coverage score sits in the header as one number",
         "Empty and loading states are one short sentence with the next step; works at 1280x720 and 390x844; unit tests for ranking and pinning, e2e with mocked Chess.com (no real username); verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-704",
