@@ -105,3 +105,29 @@
 .gaps-flag {
   font-weight: 600;
 }
+
+.leak-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.leak-card {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.leak-board {
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .leak-card {
+    grid-template-columns: 1fr;
+  }
+}
