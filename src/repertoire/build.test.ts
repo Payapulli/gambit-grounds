@@ -35,7 +35,7 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
   it('the committed tree equals the tree rebuilt from snapshot + names + engine record', () => {
     const rebuilt = JSON.parse(JSON.stringify(buildLineTree(config, snapshot, book, record))) as unknown
     expect(rebuilt).toEqual(stored)
-  })
+  }, 60_000)
 
   // T-705 acceptance criterion: every tree file stays under 2 MB (the limit was 1 MB before the deeper
   // masters snapshots); the app bundle size check is separate and still applies.

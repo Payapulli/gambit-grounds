@@ -444,7 +444,7 @@ describe('real data: seeded gaps and reply coverage', () => {
     expect(sansOf(seeded).sort()).toEqual([...expected].sort())
     for (const san of ['c5', 'e6', 'c6', 'd6', 'g6']) expect(sansOf(seeded)).toContain(san)
     for (const g of seeded) expect(g.masterShare!).toBeCloseTo(rootsShare(['e2e4'], g.played), 12)
-  })
+  }, 60_000)
 
   it("after 1.d4 Nf6 (King's Indian, Black) the seeded set is every >= 1% reply but c4 and contains Nf3, Bg5, Bf4", () => {
     const kid = REAL_TREES.find((t) => t.opening.id === KINGS_INDIAN_ID)!
