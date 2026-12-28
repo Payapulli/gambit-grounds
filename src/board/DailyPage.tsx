@@ -420,13 +420,31 @@ function DrillView({
     onEnded(summary.sessionCompleted)
   }, [summary, onEnded])
   const fen = drill.fen
+  // T-708: view-only stepping through the plies already played. null = the live position. It never touches the drill.
+  const [viewPly, setViewPly] = useState<number | null>(null)
+  const plyCount = drill.line.length
+  useEffect(() => setViewPly(null), [plyCount])
+  const viewing = viewPly !== null && viewPly < plyCount
+  const shownPly = viewing ? viewPly : plyCount
+  const stepTo = (p: number) => setViewPly(Math.max(0, Math.min(plyCount, p)) === plyCount ? null : Math.max(0, Math.min(plyCount, p)))
+  const shownFen = viewing ? (viewPly === 0 ? drill.line[0].before : drill.line[viewPly - 1].after) : fen
   const game = useMemo(() => new Game(fen), [fen])
-  const placement = parsePlacement(fen)
+  const placement = parsePlacement(shownFen)
   const mine: Color = drill.colour === 'white' ? 'w' : 'b'
-  const interactive = drill.phase === 'your-turn'
+  const interactive = drill.phase === 'your-turn' && !viewing
   const targets = selected && interactive ? game.legalMoves(selected) : []
   const ownPiece = (sq: Square) => placement.get(sq)?.color === mine
-  const last = drill.lastPly
+  const last = viewing ? (viewPly === 0 ? null : drill.line[viewPly - 1]) : drill.lastPly
+  const onBoardKey = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      stepTo(shownPly - 1)
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      stepTo(shownPly + 1)
+    }
+  }
 
   const attemptMove = (from: Square, to: Square) => {
     if (!interactive) return
@@ -498,14 +516,14 @@ function DrillView({
         </ol>
         <div className="board-row" data-analysis-tick={analysisTick}>
           <EvalBar value={judge.evalFor(fen)} bottom={mine} />
-          <div className="board-slot">
+          <div className="board-slot" onKeyDown={onBoardKey} data-viewing={viewing ? 'true' : 'false'}>
             <Board
               placement={placement}
               bottom={mine}
               selected={selected}
               targets={targets}
               lastMove={last ? { from: last.uci.slice(0, 2) as Square, to: last.uci.slice(2, 4) as Square } : null}
-              checkSquare={game.inCheck() ? kingSquare(placement, game.turn()) : null}
+              checkSquare={!viewing && game.inCheck() ? kingSquare(placement, game.turn()) : null}
               canPickUp={(sq) => interactive && ownPiece(sq)}
               onPickUp={setSelected}
               onActivate={activate}
@@ -516,7 +534,7 @@ function DrillView({
         </div>
       </div>
       <aside className="side-panel" aria-label="Drill">
-        <MovesTable drill={drill} />
+        <div className="drill-top">
         {drill.takeBack && (
           <p className="muted" role="status" data-testid="drill-takeback" data-wrong={drill.takeBack.wrongSan} data-correct={drill.takeBack.correctSan}>
             Your move was taken back: play continues with {drill.takeBack.correctSan}
@@ -543,15 +561,30 @@ function DrillView({
             </button>
           </section>
         )}
+        </div>
+        <MovesTable drill={drill} current={shownPly} viewing={viewing} onStep={stepTo} />
       </aside>
     </div>
   )
 }
 
-/** The moves played so far (T-706): a chess.com-style table, number / White / Black, the latest move highlighted. Never a move that is still ahead. */
-function MovesTable({ drill }: { drill: Drill }) {
+/**
+ * The moves played so far (T-706, T-708): a chess.com-style table that fills the rest of the panel, number / White / Black,
+ * the current move highlighted and kept in view, with first / previous / next / last pinned below. Stepping is view only.
+ */
+function MovesTable({ drill, current, viewing, onStep }: { drill: Drill; current: number; viewing: boolean; onStep: (ply: number) => void }) {
   const rows = buildMoveRows(drill.line.map((p) => p.san))
-  const current = drill.line.length
+  const total = drill.line.length
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = scrollRef.current
+    const el = box?.querySelector<HTMLElement>('[aria-current="step"]')
+    if (!box || !el) return
+    const b = box.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4
+    else if (r.top < b.top) box.scrollTop -= b.top - r.top + 4
+  }, [current, total])
   const cell = (m: { ply: number; san: string } | null) => {
     if (!m) return <td />
     const p = drill.line[m.ply - 1]
@@ -562,25 +595,43 @@ function MovesTable({ drill }: { drill: Drill }) {
     )
   }
   return (
-    <table className="drill-moves" data-testid="drill-moves">
-      <caption className="visually-hidden">Moves played so far</caption>
-      <thead className="visually-hidden">
-        <tr>
-          <th scope="col">Move</th>
-          <th scope="col">White</th>
-          <th scope="col">Black</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.moveNumber}>
-            <th scope="row">{r.moveNumber}</th>
-            {cell(r.white)}
-            {cell(r.black)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="drill-moves-panel" data-viewing={viewing ? 'true' : 'false'}>
+      <div className="drill-moves-scroll" ref={scrollRef} data-testid="drill-moves-scroll">
+        <table className="drill-moves" data-testid="drill-moves">
+          <caption className="visually-hidden">Moves played so far</caption>
+          <thead className="visually-hidden">
+            <tr>
+              <th scope="col">Move</th>
+              <th scope="col">White</th>
+              <th scope="col">Black</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.moveNumber}>
+                <th scope="row">{r.moveNumber}</th>
+                {cell(r.white)}
+                {cell(r.black)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="drill-nav" role="group" aria-label="Step through the moves played (view only)">
+        <button type="button" data-testid="drill-nav-first" aria-label="First move" disabled={current <= 0} onClick={() => onStep(0)}>
+          <span aria-hidden="true">{'\u23EE'}</span>
+        </button>
+        <button type="button" data-testid="drill-nav-prev" aria-label="Previous move" disabled={current <= 0} onClick={() => onStep(current - 1)}>
+          <span aria-hidden="true">{'\u25C0'}</span>
+        </button>
+        <button type="button" data-testid="drill-nav-next" aria-label="Next move" disabled={current >= total} onClick={() => onStep(current + 1)}>
+          <span aria-hidden="true">{'\u25B6'}</span>
+        </button>
+        <button type="button" data-testid="drill-nav-last" aria-label="Last move" disabled={current >= total} onClick={() => onStep(total)}>
+          <span aria-hidden="true">{'\u23ED'}</span>
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -623,12 +674,20 @@ function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
                 {row.played ? '\u25B6' : ''}
               </span>
               {row.played && <span className="visually-hidden">Your move: </span>}
-              <span className="drill-line-san">{row.san}</span>
               {row.evalLabel !== null && (
-                <span className="drill-line-eval" data-testid="drill-line-eval">
+                <span className={`drill-line-eval ${row.evalLabel.startsWith('-') ? 'drill-eval-black' : 'drill-eval-white'}`} data-testid="drill-line-eval">
                   {row.evalLabel}
                 </span>
               )}
+              <span className="drill-line-text">
+                <span className="drill-line-san">{row.san}</span>
+                {(r.detail?.panel?.top?.lines.find((l) => l.san === row.san)?.pv ?? []).slice(1, 6).map((m, i) => (
+                  <span key={i} className="drill-line-rest">
+                    {' '}
+                    {m}
+                  </span>
+                ))}
+              </span>
               {row.tags.map((t) => (
                 <span key={t} className="drill-line-tag" data-testid="drill-line-tag">
                   {t}

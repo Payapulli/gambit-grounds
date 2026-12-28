@@ -487,6 +487,115 @@
   margin-top: 8px;
 }
 
+/* T-708: the panel is one tall column, chess.com analysis style: top 3 lines and the comment on top, the moves table
+   fills the rest, first / previous / next / last pinned at the bottom. */
+.drill .side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: min(88vh, 760px);
+  min-height: 26rem;
+  overflow: hidden;
+}
+.drill-top {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 55%;
+  overflow-y: auto;
+}
+.drill-moves-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #444;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.drill-moves-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.drill-moves {
+  margin: 0;
+}
+.drill-moves th[scope='row'] {
+  padding: 6px 8px;
+}
+.drill-moves td {
+  padding: 6px 10px;
+}
+.drill-moves-panel[data-viewing='true'] {
+  border-color: #9cc3ff;
+}
+.drill-nav {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: #272522;
+  border-top: 1px solid #444;
+}
+.drill .drill-nav button {
+  flex: 1 1 0;
+  min-height: 2.5rem;
+  font-size: 1.1rem;
+}
+.drill-lines li {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.drill-line-text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drill-line-rest {
+  color: #c8c8c8;
+}
+.drill-line-eval {
+  order: -1;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-align: center;
+}
+.drill-eval-white {
+  background: #e8e8e8;
+  color: #1a1a1a;
+}
+.drill-eval-black {
+  background: #1a1a1a;
+  color: #f0f0f0;
+  outline: 1px solid #666;
+}
+.drill-line-mark {
+  order: -2;
+}
+.drill-line-tag {
+  flex: 0 0 auto;
+}
+@media (max-width: 1023px) {
+  .drill .side-panel {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .drill-top {
+    max-height: none;
+  }
+  .drill-moves-panel {
+    flex: 0 0 auto;
+  }
+  .drill-moves-scroll {
+    flex: 0 0 auto;
+    height: 14rem;
+  }
+}
+
 @media (max-width: 1023px) {
   .daily-stats dd {
     font-size: 1.6rem;
