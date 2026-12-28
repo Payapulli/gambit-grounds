@@ -1,4 +1,4 @@
-import { assertGameSummary } from './validation'
+import { assertDeviationLoss, assertGameSummary } from './validation'
 import { parseProgress, serializeProgress } from './exportImport'
 import type { CorruptionInfo, ImportResult, ProgressStore, StoreHealth } from './store'
 import {
@@ -10,6 +10,7 @@ import {
   type ImportedGames,
   type Attempt,
   type DailySession,
+  type DeviationLoss,
   type ItemState,
   type ProgressDocument,
   type RatingState,
@@ -194,6 +195,17 @@ export abstract class DocumentProgressStore implements ProgressStore {
 
   clearImportedGames(): void {
     this.doc.importedGames = emptyImportedGames()
+    delete this.doc.deviationLosses
+    this.changed()
+  }
+
+  getDeviationLosses(): Record<string, DeviationLoss> {
+    return clone(this.doc.deviationLosses ?? {})
+  }
+
+  setDeviationLoss(key: string, loss: DeviationLoss): void {
+    const clean = assertDeviationLoss(key, loss)
+    this.doc.deviationLosses = { ...(this.doc.deviationLosses ?? {}), [key]: clean }
     this.changed()
   }
 
