@@ -3275,7 +3275,8 @@
       "priority": 4,
       "depends_on": [
         "T-702",
-        "T-703"
+        "T-703",
+        "T-706"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3471,6 +3472,26 @@
         "All earlier guarantees hold with the rebuilt trees: 3.f4 accepted (T-606), unusual replies (T-661) regenerated, every opening reaches 5 of your moves (T-651), existing tests pass; tests that pinned old tree counts are updated with the reason in evidence, none deleted or weakened",
         "docs/DATA_GAPS.md updated: the listed Vienna and Caro-Kann gaps are closed (numbers before and after); remaining gaps listed",
         "Coach notes for Vienna keep working on the rebuilt tree (their position keys still exist); notes:validate passes; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-706",
+      "title": "Daily Lines side panel rebuilt: moves table, top 3 moves, one plain-English comment on your move",
+      "milestone": "M5b",
+      "priority": 0,
+      "depends_on": [],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner tested Daily Lines (2026-12-28): the text on the right is 'a wall of text', hard to digest and mostly useless (eval sentence, 'Evaluations in pawns from White's view...', 'Played in 64.5% of masters games', 'Idea: On plan...'). He already has the eval bar. He wants it to read like chess.com's game review.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "The right-hand panel of the Daily Lines drill and its result card contain ONLY three things: (1) the moves played so far in a chess.com-style table (move number, White move, Black move; current move highlighted; reuse src/board/moveList.ts); (2) after you play, the top 3 moves in the position you moved in, as small rows 'Nf3  +0.3' with a marker on the one you played and a tag Correct/Best; for repertoire moves not in the engine top 3 (for example 3.f4) show them as a fourth row tagged 'Your repertoire'; reuse src/coach/topLines.ts; (3) ONE plain-English comment about the move you just played, one sentence, at most two",
+        "Removed from the panel: the 'N pawns below the best move' sentence, the 'Evaluations in pawns from White's view, Stockfish in your browser' footnote, the 'Played in N% of masters games' line, the 'Idea: On plan...' line, and any heading or label that restates the verdict; the verdict itself is only a coloured tag (green Correct, yellow Playable, red Mistake) plus the take-back label from T-609",
+        "The comment is chess.com-style and human: what the move DOES ('This develops your knight', 'This protects the pawn on e4', 'This takes the centre') or, when it is a mistake or blunder, what it ALLOWS or MISSES ('This blunders a tactic that loses your knight on f6', 'This leaves your bishop unprotected'). It is chosen from the existing engine-and-detector facts and the move-description pipeline (src/coach/explain.ts, mistake reasons, curated notes) with the lint and word rules of D45/D46: no runtime LLM, no claim the engine data does not support; when no honest plain reason exists show only the move description, never filler. Curated opening notes may be used only as that one comment, never as a second paragraph",
+        "Eval numbers appear only in the top-3 rows (pawns, White's view, same sign convention as the eval bar), never in sentences",
+        "Works at 1280x720 and 390x844 (panel collapses under the board on mobile); a golden test of 12 real positions (4 correct, 4 playable, 4 mistakes including the 3.f4 and g7 cases) that pins the three outputs; unit tests for the removed lines staying removed; existing drill e2e updated (none deleted or weakened); screenshots; verify.sh and CI green"
       ],
       "attempts": 0
     }
