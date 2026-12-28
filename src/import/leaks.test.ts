@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coverageScore, leakWeight, rankLeaks } from './leaks'
+import { coverageScore, isPinned, leakWeight, rankLeaks, setLeakPin } from './leaks'
 import type { Gap } from './gaps'
 
 const gap = (id: string, openingId: string | null, games: number, share: number | null = null): Gap =>
@@ -23,6 +23,23 @@ describe('rankLeaks', () => {
     const rows = rankLeaks([gap('never', 'vienna', 0), ...many], { vienna: 0 })
     expect(rows).toHaveLength(5)
     expect(rows.map((r) => r.gap.id)).toEqual(['g7', 'g6', 'g5', 'g4', 'g3'])
+  })
+
+  it('pins, replaces within an opening, undoes, and ignores gaps without an opening', () => {
+    const pins: Record<string, string[]> = {}
+    const store = { setPinnedLine: (id: string, line: readonly string[] | null) => (line ? (pins[id] = [...line]) : delete pins[id]) }
+    const a = { ...gap('a', 'vienna', 2), moves: ['e4', 'e5'] } as Gap
+    const b = { ...gap('b', 'vienna', 2), moves: ['e4', 'e5', 'f4'] } as Gap
+    setLeakPin(store, a, true)
+    expect(isPinned(pins, a)).toBe(true)
+    setLeakPin(store, b, true)
+    expect(isPinned(pins, a)).toBe(false)
+    expect(isPinned(pins, b)).toBe(true)
+    setLeakPin(store, b, false)
+    expect(pins).toEqual({})
+    setLeakPin(store, gap('n', null, 1), true)
+    expect(pins).toEqual({})
+    expect(isPinned(pins, gap('n', null, 1))).toBe(false)
   })
 
   it('rounds the coverage score', () => {

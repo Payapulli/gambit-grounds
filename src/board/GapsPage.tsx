@@ -15,8 +15,8 @@ import { FigurineText } from './figurine'
 import { GapAnalysis, recordText, type GapAnalysisState } from './gapAnalysis'
 import { parsePlacement } from './view'
 import { leftLines, movesText } from '../import/leftLines'
-import { rankLeaks, coverageScore, type Leak } from '../import/leaks'
-import { matchGames,MATCH_OPENING_IDS } from '../import/match'
+import { rankLeaks, coverageScore, isPinned, setLeakPin, type Leak } from '../import/leaks'
+import { matchGames, MATCH_OPENING_IDS } from '../import/match'
 import { loadEcoNames, loadMastersData } from '../import/mastersData'
 import { LocalStorageProgressStore } from '../progress/localStorage'
 import { REPERTOIRE_OPENINGS } from '../repertoire/openings'
@@ -362,10 +362,9 @@ export function GapsPage() {
                   index={i}
                   active={engineIx === i}
                   onDone={nextEngine}
-                  pinned={!!l.gap.openingId && pins[l.gap.openingId]?.join(' ') === l.gap.moves.join(' ')}
+                  pinned={isPinned(pins, l.gap)}
                   onPin={(on) => {
-                    if (!l.gap.openingId) return
-                    store.setPinnedLine(l.gap.openingId, on ? l.gap.moves : null)
+                    setLeakPin(store, l.gap, on)
                     setPins(store.getPinnedLines())
                   }}
                 />

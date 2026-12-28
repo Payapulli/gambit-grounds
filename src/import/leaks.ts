@@ -31,6 +31,20 @@ export function rankLeaks(gaps: readonly Gap[], coverage: CoverageByOpening, cou
     .slice(0, count)
 }
 
+/** True when `gap`'s line is the pinned focus line of its opening. */
+export function isPinned(pins: Readonly<Record<string, readonly string[]>>, gap: Gap): boolean {
+  return !!gap.openingId && pins[gap.openingId]?.join(' ') === gap.moves.join(' ')
+}
+
+/**
+ * Pins (or unpins) the gap's line for the next daily session. One pin per
+ * opening (T-602): pinning another leak of the same opening replaces the
+ * first, whose card then shows the pin button again. No-op without an opening.
+ */
+export function setLeakPin(store: { setPinnedLine(openingId: string, line: readonly string[] | null): void }, gap: Gap, on: boolean): void {
+  if (gap.openingId) store.setPinnedLine(gap.openingId, on ? gap.moves : null)
+}
+
 /** Whole-number coverage for the header, or null when unknown. */
 export function coverageScore(overall: number | null): number | null {
   return overall === null ? null : Math.round(overall * 100)
