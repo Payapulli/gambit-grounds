@@ -3427,8 +3427,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "The M4d audit (docs/DATA_GAPS.md) found replies that are never drilled because the snapshot ends right after them (Vienna 2...Nc6, 3.Bc4 Bc5; Caro-Kann 2.Nc3, 2.Nf3, 2.c4, 2.d3, 3.f3). The lead fetched deeper masters data: data/raw/explorer/masters-vienna-deep.json (min 80 games, 3 percent share, ply 20, 2024 positions) and masters-caro-kann-deep.json (min 150 games, 4 percent, ply 18, 1820 positions). King's Indian follows later.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-705-deep-trees",
       "acceptance": [
         "data/repertoire/openings.json points vienna and caro-kann at the -deep snapshots; SOURCE.json records their parameters; the old snapshots stay for the record",
         "Rebuild data/repertoire/vienna.tree.json and caro-kann.tree.json (and the engine files) with the existing pipeline (scripts/repertoire-build.ts, D44 budget); anything an agent cannot run (engine) is reported in evidence and the lead runs it; every tree file stays under 2 MB (compress or prune shares below 3 percent at depth if needed) and the app bundle size check still passes",
