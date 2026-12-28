@@ -3212,8 +3212,21 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner chose option B (opening map) for the Repertoire page and wants colour from the Chess.com import too. Replaces the current table-style Repertoire page.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-702-repertoire-map-v2",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "902a3c17fa5f3cb49757fabfa9d23fc83cf39006",
+        "notes": "independent-reviewer (Sonnet), first attempt, no blocking findings (static read). Non-blocking: e2e covers only the no-games path (real-game colouring is unit-tested, a seeded-games e2e would be good later); the map starts a Stockfish evaluation on load when games exist (cancelled on unmount, cached signal shown first); m4-repertoire screenshots were added to the branch."
+      },
+      "evidence": [
+        "scripts/verify.sh at 902a3c1: verify OK, 1836 passed / 1 todo (lint, typecheck, vitest)",
+        "New unit tests: mapColour.test.ts (bands at 70/40 edges, three modes, combined fallback), pinned.test.ts (store section for memory and localStorage, planner follows pin, no-pin plan unchanged, pinned opening always in session, pin consumed once), engineEvaluate.test.ts (sends depth 16, 1.5M nodes, MultiPV 3; side-to-move conversion; null on failure), realSignalCompute.test.ts (partial trees give no signal, no engine call without games)",
+        "e2e map test (e2e/repertoire.spec.ts, added; old tests unchanged) passed at 1280x720 and 390x844 including axe and no horizontal scroll, run against a fresh production build on port 4173 with a temporary copy of the spec, because port 5173 is held by a dev server of another worktree (.claude/worktrees/play); it checks legend, three modes, grey in Real mode without games plus the import link, opening picker, branch panel, Drill this line pins and undoes (pinnedLines in localStorage). Screenshots docs/screenshots/m5b-repertoire-map-1280.png and -390.png use seeded synthetic progress only",
+        "Existing repertoire e2e tests are unchanged (diff only adds the map test); the old list and testids are kept under 'All lines'. NOT re-run against the new code locally (the 5173 server serves another worktree); the lead should run e2e/repertoire.spec.ts, m4-acceptance, m4b-a11y and home specs once 5173 is free",
+        "T-701 reviewer notes done: production EvaluateFn at the D44 budget with a budget test, checkStems guard, batched cache writes. The T-703 pin mechanism was built here (store pinnedLines + planner), T-703 reuses it",
+        "PR #144"
+      ],
       "acceptance": [
         "/?repertoire shows a visual tree of the chosen opening (an opening picker on top) next to a board; branches are coloured green >=70, amber 40-69, red <40, grey no data; a legend is always visible",
         "Colour mode switch with three modes: Drilled (the existing strength from Daily Lines), Real games (T-701 realHealth) and Combined (default: average of the two where both exist, else the one that exists, grey if neither); the mode names are plain words and one short line under the switch says what the colour means",

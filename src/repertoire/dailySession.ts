@@ -68,12 +68,19 @@ export function getOrCreateDailySession(
     if (stored.date === today) return stored
     if (!stored.completed && sessionStarted(stored) && daysBetween(stored.date, today) === 1) return stored
   }
+  const pins = store.getPinnedLines()
+  const known = new Set(trees.map((t) => t.opening.id))
+  const usable = Object.fromEntries(Object.entries(pins).filter(([id]) => known.has(id)))
   const fresh = applyUnusual(
-    planSession(trees, progressSnapshot(store, trees), today, storedLeftCounts(store, trees)),
+    planSession(trees, progressSnapshot(store, trees), today, storedLeftCounts(store, trees), usable),
     trees,
     store.getSettings().unusualReplies,
+    new Set(Object.keys(usable)),
   )
-  store.setSession(fresh)
+  store.transaction(() => {
+    store.setSession(fresh)
+    for (const id of Object.keys(usable)) store.setPinnedLine(id, null)
+  })
   return fresh
 }
 

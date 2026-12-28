@@ -1,0 +1,232 @@
+/* Repertoire map (T-702). Dark panel greys as in drill.css; bands carry a text value too, never colour alone. */
+.rmap {
+  margin: 8px 0 24px;
+}
+
+.rmap a:focus-visible,
+.rmap button:focus-visible {
+  outline: 3px solid #6cb4ff;
+  outline-offset: 2px;
+}
+
+.rmap-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rmap-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rmap-seg button,
+.rmap-actions button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font: inherit;
+  color: inherit;
+  background: #312e2b;
+  border: 1px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rmap-seg button[aria-pressed='true'],
+.rmap-actions button[aria-pressed='true'] {
+  background: #3f5f2e;
+  border-color: #b5e08a;
+}
+
+.rmap-help {
+  margin: 0;
+  color: #c8c8c8;
+}
+
+.rmap-import {
+  display: inline-block;
+  padding: 10px 14px;
+  min-height: 24px;
+  border: 1px solid #9cc3ff;
+  border-radius: 6px;
+}
+
+.rmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rmap-chip {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  vertical-align: -1px;
+  flex: none;
+}
+
+.rmap-green {
+  background: #4caf50;
+}
+
+.rmap-amber {
+  background: #f0b429;
+}
+
+.rmap-red {
+  background: #e5534b;
+}
+
+.rmap-grey {
+  background: #8a8a8a;
+}
+
+.rmap-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  gap: 16px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+/* the board sits at the right on wide screens and above the tree on narrow ones */
+.rmap-board {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rmap-boardwrap {
+  pointer-events: none;
+}
+
+.rmap-tree {
+  grid-column: 1;
+  grid-row: 1;
+  max-height: 32rem;
+  overflow: auto;
+  padding: 6px;
+  background: #262421;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+.rmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+}
+
+.rmap-tree > .rmap-list {
+  padding-left: 0;
+}
+
+.rmap-row {
+  display: flex;
+  align-items: center;
+}
+
+.rmap-toggle {
+  width: 28px;
+  min-height: 32px;
+  flex: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.rmap-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 10px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rmap-node[data-selected='true'] {
+  background: #312e2b;
+  border-color: #9cc3ff;
+}
+
+.rmap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rmap-val {
+  min-width: 2ch;
+  color: #c8c8c8;
+  font-size: 0.85rem;
+}
+
+.rmap-panel {
+  padding: 10px;
+  background: #312e2b;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+.rmap-panel h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.rmap-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+
+.rmap-panel dt {
+  color: #c8c8c8;
+}
+
+.rmap-panel dd {
+  margin: 0;
+  text-align: right;
+}
+
+.rmap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+@media (max-width: 720px) {
+  .rmap-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rmap-board,
+  .rmap-tree {
+    grid-column: 1;
+  }
+
+  .rmap-tree {
+    grid-row: 2;
+    max-height: 24rem;
+  }
+}

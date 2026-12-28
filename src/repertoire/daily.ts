@@ -437,6 +437,7 @@ export function planPath(
   target: number,
   rng: Rng,
   left: LeftCounts = {},
+  pin: readonly string[] = [],
 ): SessionPlan {
   checkDate(today)
   checkTargetLength(target)
@@ -444,10 +445,27 @@ export function planPath(
   const itemKeys: string[] = []
   const visited = new Set<string>()
   let key = tree.rootKey
+  // T-702: a pinned line (SAN plies from the tree root) is followed first, as far as the tree has it.
+  const rootNode = tree.nodes[tree.rootKey]
+  const pinPlies = rootNode && pin.length > rootNode.line.length ? pin.slice(rootNode.line.length) : []
+  let pinIx = 0
+  const pinOwn = rootNode?.yours ? Math.ceil(pinPlies.length / 2) : Math.floor(pinPlies.length / 2)
+  const planTarget = Math.min(MAX_TARGET_LENGTH, Math.max(target, pinOwn))
+  target = planTarget
   for (;;) {
     const n = tree.nodes[key]
     if (!n || visited.has(key) || itemKeys.length >= target) break
     visited.add(key)
+    const pinned = pinIx < pinPlies.length ? n.moves.find((m) => m.san === pinPlies[pinIx]) : undefined
+    if (pinned) {
+      pinIx++
+      moves.push(pinned.san)
+      if (n.yours) itemKeys.push(n.key)
+      if (pinned.repeats) break
+      key = pinned.to
+      continue
+    }
+    pinIx = pinPlies.length
     if (n.yours) {
       const main = mainMove(n)
       if (!main) break
@@ -492,6 +510,7 @@ export function planSession(
   progress: ProgressSnapshot,
   date: string,
   left: LeftCountsByOpening = {},
+  pinned: Readonly<Record<string, readonly string[]>> = {},
 ): DailySession {
   checkDate(date)
   if (trees.length === 0) throw new Error('a session needs at least one opening')
@@ -500,12 +519,19 @@ export function planSession(
     if (byId.has(t.opening.id)) throw new Error(`duplicate opening id ${t.opening.id}`)
     byId.set(t.opening.id, t)
   }
-  const order = weightedShuffle(openingWeights(trees, progress, date), date).slice(0, Math.min(SESSION_SIZE, trees.length))
+  const shuffled = weightedShuffle(openingWeights(trees, progress, date), date)
+  // T-702: a pinned opening is never dropped; it takes the place of the lowest-ranked others.
+  const pinnedIds = shuffled.filter((id) => Object.hasOwn(pinned, id))
+  const size = Math.min(SESSION_SIZE, trees.length)
+  const order = [...pinnedIds, ...shuffled.filter((id) => !pinnedIds.includes(id))].slice(0, Math.max(size, pinnedIds.length))
+  const ranked = order.slice().sort((a, b) => shuffled.indexOf(a) - shuffled.indexOf(b))
   const plans: Record<string, SessionPlan> = {}
-  for (const id of order) {
+  for (const id of ranked) {
     const counts = Object.hasOwn(left, id) ? left[id] : {}
-    plans[id] = planPath(byId.get(id) as LineTree, progress[id] ?? {}, date, targetLength(date, id), replyRng(date, id, 0), counts)
+    const pin = Object.hasOwn(pinned, id) ? pinned[id] : []
+    plans[id] = planPath(byId.get(id) as LineTree, progress[id] ?? {}, date, targetLength(date, id), replyRng(date, id, 0), counts, pin)
   }
+  order.splice(0, order.length, ...ranked)
   return { date, openings: order, plans, attemptCounters: {}, completedOpenings: [], completed: false }
 }
 

@@ -1,4 +1,4 @@
-import { assertDeviationLoss, assertGameSummary } from './validation'
+import { assertDeviationLoss, assertGameSummary, assertPinnedLine } from './validation'
 import { parseProgress, serializeProgress } from './exportImport'
 import type { CorruptionInfo, ImportResult, ProgressStore, StoreHealth } from './store'
 import {
@@ -206,6 +206,19 @@ export abstract class DocumentProgressStore implements ProgressStore {
   setDeviationLoss(key: string, loss: DeviationLoss): void {
     const clean = assertDeviationLoss(key, loss)
     this.doc.deviationLosses = { ...(this.doc.deviationLosses ?? {}), [key]: clean }
+    this.changed()
+  }
+
+  getPinnedLines(): Record<string, string[]> {
+    return clone(this.doc.pinnedLines ?? {})
+  }
+
+  setPinnedLine(openingId: string, line: readonly string[] | null): void {
+    const next = { ...(this.doc.pinnedLines ?? {}) }
+    if (line === null) delete next[openingId]
+    else next[openingId] = assertPinnedLine(openingId, [...line])
+    if (Object.keys(next).length === 0) delete this.doc.pinnedLines
+    else this.doc.pinnedLines = next
     this.changed()
   }
 

@@ -12,6 +12,7 @@ import { repertoireView, type LineRowView, type OpeningView } from '../repertoir
 import { localDateString } from '../repertoire/strength'
 import { loadRepertoireTrees } from '../repertoire/trees'
 import type { LineTree } from '../repertoire/types'
+import { RepertoireMap } from './RepertoireMap'
 import './drill.css'
 
 const colourWord = (c: 'white' | 'black') => (c === 'white' ? 'White' : 'Black')
@@ -35,7 +36,8 @@ export function RepertoirePage() {
     }
   }, [])
 
-  const openings = useMemo(() => (trees ? repertoireView(trees, new LocalStorageProgressStore(), today) : null), [trees, today])
+  const store = useMemo(() => new LocalStorageProgressStore(), [])
+  const openings = useMemo(() => (trees ? repertoireView(trees, store, today) : null), [trees, store, today])
 
   if (error) return <p role="alert" data-testid="repertoire-error">The repertoire could not load: {error}</p>
   if (!openings) return <p data-testid="repertoire-loading">Loading the repertoire&hellip;</p>
@@ -47,9 +49,8 @@ export function RepertoirePage() {
   return (
     <section className="repertoire" aria-labelledby="repertoire-heading" data-testid="repertoire">
       <h2 id="repertoire-heading" tabIndex={-1} data-page-heading>Repertoire</h2>
-      <p className="muted">
-        Strength runs from 0 (new) to 100 and falls when a line is overdue. Lines are listed weakest first.
-      </p>
+      <RepertoireMap trees={trees as LineTree[]} store={store} today={today} />
+      <h3>All lines</h3>
       <ul className="repertoire-list">
         {openings.map((o) => (
           <OpeningItem key={o.id} o={o} expanded={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} />

@@ -11,6 +11,7 @@ import {
   MAX_BOX,
   MAX_TARGET_LENGTH,
   MIN_BOX,
+  MAX_PINNED_PLIES,
   MIN_RATING,
   MIN_TARGET_LENGTH,
   type Attempt,
@@ -317,6 +318,28 @@ function deviationLosses(v: unknown, path: string): Record<string, DeviationLoss
   return out
 }
 
+function pinnedLines(v: unknown, path: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  for (const [id, entry] of Object.entries(obj(v, path))) {
+    if (id === '') fail(path, 'expected an opening id')
+    const line = strArr(entry, `${path}[${id}]`)
+    if (line.length === 0 || line.length > MAX_PINNED_PLIES) fail(`${path}[${id}]`, `expected 1..${MAX_PINNED_PLIES} moves`)
+    if (line.some((m) => m === '' || /\s/.test(m))) fail(`${path}[${id}]`, 'expected moves in SAN')
+    out[id] = line
+  }
+  return out
+}
+
+/** Validates one pinned line before it is stored; throws an Error with a clear message. */
+export function assertPinnedLine(openingId: string, line: unknown): string[] {
+  try {
+    return pinnedLines({ [openingId]: line }, 'pinnedLine')[openingId]
+  } catch (e) {
+    if (e instanceof Invalid) throw new Error(e.message)
+    throw e
+  }
+}
+
 /** Validates one deviation-loss entry before it is stored; throws an Error with a clear message. */
 export function assertDeviationLoss(key: string, v: unknown): DeviationLoss {
   try {
@@ -401,6 +424,7 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
     // T-701: optional, kept only when present so older documents stay byte-identical.
     const lossesOut =
       o.deviationLosses === undefined ? {} : { deviationLosses: deviationLosses(o.deviationLosses, 'document.deviationLosses') }
+    const pinsOut = o.pinnedLines === undefined ? {} : { pinnedLines: pinnedLines(o.pinnedLines, 'document.pinnedLines') }
     return {
       ok: true,
       doc: {
@@ -419,6 +443,7 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
         importedGames: importedGames(field(o, 'importedGames', 'document'), 'document.importedGames'),
         // last, where setDeviationLoss adds it, so export -> import -> export is byte-identical
         ...lossesOut,
+        ...pinsOut,
       },
     }
   } catch (e) {

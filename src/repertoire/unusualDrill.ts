@@ -228,10 +228,17 @@ export function planUnusual(
  * opening that draws one gets that plan instead of its normal path (same
  * target length). Everything else about the session is unchanged.
  */
-export function applyUnusual(session: DailySession, trees: readonly LineTree[], setting: UnusualSetting): DailySession {
+export function applyUnusual(
+  session: DailySession,
+  trees: readonly LineTree[],
+  setting: UnusualSetting,
+  /** Opening ids whose plan must stay as planned (a pinned line, T-702). */
+  keep: ReadonlySet<string> = new Set(),
+): DailySession {
   if (setting === 'off') return session
   const plans = { ...session.plans }
   for (const id of session.openings) {
+    if (keep.has(id)) continue
     const tree = trees.find((t) => t.opening.id === id)
     const u = tree ? planUnusual(tree, session.date, setting) : null
     if (u) plans[id] = u.plan

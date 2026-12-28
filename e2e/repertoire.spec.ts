@@ -101,6 +101,63 @@ for (const vp of [
       await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     })
 
+    test('opening map: coloured tree, board, modes, legend, pinning (T-702)', async ({ page }) => {
+      await seed(page)
+      const map = page.getByTestId('repertoire-map')
+      await expect(map).toBeVisible()
+      await expect(page.getByTestId('map-legend')).toContainText('No data')
+      await expect(page.getByTestId('map-legend')).toContainText('Solid (70+)')
+      await expect(page.getByTestId('map-mode-combined')).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByTestId('map-mode-help')).not.toBeEmpty()
+
+      // Drilled mode colours something (the seed has drilled items) and leaves the undrilled parts grey
+      await page.getByTestId('map-mode-drilled').click()
+      await expect(page.getByTestId('map-mode-help')).toContainText('Daily Lines')
+      const bands = await page.getByTestId('map-node').evaluateAll((els) => els.map((e) => e.getAttribute('data-band')))
+      expect(bands.length).toBeGreaterThan(2)
+      expect(bands).toContain('grey')
+      expect(bands.some((b) => b === 'green' || b === 'amber' || b === 'red')).toBe(true)
+
+      // no imported games: Real games shows the inline import button, all grey
+      await page.getByTestId('map-mode-real').click()
+      await expect(page.getByTestId('map-import')).toHaveAttribute('href', '#/gaps')
+      const realBands = await page.getByTestId('map-node').evaluateAll((els) => els.map((e) => e.getAttribute('data-band')))
+      expect(new Set(realBands)).toEqual(new Set(['grey']))
+      await page.getByTestId('map-mode-combined').click()
+      await expect(page.getByTestId('map-import')).toBeVisible()
+
+      // the opening picker switches trees
+      await page.getByTestId('map-opening-kings-indian').click()
+      await expect(page.getByTestId('map-opening-kings-indian')).toHaveAttribute('aria-pressed', 'true')
+      await page.getByTestId('map-opening-vienna').click()
+
+      // clicking a branch shows its panel; the board is at that position
+      const node = page.getByTestId('map-node').nth(1)
+      await node.click()
+      await expect(node).toHaveAttribute('data-selected', 'true')
+      const panel = page.getByTestId('map-panel')
+      await expect(panel.getByTestId('panel-games')).toHaveText('0')
+      await expect(panel.getByTestId('panel-followed')).toHaveText('n/a')
+      await expect(panel.getByTestId('map-explorer')).toHaveAttribute('href', /#\/explorer\?line=/)
+
+      // Drill this line pins it for tomorrow; undo removes it
+      const drill = panel.getByTestId('map-drill')
+      await expect(drill).toHaveText('Drill this line')
+      await drill.click()
+      await expect(drill).toContainText('Pinned for tomorrow')
+      const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gambit-grounds.progress') ?? '{}').pinnedLines)
+      expect(Object.keys(stored)).toEqual(['vienna'])
+      await drill.click()
+      await expect(drill).toHaveText('Drill this line')
+
+      const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+      expect(noScroll).toBe(true)
+      await page.screenshot({ path: `docs/screenshots/m5b-repertoire-map-${vp.width}.png`, fullPage: true })
+      // The shared Board is excluded: its squares (Explorer code, unchanged here) trip label-content-name-mismatch (as in drill.spec.ts).
+      const axe = await new AxeBuilder({ page }).include('[data-testid="repertoire-map"]').exclude('.rmap-boardwrap').analyze()
+      expect(axe.violations.map((v) => `${v.id}: ${v.help} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+    })
+
     test('opening rows are reachable and operable by keyboard', async ({ page }) => {
       await seed(page)
       const toggle = page.getByTestId('repertoire-toggle-vienna')

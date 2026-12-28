@@ -241,7 +241,16 @@ export interface ProgressDocument {
    * only means the losses are evaluated again.
    */
   deviationLosses?: Record<string, DeviationLoss>
+  /**
+   * T-702: the focus line pinned per opening for the next daily session
+   * (openingId -> SAN plies from the initial position). Optional, no schema
+   * bump; consumed when a session that takes it is planned.
+   */
+  pinnedLines?: Record<string, string[]>
 }
+
+/** Max plies of a pinned line. */
+export const MAX_PINNED_PLIES = 80
 
 export function emptyDocument(): ProgressDocument {
   return {
