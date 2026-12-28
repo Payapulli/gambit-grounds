@@ -6,6 +6,7 @@ import {
   GAME_RESULTS,
   GAME_URL_PREFIX,
   MAX_SAN_PLIES,
+  MAX_DEVIATION_LOSS_CP,
   TIME_CLASSES,
   MAX_BOX,
   MAX_TARGET_LENGTH,
@@ -14,6 +15,7 @@ import {
   MIN_TARGET_LENGTH,
   type Attempt,
   type DailySession,
+  type DeviationLoss,
   type DrillMoveRecord,
   type DrillProgress,
   type DrillProgressMove,
@@ -302,6 +304,29 @@ function importedGames(v: unknown, path: string): ImportedGames {
   }
 }
 
+/** A deviation-loss cache key: `<position key>|<SAN>` (T-701). */
+const DEVIATION_KEY_RE = /^[^|]+ [wb] [^|]+ [^|]+\|[^|\s]+$/
+
+function deviationLosses(v: unknown, path: string): Record<string, DeviationLoss> {
+  const out: Record<string, DeviationLoss> = {}
+  for (const [key, entry] of Object.entries(obj(v, path))) {
+    if (!DEVIATION_KEY_RE.test(key)) fail(`${path}[${key}]`, 'expected a key "<position key>|<move>"')
+    const o = obj(entry, `${path}[${key}]`)
+    out[key] = { lossCp: int(field(o, 'lossCp', `${path}[${key}]`), `${path}[${key}].lossCp`, 0, MAX_DEVIATION_LOSS_CP) }
+  }
+  return out
+}
+
+/** Validates one deviation-loss entry before it is stored; throws an Error with a clear message. */
+export function assertDeviationLoss(key: string, v: unknown): DeviationLoss {
+  try {
+    return deviationLosses({ [key]: v }, 'deviationLoss')[key]
+  } catch (e) {
+    if (e instanceof Invalid) throw new Error(e.message)
+    throw e
+  }
+}
+
 /** Validates one game summary (before merging a batch into the store); throws an Error with a clear message. */
 export function assertGameSummary(v: unknown, path = 'game'): GameSummary {
   try {
@@ -373,6 +398,9 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
     const sessionRaw = field(o, 'session', 'document')
     if (options.knownOpeningIds) checkKnownOpenings(sessionRaw, options.knownOpeningIds)
     const settingsOut = o.settings === undefined ? {} : { settings: settings(o.settings, 'document.settings') }
+    // T-701: optional, kept only when present so older documents stay byte-identical.
+    const lossesOut =
+      o.deviationLosses === undefined ? {} : { deviationLosses: deviationLosses(o.deviationLosses, 'document.deviationLosses') }
     return {
       ok: true,
       doc: {
@@ -389,6 +417,8 @@ export function validateDocument(value: unknown, options: ValidateOptions = {}):
         session: sessionRaw === null ? null : session(sessionRaw, 'document.session'),
         streak: streak(field(o, 'streak', 'document'), 'document.streak'),
         importedGames: importedGames(field(o, 'importedGames', 'document'), 'document.importedGames'),
+        // last, where setDeviationLoss adds it, so export -> import -> export is byte-identical
+        ...lossesOut,
       },
     }
   } catch (e) {

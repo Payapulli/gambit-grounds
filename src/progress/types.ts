@@ -211,6 +211,18 @@ export function emptyImportedGames(): ImportedGames {
   return { username: '', lastImport: '', games: [] }
 }
 
+/** Largest stored deviation loss: best +cap minus after -cap (src/import/realSignal.ts EVAL_CAP_CP = 1000). */
+export const MAX_DEVIATION_LOSS_CP = 2000
+
+/**
+ * T-701 (D49 T-701 addendum): engine centipawn loss of one deviating move of
+ * yours, cached under `positionKey|SAN` so it is never evaluated again.
+ */
+export interface DeviationLoss {
+  /** Whole centipawns, 0..MAX_DEVIATION_LOSS_CP. */
+  lossCp: number
+}
+
 /** The whole persisted document. */
 export interface ProgressDocument {
   schemaVersion: number
@@ -223,6 +235,12 @@ export interface ProgressDocument {
   importedGames: ImportedGames
   /** T-662: optional (no schema bump; older documents have none and use the defaults). */
   settings?: ProgressSettings
+  /**
+   * T-701: deviation-loss cache keyed `positionKey|SAN`. Optional (no schema
+   * bump, as `settings`): absent = empty; an older app drops it on load, which
+   * only means the losses are evaluated again.
+   */
+  deviationLosses?: Record<string, DeviationLoss>
 }
 
 export function emptyDocument(): ProgressDocument {

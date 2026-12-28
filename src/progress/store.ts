@@ -1,4 +1,4 @@
-import type { Attempt, DailySession, GameSummary, ImportedGames, ItemState, ProgressSettings, RatingState, Ratings, StreakState } from './types'
+import type { Attempt, DailySession, DeviationLoss, GameSummary, ImportedGames, ItemState, ProgressSettings, RatingState, Ratings, StreakState } from './types'
 
 /** Outcome of importProgress: stored data is unchanged unless ok is true. */
 export type ImportResult = { ok: true } | { ok: false; error: string }
@@ -59,8 +59,14 @@ export interface ProgressStore {
    * `username` and `lastImport` (ISO). Throws, changing nothing, when a summary is malformed.
    */
   mergeImportedGames(username: string, batch: GameSummary[], lastImport: string): { added: number; duplicate: number }
-  /** Removes only the imported games section; repertoire progress is untouched. */
+  /** Removes the imported games section and the deviation-loss cache derived from it; repertoire progress is untouched. */
   clearImportedGames(): void
+
+  // deviation-loss cache (T-701; optional section, empty when absent)
+  /** Cached engine losses of your deviating moves, keyed `positionKey|SAN`. */
+  getDeviationLosses(): Record<string, DeviationLoss>
+  /** Stores one loss (throws, changing nothing, on a malformed key or value). */
+  setDeviationLoss(key: string, loss: DeviationLoss): void
 
   getHealth(): StoreHealth
   subscribeHealth(listener: () => void): () => void

@@ -3179,15 +3179,27 @@
       "owner_agent": "backend-data",
       "model": "opus",
       "why": "Owner wants the repertoire map coloured from his Chess.com games (accuracy in each line). Pure data layer first.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-701-real-game-signal",
       "acceptance": [
         "Pure functions in src/import/ (no UI): for every node of each opening tree, from the imported games matched in M5 (T-503): gamesReached, followedCount (you played the repertoire move), deviatedCount, scorePercent (wins+half draws), and for games where YOU deviated the engine centipawn loss of your deviating move (Stockfish at the D44 budget, run lazily for at most the 3 most recent deviations per node, cached in the store by position key so it never reruns)",
         "realHealth(node) in 0..100 = 50% followed share + 50% (100 minus min(100, average deviation loss in cp divided by 2)); needs gamesReached >= 3, otherwise null ('not enough games'); score percent is shown as a stat but is NOT part of the colour (results are noisy)",
         "Aggregation up the tree (a parent's health is the reach-weighted average of its children) with unit tests on synthetic games only; privacy guard stays green (no real usernames or games anywhere in the repo)",
         "verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 0,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "c1e7020",
+        "notes": "independent-reviewer (Opus), first attempt, no blocking findings (static read; the lead ran verify and the diff check). Non-blocking, carry into T-702/T-703: (1) no production Stockfish EvaluateFn at the D44 budget yet, only the DEVIATION_ENGINE_BUDGET constant; T-702 must add the factory and test the budget it sends; (2) collectNodeStats throws via checkStems when not all three trees are passed and there are games; guard it; (3) at your own nodes the aggregate blends the node's own health with its children (documented in D49; owner briefing item); (4) a transposed child counts in full under each parent; (5) partly cached losses are averaged as they stand (document it); (6) the cache get clones the whole cache and each set writes the document (batch in one transaction); (7) an evaluate() throw rejects the whole run; (8) recency ties are broken by url; (9) export key order after setSettings."
+      },
+      "evidence": [
+        "scripts/verify.sh at c1e7020: verify OK, 105 files, 1815 passed / 1 skipped / 1 todo",
+        "CI verify on PR #143 (c1e7020): pass in 1m42s",
+        "npx vitest run src/import/realSignal.test.ts src/progress/deviationLosses.test.ts src/import/privacy.test.ts src/progress: 8 files, 128 passed. Criterion 1: realSignal.test.ts checks per-node gamesReached/followed/deviated/scorePercent on synthetic trees and games; lazy loss evaluation (at most the 3 most recent per node, call-counting fake engine: 4, then 0, then 2 new calls; 0 calls after a localStorage reload). Criterion 2: realHealth formula exact values, null below 3 games, health unchanged when only results change. Criterion 3: exact reach-weighted aggregation values, repeat-edge and cycle tests; privacy.test.ts passes",
+        "git diff --stat origin/main...c1e7020: only new test files (realSignal.test.ts, deviationLosses.test.ts); no existing test changed or deleted. Cache section deviationLosses is optional in schema v3 (T-662 settings precedent); definitions in the D49 T-701 addendum"
+      ],
+      "pr": 143
     },
     {
       "id": "T-702",
