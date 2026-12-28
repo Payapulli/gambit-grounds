@@ -47,6 +47,7 @@ describe('finishing a drill is one store write (T-415)', () => {
   it('writes items, rating and session in a single setItem', async () => {
     const storage = new FlakyStorage()
     const store = new LocalStorageProgressStore(storage)
+    store.setSettings({ unusualReplies: 'off' }) // ungrafted tree; unusual drills: unusualDrill.test.ts
     const session = getOrCreateDailySession(store, [VIENNA], clock)
     expect(session.openings).toEqual(['vienna'])
     const d = DrillController.begin('vienna', { store, tree: VIENNA, judge, clock })
@@ -58,6 +59,7 @@ describe('finishing a drill is one store write (T-415)', () => {
   it('a storage that fails on the finish write leaves the earlier persisted state intact and the session continues in memory', async () => {
     const storage = new FlakyStorage()
     const store = new LocalStorageProgressStore(storage)
+    store.setSettings({ unusualReplies: 'off' }) // ungrafted tree; unusual drills: unusualDrill.test.ts
     const session = getOrCreateDailySession(store, [VIENNA], clock)
     const d = DrillController.begin('vienna', { store, tree: VIENNA, judge, clock })
     await playToEnd(d, session.plans.vienna.itemKeys.length, () => storage.arm(2)) // attempt = write 1, finish = write 2

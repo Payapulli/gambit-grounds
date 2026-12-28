@@ -312,7 +312,8 @@ describe('tree outcomes (real trees)', () => {
     for (const tree of TREES) {
       const deepest = Object.values(tree.nodes).reduce((a, b) => (b.line.length > a.line.length ? b : a))
       const o = matchGame(game(tree.opening.colour, [...deepest.line]), TREES)
-      expect(o).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: deepest.line.length })
+      // T-705: the deeper trees reach 21 plies; the walk stops at MATCH_MAX_PLY (D49), so plies is capped there.
+      expect(o).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: Math.min(deepest.line.length, MATCH_MAX_PLY) })
     }
   })
 })

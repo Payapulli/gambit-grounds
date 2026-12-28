@@ -27,6 +27,24 @@
       "other_filters": "none (no date or rating filter)",
       "fetched": "2026-12-25"
     },
+    "masters-vienna-deep.json": {
+      "start": "1.e4 e5 2.Nc3",
+      "min_games": 80,
+      "min_share": 0.03,
+      "max_ply": 20,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-27",
+      "note": "T-705: used by the repertoire tree build; the older masters-vienna.json stays for the coach notes and the record"
+    },
+    "masters-caro-kann-deep.json": {
+      "start": "1.e4 c6",
+      "min_games": 150,
+      "min_share": 0.04,
+      "max_ply": 18,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-27",
+      "note": "T-705: used by the repertoire tree build; the older masters-caro-kann.json stays for the coach notes and the record"
+    },
     "masters-roots.json": {
       "start": "initial position; 1.e4; 1.d4; 1.d4 Nf6",
       "note": "only these four nodes, all returned moves listed, no recursion",
