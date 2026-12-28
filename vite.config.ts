@@ -59,5 +59,6 @@ function stockfishEngine(): Plugin {
 
 export default defineConfig({
   plugins: [react(), stockfishEngine()],
-  test: { include: ['src/**/*.test.{ts,tsx}'], exclude: ['e2e/**', 'node_modules/**'] },
+  // 60 s: the real-data tests (tree rebuilds, gap scans over the deeper snapshots) take 5-30 s on a loaded CI runner.
+  test: { include: ['src/**/*.test.{ts,tsx}'], exclude: ['e2e/**', 'node_modules/**'], testTimeout: 60_000, hookTimeout: 60_000 },
 })

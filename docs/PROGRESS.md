@@ -263,6 +263,8 @@ T-603 DONE 2026-12-26: PR #126, independent-reviewer (Sonnet) APPROVE at e97ae82
 T-609 DONE 2026-12-26: PR #128, independent-reviewer (Sonnet) APPROVE at 19f8368, first attempt (reviewer read statically; Bash denied); verdict posted on PR; evidence recorded; awaiting runner merge. Next pass: T-604, then T-608, T-605.
 (History) T-609 UPDATE (2026-12-26, branch task/T-609-correct-continue, attempts 0 used): TPM implemented it directly (builder lacked Bash): commit 19f8368 pushed, PR #128; verify OK (1707 tests); full e2e 188 passed / 8 skipped, plus drill/m4-acceptance/review specs updated for Continue and re-run green on fresh port 6709. independent-reviewer (Sonnet) launched on 19f8368, verdict pending. Next pass: on APPROVE post PR comment, record review {verdict, sha, notes} + evidence in tasks.json, mark done; then T-604, T-608, T-605. Needs lead: delete .tmp-pw-*.config.ts; discard regenerated docs/screenshots PNGs.
 
+T-708 DONE 2026-12-28 (M5b): PR #153, independent-reviewer (Sonnet) APPROVE at b576741, first attempt; verify OK 1873 tests; new e2e/drill-panel-layout.spec.ts passes at both sizes. Awaiting runner merge. Next pass: T-707 (opus), then T-704. Needs lead: delete .tmp-pw-*.config.ts and .tmp-pr708.md; discard regenerated docs/screenshots PNGs.
+
 ## Needs owner
 (none yet; if the Lichess explorer needs a token the TPM will say so here)
 
