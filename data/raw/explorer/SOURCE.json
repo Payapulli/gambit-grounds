@@ -27,6 +27,28 @@
       "other_filters": "none (no date or rating filter)",
       "fetched": "2026-12-25"
     },
+    "masters-vienna-deep.json": {
+      "source": "Lichess masters explorer (https://explorer.lichess.ovh/masters)",
+      "start": "1.e4 e5 2.Nc3",
+      "min_games": 80,
+      "min_share": 0.03,
+      "max_ply": 20,
+      "positions": 2024,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-27",
+      "used_by": "data/repertoire/openings.json vienna (T-705); masters-vienna.json kept for the record and for the coach notes scope and the Explorer tab"
+    },
+    "masters-caro-kann-deep.json": {
+      "source": "Lichess masters explorer (https://explorer.lichess.ovh/masters)",
+      "start": "1.e4 c6",
+      "min_games": 150,
+      "min_share": 0.04,
+      "max_ply": 18,
+      "positions": 1820,
+      "other_filters": "none (no date or rating filter)",
+      "fetched": "2026-12-27",
+      "used_by": "data/repertoire/openings.json caro-kann (T-705); masters-caro-kann.json kept for the record and for the coach notes scope"
+    },
     "masters-roots.json": {
       "start": "initial position; 1.e4; 1.d4; 1.d4 Nf6",
       "note": "only these four nodes, all returned moves listed, no recursion",

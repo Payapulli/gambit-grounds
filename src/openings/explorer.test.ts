@@ -99,10 +99,17 @@ describe('bundled snapshots', () => {
     const [vienna, kid] = explorerBook.snapshots
     expect(src.trees['masters-vienna.json']).toMatchObject({ min_games: vienna.min_games, min_share: vienna.min_share, max_ply: vienna.max_ply })
     expect(src.trees['masters-kid.json']).toMatchObject({ min_games: kid.min_games, min_share: kid.min_share, max_ply: kid.max_ply })
+    // T-705: the deeper snapshots behind the Vienna and Caro-Kann line trees.
+    for (const f of ['masters-vienna-deep.json', 'masters-caro-kann-deep.json']) {
+      const snap = JSON.parse(readFileSync(join(process.cwd(), 'data/raw/explorer', f), 'utf8'))
+      expect(snap.source).toBe('https://explorer.lichess.ovh/masters')
+      expect(src.trees[f]).toMatchObject({ min_games: snap.min_games, min_share: snap.min_share, max_ply: snap.max_ply, positions: snap.nodes.length, fetched: snap.fetched })
+      expect(src.trees[f].source).toMatch(/Lichess masters explorer/)
+    }
   })
 
   it('stay under 2 MB per tree', () => {
-    for (const f of ['masters-vienna.json', 'masters-kid.json']) {
+    for (const f of ['masters-vienna.json', 'masters-kid.json', 'masters-vienna-deep.json', 'masters-caro-kann-deep.json']) {
       expect(statSync(join(process.cwd(), 'data/raw/explorer', f)).size).toBeLessThan(2 * 1024 * 1024)
     }
   })
