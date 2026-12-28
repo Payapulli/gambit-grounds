@@ -26,9 +26,9 @@ describe.each(REPERTOIRE_OPENINGS.map((o) => o.id))('unusual replies in the comm
   const tree = JSON.parse(readFileSync(path(id), 'utf8')) as LineTree
   const branches = tree.unusual ?? []
 
-  it('has at least 5 unusual branches and the tree file stays under 1.5 MB', () => {
+  it('has at least 5 unusual branches and the tree file stays under 2.5 MB (T-707 cap; was 1.5 MB)', () => {
     expect(branches.length).toBeGreaterThanOrEqual(5)
-    expect(readFileSync(path(id)).length).toBeLessThan(1_500_000)
+    expect(readFileSync(path(id)).length).toBeLessThan(2_500_000)
     console.log(`T-661 ${id}: ${branches.length} unusual branches, ${branches.map((b) => `${b.san} -${b.evalLossCp}`).join(', ')}`)
   })
 
