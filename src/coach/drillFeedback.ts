@@ -29,13 +29,17 @@ import { bookInfoFromReport, engineView, resolveScore, type BookInfo, type Eval 
 import type { DrillEvals } from './drillEvals'
 import { bookFeedback, moveFeedback, needsTopMoves, type FeedbackInput, type MoveFeedback } from './feedback'
 import { OFF_PLAN_TOP_N } from './plan'
-import { ANALYSIS_BUDGET, type CoachEngine } from './session'
+import type { PanelEngine } from './drillPanel'
+import { ANALYSIS_BUDGET, TOP_LINES_BUDGET, type CoachEngine } from './session'
+import { TOP_LINES_COUNT, topLinesResult, type TopLinesResult } from './topLines'
 
 /** What the drill card shows for a judged move. */
 export interface DrillCardDetail {
   feedback: MoveFeedback
   /** Engine eval after your move and of the best line before it (T-607); null when the engine gave none. */
   evals: DrillEvals | null
+  /** The engine data of the side panel (T-706): top 3 of the position, eval after your move and after the other repertoire moves. */
+  panel: PanelEngine | null
 }
 
 export interface DrillFeedbackOptions {
@@ -56,6 +60,7 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   private readonly cache = new Map<string, Analysis>()
   private inflight: { fen: string; promise: Promise<Analysis>; engine: CoachEngine } | null = null
   private disposed = false
+  private panelPending: Promise<void> | null = null
   private readonly listeners = new Set<() => void>()
 
   constructor(opts: DrillFeedbackOptions) {
@@ -85,11 +90,16 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
   /** Analyse `fen` in advance (errors are ignored; judge() asks again). */
   prefetch(fen: string): void {
     if (this.disposed || this.cache.has(fen)) return
-    this.analyse(fen).catch(() => {})
+    // Wait for the panel search of the last move: the engine runs one search at a time (T-706).
+    const run = () => this.analyse(fen).catch(() => {})
+    if (this.panelPending) void this.panelPending.then(run)
+    else void run()
   }
 
   async judge(req: JudgeRequest): Promise<JudgeAnswer<DrillCardDetail>> {
     const move = { from: req.uci.slice(0, 2), to: req.uci.slice(2, 4), promotion: req.uci[4] }
+    // The previous move's panel search finishes first: a new request would cancel it (one search at a time).
+    if (this.panelPending) await this.panelPending
     const info = this.bookInfo(req.fenBefore, move, req.san)
     // The two searches are always run (T-607): the card shows both evals even for a book move,
     // whose class still comes from the book alone.
@@ -103,7 +113,59 @@ export class DrillFeedback implements DrillJudge<DrillCardDetail> {
       if (needsTopMoves(input)) input.topMoves = await this.topMoves(req.fenBefore)
       fb = moveFeedback(input)
     }
-    return { engineClass: fb.kind === 'evaluated' ? fb.label : null, detail: { feedback: fb, evals: drillEvals(req.fenBefore, before, after) } }
+    // The panel's engine data (T-706) is filled in after the verdict, so the verdict is not slowed: the card
+    // shows the tag and the comment at once and the top-3 rows when the search lands (a listener fires then).
+    const detail: DrillCardDetail = { feedback: fb, evals: drillEvals(req.fenBefore, before, after), panel: null }
+    const pending = this.panelEngine(req, after)
+      .then((p) => {
+        detail.panel = p
+        for (const cb of this.listeners) cb()
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (this.panelPending === pending) this.panelPending = null
+      })
+    this.panelPending = pending
+    return { engineClass: fb.kind === 'evaluated' ? fb.label : null, detail }
+  }
+
+  /**
+   * The side panel's engine data (T-706): a MultiPV 3 search of the position you moved in (the top-lines
+   * budget), your move's eval (the search after it) and, for a repertoire move outside the top 3 that is
+   * not your move, the eval after it. Anything the engine could not give stays null: never guessed.
+   */
+  private async panelEngine(req: JudgeRequest, after: Analysis | null): Promise<PanelEngine> {
+    const top = await this.topLines(req.fenBefore)
+    const shown = new Set(top?.lines.map((l) => l.san) ?? [])
+    const expectedEvals: PanelEngine['expectedEvals'] = []
+    for (const san of req.expected ?? []) {
+      if (shown.has(san) || san === req.san) continue
+      let e: Eval | null = null
+      try {
+        const m = new Chess(req.fenBefore).move(san)
+        const a = await this.analyse(fenAfter(req.fenBefore, `${m.from}${m.to}${m.promotion ?? ''}`))
+        e = a ? resolveScore(a.fen, a.score) : null
+      } catch {
+        e = null
+      }
+      expectedEvals.push({ san, eval: e })
+    }
+    return { top, playedEval: after ? resolveScore(after.fen, after.score) : null, expectedEvals }
+  }
+
+  /** Top 3 lines of `fen` (T-222 budget); null when the engine gave no complete set. */
+  private async topLines(fen: string): Promise<TopLinesResult | null> {
+    if (this.disposed) return null
+    let used: CoachEngine | null = null
+    try {
+      this.inflight = null
+      used = this.getEngine()
+      const a = await used.analyse(fen, TOP_LINES_BUDGET, { multiPv: TOP_LINES_COUNT })
+      return topLinesResult(fen, a)
+    } catch (e) {
+      if (isEngineFailure(e)) this.replaceFailed(used)
+      return null
+    }
   }
 
   dispose(): void {
