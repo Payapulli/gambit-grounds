@@ -15,6 +15,7 @@ import { FigurineText } from './figurine'
 import { GapAnalysis, recordText, type GapAnalysisState } from './gapAnalysis'
 import { parsePlacement } from './view'
 import { leftLines, movesText } from '../import/leftLines'
+import { rankLeaks, coverageScore, isPinned, setLeakPin, type Leak } from '../import/leaks'
 import { matchGames, MATCH_OPENING_IDS } from '../import/match'
 import { loadEcoNames, loadMastersData } from '../import/mastersData'
 import { LocalStorageProgressStore } from '../progress/localStorage'
@@ -107,6 +108,91 @@ function GapView({ gap, onClose }: { gap: Gap; onClose: () => void }) {
   )
 }
 
+/**
+ * One of the biggest holes (T-703): position, who plays what, your count and
+ * the masters share, the engine's top 3 replies and the pin button. The
+ * engine runs one card at a time (`active`), so five cards never start five
+ * workers at once.
+ */
+function LeakCard({
+  leak,
+  index,
+  active,
+  onDone,
+  pinned,
+  onPin,
+}: {
+  leak: Leak
+  index: number
+  active: boolean
+  onDone: () => void
+  pinned: boolean
+  onPin: (on: boolean) => void
+}) {
+  const gap = leak.gap
+  const [state, setState] = useState<GapAnalysisState>({ kind: 'loading' })
+  const done = useRef(onDone)
+  done.current = onDone
+  useEffect(() => {
+    if (!active) return
+    const a = new GapAnalysis(() => createBrowserEngine(), gap.fen, setState)
+    a.start()
+    return () => a.dispose()
+  }, [active, gap.fen])
+  useEffect(() => {
+    if (active && state.kind !== 'loading') done.current()
+  }, [active, state.kind])
+  const placement = useMemo(() => parsePlacement(gap.fen), [gap.fen])
+  const share = gap.masterShare === null ? 'not in the masters data' : `${pct(gap.masterShare)} of masters games`
+  return (
+    <li className="leak-card" data-testid={`leak-${index}`}>
+      <div className="leak-board" aria-hidden="true">
+        <Board
+          placement={placement}
+          bottom={gap.userColour === 'white' ? 'w' : 'b'}
+          selected={null}
+          targets={[]}
+          lastMove={null}
+          checkSquare={null}
+          canPickUp={() => false}
+          onPickUp={noop}
+          onActivate={noop}
+          onDrop={noop}
+          onEscape={noop}
+        />
+      </div>
+      <div className="leak-body">
+        <h4>{gap.name ?? `After ${movesText(gap.moves)}`}</h4>
+        <p>
+          Against {openingName(gap.openingId)} you are {colourWord(gap.userColour)}. The opponent plays {gap.played} ({movesText(gap.moves)}).
+        </p>
+        <p data-testid={`leak-count-${index}`}>
+          {plural(gap.games, 'time', 'times')} in your games, your score {pct(gap.scoreRate)}; masters play it in {share}.
+        </p>
+        {active || state.kind !== 'loading' ? null : <p className="muted">Waiting for the engine&hellip;</p>}
+        {active && state.kind === 'loading' && <p role="status" data-testid={`leak-loading-${index}`}>The engine is looking at this position&hellip;</p>}
+        {state.kind === 'failed' && <p role="alert">The engine could not analyse this position.</p>}
+        {state.kind === 'ready' && (
+          <ol className="gap-view-lines" data-testid={`leak-lines-${index}`}>
+            {state.rows.map((r) => (
+              <li key={r.uci} className={r.dimmed ? 'dimmed' : undefined}>
+                <span className="gap-view-eval">{r.eval}</span> <FigurineText text={r.collapsed} />
+              </li>
+            ))}
+          </ol>
+        )}
+        {gap.openingId ? (
+          <button type="button" data-testid={`leak-pin-${index}`} aria-pressed={pinned} onClick={() => onPin(!pinned)}>
+            {pinned ? 'Pinned for tomorrow (undo)' : 'Add to Daily Lines'}
+          </button>
+        ) : (
+          <a href={explorerLineHref(gap.moves, gap.userColour)}>Open in Explorer</a>
+        )}
+      </div>
+    </li>
+  )
+}
+
 export function GapsPage() {
   const store = useMemo(() => new LocalStorageProgressStore(), [])
   const nowMs = useMemo(() => {
@@ -180,6 +266,16 @@ export function GapsPage() {
     }
   }, [data, imported])
 
+  const leaks = useMemo(() => {
+    if (!view) return []
+    const coverage = Object.fromEntries(MATCH_OPENING_IDS.map((id) => [id, view.scores.perOpening[id].replyCoverage]))
+    return rankLeaks(view.gapList, coverage)
+  }, [view])
+  const [pins, setPins] = useState<Record<string, string[]>>(() => store.getPinnedLines())
+  const [engineIx, setEngineIx] = useState(0)
+  const nextEngine = useCallback(() => setEngineIx((i) => i + 1), [])
+  const score = view ? coverageScore(view.scores.overallCoverage) : null
+
   const [openGap, setOpenGap] = useState<string | null>(null)
   const openGapRow = view?.gapList.find((g) => g.id === openGap) ?? null
 
@@ -251,6 +347,31 @@ export function GapsPage() {
         <p data-testid="gaps-loading">Working out your games&hellip;</p>
       ) : (
         <>
+          <p data-testid="leak-score">
+            Preparation score: <strong>{score === null ? 'n/a' : `${score}%`}</strong> of the replies you meet are covered.
+          </p>
+          <h3>Your biggest holes</h3>
+          {leaks.length === 0 ? (
+            <p data-testid="leaks-empty">No holes yet: none of your games met a reply you have not prepared. Import more games to look again.</p>
+          ) : (
+            <ol className="leak-list" data-testid="leak-list">
+              {leaks.map((l, i) => (
+                <LeakCard
+                  key={l.gap.id}
+                  leak={l}
+                  index={i}
+                  active={engineIx === i}
+                  onDone={nextEngine}
+                  pinned={isPinned(pins, l.gap)}
+                  onPin={(on) => {
+                    setLeakPin(store, l.gap, on)
+                    setPins(store.getPinnedLines())
+                  }}
+                />
+              ))}
+            </ol>
+          )}
+
           <h3>Summary</h3>
           <p data-testid="gaps-summary-games">
             {plural(imported.games.length, 'game', 'games')} imported for {imported.username}.
@@ -285,7 +406,8 @@ export function GapsPage() {
                     {openingName(l.openingId)}: after {movesText(l.moves)}
                   </a>
                   <br />
-                  You played {l.played}; the repertoire expected {l.expected.join(' or ')}. {plural(l.times, 'time', 'times')} as {colourWord(l.userColour)}.
+                  You played {l.played}; the repertoire expected {l.expected.join(' or ')}. {plural(l.times, 'time', 'times')} as {colourWord(l.userColour)}.{' '}
+                  <a href={explorerLineHref(l.moves, l.userColour)} data-testid={`left-explorer-${i}`}>Open in Explorer</a>
                 </li>
               ))}
             </ul>
