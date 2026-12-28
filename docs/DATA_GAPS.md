@@ -31,16 +31,20 @@ How to read the tables
 T-705 update (Vienna and Caro-Kann rebuilt from the deeper masters snapshots
 masters-vienna-deep.json and masters-caro-kann-deep.json, parameters in
 data/raw/explorer/SOURCE.json). Before and after, "Max yours" of the first table:
-- Closed: Vienna 2...Nc6 4 -> 5; Vienna 3.Bc4 Bc5 4 -> 9; Vienna 2...Bc5 0 -> 2;
-  Caro-Kann 2.Nc3 0 -> 8; Caro-Kann 2.Nf3 0 -> 7 (these are now drilled).
-- Still open: Caro-Kann 2.c4 and 2.d3 (0, the deeper snapshot still ends right
-  after the reply), Caro-Kann 3.f3 (1), and the King's Indian lines below (not
-  rebuilt yet).
-- Drill-reachable lines ending before 5 of your moves (second table): Vienna 5 ->
-  58, Caro-Kann 17 -> 61. The count rose because the deeper trees contain many more
-  accepted branches whose data ends early, not because main lines got shorter: the
-  planner still reaches 6 or more of your moves from every root. T-707 continues
-  such lines with the engine.
+- Closed: Vienna 2...Nc6 4 -> 5; Vienna 3.Bc4 Bc5 4 -> 9; Caro-Kann 2.Nc3 0 -> 8;
+  Caro-Kann 2.Nf3 0 -> 7 (these are now drilled).
+- Still open: Vienna 2...Bc5 (0 -> 2, still below 5, so it is only drawn when no
+  sibling reaches 5), Caro-Kann 2.c4 and 2.d3 (0, the deeper snapshot still ends
+  right after the reply), Caro-Kann 3.f3 (1), and the King's Indian lines below
+  (not rebuilt yet).
+- Drill-reachable lines ending before 5 of your moves (second table, rows per
+  opening, T-651 evidence before -> now): Vienna 18 -> 70, King's Indian 12 -> 13,
+  Caro-Kann 19 -> 20. Vienna rose because the deeper tree has many more accepted
+  branches whose data ends early, not because main lines got shorter: the planner
+  still reaches 6 or more of your moves from every root. T-707 continues such lines
+  with the engine.
+Note: the deeper Vienna tree goes past the import matcher's 20-ply limit
+(MATCH_MAX_PLY), so imported games are not matched beyond ply 20.
 Tree file sizes: vienna 430 KB -> 1.01 MB, caro-kann 527 KB -> 1.30 MB (limit 2 MB).
 
 Text below dates from before T-705 (T-651 era).

@@ -327,7 +327,7 @@ describe('userLeft counts from imported games', () => {
 
   it('over 100 dates the real Vienna plan takes the left reply more often with 5 games left there', () => {
     // D54 (T-651): only replies that can reach 5 of your moves are drawn, which leaves one at the Vienna
-    // root (2...Nc6 reaches 4). So the bonus is checked at the first opponent position on the planned
+    // root (2...Nc6 reached 4 before T-705, now 5). So the bonus is checked at the first opponent position on the planned
     // path (most played eligible reply, then your main move) that has at least two eligible replies.
     const path: string[] = []
     let key = VIENNA.rootKey
