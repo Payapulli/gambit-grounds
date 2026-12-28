@@ -3179,8 +3179,8 @@
       "owner_agent": "backend-data",
       "model": "opus",
       "why": "Owner wants the repertoire map coloured from his Chess.com games (accuracy in each line). Pure data layer first.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-701-real-game-signal",
       "acceptance": [
         "Pure functions in src/import/ (no UI): for every node of each opening tree, from the imported games matched in M5 (T-503): gamesReached, followedCount (you played the repertoire move), deviatedCount, scorePercent (wins+half draws), and for games where YOU deviated the engine centipawn loss of your deviating move (Stockfish at the D44 budget, run lazily for at most the 3 most recent deviations per node, cached in the store by position key so it never reruns)",
         "realHealth(node) in 0..100 = 50% followed share + 50% (100 minus min(100, average deviation loss in cp divided by 2)); needs gamesReached >= 3, otherwise null ('not enough games'); score percent is shown as a stat but is NOT part of the colour (results are noisy)",
