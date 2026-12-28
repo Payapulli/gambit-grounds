@@ -72,7 +72,7 @@ test('Daily Lines: 3.f4 (Vienna Gambit) is accepted, explained honestly, and the
   const card = page.getByTestId('drill-feedback')
   await expect(card).toHaveAttribute('data-state', 'correct')
   await expect(page.getByTestId('drill-result-label')).toHaveText('Correct')
-  await expect(page.getByTestId('drill-expected')).toHaveCount(0)
+  await expect(page.getByTestId('drill-continue')).toHaveCount(0)
   await expect(page.getByTestId('drill-ply-5')).toHaveAttribute('data-san', 'f4')
   await expect(page.getByTestId('drill-ply-5')).toHaveAttribute('data-by', 'you')
   // Non-vacuous since T-601 removed the "expected" ply kind: every ply is start, opponent or you, the only ply of
@@ -84,17 +84,14 @@ test('Daily Lines: 3.f4 (Vienna Gambit) is accepted, explained honestly, and the
   expect(bys[4]).toEqual(['you', 'f4'])
   expect(bys.slice(0, 5).map(([, san]) => san)).not.toContain(item!.main)
 
-  // T-607: the card shows the engine eval of 3.f4 and of the engine's best move, in pawns and win chance.
-  const evals = page.getByTestId('drill-evals')
-  await expect(evals).toHaveAttribute('data-available', 'true')
-  await expect(page.getByTestId('drill-eval-played')).toHaveText(/^Your move 3\. f4: (?:[+-]\d+\.\d|0\.0|-?M\d+) \(win chance for you \d{1,3}%\)$/)
-  await expect(page.getByTestId('drill-eval-best')).toHaveText(/^Engine's best move 3\. \S+: (?:[+-]\d+\.\d|0\.0|-?M\d+) \(win chance for you \d{1,3}%\)$/)
-
-  // Honest: the engine's real verdict is stated; never Mistake or Blunder.
-  await expect(page.getByTestId('drill-engine-class')).not.toContainText(/Mistake|Blunder/)
-  const note = page.getByTestId('drill-preferred-note')
-  await expect(note).toContainText('3.f4 is your repertoire choice')
-  await expect(note).toContainText(/Stockfish at depth 16 prefers .+ by about \d+ cp/)
+  // T-706: 3.f4 is a repertoire move outside the engine's top 3: it is a row of its own, marked as yours, tagged
+  // "Your repertoire", with the engine eval in pawns (White's view) and no sentence about it.
+  const f4 = page.locator('[data-testid="drill-line"][data-san="f4"]')
+  await expect(f4).toHaveAttribute('data-played', 'true', { timeout: 15_000 })
+  await expect(f4).toContainText(/Your repertoire|Correct/)
+  await expect(f4.getByTestId('drill-line-eval')).toHaveText(/^(?:[+-]\d+\.\d|0\.0|-?M\d+)$/)
+  // Honest: the verdict is the Correct tag, never Mistake or Blunder.
+  await expect(page.getByTestId('drill-result-label')).not.toContainText(/Mistake|Blunder/)
   await page.screenshot({ path: 'docs/screenshots/m4c-vienna-gambit.png' })
 
   // The drill continues into the gambit: an opponent reply from the tree is auto-played.

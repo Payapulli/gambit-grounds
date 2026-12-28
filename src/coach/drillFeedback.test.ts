@@ -57,7 +57,8 @@ describe('DrillFeedback (T-406)', () => {
     expect(a.detail.feedback.kind).toBe('evaluated')
     expect(a.detail.feedback.sentences.length).toBeGreaterThan(0)
     expect(engines).toHaveLength(1)
-    expect(engines[0].calls).toEqual([fen, after])
+    // the two searches of the card evals, then the top-3 search of the side panel (T-706)
+    expect(engines[0].calls).toEqual([fen, after, `multipv:${fen}`])
     expect(a.detail.evals).toEqual({ mover: 'w', best: { cp: 30 }, played: { cp: -400 }, bestSan: new Chess(fen).moves()[0] })
   })
 

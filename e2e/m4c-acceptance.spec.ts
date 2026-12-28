@@ -138,7 +138,7 @@ for (const vp of [
     const miss = async () => {
       cardSeen = true
       await expect(page.getByTestId('drill-feedback')).toHaveAttribute('data-state', /playable|mistake/)
-      await expect(page.getByTestId('drill-expected')).toBeVisible()
+      await expect(page.getByTestId('drill-line').filter({ hasText: 'Your repertoire' }).first()).toBeVisible({ timeout: 15_000 })
       await expect(page.getByTestId('drill-continue')).toBeVisible()
       await shot('accept-wrong-move')
     }

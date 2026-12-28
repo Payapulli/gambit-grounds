@@ -89,6 +89,8 @@ export interface JudgeRequest {
   san: string
   /** The opponent's move just before yours (recapture detection), if any. */
   previous?: { to: string; captured?: string | null }
+  /** The position's repertoire moves (SAN, main first): the panel shows them next to the engine's top 3 (T-706). */
+  expected?: readonly string[]
 }
 
 /** The engine part of judging: the existing classification and the explanation the app already produces. */
@@ -418,7 +420,7 @@ export class DrillController<D> {
     let answer: JudgeAnswer<D> | null = null
     let failed = false
     try {
-      answer = await this.judgeImpl.judge({ fenBefore, uci, san, previous: prev ? previousOf(prev) : undefined })
+      answer = await this.judgeImpl.judge({ fenBefore, uci, san, previous: prev ? previousOf(prev) : undefined, expected: expectedMoves(item) })
     } catch {
       failed = true
     }

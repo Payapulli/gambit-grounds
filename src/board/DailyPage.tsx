@@ -21,7 +21,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { EvalBar } from './EvalBarView'
 import { Game, type Color, type Square } from '../chess/game'
-import type { MoveClass } from '../coach/classify'
+import { buildPanel, VERDICT_TAG } from '../coach/drillPanel'
 import { DrillFeedback, type DrillCardDetail } from '../coach/drillFeedback'
 import { parseTestDate } from '../coach/testMode'
 import { createBrowserEngine } from '../engine/browser'
@@ -29,22 +29,18 @@ import { LocalStorageProgressStore } from '../progress/localStorage'
 import type { AttemptResult, DailySession } from '../progress/types'
 import { getOrCreateDailySession, systemClock, type Clock } from '../repertoire/dailySession'
 import { DrillController, type DrillMoveResult } from '../repertoire/drill'
-import { preferredNote } from '../repertoire/preferredNote'
 import { hasProgress, nextOpeningId, progressDots, sessionProgress, type OpeningProgress } from '../repertoire/dailyView'
 import { reviewOpenings, signedRatingChange } from '../repertoire/review'
 import { displayRating, localDateString } from '../repertoire/strength'
 import { displayStreakAt, recordCompletion } from '../repertoire/streak'
-import { alternativeLabel } from '../repertoire/alternatives'
 import { treeForPlan } from '../repertoire/unusualDrill'
 import { loadRepertoireEngine, loadRepertoireTrees } from '../repertoire/trees'
-import type { LineTree, RepertoireEngineRecord, UnusualBranch } from '../repertoire/types'
+import type { LineTree, RepertoireEngineRecord } from '../repertoire/types'
 import { ActionGuard, drillMoveOp } from './actionGuard'
 import { Board } from './Board'
 import { BookEndNote } from './BookEndNote'
-import { LABEL_META, moveName } from './feedbackView'
-import { FeedbackBody } from './GamePage'
-import { drillEvalText } from '../coach/drillEvals'
-import { RESULT_META, resultName } from './resultMeta'
+import { buildMoveRows } from './moveList'
+import { RESULT_META } from './resultMeta'
 import { ReviewScreen } from './ReviewScreen'
 import { StorageNotices } from './StorageNotices'
 import { kingSquare, parsePlacement } from './view'
@@ -54,12 +50,6 @@ import './drill.css'
 type Drill = DrillController<DrillCardDetail>
 
 const colourWord = (c: 'white' | 'black') => (c === 'white' ? 'White' : 'Black')
-
-/** Ply number (1-based) of the move played in `fen`. */
-function plyOf(fen: string): number {
-  const [, turn, , , , full] = fen.split(' ')
-  return (Number(full) - 1) * 2 + (turn === 'w' ? 1 : 2)
-}
 
 function signed(n: number): string {
   return n > 0 ? `+${n}` : `${n}`
@@ -491,6 +481,9 @@ function DrillView({
             </button>
           )}
         </div>
+        <p className="muted drill-count" data-testid="drill-progress">
+          Your moves: {drill.yourMoves} of up to {drill.targetLength}
+        </p>
         <ol className="drill-dots" aria-label={`Your moves: ${drill.yourMoves} of up to ${drill.targetLength} played`} data-testid="drill-dots">
           {dots.map((d, i) => {
             const res = d === 'done' ? drill.results[i]?.result : undefined
@@ -523,29 +516,18 @@ function DrillView({
         </div>
       </div>
       <aside className="side-panel" aria-label="Drill">
-        <p className="muted drill-count" data-testid="drill-progress">
-          Your moves: {drill.yourMoves} of up to {drill.targetLength}
-        </p>
+        <MovesTable drill={drill} />
         {drill.takeBack && (
           <p className="muted" role="status" data-testid="drill-takeback" data-wrong={drill.takeBack.wrongSan} data-correct={drill.takeBack.correctSan}>
             Your move was taken back: play continues with {drill.takeBack.correctSan}
           </p>
         )}
         <DrillCard drill={drill} />
-        {drill.unusualReply && drill.results.length > 0 && <UnusualNote branch={drill.unusualReply} />}
         {drill.phase === 'correcting' && (
           <button type="button" data-testid="drill-continue" onClick={() => drill.continueAfterMiss()}>
             Continue
           </button>
         )}
-        {/* The moves played so far, for screen readers only: the board shows them, and nothing of the line ahead is ever listed. */}
-        <ol className="drill-moves visually-hidden" aria-label="Moves played so far" data-testid="drill-moves">
-          {drill.line.map((p, i) => (
-            <li key={i} data-testid={`drill-ply-${i + 1}`} data-san={p.san} data-by={p.by}>
-              {moveName(i + 1, p.san)}
-            </li>
-          ))}
-        </ol>
         {drill.summary && <DrillSummaryView drill={drill} onNext={onNext} onReplay={onReplay} nextLabel={hasNext() ? 'Next opening' : 'Finish'} />}
         {drill.practiceResult && (
           <section className="drill-summary" aria-labelledby="drill-practice-heading" data-testid="drill-practice-result">
@@ -566,107 +548,100 @@ function DrillView({
   )
 }
 
-/** After you answer: how much worse Stockfish rates the unusual reply for them, and how to punish it (engine data only, T-662). */
-function UnusualNote({ branch }: { branch: UnusualBranch }) {
-  const pawns = (branch.evalLossCp / 100).toFixed(1)
-  const ply = plyOf(branch.fen)
-  const punish = branch.steps[0]?.main
+/** The moves played so far (T-706): a chess.com-style table, number / White / Black, the latest move highlighted. Never a move that is still ahead. */
+function MovesTable({ drill }: { drill: Drill }) {
+  const rows = buildMoveRows(drill.line.map((p) => p.san))
+  const current = drill.line.length
+  const cell = (m: { ply: number; san: string } | null) => {
+    if (!m) return <td />
+    const p = drill.line[m.ply - 1]
+    return (
+      <td data-testid={`drill-ply-${m.ply}`} data-san={m.san} data-by={p.by} aria-current={m.ply === current ? 'step' : undefined} className={m.ply === current ? 'drill-move-current' : undefined}>
+        {m.san}
+      </td>
+    )
+  }
   return (
-    <section className="feedback drill-unusual-note" aria-label="Unusual reply" data-testid="drill-unusual-note" data-eval-loss-cp={branch.evalLossCp}>
-      <p>
-        <strong>{moveName(ply, branch.san)}</strong> is an unusual reply. Stockfish rates it about {pawns} pawns worse for them than their best move,{' '}
-        <strong>{moveName(ply, branch.best.san)}</strong>.
-      </p>
-      {punish && (
-        <p data-testid="drill-unusual-punish">
-          Punish it with <strong>{moveName(plyOf(branch.steps[0].fen), punish)}</strong>, the engine&apos;s top choice here.
-        </p>
-      )}
-    </section>
+    <table className="drill-moves" data-testid="drill-moves">
+      <caption className="visually-hidden">Moves played so far</caption>
+      <thead className="visually-hidden">
+        <tr>
+          <th scope="col">Move</th>
+          <th scope="col">White</th>
+          <th scope="col">Black</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.moveNumber}>
+            <th scope="row">{r.moveNumber}</th>
+            {cell(r.white)}
+            {cell(r.black)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 
+/**
+ * What the panel shows about the move you just played (T-706): the verdict as a coloured tag, the top 3
+ * moves of the position you moved in, and one comment. No heading restates the verdict and no eval
+ * appears in a sentence.
+ */
 function DrillCard({ drill }: { drill: Drill }) {
   const r: DrillMoveResult<DrillCardDetail> | null = drill.lastResult
   const judging = drill.phase === 'judging'
   const state = judging ? 'judging' : r ? r.result : 'none'
   return (
     // Nothing to show before your first move: the card stays mounted (it is a live region) but takes no room.
-    <section className={`feedback drill-card${state === 'none' ? ' drill-card-empty' : ''}`} aria-labelledby="drill-card-heading" aria-live="polite" aria-busy={judging} data-testid="drill-feedback" data-state={state}>
-      <h2 id="drill-card-heading">Move feedback</h2>
-      {judging && <p className="muted" data-testid="drill-judging">Checking your move&hellip;</p>}
-      {!judging && r && <JudgedMove r={r} awaiting={drill.phase === 'correcting'} />}
+    <section className={`drill-card${state === 'none' ? ' drill-card-empty' : ''}`} aria-labelledby="drill-card-heading" aria-live="polite" aria-busy={judging} data-testid="drill-feedback" data-state={state}>
+      <h2 id="drill-card-heading" className="visually-hidden">
+        Your last move
+      </h2>
+      {!judging && r && <JudgedMove r={r} />}
     </section>
   )
 }
 
-function JudgedMove({ r, awaiting }: { r: DrillMoveResult<DrillCardDetail>; awaiting: boolean }) {
-  const meta = RESULT_META[r.result]
-  const fb = r.detail?.feedback ?? null
-  const engineName = (c: MoveClass | null) => (c ? LABEL_META[c].name : 'not evaluated')
-  // An owner-preferred move the engine rule alone would not accept: its real engine verdict (T-606).
-  const note = preferredNote(r.item, r.playedSan)
+function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
+  const view = buildPanel({ fenBefore: r.fenBefore, playedSan: r.playedSan, result: r.result, expected: r.expected, engine: r.detail?.panel ?? null, feedback: r.detail?.feedback ?? null })
+  // The rows wait for the engine search that lands just after the verdict (judge fills `panel`), so they never reshuffle.
+  const ready = (r.detail?.panel ?? null) !== null
   return (
     <>
-      <p className="feedback-head">
-        <span className={`label-badge ${meta.className}`} aria-hidden="true">
-          {meta.symbol}
+      <p className="drill-verdict-row">
+        <span className={`drill-tag ${RESULT_META[r.result].className}`} data-testid="drill-result-label" data-engine-class={r.engineClass ?? 'none'}>
+          {VERDICT_TAG[r.result]}
         </span>
-        <strong data-testid="drill-result-label">{resultName(r.result, r.engineClass)}</strong>
-        <span data-testid="drill-played">{moveName(plyOf(r.fenBefore), r.playedSan)}</span>
       </p>
-      <p className="muted" data-testid="drill-engine-class" data-engine-class={r.engineClass ?? 'none'}>
-        Engine verdict on your move: {engineName(r.engineClass)}
+      {ready && view.rows.length > 0 && (
+        <ul className="drill-lines" aria-label="Best moves here" data-testid="drill-lines">
+          {view.rows.map((row) => (
+            <li key={row.san} className={row.played ? 'drill-line-played' : undefined} data-testid="drill-line" data-san={row.san} data-played={row.played ? 'true' : 'false'}>
+              <span className="drill-line-mark" aria-hidden="true">
+                {row.played ? '\u25B6' : ''}
+              </span>
+              {row.played && <span className="visually-hidden">Your move: </span>}
+              <span className="drill-line-san">{row.san}</span>
+              {row.evalLabel !== null && (
+                <span className="drill-line-eval" data-testid="drill-line-eval">
+                  {row.evalLabel}
+                </span>
+              )}
+              {row.tags.map((t) => (
+                <span key={t} className="drill-line-tag" data-testid="drill-line-tag">
+                  {t}
+                </span>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="drill-comment" data-testid="drill-comment">
+        {view.comment}
       </p>
-      <DrillEvalsView r={r} />
-      {note && (
-        <p data-testid="drill-preferred-note">
-          {note}
-        </p>
-      )}
-      {fb && <FeedbackBody key={r.index} sentences={fb.sentences} engineDetails={fb.engineDetails} />}
-      {r.stopped && (
-        <>
-          {awaiting && <p data-testid="drill-stopped">This is not the repertoire move. Press Continue: your move is taken back and the correct move is played.</p>}
-          <p data-testid="drill-expected" data-expected={r.expected.join(' ')}>
-            {r.expected.length === 1 ? 'Correct move' : 'Correct moves'}: <strong>{r.expected.map((s) => moveName(plyOf(r.fenBefore), s)).join(' or ')}</strong>
-          </p>
-          {r.alternatives.length > 0 && (
-            <div data-testid="drill-alternatives">
-              <p>Other playable moves:</p>
-              <ul className="drill-alternatives">
-                {r.alternatives.map((a) => (
-                  <li key={a.san} data-testid="drill-alternative" data-san={a.san} data-source={a.source}>
-                    <strong>{moveName(plyOf(r.fenBefore), a.san)}</strong> <span className="muted">({alternativeLabel(a)})</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
-      )}
     </>
-  )
-}
-
-/** The engine eval of your move and of the best move (T-607), so the verdict can be checked. */
-function DrillEvalsView({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
-  const ev = r.detail?.evals ?? null
-  if (!ev) {
-    return (
-      <p className="muted" data-testid="drill-evals" data-available="false">
-        Engine evaluation: not available for this move.
-      </p>
-    )
-  }
-  const t = drillEvalText(ev, r.playedSan, (san) => moveName(plyOf(r.fenBefore), san))
-  return (
-    <div data-testid="drill-evals" data-available="true">
-      <p data-testid="drill-eval-played">{t.played}</p>
-      <p data-testid="drill-eval-best">{t.best}</p>
-      {t.difference && <p data-testid="drill-eval-difference">{t.difference}</p>}
-      <p className="muted">{t.scale}</p>
-    </div>
   )
 }
 

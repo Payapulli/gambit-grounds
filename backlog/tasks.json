@@ -3485,8 +3485,8 @@
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Owner tested Daily Lines (2026-12-28): the text on the right is 'a wall of text', hard to digest and mostly useless (eval sentence, 'Evaluations in pawns from White's view...', 'Played in 64.5% of masters games', 'Idea: On plan...'). He already has the eval bar. He wants it to read like chess.com's game review.",
-      "status": "todo",
-      "branch": null,
+      "status": "done",
+      "branch": "task/T-706-slug",
       "acceptance": [
         "The right-hand panel of the Daily Lines drill and its result card contain ONLY three things: (1) the moves played so far in a chess.com-style table (move number, White move, Black move; current move highlighted; reuse src/board/moveList.ts); (2) after you play, the top 3 moves in the position you moved in, as small rows 'Nf3  +0.3' with a marker on the one you played and a tag Correct/Best; for repertoire moves not in the engine top 3 (for example 3.f4) show them as a fourth row tagged 'Your repertoire'; reuse src/coach/topLines.ts; (3) ONE plain-English comment about the move you just played, one sentence, at most two",
         "Removed from the panel: the 'N pawns below the best move' sentence, the 'Evaluations in pawns from White's view, Stockfish in your browser' footnote, the 'Played in N% of masters games' line, the 'Idea: On plan...' line, and any heading or label that restates the verdict; the verdict itself is only a coloured tag (green Correct, yellow Playable, red Mistake) plus the take-back label from T-609",
@@ -3494,7 +3494,18 @@
         "Eval numbers appear only in the top-3 rows (pawns, White's view, same sign convention as the eval bar), never in sentences",
         "Works at 1280x720 and 390x844 (panel collapses under the board on mobile); a golden test of 12 real positions (4 correct, 4 playable, 4 mistakes including the 3.f4 and g7 cases) that pins the three outputs; unit tests for the removed lines staying removed; existing drill e2e updated (none deleted or weakened); screenshots; verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 1,
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "2c3147cba77f474375609bb14f7c4abadf56ab95",
+        "notes": "independent-reviewer (Sonnet), read-only (no Bash, did not run tests). All 5 criteria met from the diff. Low notes: a Mistake with no tactic reason could show a positive detector sentence next to the red tag (follow-up); data-file cross-check of 'Other playable moves' dropped with that UI; stray skipped src/repertoire/scratchDbg.test.ts committed by accident, remove manually."
+      },
+      "evidence": [
+        "scripts/verify.sh at 2c3147c: verify OK, 1873 passed (lint, typecheck, vitest)",
+        "src/coach/drillPanel.golden.test.ts: 12 positions (4 correct, 4 playable, 4 mistakes incl. 3.f4 and g7 cases) pin rows, tags and comment; src/coach/drillPanel.test.ts guards removed lines",
+        "Builder ran 17 Playwright specs green on scratch port 5190 incl. new e2e/drill-panel.spec.ts at 1280x720 and 390x844; screenshots docs/screenshots/t706-panel-desktop.png and t706-panel-mobile.png",
+        "PR #150; reviewer verdict posted as PR comment"
+      ]
     },
     {
       "id": "T-707",
