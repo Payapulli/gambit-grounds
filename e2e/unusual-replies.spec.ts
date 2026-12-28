@@ -57,10 +57,10 @@ test('an unusual-reply line is tagged, explained after your answer and can be pl
     await page.getByTestId(`square-${m.to}`).click()
     await expect(page.getByTestId('drill-progress')).toContainText(`Your moves: ${guard + 1} of`, { timeout: 20_000 })
     if (tagSeen) {
-      const note = page.getByTestId('drill-unusual-note')
-      await expect(note).toBeVisible()
-      await expect(note).toContainText('pawns worse for them')
-      await expect(page.getByTestId('drill-unusual-punish')).toContainText('Punish it with')
+      // T-706: the side panel holds only the moves table, the top-3 rows and one comment; the long
+      // "pawns worse for them" note is gone, the "Unusual reply" tag above the board stays.
+      await expect(page.getByTestId('drill-unusual-note')).toHaveCount(0)
+      await expect(page.getByTestId('drill-comment')).toHaveCount(1)
     }
   }
   expect(tagSeen).toBe(true)

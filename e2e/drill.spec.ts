@@ -27,28 +27,11 @@ interface Item {
   main: string
   accepted: string[]
 }
-type Score = { cp: number } | { mate: number }
 interface Tree {
   items: Item[]
   opening: { start: string[] }
-  nodes: Record<string, { candidates: { san: string; share: number }[] }>
-}
-interface EngineRecord {
-  positions: Record<string, { lines: { san: string; scoreStm: Score }[] }>
 }
 const VIENNA = JSON.parse(readFileSync('data/repertoire/vienna.tree.json', 'utf8')) as Tree
-const VIENNA_ENGINE = JSON.parse(readFileSync('data/repertoire/vienna.engine.json', 'utf8')) as EngineRecord
-/** Side-to-move value for the 50 cp rule (no mates occur at these positions; a mate is ranked beyond any cp). */
-const stm = (s: Score) => ('cp' in s ? s.cp : s.mate > 0 ? 1e6 - s.mate : -1e6 - s.mate)
-/** The other playable moves the card must list, straight from the data files (milestone rule, not the app code). */
-function wantAlternatives(item: Item, played: string): string[] {
-  const correct = item.accepted.length ? item.accepted : [item.main]
-  const lines = VIENNA_ENGINE.positions[item.key]?.lines ?? []
-  const best = lines[0] ? stm(lines[0].scoreStm) : 0
-  const engine = lines.filter((l) => best - stm(l.scoreStm) <= 50).map((l) => l.san)
-  const explorer = VIENNA.nodes[item.key].candidates.filter((c) => c.share >= 0.05).map((c) => c.san)
-  return [...new Set([...engine, ...explorer])].filter((s) => !correct.includes(s) && s !== played)
-}
 const ITEMS = new Map(VIENNA.items.map((i) => [i.key, i]))
 const key = (fen: string) => fen.split(' ').slice(0, 4).join(' ')
 /** Start opens the first opening of the session (T-604): the first date on which the Vienna comes first on a fresh profile. */
@@ -59,7 +42,7 @@ const DELIBERATE = ['g2g4', 'b2b4', 'h2h4', 'a2a3', 'h2h3']
 const ANALYSIS_TOOLS = ['line-arrows', 'arrow-best', 'arrow-alt', 'lines-list', 'line-row-0', 'tab-explore', 'tabpanel-explore', 'panel-tabs', 'top-lines-probe']
 
 const RESULT_CLASS: Record<string, string> = { correct: 'drill-correct', playable: 'drill-playable', mistake: 'drill-mistake' }
-const RESULT_LABEL: Record<string, string> = { correct: 'Correct', playable: 'Playable, not your line', mistake: 'Mistake' }
+const RESULT_LABEL: Record<string, string> = { correct: 'Correct', playable: 'Playable', mistake: 'Mistake' }
 
 async function boardFen(page: Page): Promise<string> {
   const sans = await page.locator('[data-testid^="drill-ply-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
@@ -192,20 +175,28 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
     if (k === missAt) expect(['playable', 'mistake']).toContain(result)
     else expect(result).toBe('correct')
     // T-607: a playable inaccuracy reads "Playable, a little worse"; only mistake/blunder can be a Mistake.
-    const engineClass = await page.getByTestId('drill-engine-class').getAttribute('data-engine-class')
-    await expect(page.getByTestId('drill-result-label')).toHaveText(result === 'playable' && engineClass === 'inaccuracy' ? 'Playable, a little worse' : RESULT_LABEL[result])
+    // T-706: the verdict is only a coloured tag (Correct / Playable / Mistake); only mistake/blunder can be a Mistake.
+    const label = page.getByTestId('drill-result-label')
+    const engineClass = await label.getAttribute('data-engine-class')
+    await expect(label).toHaveText(RESULT_LABEL[result])
     if (result === 'mistake') expect(['mistake', 'blunder']).toContain(engineClass)
     if (engineClass === 'inaccuracy' && result !== 'correct') expect(result).toBe('playable')
-    // T-607: the engine eval of your move and of the best move are always on the card.
-    await expect(page.getByTestId('drill-evals')).toHaveAttribute('data-available', 'true')
-    await expect(page.getByTestId('drill-eval-played')).toContainText(`Your move`)
-    await expect(page.getByTestId('drill-eval-best')).toContainText(/best move|Best line/)
-    await expect(card.locator(`.label-badge.${RESULT_CLASS[result]}`)).toHaveCount(1)
-    await expect(page.getByTestId('feedback-text')).not.toBeEmpty()
+    await expect(label).toHaveClass(new RegExp(RESULT_CLASS[result]))
+    // T-706: exactly one comment, and the top-3 rows (the engine search lands just after the verdict) with the
+    // marker on your move and your repertoire move shown, from the engine, in White-view pawns.
+    await expect(page.getByTestId('drill-comment')).not.toBeEmpty()
+    await expect(page.getByTestId('drill-comment')).toHaveCount(1)
     const expected = item!.accepted.length ? [item!.main, ...item!.accepted.filter((s) => s !== item!.main)] : [item!.main]
+    const rows = page.getByTestId('drill-line')
+    await expect(rows.first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('drill-line-eval').first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('[data-testid="drill-line"][data-played="true"]')).toHaveAttribute('data-san', san)
+    await expect(page.locator(`[data-testid="drill-line"][data-san="${item!.main}"]`)).toHaveCount(1)
+    expect(await rows.count()).toBeLessThanOrEqual(5)
+    for (const t of await page.getByTestId('drill-line-eval').allTextContents()) expect(t).toMatch(/^(?:[+-]\d+\.\d|0\.0|-?M\d+)$/)
     if (result === 'correct') {
-      await expect(page.getByTestId('drill-expected')).toHaveCount(0)
-      await expect(page.getByTestId('drill-alternatives')).toHaveCount(0)
+      // your repertoire move: tagged Correct (in the top 3) or Your repertoire (a fourth row)
+      await expect(page.locator('[data-testid="drill-line"][data-played="true"] [data-testid="drill-line-tag"]', { hasText: /Correct|Your repertoire/ })).toHaveCount(1)
     } else {
       // T-601: your move stays on the board as the last ply and nothing is played after it.
       const plies = page.locator('[data-testid^="drill-ply-"]')
@@ -216,16 +207,10 @@ async function runDrill(page: Page, missAt: number | null): Promise<void> {
       after.move(san)
       expect(await boardFen(page)).toBe(after.fen())
       await expect(page.getByTestId('drill-status')).toHaveAttribute('data-phase', 'correcting')
-      await expect(page.getByTestId('drill-stopped')).toBeVisible()
       await expect(page.getByTestId('drill-continue')).toBeVisible()
-      // The correct moves (main first) and the other playable moves, from the data files.
-      await expect(page.getByTestId('drill-expected')).toHaveAttribute('data-expected', expected.join(' '))
-      await expect(page.getByTestId('drill-expected')).toContainText(item!.main)
-      const want = wantAlternatives(item!, san)
-      const shown = await page.getByTestId('drill-alternative').evaluateAll((els) => els.map((e) => e.getAttribute('data-san') ?? ''))
-      expect([...shown].sort()).toEqual([...want].sort())
-      expect(new Set(shown).size).toBe(shown.length)
-      for (const s of shown) await expect(page.locator(`[data-testid="drill-alternative"][data-san="${s}"]`)).toContainText(/engine [+-]?\d+\.\d|M\d|\d+(\.\d)?% of games/)
+      // The repertoire move is a row tagged "Your repertoire" (T-706; replaces the old "Correct move" and "Other playable moves" text).
+      await expect(page.locator(`[data-testid="drill-line"][data-san="${item!.main}"] [data-testid="drill-line-tag"]`, { hasText: 'Your repertoire' })).toHaveCount(1)
+      expect(expected[0]).toBe(item!.main)
       await page.screenshot({ path: 'docs/screenshots/m4c-drill-miss.png' })
       // The drill's own UI (judged card with its amber or red badge, status, moves) has no axe violations.
       // The shared Board is excluded: its squares (Explorer code, unchanged here) trip label-content-name-mismatch.
