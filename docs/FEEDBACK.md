@@ -36,3 +36,4 @@
 - 2026-12-27 [CONVERTED 2026-12-27: M4d, T-651, D54]: Daily Lines looks 'way way better'. Wants at least 5 moves in the opening per drill, not just two.
 - 2026-12-27 [CONVERTED 2026-12-27: M4d T-653, D55]: Wants to replay the daily lines; the replay must have no effect on ELO.
 - 2026-12-27 [CONVERTED 2026-12-27: M4e, T-661..T-663, D56]: Daily Lines must also play dubious/unusual lines because at ~1100 Elo his opponents play weird moves.
+- 2026-12-28 [CONVERTED 2026-12-28: M5b T-706]: Daily Lines looks much closer to what he wants. The right panel is a wall of useless text. Wants only: moves-so-far table (chess.com style), top 3 moves after his move (so he knows other variations), and one human-readable comment (develops the knight, protects the pawn, blunders a tactic that loses your knight) like chess.com. No eval text (the bar has it).
