@@ -3532,8 +3532,8 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner (2026-12-28): a Vienna drill ended early because the book data ended ('it ended earlier than I wanted because it's at a point where I don't know the theory past this move'). He accepts that drill length depends on the line, but not stopping where the theory runs out. A line should keep going so he can learn what to play next.",
-      "status": "todo",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "task/T-707-engine-continuation",
       "acceptance": [
         "Where a drill-reachable path ends only because the position is not in the explorer snapshot (end: not-in-snapshot), continue it with Stockfish's own line: your accepted moves are the engine top 3 within 50 cp (main = best), the opponent replies are the engine's best replies; continue until you have made at least 8 of your moves in total (or the game reaches a decided position: eval beyond 400 cp, mate, or a repeated position)",
         "Built OFFLINE by the same pipeline as the T-661 unusual-reply branches (D44 budget, committed data, deterministic, so a reload or replay always plays the same replies); engine-only stretches are flagged `engine: true` in the tree; if the added data would push any tree file over 2.5 MB, extend only the paths a drill can actually reach most often (by planner weight) and say so in evidence",

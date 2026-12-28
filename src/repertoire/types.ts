@@ -102,6 +102,14 @@ export type NodeEnd =
   | 'not-in-snapshot'
   /** In the snapshot, but no move passes the candidate (yours) or reply (opponent) thresholds. */
   | 'no-moves'
+  /**
+   * T-707 (D57): an engine-continued line stops here because the game is
+   * decided: the recorded best line is beyond CONTINUE_DECIDED_CP (400 cp)
+   * either way, a mate score, or the side to move has no legal move.
+   */
+  | 'decided'
+  /** T-707: the engine continuation reached CONTINUE_TARGET_YOUR_MOVES (8) of your moves from the tree root. */
+  | 'engine-length'
 
 /** How one explorer candidate of YOUR position was judged against the engine. */
 export interface Candidate {
@@ -168,6 +176,19 @@ export interface TreeMove {
    * edge is kept for display but never followed: the line ends after it.
    */
   repeats: boolean
+  /**
+   * T-707 (D57): set (true) only on a move chosen by Stockfish past the end
+   * of the explorer data (your move = the engine's best, the opponent's reply
+   * = the engine's best reply). Never a book move; games and share are 0.
+   */
+  engine?: true
+}
+
+/** A recorded engine line at an engine-continued position of yours (side-to-move view = yours). */
+export interface EngineTopMove {
+  san: string
+  uci: string
+  scoreStm: Score
 }
 
 export interface TreeNode {
@@ -199,6 +220,21 @@ export interface TreeNode {
   engineDisagrees: boolean
   /** Reach weight: probability of reaching this position (opponent follows reply weights, you play main). */
   w: number
+  /**
+   * T-707 (D57): set (true) on a position whose outgoing moves are
+   * Stockfish's line, not explorer data: the position where the snapshot
+   * ended (a former `not-in-snapshot` leaf) and every position of the engine
+   * continuation after it. Such a node has no name, no ECO code and no
+   * candidates.
+   */
+  engine?: true
+  /**
+   * T-707: on an engine node of yours, the recorded D44 MultiPV 3 lines of
+   * the position (best first, your view). The accepted moves are those within
+   * ACCEPT_MAX_CP_LOSS of the best (main = best); only the main move is an
+   * edge (the line follows Stockfish's main move).
+   */
+  engineTop?: EngineTopMove[]
 }
 
 /** One of YOUR decision positions: the unit the daily drill asks and schedules. */
@@ -217,6 +253,12 @@ export interface LineItem {
   eco: string | null
   /** Owner-preferred moves at this item (T-606); absent when there are none. */
   preferred?: PreferredMove[]
+  /**
+   * T-707 (D57): set (true) on an item past the end of the explorer data:
+   * main = Stockfish's best move, accepted = the recorded top 3 within 50 cp.
+   * Scored and scheduled like any item (its own key); never book, no name.
+   */
+  engine?: true
 }
 
 export interface LineTree {
