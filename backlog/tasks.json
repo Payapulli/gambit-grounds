@@ -3276,7 +3276,8 @@
       "depends_on": [
         "T-702",
         "T-703",
-        "T-706"
+        "T-706",
+        "T-707"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3492,6 +3493,29 @@
         "The comment is chess.com-style and human: what the move DOES ('This develops your knight', 'This protects the pawn on e4', 'This takes the centre') or, when it is a mistake or blunder, what it ALLOWS or MISSES ('This blunders a tactic that loses your knight on f6', 'This leaves your bishop unprotected'). It is chosen from the existing engine-and-detector facts and the move-description pipeline (src/coach/explain.ts, mistake reasons, curated notes) with the lint and word rules of D45/D46: no runtime LLM, no claim the engine data does not support; when no honest plain reason exists show only the move description, never filler. Curated opening notes may be used only as that one comment, never as a second paragraph",
         "Eval numbers appear only in the top-3 rows (pawns, White's view, same sign convention as the eval bar), never in sentences",
         "Works at 1280x720 and 390x844 (panel collapses under the board on mobile); a golden test of 12 real positions (4 correct, 4 playable, 4 mistakes including the 3.f4 and g7 cases) that pins the three outputs; unit tests for the removed lines staying removed; existing drill e2e updated (none deleted or weakened); screenshots; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-707",
+      "title": "Lines no longer end where the book data ends: continue with Stockfish's line to at least 8 of your moves",
+      "milestone": "M5b",
+      "priority": 1,
+      "depends_on": [
+        "T-705"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner (2026-12-28): a Vienna drill ended early because the book data ended ('it ended earlier than I wanted because it's at a point where I don't know the theory past this move'). He accepts that drill length depends on the line, but not stopping where the theory runs out. A line should keep going so he can learn what to play next.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Where a drill-reachable path ends only because the position is not in the explorer snapshot (end: not-in-snapshot), continue it with Stockfish's own line: your accepted moves are the engine top 3 within 50 cp (main = best), the opponent replies are the engine's best replies; continue until you have made at least 8 of your moves in total (or the game reaches a decided position: eval beyond 400 cp, mate, or a repeated position)",
+        "Built OFFLINE by the same pipeline as the T-661 unusual-reply branches (D44 budget, committed data, deterministic, so a reload or replay always plays the same replies); engine-only stretches are flagged `engine: true` in the tree; if the added data would push any tree file over 2.5 MB, extend only the paths a drill can actually reach most often (by planner weight) and say so in evidence",
+        "These moves are judged, scored, scheduled and rated like every other item (own item keys, same formulas); they are never called 'book' and never carry theory claims or opening names; the comment on such a move is the plain description from T-706 plus, when relevant, the engine reason sentence",
+        "A small marker 'Out of book: Stockfish's line' shows on the drill when the line passes the end of the data, so he knows the next moves are engine choices rather than theory",
+        "The drill-length rule: target length stays 5..10 of your moves but the minimum becomes 8 where the extended tree allows; the Daily Lines tests of T-651 are updated for the new numbers (reason in evidence, none weakened below 5); docs/DATA_GAPS.md notes which lines now continue by engine",
+        "Fail-first test: the Vienna line that ended after N moves now reaches at least 8 of your moves; every opening has no drill-reachable path under 8 of your moves except decided positions; e2e plays one extended line to the end; verify.sh and CI green"
       ],
       "attempts": 0
     }
