@@ -1,6 +1,6 @@
 {
-  "active_milestone": "M4e",
-  "milestone_checkpoint": true,
+  "active_milestone": "M5b",
+  "milestone_checkpoint": false,
   "tasks": [
     {
       "id": "T-000",
@@ -3415,6 +3415,26 @@
       "acceptance": [
         "e2e plays a full drill in each opening with the setting at Often and sees the 'Unusual reply' tag at least once; screenshots docs/screenshots/m4e-*.png synthetic only",
         "docs/BRIEFING.md and docs/BRIEFING-M4e.md: what changed, how to try, the optional Lichess-token idea for real 1000-1400 statistics (needs the owner to create a free personal token; nothing done without his say), M4e ends at an OWNER CHECKPOINT (milestone_checkpoint true); verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-705",
+      "title": "Rebuild the Vienna and Caro-Kann trees from the deeper masters snapshots so the skipped replies are drilled",
+      "milestone": "M5b",
+      "priority": 0,
+      "depends_on": [],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "The M4d audit (docs/DATA_GAPS.md) found replies that are never drilled because the snapshot ends right after them (Vienna 2...Nc6, 3.Bc4 Bc5; Caro-Kann 2.Nc3, 2.Nf3, 2.c4, 2.d3, 3.f3). The lead fetched deeper masters data: data/raw/explorer/masters-vienna-deep.json (min 80 games, 3 percent share, ply 20, 2024 positions) and masters-caro-kann-deep.json (min 150 games, 4 percent, ply 18, 1820 positions). King's Indian follows later.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "data/repertoire/openings.json points vienna and caro-kann at the -deep snapshots; SOURCE.json records their parameters; the old snapshots stay for the record",
+        "Rebuild data/repertoire/vienna.tree.json and caro-kann.tree.json (and the engine files) with the existing pipeline (scripts/repertoire-build.ts, D44 budget); anything an agent cannot run (engine) is reported in evidence and the lead runs it; every tree file stays under 2 MB (compress or prune shares below 3 percent at depth if needed) and the app bundle size check still passes",
+        "All earlier guarantees hold with the rebuilt trees: 3.f4 accepted (T-606), unusual replies (T-661) regenerated, every opening reaches 5 of your moves (T-651), existing tests pass; tests that pinned old tree counts are updated with the reason in evidence, none deleted or weakened",
+        "docs/DATA_GAPS.md updated: the listed Vienna and Caro-Kann gaps are closed (numbers before and after); remaining gaps listed",
+        "Coach notes for Vienna keep working on the rebuilt tree (their position keys still exist); notes:validate passes; verify.sh and CI green"
       ],
       "attempts": 0
     }
