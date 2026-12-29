@@ -888,15 +888,15 @@
       "branch": "task/T-216-eval-bar",
       "acceptance": [
         "A pure function (e.g. src/board/evalBar.ts) maps an evaluation (centipawns from White's view, or mate in N) to White's share of the bar: documented smooth formula in a code comment and docs/DECISIONS.md entry, 0 cp -> exactly 50%, monotonic, clamped to a stated range (for example 5%..95% for any cp score), mate for White -> 100%, mate for Black -> 0%; plus a label formatter (+0.3, -1.2, 0.0, M3, -M2). Unit tests cover 0, small +/-, large +/-, clamping, both mates, and symmetry f(-x) = 100 - f(x)",
-      "The bar comes only from results the session already computes (analyses cache / feedback analyses); a session accessor such as evalFor(ply or fen) returns null when no result exists. No new always-on engine search is added: the diff adds no engine call, and npm run test:stability labels are unchanged (lead checks the diff of src/coach/session.ts and src/engine/)",
-      "A vertical bar sits directly beside the board: light (White) segment grows from White's side, dark (Black) from Black's side; it flips with the Flip board button and when playing Black; the number sits at the winning side's end; height changes animate with a CSS transition (respects prefers-reduced-motion); start position shows a centred bar labelled 0.0 once its evaluation exists, and a neutral bar labelled '-' before any evaluation is available (e2e)",
-      "While an earlier position is viewed (Left/click a move), the bar shows that position's evaluation, or '-' if none was computed (e2e)",
-      "The bar has role=img (or meter) and an aria-label with the value (e.g. 'Evaluation +0.3, White better'); a visible toggle 'Eval bar' hides/shows it and the choice persists across reload via localStorage (e2e)",
-      "A mate score renders as M<n> at the full end of the bar (e2e with a forced-mate position reached by moves, or a session-level fixture; real engine)",
-      "No chess.com assets, CSS or SVGs copied; styling is original in src/board/board.css",
-      "Existing tests pass with no assertion removed or weakened; latency e2e (feedback < 2 s, bot < 3 s) still passes; screenshot docs/screenshots/m2b-eval-bar.png",
-      "scripts/verify.sh exits 0 and npm run test:e2e passes"
-    ],
+        "The bar comes only from results the session already computes (analyses cache / feedback analyses); a session accessor such as evalFor(ply or fen) returns null when no result exists. No new always-on engine search is added: the diff adds no engine call, and npm run test:stability labels are unchanged (lead checks the diff of src/coach/session.ts and src/engine/)",
+        "A vertical bar sits directly beside the board: light (White) segment grows from White's side, dark (Black) from Black's side; it flips with the Flip board button and when playing Black; the number sits at the winning side's end; height changes animate with a CSS transition (respects prefers-reduced-motion); start position shows a centred bar labelled 0.0 once its evaluation exists, and a neutral bar labelled '-' before any evaluation is available (e2e)",
+        "While an earlier position is viewed (Left/click a move), the bar shows that position's evaluation, or '-' if none was computed (e2e)",
+        "The bar has role=img (or meter) and an aria-label with the value (e.g. 'Evaluation +0.3, White better'); a visible toggle 'Eval bar' hides/shows it and the choice persists across reload via localStorage (e2e)",
+        "A mate score renders as M<n> at the full end of the bar (e2e with a forced-mate position reached by moves, or a session-level fixture; real engine)",
+        "No chess.com assets, CSS or SVGs copied; styling is original in src/board/board.css",
+        "Existing tests pass with no assertion removed or weakened; latency e2e (feedback < 2 s, bot < 3 s) still passes; screenshot docs/screenshots/m2b-eval-bar.png",
+        "scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
       "attempts": 0,
       "review": {
         "verdict": "APPROVE",
@@ -925,14 +925,14 @@
       },
       "acceptance": [
         "Game/session logic: when an earlier position is shown and the side to move there may move (user's colour with bot on; either side in manual mode after T-218), a legal move truncates every later move and continues the game from there; unit tests in src/coach/session.test.ts (and game tests if Game changes) cover: branch mid-game, branch at the very start (ply 0), branch while the bot is thinking, branch while analysis is in flight",
-      "A bot reply, feedback or analysis/eval belonging to the discarded line that arrives after the branch is ignored: no stale move appended, no stale feedback label or eval shown for the new line (unit tests with delayed fake engines and e2e with ?testBot&testBotDelayMs)",
-      "Feedback, book/theory status and deviation message, ideas panel, line notes and plan tags are recomputed for the new line (e2e: after 1.e4 e5 2.Nc3, go back to after 1...e5 and play 2.Nf3; the move list shows 1.e4 e5 2.Nf3, feedback describes 2.Nf3, the bot replies to the new line)",
-      "With the bot on, the board is playable at an earlier position only when it is the user's turn there; at a bot-to-move earlier position moves are still rejected (unchanged read-only behaviour, e2e)",
-      "After branching, Left/Right/Home/End work, and Right/End move only along the new line (e2e)",
-      "Undo button keeps its current semantics (one full move back vs the bot; one ply in no-bot mode) and its existing tests pass unchanged; Undo while viewing an earlier position is covered by a test",
-      "Label stability (D20) and latency budgets unchanged: npm run test:stability passes; existing latency e2e passes; screenshot docs/screenshots/m2b-branch.png shows the new line after a branch",
-      "Existing tests pass with no assertion removed or weakened (lead checks the diff); scripts/verify.sh exits 0 and npm run test:e2e passes"
-    ],
+        "A bot reply, feedback or analysis/eval belonging to the discarded line that arrives after the branch is ignored: no stale move appended, no stale feedback label or eval shown for the new line (unit tests with delayed fake engines and e2e with ?testBot&testBotDelayMs)",
+        "Feedback, book/theory status and deviation message, ideas panel, line notes and plan tags are recomputed for the new line (e2e: after 1.e4 e5 2.Nc3, go back to after 1...e5 and play 2.Nf3; the move list shows 1.e4 e5 2.Nf3, feedback describes 2.Nf3, the bot replies to the new line)",
+        "With the bot on, the board is playable at an earlier position only when it is the user's turn there; at a bot-to-move earlier position moves are still rejected (unchanged read-only behaviour, e2e)",
+        "After branching, Left/Right/Home/End work, and Right/End move only along the new line (e2e)",
+        "Undo button keeps its current semantics (one full move back vs the bot; one ply in no-bot mode) and its existing tests pass unchanged; Undo while viewing an earlier position is covered by a test",
+        "Label stability (D20) and latency budgets unchanged: npm run test:stability passes; existing latency e2e passes; screenshot docs/screenshots/m2b-branch.png shows the new line after a branch",
+        "Existing tests pass with no assertion removed or weakened (lead checks the diff); scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
       "attempts": 1,
       "evidence": "scripts/verify.sh OK (645 tests, 37 files; was 635: 10 new session tests covering branch mid-game, at ply 0, while the scripted bot waits, while the engine bot thinks, while analysis is in flight (cancelled and late results), stale eval/feedback ignored, Undo after a branch and while viewing, two-player mode read-only). npm run test:e2e 83 passed, 4 skipped: e2e/branch.spec.ts (1.e4 e5 2.Nc3 Nc6 -> back to 1...e5, 2.Nf3: move list, feedback '2. Nf3' Good, book status, ideas, eval bar, Left/Right/Home/End on the new line, bot-to-move position rejects g8-f6; delayed old-line bot reply never appears; branch at start; Undo while viewing); latency e2e passes (builder run: worst feedback 622 ms, bot 1250 ms). npm run test:stability: 15 cases, labels SAME across 3 runs; no engine budget or src/engine change. Spec change (D42): the T-201 drag test at a USER-to-move earlier position contradicted criterion 1, so it now drags a legal Black move at a BOT-to-move position, plus a new drag-branch test; the T-201 click test adds a legal Black click. Mutation check: forcing canMoveAt true for earlier positions makes both tests fail (2 failed), reverted. Screenshot docs/screenshots/m2b-branch.png (1.e4 e5 2.Nf3 Nc6, 2.Nf3 Good). Attempt 1: reviewer CHANGES_REQUESTED at f68a84c (rewritten drag test used an illegal White move, so it could not fail); fixed at 0ca2463."
     },
@@ -941,7 +941,9 @@
       "title": "Bot replies ON/OFF toggle (manual mode: owner plays both sides with feedback), persisted",
       "milestone": "M2b",
       "priority": 3,
-      "depends_on": ["T-217"],
+      "depends_on": [
+        "T-217"
+      ],
       "owner_agent": "frontend-ux",
       "model": "opus",
       "why": "Adds a coached no-bot mode to GameSession (today 'off' mode disables coaching) and must switch safely mid-game without stale bot moves; same race class as T-217.",
@@ -949,14 +951,14 @@
       "branch": "task/T-218-bot-toggle",
       "acceptance": [
         "A visible 'Bot replies' ON/OFF switch near the settings (accessible checkbox/switch with a label). ON = current behaviour. OFF = the owner can move both White and Black, the bot never moves (e2e: play 1.e4 e5 2.Nc3 Nc6 entirely by hand)",
-      "In manual mode feedback is computed for every move of either side and the card says which side moved (e.g. 'White: 2.Nc3 ...'); book/theory status, ideas panel, line notes and eval bar still update (e2e); the existing 'Play as White/Black' choice still flips the board in bot mode",
-      "The Elo slider is hidden or disabled while the bot is off (e2e)",
-      "Switching OFF while the bot is thinking: no bot move is ever appended afterwards (unit test with delayed fake engine + e2e with testBotDelayMs). Switching ON when it is the bot's turn makes the bot move; switching ON when it is the user's turn waits for the user (unit + e2e)",
-      "The setting persists across reload via localStorage (e2e); the ?testBot URL modes keep working for existing tests",
-      "Branching from an earlier position (T-217) works in manual mode for either side to move (e2e)",
-      "Label stability and latency budgets unchanged (test:stability and latency e2e pass); screenshot docs/screenshots/m2b-manual-mode.png",
-      "Existing tests pass with no assertion removed or weakened; scripts/verify.sh exits 0 and npm run test:e2e passes"
-    ],
+        "In manual mode feedback is computed for every move of either side and the card says which side moved (e.g. 'White: 2.Nc3 ...'); book/theory status, ideas panel, line notes and eval bar still update (e2e); the existing 'Play as White/Black' choice still flips the board in bot mode",
+        "The Elo slider is hidden or disabled while the bot is off (e2e)",
+        "Switching OFF while the bot is thinking: no bot move is ever appended afterwards (unit test with delayed fake engine + e2e with testBotDelayMs). Switching ON when it is the bot's turn makes the bot move; switching ON when it is the user's turn waits for the user (unit + e2e)",
+        "The setting persists across reload via localStorage (e2e); the ?testBot URL modes keep working for existing tests",
+        "Branching from an earlier position (T-217) works in manual mode for either side to move (e2e)",
+        "Label stability and latency budgets unchanged (test:stability and latency e2e pass); screenshot docs/screenshots/m2b-manual-mode.png",
+        "Existing tests pass with no assertion removed or weakened; scripts/verify.sh exits 0 and npm run test:e2e passes"
+      ],
       "attempts": 0,
       "pr": "https://github.com/Payapulli/gambit-grounds/pull/46",
       "review": {
@@ -971,7 +973,11 @@
       "title": "M2b acceptance: end-to-end suite, screenshots and briefing evidence",
       "milestone": "M2b",
       "priority": 4,
-      "depends_on": ["T-216", "T-217", "T-218"],
+      "depends_on": [
+        "T-216",
+        "T-217",
+        "T-218"
+      ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test and evidence work across finished features.",
@@ -1083,7 +1089,10 @@
       "title": "Chess.com-style layout: board + eval bar left, single right column, player strips, flip button and gear menu; declutter",
       "milestone": "M2c",
       "priority": 4,
-      "depends_on": ["T-220", "T-221"],
+      "depends_on": [
+        "T-220",
+        "T-221"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Layout/CSS restructuring of existing components; no new logic beyond a menu.",
@@ -1111,7 +1120,10 @@
       "title": "Engine lines box and board arrows: show top 3, click to play (branching), dimming, arrows toggle",
       "milestone": "M2c",
       "priority": 5,
-      "depends_on": ["T-222", "T-223"],
+      "depends_on": [
+        "T-222",
+        "T-223"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI on top of the T-222 session API; logic (determinism, staleness) is already owned and tested there.",
@@ -1138,7 +1150,13 @@
       "title": "M2c acceptance: end-to-end suite, screenshots, full regression and briefing evidence",
       "milestone": "M2c",
       "priority": 6,
-      "depends_on": ["T-220", "T-221", "T-222", "T-223", "T-224"],
+      "depends_on": [
+        "T-220",
+        "T-221",
+        "T-222",
+        "T-223",
+        "T-224"
+      ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Test and evidence work across finished features.",
@@ -1195,7 +1213,9 @@
       "title": "Engine panel rebuild: tab row, header with Analysis switch + depth + engine name, three line rows with eval badge and chevron expand",
       "milestone": "M3",
       "priority": 2,
-      "depends_on": ["T-301"],
+      "depends_on": [
+        "T-301"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI rebuild on top of the existing top-3 session API (T-222/T-224); the engine logic is unchanged.",
@@ -1223,7 +1243,9 @@
       "title": "Explore tab: book moves with frequencies from the explorer snapshot",
       "milestone": "M3",
       "priority": 3,
-      "depends_on": ["T-302"],
+      "depends_on": [
+        "T-302"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "Read-only list over existing explorer data (src/openings/explorer.ts); simple UI.",
@@ -1248,7 +1270,9 @@
       "title": "Chess.com-like board arrows and dense layout at 1280x720, 1440x900 and mobile",
       "milestone": "M3",
       "priority": 4,
-      "depends_on": ["T-302"],
+      "depends_on": [
+        "T-302"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "CSS/SVG and layout work with screenshot evidence.",
@@ -1307,7 +1331,9 @@
       "title": "Fact packet builder (src/coach/notes/packet.ts) and notes:packets generator with --check",
       "milestone": "M3",
       "priority": 6,
-      "depends_on": ["T-305"],
+      "depends_on": [
+        "T-305"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Engine integration at a fixed budget plus determinism/hashing; the packet is the ground truth for every note.",
@@ -1342,7 +1368,9 @@
       "title": "Curated line-note schema + structural lint (squares, pieces, SAN, side, limits)",
       "milestone": "M3",
       "priority": 7,
-      "depends_on": ["T-306"],
+      "depends_on": [
+        "T-306"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner-approved pivot (2026-12-25, D46): notes are curated per key Vienna line and reviewed one by one; the mechanical lint only catches structural errors cheaply.",
@@ -1383,7 +1411,9 @@
       "title": "Eval and frequency word allowlist, copy detection, freshness hashes, notes:validate in verify",
       "milestone": "M3",
       "priority": 8,
-      "depends_on": ["T-307"],
+      "depends_on": [
+        "T-307"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Remaining D45 rules; subtle text rules where a gap would let unverified claims ship.",
@@ -1436,7 +1466,9 @@
       "title": "Coach voice guide docs/COACH_VOICE.md with lint-checked examples",
       "milestone": "M3",
       "priority": 9,
-      "depends_on": ["T-308"],
+      "depends_on": [
+        "T-308"
+      ],
       "owner_agent": "chess-domain",
       "model": "sonnet",
       "why": "Docs; examples are machine-checked so Sonnet is enough.",
@@ -1461,7 +1493,9 @@
       "title": "Vienna pilot scope and packets",
       "milestone": "M3",
       "priority": 10,
-      "depends_on": ["T-306"],
+      "depends_on": [
+        "T-306"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Runs the engine pipeline at scale and must be deterministic; errors here poison every note.",
@@ -1493,7 +1527,12 @@
       "title": "Vienna pilot notes: lineIdea + move notes for the key lines, every note reviewed one by one",
       "milestone": "M3",
       "priority": 11,
-      "depends_on": ["T-308", "T-309", "T-310", "T-315"],
+      "depends_on": [
+        "T-308",
+        "T-309",
+        "T-310",
+        "T-315"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Build-time note writing from packets plus the 10% audit; quality of the coach voice is the milestone's value.",
@@ -1530,7 +1569,9 @@
       "title": "App: Coach section in the feedback card, ifDeviates text, ideas panel and line notes in coach voice, sources as collapsed footnote",
       "milestone": "M3",
       "priority": 12,
-      "depends_on": ["T-311"],
+      "depends_on": [
+        "T-311"
+      ],
       "owner_agent": "frontend-ux",
       "model": "sonnet",
       "why": "UI wiring of validated static data; no new chess logic.",
@@ -1564,7 +1605,10 @@
       "title": "Stockfish-grounded mistake explanations and coach-tone fallback for positions without a note",
       "milestone": "M3",
       "priority": 13,
-      "depends_on": ["T-305", "T-308"],
+      "depends_on": [
+        "T-305",
+        "T-308"
+      ],
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner wants mistakes explained from engine plus board facts even without a hand-written note (e.g. this move removes the only defender of f7).",
@@ -1598,7 +1642,13 @@
       "title": "M3 acceptance suite, COACH_SAMPLES.md and checkpoint evidence",
       "milestone": "M3",
       "priority": 14,
-      "depends_on": ["T-302", "T-303", "T-304", "T-312", "T-313"],
+      "depends_on": [
+        "T-302",
+        "T-303",
+        "T-304",
+        "T-312",
+        "T-313"
+      ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
       "why": "Tests and docs over finished work.",
@@ -3018,7 +3068,11 @@
       "model": "sonnet",
       "why": "Owner wants it to feel like chess.com Daily Puzzles: start screen with rating, then play lines, then done for the day.",
       "status": "done",
-      "review": {"verdict": "APPROVE", "sha": "35d8f8f437d4ac9106a24f7580c2296a752891cb", "notes": "independent-reviewer (Sonnet): all 5 criteria met; existing e2e updated not weakened; minor: reload not tested on result/mistake card"},
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "35d8f8f437d4ac9106a24f7580c2296a752891cb",
+        "notes": "independent-reviewer (Sonnet): all 5 criteria met; existing e2e updated not weakened; minor: reload not tested on result/mistake card"
+      },
       "evidence": "scripts/verify.sh OK (97 files, 1712 tests); full Playwright e2e 192 passed / 8 skipped (incl. e2e/daily-redesign.spec.ts at 1280x720 and 390x844: start screen, drill, mistake card, finish screen, reload, same-day reopen); screenshots docs/screenshots/m4c-daily-*.png; PR #129",
       "branch": "task/T-604-daily-redesign",
       "acceptance": [
@@ -3278,7 +3332,11 @@
         "T-703",
         "T-706",
         "T-707",
-        "T-708"
+        "T-708",
+        "T-709",
+        "T-710",
+        "T-711",
+        "T-712"
       ],
       "owner_agent": "qa-tester",
       "model": "sonnet",
@@ -3575,6 +3633,87 @@
         "THEN the moves table fills ALL the remaining height of the panel: full-width rows, the move number in a muted left column, White's move and Black's move in two columns, alternate rows slightly shaded, the current move highlighted, the list scrolls inside the panel and keeps the current move in view; it is the main body of the panel, not a small block at the top",
         "AT THE BOTTOM, pinned: four buttons first, previous, next, last that step through the moves already played; view only (going back changes nothing in the drill, ratings, schedule or practice state, and the drill resumes at the live position); arrow keys do the same when the board has focus; each button has an accessible label",
         "Dark theme consistent with the app; at 390x844 the panel goes under the board in the same order with the moves table at least 6 rows tall; no horizontal scrolling at either size; e2e that the table scrolls and keeps the current move visible, that stepping back and forward works and changes no score, and screenshots at 1280x720 and 390x844 (synthetic data, no real usernames); existing T-706 golden tests keep passing; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-709",
+      "title": "Accept the moves people really play: every popular book move that the engine does not call worse",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-707"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner (2026-12-29): at 1.e4 e5 2.Nc3 Nc6 the drill would not let him play Bc4 (37% of master games, the most popular move) and pushed him to the g3 fianchetto. Cause in data/repertoire/vienna.tree.json: Bc4 has accepted false and scoreStm null, because it was never engine-scored (outside the top 3 and not a preferred move), and an unscored move is rejected. His repertoire choices must not be limited to the engine's top 3.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "At every position of yours in the three trees, every explorer move with share >= 10% (and >= 50 games) that is not yet engine-scored is scored offline with Stockfish searchmoves at the D44 budget (same pipeline as the preferred-move scoring; deterministic, committed data) and is accepted when within 50 cp of the best line (acceptedScore). Moves with no engine score are never silently rejected: the tree records why",
+        "Accepted non-main moves become real edges into their own subtree (positions already in the deep snapshots, continued by the T-707 engine continuation), so after Bc4 the line goes on in the Bc4 branch to at least 8 of your moves; the planner still picks the main line by default and chooses among accepted branches by weight",
+        "Fail-first test: Vienna 1.e4 e5 2.Nc3 Nc6 accepts Bc4 and the drill continues after it; the same for any move >= 10% share in all three trees. The reply to the owner lists which new moves are now accepted per opening",
+        "A move that is popular but clearly worse (more than 50 cp) is still shown as playable with its eval, never as the correct line. docs/DATA_GAPS.md updated; tree files stay under the size cap; verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-710",
+      "title": "Commentary fact packs: verified facts for every move a drill can reach",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-709"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner (2026-12-29): the comments ('You develop your bishop to c4') are readable but not insightful; he wants intelligent commentary about the moves he plays in the line. Written commentary needs verified facts to be grounded in so it cannot invent chess. This task builds the facts; T-711 writes the words.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "Deterministic generator script plus committed data/coach/facts/<opening>.json: one entry per (position key, move) for every move reachable in a drill (your accepted moves and the opponent replies, through the T-707 engine continuation), ordered by planner reach weight. Each entry holds only checkable facts: piece, from/to, capture, check, castling, what it attacks and defends after the move, pawn-structure change, the engine's top line and eval before and after, the engine's reply, a short tactical fact when the position has one (threat that wins material, pin, fork) found by search not guessed, the ECO or opening name when the book has it, and cited sentences from data/raw/sources (Vienna_Game.txt, Caro_Kann_Defence.txt, King_s_Indian_Defence.txt, Fianchetto.txt, French_Defence.txt, Pawn_storm.txt) tagged with their source",
+        "Entries are shared across transpositions (keyed by position + move). A count per opening and the share of drill reach covered are written to docs/DATA_GAPS.md. No file over 2.5 MB (split per opening if needed)",
+        "Tests: determinism, every entry's move legal in its position, every fact recomputed by an independent check, verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-711",
+      "title": "Real commentary: written insights for each move in the lines (authored offline, shown from data, no runtime AI)",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-710"
+      ],
+      "owner_agent": "chess-domain",
+      "model": "opus",
+      "why": "Owner (2026-12-29): 'I want intelligent commentary about the moves I am playing in the line; is there no way to do this?' Yes: the comment is WRITTEN ahead of time by Claude at build time from the T-710 verified facts and the cited sources, reviewed, committed as data and simply displayed. No runtime LLM, no API key (D17 holds). This supersedes the template-only wording for the drill panel: the old plain sentence stays only as the fallback where no written comment exists.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "For every T-710 entry, highest reach weight first, write 2 to 3 plain-English sentences in data/coach/commentary/<opening>.json: why this move in THIS opening (the idea, the plan it starts, what it prepares), and for an opponent reply what it threatens or aims at and how you respond. Examples of the level wanted: 'Bc4 aims at f7, the weak point, and prepares quick castling; it also keeps the f-pawn free for the f4 break later' not 'You develop your bishop to c4'. Use only the entry's facts and cited sources; no invented opening names, no unverifiable claims, no engine numbers in the prose, coach-tone lint (D45/D46) applies, no filler",
+        "Written in batches by chess-domain subagents; an automated check rejects any comment that names a move, piece or square not present in the position, repeats the plain description alone, exceeds length, or contradicts the entry's engine fact; then independent-reviewer re-checks a sample of at least 25% per opening against the facts and engine lines and any wrong claim sends the whole batch back. Reviewer verdict and sample size recorded in evidence",
+        "Coverage target: every move on the first 8 of your moves of the main lines and every accepted branch, and at least 95% of daily drill reach per opening; uncovered moves fall back to the plain sentence. Comments are keyed by position+move so transpositions share them",
+        "Data records status (authored/reviewed) and sources per comment; the owner can reject an opening's commentary later without code changes. verify.sh and CI green"
+      ],
+      "attempts": 0
+    },
+    {
+      "id": "T-712",
+      "title": "Daily Lines panel shows the written commentary",
+      "milestone": "M5b",
+      "priority": 2,
+      "depends_on": [
+        "T-711"
+      ],
+      "owner_agent": "frontend-ux",
+      "model": "sonnet",
+      "why": "Owner (2026-12-29): wants insight in the comment card, not a description.",
+      "status": "todo",
+      "branch": null,
+      "acceptance": [
+        "The comment card of src/coach/drillPanel.ts shows the written commentary for the move you played; after your move it also shows the commentary for the opponent's reply the drill then plays; fallback is the existing plain sentence. Mistakes show the correction as before (D52), with the written comment of the correct move",
+        "Still one comment card, no extra text walls; golden test with synthetic data; e2e at 1280 and 390; screenshots synthetic; verify.sh and CI green"
       ],
       "attempts": 0
     }

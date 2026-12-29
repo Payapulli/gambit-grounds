@@ -85,3 +85,6 @@ Owner (about 1100 Elo) faces dubious moves and wants them drilled. Lichess explo
 
 ## D57 (lead, 2026-12-28): lines continue past the book with Stockfish's line
 Owner does not want a drill to stop where the explorer data ends. T-707 extends every drill-reachable path with an offline engine-built continuation (flagged engine: true) to at least 8 of your moves, labelled 'Out of book: Stockfish's line'. Raises the D54 minimum of 5 to a target minimum of 8 where the extended tree allows (5 stays the hard floor).
+
+## D58 (lead, 2026-12-29): written commentary and every popular book move is accepted
+Owner finds the drill comments readable but not insightful and wants intelligent commentary on the moves he plays. The comment is written ahead of time by Claude at build time from verified fact packs and cited sources, reviewed by an independent reviewer, committed as data (data/coach/commentary/) and displayed; there is no runtime LLM and no API key (D17 holds). Supersedes the template-only comment of T-706 (kept as fallback). Also: a popular book move that the engine does not call worse (within 50 cp) is accepted at your positions even outside the engine top 3 (T-709); Bc4 against 2...Nc6 was rejected only because it was never scored. Tasks T-709 to T-712.
