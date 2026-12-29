@@ -34,10 +34,10 @@ describe('path audit (T-651)', () => {
     }
   })
 
-  it('every short line ends where the explorer snapshot ends or on a decided position (no repeats, no missing nodes)', () => {
+  it('every short line ends where the explorer snapshot ends, on a decided position or on a repeated position of the engine line (no missing nodes)', () => {
     for (const a of audits) {
       for (const s of [...a.drillShortEnds, ...a.replies.flatMap((r) => r.shortEnds)]) {
-        expect(['not-in-snapshot', 'decided'], `${a.openingId} ${moveText(s.line)}`).toContain(s.reason)
+        expect(['not-in-snapshot', 'decided', 'repeat'], `${a.openingId} ${moveText(s.line)}`).toContain(s.reason)
       }
     }
   })
@@ -48,10 +48,12 @@ describe('path audit (T-651)', () => {
       const a = audits[i]
       expect(a.rootMax).toBeGreaterThanOrEqual(MIN_PATH_YOUR_MOVES)
       for (const s of a.drillShortEnds) {
-        expect(s.reason, `${a.openingId} ${moveText(s.line)} ends with ${s.yourMoves} of your moves`).toBe('decided')
-        // a decided end is a Stockfish line, never the book data
+        // T-707 criteria: the line runs on unless decided (eval beyond 400 cp, mate) or a repeated position
+        expect(['decided', 'repeat'], `${a.openingId} ${moveText(s.line)} ends with ${s.yourMoves} of your moves`).toContain(s.reason)
+        // such an end is a Stockfish line, never the book data
+        const upTo = s.reason === 'repeat' ? s.line.slice(0, -1) : s.line
         let key = tree.rootKey
-        for (const san of s.line.slice(tree.opening.start.length)) key = tree.nodes[key].moves.find((m) => m.san === san)!.to
+        for (const san of upTo.slice(tree.opening.start.length)) key = tree.nodes[key].moves.find((m) => m.san === san)!.to
         expect(tree.nodes[key].engine).toBe(true)
       }
     })

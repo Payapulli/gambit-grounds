@@ -705,5 +705,6 @@ export function createDrillWalker(
   const plan = session.plans[openingId]
   if (!plan) throw new Error(`opening ${openingId} is not in the session of ${session.date}`)
   if (tree.opening.id !== openingId) throw new Error(`tree is ${tree.opening.id}, not ${openingId}`)
-  return new DrillWalker({ tree, targetLength: plan.targetLength, rng, plan: attempt === 0 ? plan.moves : undefined })
+  // T-707: the drill never stops before MIN_PATH_YOUR_MOVES of your moves while the tree goes on.
+  return new DrillWalker({ tree, targetLength: drillLength(plan.targetLength), rng, plan: attempt === 0 ? plan.moves : undefined })
 }

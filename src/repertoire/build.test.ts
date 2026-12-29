@@ -65,6 +65,12 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
       totals.set(k, Math.max(totals.get(k) ?? 0, x.total))
     }
     for (const n of Object.values(stored.nodes)) {
+      if (n.engine && n.total === 0 && !n.inSnapshot) {
+        // T-707: a position reached only by Stockfish's line carries no explorer data (games 0), even when
+        // the snapshot happens to hold that position through a path the tree does not take.
+        expect(n.moves.every((m) => m.games === 0)).toBe(true)
+        continue
+      }
       expect(n.inSnapshot).toBe(totals.has(n.key))
       if (n.inSnapshot) expect(n.total).toBe(totals.get(n.key))
       expect(n.moves.reduce((s, m) => s + m.games, 0)).toBeLessThanOrEqual(n.total)

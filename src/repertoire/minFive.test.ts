@@ -202,8 +202,10 @@ describe('book-end note (T-651)', () => {
       const store = new InMemoryProgressStore()
       getOrCreateDailySession(store, TREES, clock)
       const d = DrillController.begin('vienna', { store, tree: vienna, judge: new GoodJudge(), clock })
+      const visited = new Set<string>()
       while (d.phase !== 'done') {
         expect(d.bookEnded).toBe(false)
+        visited.add(normaliseFen(d.fen))
         if (d.phase === 'correcting') {
           d.continueAfterMiss() // an engine-disagrees item: its main move is never "correct"
           continue
@@ -213,7 +215,9 @@ describe('book-end note (T-651)', () => {
         await d.play(uciOf(d.fen, pick.san))
       }
       expect(d.bookEnded).toBe(false)
-      if (vienna.nodes[normaliseFen(d.fen)]?.end !== 'decided') expect(d.yourMoves).toBeGreaterThanOrEqual(MIN)
+      // T-707 criteria: the line runs on unless the position is decided or repeats an earlier one
+      const endKey = normaliseFen(d.fen)
+      if (vienna.nodes[endKey]?.end !== 'decided' && !visited.has(endKey)) expect(d.yourMoves, `${date} ends at ${d.fen}`).toBeGreaterThanOrEqual(MIN)
       if (d.outOfBook) outOfBook++
       steered++
       // the same day played with main moves: full length, no note

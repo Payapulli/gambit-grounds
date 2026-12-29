@@ -294,9 +294,13 @@ describe('tree outcomes (real trees)', () => {
   })
 
   it('treeEnded when the game goes on past a leaf before ply 20 (counts as inBook)', () => {
+    let covered = 0
     for (const tree of TREES) {
       const leaf = Object.values(tree.nodes).find((n) => n.moves.length === 0 && n.line.length < MATCH_MAX_PLY)
-      expect(leaf, tree.opening.id).toBeDefined()
+      // T-707: the engine continuation runs every line to the matcher's ply limit, so a tree
+      // (kings-indian) can have no leaf before ply 20 at all; the others still do (decided ends).
+      if (!leaf) continue
+      covered++
       const l = leaf as TreeNode
       const c = new Chess(l.fen)
       const extra = c.moves()[0]
@@ -306,6 +310,7 @@ describe('tree outcomes (real trees)', () => {
       // The same game ending at the leaf is plain inBook.
       expect(matchGame(game(userColor, [...l.line]), TREES)).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: l.line.length })
     }
+    expect(covered).toBeGreaterThan(0)
   })
 
   it('a game in book from a line deep in each tree stays in book', () => {

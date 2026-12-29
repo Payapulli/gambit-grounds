@@ -358,7 +358,14 @@ export function continueTree(input: ContinuationInput, engine: ContinuationEngin
   const continued: string[] = []
   const missing: string[] = []
   const opp: Colour = input.colour === 'white' ? 'black' : 'white'
-  while (queue.length > 0) {
+  for (;;) {
+    if (queue.length === 0) {
+      // Engine lines can transpose into book nodes and make other short leaves drill-reachable:
+      // continue whatever a drill can still reach before the target on the tree as it now stands.
+      const more = drillShortLeaves(input, new Set()).filter((k) => !done.has(k))
+      if (more.length === 0) break
+      queue.push(...more)
+    }
     const leafKey = queue.shift() as string
     if (done.has(leafKey)) continue
     done.add(leafKey)
@@ -420,6 +427,21 @@ export function continueTree(input: ContinuationInput, engine: ContinuationEngin
         // Transposition: link and stop (the node has its own continuation); a cycle is a repeat.
         if (reaches(input.nodes, to, node.key)) edge.repeats = true
         else if (!done.has(to) && isShortLeaf(input, existing)) queue.push(to)
+        else {
+          // The engine line transposed into a book node: the short leaves below it are now drill-reachable
+          // through this line, so they continue too (the plan could not know where the line would go).
+          const seen = new Set<string>()
+          const stack = [to]
+          while (stack.length > 0) {
+            const k = stack.pop() as string
+            if (seen.has(k)) continue
+            seen.add(k)
+            const x = input.nodes[k]
+            if (!x) continue
+            if (!done.has(k) && isShortLeaf(input, x)) queue.push(k)
+            for (const m of x.moves) if (!m.repeats) stack.push(m.to)
+          }
+        }
         break
       }
       const yoursNext = !node.yours
