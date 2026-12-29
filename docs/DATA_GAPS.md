@@ -1,15 +1,31 @@
 # Data gaps: lines where the book data ends early
 
-Owner request (D54, T-651): a Daily Lines drill gives you at least 5 of your own
-moves wherever the data allows. The drill planner and the drill walker steer
-opponent replies to lines that reach 5 of your moves (src/repertoire/daily.ts
-`MIN_PATH_YOUR_MOVES = 5`, `eligibleReplies`). Where no line reaches 5, the drill
-takes the longest line available and ends where the book data ends; the end card
-then says "Book data ends here." No moves are invented to fill a gap.
+T-707 (D57) supersedes the earlier text of this file: the minimum is now 8 of your
+moves (src/repertoire/daily.ts `MIN_PATH_YOUR_MOVES = 8`; it was 5 in D54), and a
+line no longer stops where the book data ends. Past the end of the explorer
+data the committed tree continues with Stockfish's own line (engine data, flagged
+`engine: true`, never called book, no opening names): your accepted moves are the
+engine top 3 within 50 cp (main = best), the opponent replies are the engine's
+best replies, until you have made 8 of your moves, the position is decided
+(beyond 400 cp or mate), or a position repeats. Built offline by
+`npm run repertoire:build` (src/repertoire/continuation.ts); each tree file is
+under the 2.5 MB cap.
 
-All lines below end because the position is not in the committed explorer
-snapshot (`end: not-in-snapshot` in data/repertoire/*.tree.json); none ends by a
-repeated position. Deeper masters data at these positions would close the gaps.
+Which lines continue by engine (counts from data/repertoire/*.tree.json after
+T-707): Vienna 1016 engine positions (125 lines stop at 8 of your moves); King's
+Indian 993 engine positions (152 stop at 8); Caro-Kann 835 engine positions
+(143 stop at 8). No drill-reachable line is left under 8 of your moves except
+repeated positions: three Caro-Kann lines (3.Nc3 / 3.Nd2 / 2.Nc3 ... 7.h4 Nh5
+8.Ne2 Nf6 9.Ng3) end on a repetition at 7 of your moves; the allowed ends are
+listed in the second table below. Leaves that still end `not-in-snapshot` without
+engine data (Vienna 277, Caro-Kann 437) are not drill-reachable before 8 of your
+moves (the drill steers to a sibling reply that reaches 8); they were left alone
+to stay under the file-size cap.
+
+The "end: not-in-snapshot" notes and the Max/Min tables below describe the book
+data only; the tables were generated after T-707 so they count the engine
+continuation. Deeper masters data at the remaining book leaves would replace
+engine moves with explorer data.
 
 How to read the tables
 - Counts are your moves from the tree root (the opening's start moves, e.g.

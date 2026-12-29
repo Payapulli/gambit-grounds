@@ -202,6 +202,8 @@ describe('book-end note (T-651)', () => {
       const store = new InMemoryProgressStore()
       getOrCreateDailySession(store, TREES, clock)
       const d = DrillController.begin('vienna', { store, tree: vienna, judge: new GoodJudge(), clock })
+      // the counter's limit is the walker's drill length, never the raw drawn N (5..7)
+      expect(d.targetLength).toBeGreaterThanOrEqual(MIN)
       const visited = new Set<string>()
       while (d.phase !== 'done') {
         expect(d.bookEnded).toBe(false)
