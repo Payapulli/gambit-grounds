@@ -63,7 +63,7 @@ import { Chess } from 'chess.js'
 import type { MoveClass } from '../coach/classify'
 import type { ProgressStore } from '../progress/store'
 import type { AttemptResult, DailySession, DrillMoveRecord, DrillProgressMove, DrillRecord } from '../progress/types'
-import { createDrillWalker, drillLength, type DrillWalker, type Rng } from './daily'
+import { createDrillWalker, planDrillLength, type DrillWalker, type Rng } from './daily'
 import { finishDrill, saveDrillProgress, startDrill, type Clock } from './dailySession'
 import {
   initialRating,
@@ -279,9 +279,9 @@ export class DrillController<D> {
     this.clock = opts.clock
     this.colour = opts.tree.opening.colour
     this.walker = createDrillWalker(opts.tree, session, openingId, attempt, opts.rng)
-    // The walker runs to drillLength(N) = max(N, 8); the counter must show the same limit (plans saved earlier or
-    // unusual-reply plans may still hold the raw N).
-    this.targetLength = drillLength(session.plans[openingId].targetLength)
+    // The counter shows the walker's own limit: drillLength(N) = max(N, 8) for a book line, the plan's N for an
+    // unusual-reply plan on its planned try (planDrillLength, T-707).
+    this.targetLength = planDrillLength(opts.tree, session.plans[openingId], attempt)
     this.items = new Map(opts.tree.items.map((it) => [it.key, it]))
     this.wMax = maxReachWeight(opts.tree.items)
     this.engine = opts.engine ?? null

@@ -7,7 +7,11 @@
  * repertoire:build).
  */
 import { readFileSync, statSync } from 'node:fs'
+import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
+import { InMemoryProgressStore } from '../progress/memory'
+import { getOrCreateDailySession } from './dailySession'
+import { DrillController, type DrillJudge, type JudgeAnswer, type JudgeRequest } from './drill'
 import type { Score } from '../engine/uci'
 import { normaliseFen } from '../openings/book'
 import { CONTINUE_DECIDED_CP, CONTINUE_TARGET_YOUR_MOVES, TREE_FILE_MAX_BYTES } from './continuation'
@@ -127,6 +131,101 @@ describe('engine continuation rules (fixture)', () => {
 
   it('is deterministic: the same record always gives the same tree', () => {
     expect(JSON.stringify(buildLineTree(CONFIG, SNAPSHOT, null, record()))).toBe(JSON.stringify(buildLineTree(CONFIG, SNAPSHOT, null, record())))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// The drill on an engine continuation (fixture tree): engineSwap / swapToEngineMain
+// ---------------------------------------------------------------------------
+
+class GoodJudge implements DrillJudge<string> {
+  judge(req: JudgeRequest): Promise<JudgeAnswer<string>> {
+    return Promise.resolve({ engineClass: 'good', detail: `about ${req.san}` })
+  }
+}
+
+describe('drilling the engine continuation (fixture): another accepted engine move', () => {
+  const NOW = new Date(2026, 11, 25, 10, 0, 0)
+  const clock = () => NOW
+  // Override at index 2 (3.Bb5 position): three moves within 50 cp, so accepted = Bb5 (main), Bc4, d4.
+  const TREE = buildLineTree(CONFIG, SNAPSHOT, null, record({ 2: [['Bb5', cp(30)], ['Bc4', cp(10)], ['d4', cp(-10)]] }))
+  const uciOf = (fen: string, san: string) => {
+    const m = new Chess(fen).move(san)
+    return `${m.from}${m.to}${m.promotion ?? ''}`
+  }
+  const itemAt = (fen: string) => TREE.items.find((i) => i.key === normaliseFen(fen))!
+
+  function begin(store = new InMemoryProgressStore()) {
+    getOrCreateDailySession(store, [TREE], clock)
+    return { store, d: DrillController.begin(TREE.opening.id, { store, tree: TREE, judge: new GoodJudge(), clock }) }
+  }
+
+  it('the fixture item has three accepted engine moves and only the main move is an edge', () => {
+    const item = TREE.items.find((i) => i.engine && i.main === 'Bb5')!
+    expect(item.accepted).toEqual(['Bb5', 'Bc4', 'd4'])
+    expect(TREE.nodes[item.key].moves.map((m) => m.san)).toEqual(['Bb5'])
+  })
+
+  for (const choice of ['Bc4', 'd4'] as const) {
+    it(`playing the engine's ${choice === 'Bc4' ? '2nd' : '3rd'} choice (${choice}) is correct, scored on the engine item, taken back visibly, and the line goes on with the main move`, async () => {
+      const { store, d } = begin()
+      // 2.Nf3 (book), the opponent's 2...Nc6 (engine reply) follows.
+      expect(await d.play(uciOf(d.fen, 'Nf3'))).not.toBeNull()
+      expect(d.phase).toBe('your-turn')
+      const item = itemAt(d.fen)
+      expect(item.engine).toBe(true)
+      expect(item.main).toBe('Bb5')
+      const before = d.line.length
+      const r = (await d.play(uciOf(d.fen, choice)))!
+      expect(r.result).toBe('correct')
+      expect(r.engineSwap).toBe(true)
+      expect(r.stopped).toBe(false)
+      expect(r.continuedWith).toBe('Bb5')
+      expect(r.item.key).toBe(item.key)
+      expect(r.engineClass).toBe('good')
+      // scored against the engine item's own key, as a correct answer
+      const attempts = store.getAttempts(TREE.opening.id)
+      expect(attempts[attempts.length - 1]).toMatchObject({ itemKey: item.key, movePlayed: choice, result: 'correct' })
+      // taken back visibly: your move is off the board, the main move is played as a correction, then the reply
+      expect(d.takeBack).toEqual({ wrongSan: choice, correctSan: 'Bb5' })
+      expect(d.line.slice(before).map((p) => [p.san, p.by])).toEqual([
+        ['Bb5', 'correction'],
+        ['a6', 'opponent'],
+      ])
+      expect(d.line.some((p) => p.san === choice)).toBe(false)
+      // never the miss flow
+      expect(d.phase).toBe('your-turn')
+      expect(d.correctionSan).toBeNull()
+      expect(itemAt(d.fen).main).toBe('Ba4')
+      expect(d.outOfBook).toBe(true)
+      // the next move clears the label and the line continues normally
+      const next = (await d.play(uciOf(d.fen, 'Ba4')))!
+      expect(next.engineSwap).toBeUndefined()
+      expect(d.takeBack).toBeNull()
+    })
+  }
+
+  it('continueAfterMiss does nothing after an engine swap, and a reload rebuilds the same board', async () => {
+    const { store, d } = begin()
+    await d.play(uciOf(d.fen, 'Nf3'))
+    await d.play(uciOf(d.fen, 'Bc4'))
+    const line = d.line.map((p) => [p.san, p.by])
+    d.continueAfterMiss()
+    expect(d.line.map((p) => [p.san, p.by])).toEqual(line)
+    expect(d.results.every((r) => r.result === 'correct')).toBe(true)
+    const again = DrillController.begin(TREE.opening.id, { store, tree: TREE, judge: new GoodJudge(), clock })
+    expect(again.line.map((p) => [p.san, p.by])).toEqual(line)
+    expect(again.results.map((r) => r.engineSwap === true)).toEqual([false, true])
+  })
+
+  it("Stockfish's main move itself is a plain correct move (no swap, no take-back)", async () => {
+    const { d } = begin()
+    await d.play(uciOf(d.fen, 'Nf3'))
+    const r = (await d.play(uciOf(d.fen, 'Bb5')))!
+    expect(r.result).toBe('correct')
+    expect(r.engineSwap).toBeUndefined()
+    expect(d.takeBack).toBeNull()
+    expect(d.line[d.line.length - 2]).toMatchObject({ san: 'Bb5', by: 'you' })
   })
 })
 

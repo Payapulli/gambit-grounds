@@ -21,6 +21,11 @@
  *   the accepted moves, or the main move when engineDisagrees, exactly the
  *   drill's expectedMoves; OPPONENT moves: the reply table), or when the
  *   position after it is itself a node of the same tree (transposition).
+ * - T-707 (D57): only BOOK data counts. The engine continuation (nodes and
+ *   edges flagged `engine`, Stockfish's line past the end of the explorer
+ *   data) is not book: a game reaching an engine node is treeEnded there
+ *   (whatever it plays next), and a transposition counts only into a book
+ *   position (bookPositionKeys).
  * - Position keys are the first four FEN fields (normaliseFen, as the trees).
  *   userLeft: the position BEFORE the user's move (where the user deviated).
  *   opponentLeft and noRepertoire 'first move': the position AFTER the
@@ -31,7 +36,7 @@
 import { Chess } from 'chess.js'
 import { normaliseFen } from '../openings/book'
 import type { GameSummary } from '../progress/types'
-import type { LineTree } from '../repertoire/types'
+import type { LineTree, TreeMove, TreeNode } from '../repertoire/types'
 
 /** The matching walk stops after this ply (brief item 2). */
 export const MATCH_MAX_PLY = 20
@@ -66,7 +71,10 @@ export type NoRepertoireReason = 'first move' | 'no moves'
 export type MatchOutcome =
   /** Stayed on stem and tree for the whole walk (the game or the ply limit ended it). */
   | { kind: 'inBook'; openingId: MatchOpeningId; plies: number }
-  /** The tree ended before the walk did; `ply` is the last ply in book, the position is the tree's leaf. Counts as inBook. */
+  /**
+   * The tree's book data ended before the walk did; `ply` is the last ply in book, the position is a book
+   * position without book moves (a leaf, or where the engine continuation starts, T-707). Counts as inBook.
+   */
   | ({ kind: 'treeEnded'; openingId: MatchOpeningId } & MatchPosition)
   /** The user's move at `ply` is not the stem move / not a followed tree move; position BEFORE the move. */
   | ({ kind: 'userLeft'; openingId: MatchOpeningId; played: string; expected: string[] } & MatchPosition)
@@ -183,17 +191,51 @@ export function matchGame(summary: Pick<GameSummary, 'userColor' | 'sanPlies'>, 
     if (n < stem.length) return { kind: 'inBook', openingId: id, plies: n }
   }
 
-  // Tree: nodes by position key.
+  // Tree: nodes by position key. Only BOOK data counts (T-707): Stockfish's continuation past the end of the
+  // explorer data (engine nodes and edges) is never book, so reaching it ends the tree for matching.
+  const book = bookPositionKeys(tree)
   for (let p = stem.length + 1; p <= n; p++) {
-    const node = tree.nodes[normaliseFen(fens[p - 1])]
-    if (!node || node.moves.length === 0) return { kind: 'treeEnded', openingId: id, ...at(p - 1, p - 1) }
+    const key = normaliseFen(fens[p - 1])
+    const node = book.has(key) ? tree.nodes[key] : undefined
+    const moves = node ? bookMoves(node) : []
+    if (!node || moves.length === 0) return { kind: 'treeEnded', openingId: id, ...at(p - 1, p - 1) }
     const played = sans[p - 1]
-    if (node.moves.some((m) => m.san === played)) continue
-    if (tree.nodes[normaliseFen(fens[p])]) continue // transposition into another node of this tree
-    if (userMoves(p)) return { kind: 'userLeft', openingId: id, played, expected: node.moves.map((m) => m.san), ...at(p, p - 1) }
+    if (moves.some((m) => m.san === played)) continue
+    if (book.has(normaliseFen(fens[p]))) continue // transposition into another book position of this tree
+    if (userMoves(p)) return { kind: 'userLeft', openingId: id, played, expected: moves.map((m) => m.san), ...at(p, p - 1) }
     return { kind: 'opponentLeft', openingId: id, played, ...at(p, p) }
   }
   return { kind: 'inBook', openingId: id, plies: n }
+}
+
+/**
+ * T-707 (D57): the book moves of a node. An engine node (its outgoing moves are
+ * Stockfish's line past the end of the explorer data) has none, and an engine
+ * edge is never a book move.
+ */
+export function bookMoves(node: TreeNode): TreeMove[] {
+  return node.engine === true ? [] : node.moves.filter((m) => m.engine !== true)
+}
+
+/**
+ * T-707 (D57): the tree's BOOK positions: every node except those only
+ * Stockfish's continuation reaches (the target of an engine move, or of a
+ * move out of an engine node, that no book move reaches and that is not the
+ * root). The position where the explorer data ends is a book position (a book
+ * move reaches it; it has no book moves). Computed on each call (one pass over
+ * the nodes, cheap next to replaying a game), so a changed tree is never read
+ * from a stale cache.
+ */
+export function bookPositionKeys(tree: LineTree): ReadonlySet<string> {
+  const bookReached = new Set<string>([tree.rootKey])
+  const engineReached = new Set<string>()
+  for (const node of Object.values(tree.nodes)) {
+    const book = bookMoves(node)
+    for (const m of node.moves) (book.includes(m) ? bookReached : engineReached).add(m.to)
+  }
+  const keys = new Set<string>()
+  for (const k of Object.keys(tree.nodes)) if (bookReached.has(k) || !engineReached.has(k)) keys.add(k)
+  return keys
 }
 
 export interface OpeningMatchCounts {

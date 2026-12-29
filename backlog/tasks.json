@@ -3601,7 +3601,7 @@
         "The drill-length rule: target length stays 5..10 of your moves but the minimum becomes 8 where the extended tree allows; the Daily Lines tests of T-651 are updated for the new numbers (reason in evidence, none weakened below 5); docs/DATA_GAPS.md notes which lines now continue by engine",
         "Fail-first test: the Vienna line that ended after N moves now reaches at least 8 of your moves; every opening has no drill-reachable path under 8 of your moves except decided positions; e2e plays one extended line to the end; verify.sh and CI green"
       ],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-708",

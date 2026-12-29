@@ -705,6 +705,22 @@ export function createDrillWalker(
   const plan = session.plans[openingId]
   if (!plan) throw new Error(`opening ${openingId} is not in the session of ${session.date}`)
   if (tree.opening.id !== openingId) throw new Error(`tree is ${tree.opening.id}, not ${openingId}`)
-  // T-707: the drill never stops before MIN_PATH_YOUR_MOVES of your moves while the tree goes on.
-  return new DrillWalker({ tree, targetLength: drillLength(plan.targetLength), rng, plan: attempt === 0 ? plan.moves : undefined })
+  // T-707: the drill never stops before MIN_PATH_YOUR_MOVES of your moves while the tree goes on (book lines).
+  return new DrillWalker({ tree, targetLength: planDrillLength(tree, plan, attempt), rng, plan: attempt === 0 ? plan.moves : undefined })
+}
+
+/**
+ * The number of your moves a drill of a stored plan runs to (the walker's
+ * target and the drill counter's "of up to"): drillLength(N) for a book line
+ * (T-707); an unusual-reply plan on its planned try (attempt 0) keeps its own
+ * N, because its punishing line was built for the T-651 minimum of 5 and cut
+ * at N (unusualDrill.ts planUnusualPath). Only when `tree` holds the grafted
+ * reply (treeForPlan); on the plain tree the walker cannot follow it and plays
+ * a book line. A practise-again try (attempt >= 1) draws book replies only
+ * (the grafted reply has weight 0), so it is a book line again.
+ */
+export function planDrillLength(tree: LineTree, plan: Pick<SessionPlan, 'targetLength' | 'unusual'>, attempt: number): number {
+  const u = plan.unusual
+  const grafted = u ? (tree.nodes[u.from]?.moves.some((m) => m.san === u.san) ?? false) : false
+  return grafted && attempt === 0 ? plan.targetLength : drillLength(plan.targetLength)
 }

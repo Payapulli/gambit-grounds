@@ -32,17 +32,20 @@ How to read the tables
   1.e4 e5 2.Nc3 in the Vienna, are played for you and not counted).
 - "Max yours" = most of your moves reachable through the reply with you playing
   the main move (daily.ts `maxYourMoves`); "Min yours" = fewest on any line
-  through it. A reply with Max yours below 5 is only drawn when no other reply
-  at that position reaches 5.
+  through it. A reply with Max yours below 8 is only drawn when no other reply
+  at that position reaches 8.
 - The second table is what matters for drills: the lines a drill can actually
   reach (you may play any accepted move; the opponent plays only replies the
-  walker may draw) and that end before 5 of your moves. With you playing the
-  main move every time, no drill ends before 5 of your moves in any of the
-  three openings (all three roots reach 6 or 7). Every line in the second table
-  starts with an accepted move of yours that is not the main move (for example
-  3.f4 or 3.Nf3 in the Vienna, 4...O-O in the King's Indian).
+  walker may draw) and that end before 8 of your moves. These lines include the
+  engine continuation, so they end where the drill line ends (a repeated
+  position, a decided position or missing data), not where the book data ends.
+  After T-707 only the three Caro-Kann repetition lines are left.
 - Ply = plies from the initial position; "Games of last move" = explorer games
-  of the line's last move at its parent position.
+  of the line's last move at its parent position (0 for an engine move).
+- Imported games are matched against the book data only (src/import/match.ts):
+  reaching Stockfish's continuation counts as the end of the tree (treeEnded,
+  in book up to there), so leaving the engine line is never counted as leaving
+  your repertoire or as a gap.
 
 T-705 update (Vienna and Caro-Kann rebuilt from the deeper masters snapshots
 masters-vienna-deep.json and masters-caro-kann-deep.json, parameters in
@@ -198,7 +201,7 @@ Minimum: 8 of your moves (daily.ts MIN_PATH_YOUR_MOVES).
 
 Drill walker rules: you play any accepted move; each opponent reply is one the walker may draw (eligibleReplies).
 
-| Opening | Max from root | Line where the book data ends | Ply | Your moves | Games of last move | End reason |
+| Opening | Max from root | Line where the drill line ends (book moves, then engine moves) | Ply | Your moves | Games of last move | End reason |
 |---|---|---|---|---|---|---|
 | vienna | 9 | (none) | | | | |
 | kings-indian | 8 | (none) | | | | |
