@@ -14,7 +14,7 @@
  */
 import { Game, START_FEN } from '../chess/game'
 import type { MoveInput } from '../chess/game'
-import viennaData from '../../data/openings/vienna.json'
+import viennaData from '../../data/openings/vienna.json' with { type: 'json' }
 
 export interface BookLine {
   name: string
