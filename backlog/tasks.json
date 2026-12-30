@@ -3602,7 +3602,7 @@
         "Fail-first test: the Vienna line that ended after N moves now reaches at least 8 of your moves; every opening has no drill-reachable path under 8 of your moves except decided positions; e2e plays one extended line to the end; verify.sh and CI green"
       ],
       "attempts": 2,
-      "notes": "PR #155, branch task/T-707-engine-continuation at 5106fd2. verify.sh OK (1898 tests). Opus review CHANGES_REQUESTED at 5106fd2: code and data approvable; only blocker is that e2e/engine-continuation.spec.ts has never run (Node 25 Playwright JSON import-attribute failure in src/openings/book.ts, pre-existing; Node 22 not obtainable by the TPM) and no evidence recorded. Needs lead: run the spec under Node 22 and commit docs/screenshots/t707-out-of-book.png."
+      "notes": "2026-12-30 verify-task run at eadce88: scripts/verify.sh OK (1898 passed), CI verify green; e2e criterion NOT demonstrated (npx playwright test e2e/engine-continuation.spec.ts fails to load on Node 25.9), so NOT done, no APPROVE yet. PR #155, branch task/T-707-engine-continuation at 5106fd2. verify.sh OK (1898 tests). Opus review CHANGES_REQUESTED at 5106fd2: code and data approvable; only blocker is that e2e/engine-continuation.spec.ts has never run (Node 25 Playwright JSON import-attribute failure in src/openings/book.ts, pre-existing; Node 22 not obtainable by the TPM) and no evidence recorded. Needs lead: run the spec under Node 22 and commit docs/screenshots/t707-out-of-book.png."
     },
     {
       "id": "T-708",
