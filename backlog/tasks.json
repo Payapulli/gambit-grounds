@@ -3601,7 +3601,8 @@
         "The drill-length rule: target length stays 5..10 of your moves but the minimum becomes 8 where the extended tree allows; the Daily Lines tests of T-651 are updated for the new numbers (reason in evidence, none weakened below 5); docs/DATA_GAPS.md notes which lines now continue by engine",
         "Fail-first test: the Vienna line that ended after N moves now reaches at least 8 of your moves; every opening has no drill-reachable path under 8 of your moves except decided positions; e2e plays one extended line to the end; verify.sh and CI green"
       ],
-      "attempts": 1
+      "attempts": 2,
+      "notes": "PR #155, branch task/T-707-engine-continuation at 5106fd2. verify.sh OK (1898 tests). Opus review CHANGES_REQUESTED at 5106fd2: code and data approvable; only blocker is that e2e/engine-continuation.spec.ts has never run (Node 25 Playwright JSON import-attribute failure in src/openings/book.ts, pre-existing; Node 22 not obtainable by the TPM) and no evidence recorded. Needs lead: run the spec under Node 22 and commit docs/screenshots/t707-out-of-book.png."
     },
     {
       "id": "T-708",
