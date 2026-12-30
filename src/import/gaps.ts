@@ -368,6 +368,7 @@ function addSeeded(drafts: Map<string, Draft>, trees: readonly LineTree[], maste
   for (const tree of trees) {
     const colour = tree.opening.colour
     const openingId = (MATCH_OPENING_IDS as readonly string[]).includes(tree.opening.id) ? (tree.opening.id as MatchOpeningId) : null
+    const book = bookPositionKeys(tree)
     for (const node of decisionNodes(tree, trees, masters)) {
       for (const r of node.replies) {
         if (r.covered || node.total === 0 || r.games / node.total < SEED_MIN_SHARE) continue
@@ -376,7 +377,7 @@ function addSeeded(drafts: Map<string, Draft>, trees: readonly LineTree[], maste
         const key = normaliseFen(c.fen())
         // A reply that transposes into a book position of the same tree is in book for matchGame: not a gap.
         // (T-707: a position only Stockfish's continuation reaches is not book, so it can still be a gap.)
-        if (bookPositionKeys(tree).has(key)) continue
+        if (book.has(key)) continue
         const id = `${colour} ${key}`
         const existing = drafts.get(id)
         if (existing) {
