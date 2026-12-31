@@ -5,7 +5,7 @@ import { normaliseFen } from '../openings/book'
 import { InMemoryProgressStore } from '../progress/memory'
 import { validateDocument } from '../progress/validation'
 import { DEFAULT_UNUSUAL_SETTING, type DailySession } from '../progress/types'
-import { MIN_PATH_YOUR_MOVES, targetLength } from './daily'
+import { drillLength, MIN_PATH_YOUR_MOVES, planDrillLength, targetLength } from './daily'
 import { getOrCreateDailySession } from './dailySession'
 import { DrillController, type DrillJudge, type JudgeAnswer } from './drill'
 import { REPERTOIRE_OPENINGS } from './openings'
@@ -247,6 +247,40 @@ describe('an unusual drill played to the end', () => {
     expect(again.restored).toBe(true)
     expect(again.line.map((p) => p.san)).toEqual(drill.line.map((p) => p.san))
     void when
+  })
+
+  it('T-707: the counter of an unusual drill shows its own N (the punishing line is built for 5), never 8; a practise-again try is a book line (max(N, 8))', async () => {
+    for (const t of TREES) {
+      if (!(t.unusual ?? []).length) continue
+      const { d, u } = unusualStart(t)
+      const id = t.opening.id
+      const day = new Date(`${d}T12:00:00`)
+      const store = new InMemoryProgressStore()
+      store.setSettings({ unusualReplies: 'often' })
+      const session = getOrCreateDailySession(store, TREES, () => day)
+      store.setSession({ ...session, openings: [id], plans: { [id]: u.plan }, attemptCounters: {}, completedOpenings: [], completed: false })
+      const { tree, branch } = treeForPlan(t, u.plan)
+      const drill = DrillController.begin(id, { store, tree, judge: new GoodJudge(), clock: () => day, unusual: branch })
+      expect(drill.targetLength, id).toBe(u.plan.targetLength)
+      let guard = 0
+      while (drill.phase === 'your-turn' && guard++ < 20) {
+        const item = tree.items.find((i) => i.key === normaliseFen(drill.fen))!
+        const m = new Chess(drill.fen).move(item.main)
+        await drill.play(`${m.from}${m.to}${m.promotion ?? ''}`)
+      }
+      expect(drill.phase).toBe('done')
+      // "Your moves: X of up to N": the line never runs past the counter, and it ends where the plan ends.
+      expect(drill.yourMoves).toBe(u.plan.itemKeys.length)
+      expect(drill.yourMoves).toBeLessThanOrEqual(drill.targetLength)
+      // Practise again (attempt >= 1): replies are drawn by weight (the unusual reply has weight 0), so a book line.
+      expect(planDrillLength(tree, u.plan, 0)).toBe(u.plan.targetLength)
+      expect(planDrillLength(tree, u.plan, 1)).toBe(drillLength(u.plan.targetLength))
+      // On the plain tree (branch not grafted) the walker cannot take the reply: a book line, max(N, 8).
+      expect(planDrillLength(t, u.plan, 0)).toBe(drillLength(u.plan.targetLength))
+      // A book plan always runs to max(N, 8).
+      expect(planDrillLength(t, { targetLength: 5 }, 0)).toBe(8)
+      expect(planDrillLength(t, { targetLength: 9 }, 0)).toBe(9)
+    }
   })
 
   it('a normal drill on the same tree is not marked unusual', async () => {

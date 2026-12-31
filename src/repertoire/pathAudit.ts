@@ -22,7 +22,7 @@ import { eligibleReplies, maxYourMoves, MIN_PATH_YOUR_MOVES } from './daily'
 import type { LineTree, TreeNode } from './types'
 
 /** Why a line ends: the node's `end` reason, or the walker's own stops. */
-export type EndReason = 'not-in-snapshot' | 'no-moves' | 'no-main' | 'repeat' | 'missing-node'
+export type EndReason = 'not-in-snapshot' | 'no-moves' | 'decided' | 'engine-length' | 'no-main' | 'repeat' | 'missing-node'
 
 /** A line that ends with fewer than MIN_PATH_YOUR_MOVES of your moves. */
 export interface ShortEnd {
@@ -199,7 +199,9 @@ export function auditMarkdown(audits: readonly OpeningAudit[]): string {
   }
   out.push('', `### Where a drill can still end before ${MIN_PATH_YOUR_MOVES} of your moves`, '')
   out.push('Drill walker rules: you play any accepted move; each opponent reply is one the walker may draw (eligibleReplies).', '')
-  out.push('| Opening | Max from root | Line where the book data ends | Ply | Your moves | Games of last move | End reason |')
+  // T-707: these lines include Stockfish's continuation past the end of the book data, so they end where the
+  // drill line ends (a repeat, a decided position or missing data), not where the book data ends.
+  out.push('| Opening | Max from root | Line where the drill line ends (book moves, then engine moves) | Ply | Your moves | Games of last move | End reason |')
   out.push('|---|---|---|---|---|---|---|')
   for (const a of audits) {
     if (a.drillShortEnds.length === 0) out.push(`| ${a.openingId} | ${a.rootMax} | (none) | | | | |`)

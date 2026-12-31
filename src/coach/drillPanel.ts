@@ -100,8 +100,15 @@ const isDetect = (s: Sentence) => s.templateId.startsWith('detect.')
  * The ONE comment. A board-confirmed tactic reason first (what the move allows or
  * misses), then what the move does; else the plain move description.
  */
-export function panelComment(feedback: MoveFeedback | null, fenBefore: string, playedSan: string): string {
+export function panelComment(feedback: MoveFeedback | null, fenBefore: string, playedSan: string, engineLine = false): string {
   const sentences = feedback?.sentences ?? []
+  if (engineLine) {
+    // T-707: past the end of the explorer data the comment is the plain description, plus the engine reason
+    // sentence (a board-confirmed tactic) when there is one; never a detector idea, theory or opening name.
+    const tactic = sentences.find(isTactic)
+    const plain = `${describeMove(fenBefore, playedSan)}.`
+    return tactic ? `${plain} ${tactic.text}` : plain
+  }
   const pick = sentences.find(isTactic) ?? sentences.find(isDetect)
   return pick ? pick.text : describeMove(fenBefore, playedSan)
 }
@@ -111,8 +118,8 @@ export interface PanelView {
   comment: string
 }
 
-export function buildPanel(input: PanelInput & { feedback: MoveFeedback | null }): PanelView {
-  return { rows: panelRows(input), comment: panelComment(input.feedback, input.fenBefore, input.playedSan) }
+export function buildPanel(input: PanelInput & { feedback: MoveFeedback | null; engineLine?: boolean }): PanelView {
+  return { rows: panelRows(input), comment: panelComment(input.feedback, input.fenBefore, input.playedSan, input.engineLine === true) }
 }
 
 /** The verdict tag: a coloured word only (green Correct, yellow Playable, red Mistake). */

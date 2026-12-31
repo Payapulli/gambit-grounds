@@ -37,10 +37,10 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
     expect(rebuilt).toEqual(stored)
   })
 
-  it('the engine record uses the D44 budget and the tree files are under 2 MB (T-705: deeper masters snapshots; was 1 MB)', () => {
+  it('the engine record uses the D44 budget and the tree files are under 2.5 MB (T-707: engine continuation, cap set by its criteria; was 2 MB, T-705)', () => {
     expect(record.budget).toMatchObject({ depth: 16, nodes: 1_500_000, multiPv: 3, clearHash: true })
     for (const f of [`data/repertoire/${id}.tree.json`, `data/repertoire/${id}.engine.json`]) {
-      expect(readFileSync(new URL(`../../${f}`, import.meta.url)).length).toBeLessThan(2_000_000)
+      expect(readFileSync(new URL(`../../${f}`, import.meta.url)).length).toBeLessThan(2_500_000)
     }
   })
 
@@ -65,6 +65,12 @@ describe.each(['vienna', 'kings-indian', 'caro-kann'])('committed repertoire dat
       totals.set(k, Math.max(totals.get(k) ?? 0, x.total))
     }
     for (const n of Object.values(stored.nodes)) {
+      if (n.engine && n.total === 0 && !n.inSnapshot) {
+        // T-707: a position reached only by Stockfish's line carries no explorer data (games 0), even when
+        // the snapshot happens to hold that position through a path the tree does not take.
+        expect(n.moves.every((m) => m.games === 0)).toBe(true)
+        continue
+      }
       expect(n.inSnapshot).toBe(totals.has(n.key))
       if (n.inSnapshot) expect(n.total).toBe(totals.get(n.key))
       expect(n.moves.reduce((s, m) => s + m.games, 0)).toBeLessThanOrEqual(n.total)

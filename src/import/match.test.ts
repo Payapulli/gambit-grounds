@@ -12,6 +12,8 @@ import {
   MATCH_MAX_PLY,
   MATCH_OPENING_IDS,
   VIENNA_ID,
+  bookMoves,
+  bookPositionKeys,
   checkStems,
   matchGame,
   matchGames,
@@ -142,6 +144,31 @@ function syntheticTree(id: string, colour: 'white' | 'black', start: string[], l
   }
 }
 
+/** True when a game playing exactly the node's first move order is in book all the way (no game recorded). */
+function lineInBook(tree: LineTree, n: TreeNode): boolean {
+  const o = matchGame({ userColor: tree.opening.colour, sanPlies: [...n.line] }, TREES)
+  return o.kind === 'inBook' && o.plies === n.line.length
+}
+
+/** Book positions without book moves (the end of the book data) whose line is in book, before ply 20. */
+function bookLeaves(tree: LineTree): TreeNode[] {
+  const book = bookPositionKeys(tree)
+  return Object.values(tree.nodes).filter((n) => book.has(n.key) && bookMoves(n).length === 0 && n.line.length < MATCH_MAX_PLY - 6 && lineInBook(tree, n))
+}
+
+/** T-707: the positions where Stockfish's continuation starts (engine nodes reached by book moves), with room for 6 more plies. */
+function engineStarts(tree: LineTree, yours: boolean): TreeNode[] {
+  return bookLeaves(tree).filter((n) => n.engine === true && n.yours === yours && n.moves.length > 0 && n.moves.every((m) => m.engine === true))
+}
+
+/** A legal move at `fen` other than `not`, preferring the listed choices in order. */
+function otherMove(fen: string, not: string, prefer: readonly string[] = []): string {
+  const legal = new Chess(fen).moves()
+  const pick = [...prefer, ...legal].find((s) => s !== not && legal.includes(s))
+  if (!pick) throw new Error(`no other legal move at ${fen}`)
+  return pick
+}
+
 /** Outcome fields that must hold for every game. */
 function checkInvariants(g: GameSummary, o: MatchOutcome, trees: LineTree[]): void {
   const kinds = ['inBook', 'treeEnded', 'userLeft', 'opponentLeft', 'noRepertoire']
@@ -176,8 +203,10 @@ function checkInvariants(g: GameSummary, o: MatchOutcome, trees: LineTree[]): vo
     expect(o.moves[o.ply - 1]).toBe(o.played)
   }
   if (o.kind === 'treeEnded') {
+    // The end of the BOOK data: a book position without book moves (T-707: an engine node's moves are not book).
     const tree = trees.find((t) => t.opening.id === o.openingId) as LineTree
-    expect(tree.nodes[o.positionKey].moves).toHaveLength(0)
+    expect(bookPositionKeys(tree).has(o.positionKey)).toBe(true)
+    expect(bookMoves(tree.nodes[o.positionKey])).toHaveLength(0)
   }
   if (o.kind === 'userLeft' || o.kind === 'opponentLeft') {
     // The first deviation decides: the same game cut before the deviating ply is not a deviation.
@@ -293,9 +322,11 @@ describe('tree outcomes (real trees)', () => {
     expect(o).toMatchObject({ kind: 'opponentLeft', openingId: CARO_KANN_ID, ply: 3, played: odd, positionKey: keyAfter([...line, odd]) })
   })
 
-  it('treeEnded when the game goes on past a leaf before ply 20 (counts as inBook)', () => {
+  it('treeEnded when the game goes on past the end of the book data before ply 20 (counts as inBook)', () => {
     for (const tree of TREES) {
-      const leaf = Object.values(tree.nodes).find((n) => n.moves.length === 0 && n.line.length < MATCH_MAX_PLY)
+      // T-707: the end of the book data is a book position without book moves: a plain leaf, or the position
+      // where Stockfish's continuation starts (its moves are not book). Every tree has one before ply 20.
+      const leaf = bookLeaves(tree)[0]
       expect(leaf, tree.opening.id).toBeDefined()
       const l = leaf as TreeNode
       const c = new Chess(l.fen)
@@ -310,11 +341,155 @@ describe('tree outcomes (real trees)', () => {
 
   it('a game in book from a line deep in each tree stays in book', () => {
     for (const tree of TREES) {
-      const deepest = Object.values(tree.nodes).reduce((a, b) => (b.line.length > a.line.length ? b : a))
+      // The deepest BOOK position (T-707: the engine continuation past the data is not book, see below).
+      const book = bookPositionKeys(tree)
+      const deepest = Object.values(tree.nodes)
+        .filter((n) => book.has(n.key) && lineInBook(tree, n))
+        .reduce((a, b) => (b.line.length > a.line.length ? b : a))
       const o = matchGame(game(tree.opening.colour, [...deepest.line]), TREES)
       // T-705: the deeper trees reach past the matcher's ply limit (20), so the walk reports at most MATCH_MAX_PLY.
       expect(o).toEqual({ kind: 'inBook', openingId: tree.opening.id, plies: Math.min(deepest.line.length, MATCH_MAX_PLY) })
     }
+  })
+})
+
+// ---- the engine continuation is not book (T-707, D57) ------------------------------------------
+
+describe("Stockfish's continuation past the end of the data is not book (T-707)", () => {
+  /** Follows the engine edges from `n` for `plies` plies; null when the stretch ends sooner. */
+  function followEngine(tree: LineTree, n: TreeNode, plies: number): { node: TreeNode; sans: string[] } | null {
+    let node = n
+    const sans: string[] = []
+    for (let i = 0; i < plies; i++) {
+      const m = node.moves[0]
+      if (!m || m.engine !== true || !tree.nodes[m.to]) return null
+      sans.push(m.san)
+      node = tree.nodes[m.to]
+    }
+    return { node, sans }
+  }
+
+  const treeEndedAt = (tree: LineTree, s: TreeNode) => ({ kind: 'treeEnded', openingId: tree.opening.id, ply: s.line.length, positionKey: s.key })
+
+  /** Games built below, matched together at the end: none may count as leaving the repertoire. */
+  const engineGames: GameSummary[] = []
+  const engineGame = (colour: 'white' | 'black', sans: string[]): GameSummary => {
+    const g = game(colour, sans)
+    engineGames.push(g)
+    return g
+  }
+
+  it('the real trees hold engine continuations, flagged on nodes and edges, reached by book moves', () => {
+    for (const tree of TREES) {
+      expect(engineStarts(tree, true).length + engineStarts(tree, false).length, tree.opening.id).toBeGreaterThan(0)
+      const book = bookPositionKeys(tree)
+      // A position only the engine line reaches is never a book position.
+      const engineOnly = Object.values(tree.nodes).filter((n) => n.engine === true && !book.has(n.key))
+      expect(engineOnly.length, tree.opening.id).toBeGreaterThan(0)
+    }
+  })
+
+  it("playing your 2nd or 3rd engine choice (or Stockfish's main move) where the data ends is treeEnded, never userLeft", () => {
+    let checked = 0
+    for (const tree of TREES) {
+      for (const s of engineStarts(tree, true).slice(0, 3)) {
+        const main = s.moves[0].san
+        const alts = (s.engineTop ?? []).map((t) => t.san).filter((x) => x !== main)
+        const tries = alts.length > 0 ? alts.slice(0, 2) : [otherMove(s.fen, main)]
+        for (const alt of tries) {
+          const c = new Chess(s.fen)
+          c.move(alt)
+          const reply = c.moves()[0]
+          const o = matchGame(engineGame(tree.opening.colour, [...s.line, alt, ...(reply ? [reply] : [])]), TREES)
+          expect(o, `${tree.opening.id} ${s.line.join(' ')} ${alt}`).toMatchObject(treeEndedAt(tree, s))
+          checked++
+        }
+        expect(matchGame(engineGame(tree.opening.colour, [...s.line, main]), TREES)).toMatchObject(treeEndedAt(tree, s))
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+
+  it("a different opponent reply inside the engine line is treeEnded, never opponentLeft (so never a gap)", () => {
+    let checked = 0
+    for (const tree of TREES) {
+      // Where the data ends on the opponent's move, and one ply into the stretch after your engine move.
+      const cases: { start: TreeNode; at: TreeNode; sans: string[] }[] = []
+      for (const s of engineStarts(tree, false).slice(0, 3)) cases.push({ start: s, at: s, sans: [] })
+      for (const s of engineStarts(tree, true).slice(0, 3)) {
+        const f = followEngine(tree, s, 1)
+        if (f && !f.node.yours) cases.push({ start: s, at: f.node, sans: f.sans })
+      }
+      for (const { start, at, sans } of cases) {
+        if (at.moves.length === 0) continue
+        const alt = otherMove(at.fen, at.moves[0].san)
+        const o = matchGame(engineGame(tree.opening.colour, [...start.line, ...sans, alt]), TREES)
+        expect(o, `${tree.opening.id} ${start.line.join(' ')} ${sans.join(' ')} ${alt}`).toMatchObject(treeEndedAt(tree, start))
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+
+  it('leaving the engine line deeper (your 2nd choice two moves in) is still treeEnded where the data ended', () => {
+    let checked = 0
+    for (const tree of TREES) {
+      for (const s of engineStarts(tree, true).slice(0, 3)) {
+        const f = followEngine(tree, s, 2)
+        if (!f || !f.node.yours || f.node.moves.length === 0) continue
+        const main = f.node.moves[0].san
+        const alt = otherMove(f.node.fen, main, (f.node.engineTop ?? []).map((t) => t.san))
+        const o = matchGame(engineGame(tree.opening.colour, [...s.line, ...f.sans, alt]), TREES)
+        expect(o).toMatchObject(treeEndedAt(tree, s))
+        // Following Stockfish's line exactly is not "in book" past the data either.
+        expect(matchGame(engineGame(tree.opening.colour, [...s.line, ...f.sans, main]), TREES)).toMatchObject(treeEndedAt(tree, s))
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+
+  it('matchGames counts none of these games as userLeft or opponentLeft; each is treeEnded (in book up to the data end)', () => {
+    expect(engineGames.length).toBeGreaterThan(3)
+    const s = matchGames(engineGames, TREES)
+    let treeEnded = 0
+    for (const id of MATCH_OPENING_IDS) {
+      expect(s.perOpening[id].userLeft, id).toBe(0)
+      expect(s.perOpening[id].opponentLeft, id).toBe(0)
+      expect(s.perOpening[id].treeEnded, id).toBe(s.perOpening[id].games)
+      treeEnded += s.perOpening[id].treeEnded
+    }
+    expect(treeEnded).toBe(engineGames.length)
+  })
+
+  it('a position only the engine line reaches is not a transposition target: a book reply landing there leaves the book', () => {
+    // Synthetic (structure only): line 1's position after ...Nf6 is where the data ends; Nf3 Nc6 Bb5 is the
+    // engine continuation. Line 2 is book. 1.e4 e5 2.Nc3 Nc6 3.Nf3 Nf6 reaches the engine-only position.
+    const t = syntheticTree(VIENNA_ID, 'white', ['e4', 'e5', 'Nc3'], [
+      ['e4', 'e5', 'Nc3', 'Nf6', 'Nf3', 'Nc6', 'Bb5'],
+      ['e4', 'e5', 'Nc3', 'Nc6', 'Nf3', 'Bc5'],
+    ])
+    let n = t.nodes[keyAfter(['e4', 'e5', 'Nc3', 'Nf6'])]
+    const startKey = n.key
+    for (let i = 0; i < 3; i++) {
+      n.engine = true
+      for (const m of n.moves) m.engine = true
+      n = t.nodes[n.moves[0].to]
+    }
+    n.engine = true
+    const trees = [t, KID, CARO]
+    expect(bookPositionKeys(t).has(startKey)).toBe(true)
+    const engineOnly = keyAfter(['e4', 'e5', 'Nc3', 'Nf6', 'Nf3', 'Nc6'])
+    expect(t.nodes[engineOnly]).toBeDefined()
+    expect(bookPositionKeys(t).has(engineOnly)).toBe(false)
+    expect(keyAfter(['e4', 'e5', 'Nc3', 'Nc6', 'Nf3', 'Nf6'])).toBe(engineOnly)
+    expect(matchGame(game('white', ['e4', 'e5', 'Nc3', 'Nc6', 'Nf3', 'Nf6', 'Bb5']), trees)).toMatchObject({ kind: 'opponentLeft', ply: 6, played: 'Nf6' })
+    // Inside the engine stretch any move, yours or theirs, is treeEnded at the data end (ply 4).
+    const ended = { kind: 'treeEnded', openingId: VIENNA_ID, ply: 4, positionKey: startKey }
+    expect(matchGame(game('white', ['e4', 'e5', 'Nc3', 'Nf6', 'd3']), trees)).toMatchObject(ended)
+    expect(matchGame(game('white', ['e4', 'e5', 'Nc3', 'Nf6', 'Nf3', 'd6']), trees)).toMatchObject(ended)
+    expect(matchGame(game('white', ['e4', 'e5', 'Nc3', 'Nf6', 'Nf3', 'Nc6', 'Bc4']), trees)).toMatchObject(ended)
+    expect(matchGame(game('white', ['e4', 'e5', 'Nc3', 'Nf6', 'Nf3', 'Nc6', 'Bb5']), trees)).toMatchObject(ended)
   })
 })
 
@@ -342,11 +517,16 @@ describe('ply limit', () => {
 describe('transpositions (by position key, D49)', () => {
   it('real Vienna tree: two move orders into one node give the same outcome afterwards', () => {
     // Find a node of the real tree that two different parents reach.
+    // Book moves only (T-707: the engine continuation is not book).
     const incoming = new Map<string, { parent: TreeNode; san: string }[]>()
+    const book = bookPositionKeys(VIENNA)
     for (const n of Object.values(VIENNA.nodes)) {
-      for (const m of n.moves) incoming.set(m.to, [...(incoming.get(m.to) ?? []), { parent: n, san: m.san }])
+      if (!book.has(n.key) || !lineInBook(VIENNA, n)) continue
+      for (const m of bookMoves(n)) incoming.set(m.to, [...(incoming.get(m.to) ?? []), { parent: n, san: m.san }])
     }
-    const [toKey, ins] = [...incoming].find(([, v]) => v.length > 1 && new Set(v.map((x) => x.parent.key)).size > 1) as [string, { parent: TreeNode; san: string }[]]
+    const [toKey, ins] = [...incoming].find(
+      ([k, v]) => v.length > 1 && new Set(v.map((x) => x.parent.key)).size > 1 && bookMoves(VIENNA.nodes[k]).length > 0,
+    ) as [string, { parent: TreeNode; san: string }[]]
     const a = [...ins[0].parent.line, ins[0].san]
     const b = [...ins[1].parent.line, ins[1].san]
     expect(a).not.toEqual(b)
@@ -359,7 +539,7 @@ describe('transpositions (by position key, D49)', () => {
     expect(oa).toEqual({ kind: 'inBook', openingId: VIENNA_ID, plies: a.length })
     expect(ob).toEqual({ kind: 'inBook', openingId: VIENNA_ID, plies: b.length })
     // Continue both with the same off-tree move: same deviation, same position key.
-    const dev = offTreeMove(VIENNA, a, node.moves.map((m) => m.san))
+    const dev = offTreeMove(VIENNA, a, bookMoves(node).map((m) => m.san))
     const da = matchGame(game('white', [...a, dev]), TREES)
     const db = matchGame(game('white', [...b, dev]), TREES)
     expect(da.kind).toBe(node.yours ? 'userLeft' : 'opponentLeft')

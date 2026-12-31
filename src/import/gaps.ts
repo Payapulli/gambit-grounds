@@ -17,14 +17,16 @@
  *   move, then in the tree the node's main move; the opponent plays the stem
  *   move, then in the tree the most played reply of the node's reply table.
  *   Its first SEED_NODES_PER_OPENING opponent decision positions are the
- *   opening's decision nodes (fewer when the tree ends first).
+ *   opening's decision nodes (fewer when the tree ends first). T-707: only
+ *   BOOK data counts (match.ts bookMoves / bookPositionKeys): the path stops
+ *   where Stockfish's continuation starts, never treating it as book.
  * - COVERED replies at a node: on the stem, the next stem move of every opening
  *   of the same colour whose stem starts with the moves so far (so at the
  *   initial position, as Black, 1.e4 and 1.d4 are both covered, as matchGame
  *   assigns both); in the tree, the node's reply table (`moves`).
  * - SEEDED GAP: every masters reply at a decision node with
  *   games / node total >= SEED_MIN_SHARE that is not covered (and does not
- *   transpose into a node of the same tree, which matchGame counts in book).
+ *   transpose into a book position of the same tree, which matchGame counts in book).
  * - COVERED SHARE of a node = sum of masters games of covered replies / node
  *   total. REPLY COVERAGE of an opening = average covered share over its
  *   decision nodes. OVERALL = plain average over the three openings.
@@ -36,7 +38,7 @@ import { normaliseFen } from '../openings/book'
 import type { ExplorerNode } from '../openings/explorer'
 import type { GameResult } from '../progress/types'
 import type { Colour, LineTree, TreeMove } from '../repertoire/types'
-import { MATCH_OPENING_IDS } from './match'
+import { bookMoves, bookPositionKeys, MATCH_OPENING_IDS } from './match'
 import type { MatchOpeningId, MatchedGame } from './match'
 
 /**
@@ -269,17 +271,21 @@ export function decisionNodes(tree: LineTree, trees: readonly LineTree[], master
   if (normaliseFen(c.fen()) !== tree.rootKey) throw new Error(`opening ${id}: stem ${stem.join(' ')} does not reach the tree root`)
 
   const snapshot = idx.snapshots.get(id)
+  const book = bookPositionKeys(tree)
   while (out.length < SEED_NODES_PER_OPENING) {
-    const node = tree.nodes[normaliseFen(c.fen())]
-    if (!node || node.moves.length === 0) break
+    // T-707: only book data; Stockfish's continuation past the end of the explorer data is never a decision node.
+    const key = normaliseFen(c.fen())
+    const node = book.has(key) ? tree.nodes[key] : undefined
+    const edges = node ? bookMoves(node) : []
+    if (!node || edges.length === 0) break
     let edge: TreeMove | undefined
     if (node.yours) {
-      edge = node.moves.find((m) => m.main) ?? node.moves[0]
+      edge = edges.find((m) => m.main) ?? edges[0]
     } else {
-      const d = decisionNode(id, out.length + 1, 'snapshot', c, moves, snapshot?.get(node.key), node.moves.map((m) => m.san))
+      const d = decisionNode(id, out.length + 1, 'snapshot', c, moves, snapshot?.get(node.key), edges.map((m) => m.san))
       out.push(d)
       // Most played covered reply; node.moves is most games first, so the first maximum wins a tie.
-      for (const m of node.moves) if (!m.repeats && (!edge || m.games > edge.games)) edge = m
+      for (const m of edges) if (!m.repeats && (!edge || m.games > edge.games)) edge = m
       if (out.length < SEED_NODES_PER_OPENING && edge && !edge.repeats) d.mainReply = edge.san
     }
     if (!edge || edge.repeats || out.length >= SEED_NODES_PER_OPENING) break
@@ -362,14 +368,16 @@ function addSeeded(drafts: Map<string, Draft>, trees: readonly LineTree[], maste
   for (const tree of trees) {
     const colour = tree.opening.colour
     const openingId = (MATCH_OPENING_IDS as readonly string[]).includes(tree.opening.id) ? (tree.opening.id as MatchOpeningId) : null
+    const book = bookPositionKeys(tree)
     for (const node of decisionNodes(tree, trees, masters)) {
       for (const r of node.replies) {
         if (r.covered || node.total === 0 || r.games / node.total < SEED_MIN_SHARE) continue
         const c = new Chess(node.fen)
         const san = c.move(r.san).san
         const key = normaliseFen(c.fen())
-        // A reply that transposes into a node of the same tree is in book for matchGame: not a gap.
-        if (tree.nodes[key]) continue
+        // A reply that transposes into a book position of the same tree is in book for matchGame: not a gap.
+        // (T-707: a position only Stockfish's continuation reaches is not book, so it can still be a gap.)
+        if (book.has(key)) continue
         const id = `${colour} ${key}`
         const existing = drafts.get(id)
         if (existing) {

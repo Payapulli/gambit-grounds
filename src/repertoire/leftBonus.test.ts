@@ -274,8 +274,9 @@ describe('path choice with the bonus', () => {
 })
 
 // T-705: re-pinned because the Vienna and Caro-Kann trees were rebuilt from the deeper snapshots (same planner, new tree data).
-const GOLDEN_NO_PROGRESS = '746792f17e292c65c1e7b8f050087146d7405298a0930cc2b4bf9fbecee1a824'
-const GOLDEN_WITH_PROGRESS = '1d61440134773e400685c968a1b7495634f908eb94251abf4592865d670628f7'
+// T-707: re-pinned again because all three trees were rebuilt with the engine continuation (same planner, new tree data, drill length max(N, 8)).
+const GOLDEN_NO_PROGRESS = 'abfe0ef50a2a3b20b9aebd11d2e7110e03edb234e456b2d686fd6a6f18582795'
+const GOLDEN_WITH_PROGRESS = '459469c7828afc3d6df63422d13f3c19348d8dab28761037aa63c64f5e5ca035'
 
 describe('userLeft counts from imported games', () => {
   it('the real Vienna root has at least two replies that lead to line items', () => {

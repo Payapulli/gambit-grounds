@@ -22,7 +22,7 @@ import {
   seededGaps,
 } from './gaps'
 import type { EcoNameSource, Gap, MastersData, MastersFile } from './gaps'
-import { CARO_KANN_ID, KINGS_INDIAN_ID, MATCH_OPENING_IDS, VIENNA_ID, matchGames } from './match'
+import { CARO_KANN_ID, KINGS_INDIAN_ID, MATCH_OPENING_IDS, VIENNA_ID, bookMoves, bookPositionKeys, matchGames } from './match'
 import type { MatchOutcome, MatchedGame } from './match'
 
 // Hand-built data uses invented counts (not chess facts); the real-data block reads the committed files.
@@ -497,6 +497,46 @@ describe('real data: seeded gaps and reply coverage', () => {
     console.log(lines.join('\n'))
     expect(s.overallCoverage!).toBeGreaterThanOrEqual(0)
     expect(s.overallCoverage!).toBeLessThanOrEqual(1)
+  })
+
+  it("T-707: games leaving Stockfish's continuation (your other choice or another opponent reply) are never gaps and stay in book", () => {
+    const games: GameSummary[] = []
+    for (const tree of REAL_TREES) {
+      const book = bookPositionKeys(tree)
+      // Engine nodes reached by book moves: where the explorer data ends and Stockfish's line starts.
+      const starts = Object.values(tree.nodes).filter(
+        (n) => n.engine === true && book.has(n.key) && n.moves.length > 0 && n.line.length < 16 && bookMoves(n).length === 0,
+      )
+      for (const yours of [true, false]) {
+        const s = starts.find((n) => n.yours === yours && matchGames([summary(tree.opening.colour, 'win', [...n.line])], REAL_TREES).results[0].outcome.kind === 'inBook')
+        if (!s) continue
+        const main = s.moves[0].san
+        const legal = new Chess(s.fen).moves()
+        const prefer = yours ? (s.engineTop ?? []).map((t) => t.san) : []
+        const alt = [...prefer, ...legal].find((x) => x !== main && legal.includes(x)) as string
+        games.push(summary(tree.opening.colour, 'loss', [...s.line, alt]))
+      }
+    }
+    expect(games.length).toBeGreaterThan(1)
+    const { results } = matchGames(games, REAL_TREES)
+    for (const r of results) expect(r.outcome.kind).toBe('treeEnded')
+    const gs = gaps(results, REAL_TREES, REAL_MASTERS, ecoNames)
+    // No gap draws a game from them: every gap with a game would come from an opponentLeft or 'first move'.
+    expect(gs.filter((g) => g.games > 0)).toEqual([])
+    const s = scores(results, REAL_TREES, REAL_MASTERS)
+    for (const id of MATCH_OPENING_IDS) if (s.perOpening[id].games > 0) expect(s.perOpening[id].inBookRate).toBe(1)
+  }, 60_000)
+
+  it('T-707: the decision nodes and seeded gaps never come from the engine continuation', () => {
+    for (const tree of REAL_TREES) {
+      const book = bookPositionKeys(tree)
+      for (const n of decisionNodes(tree, REAL_TREES, REAL_MASTERS)) {
+        if (n.source === 'snapshot') {
+          expect(book.has(n.positionKey)).toBe(true)
+          expect(tree.nodes[n.positionKey].engine).toBeUndefined()
+        }
+      }
+    }
   })
 
   it('end to end on synthetic games: matchGames then gaps marks a reached seeded gap as seen', () => {

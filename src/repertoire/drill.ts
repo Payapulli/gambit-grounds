@@ -63,7 +63,7 @@ import { Chess } from 'chess.js'
 import type { MoveClass } from '../coach/classify'
 import type { ProgressStore } from '../progress/store'
 import type { AttemptResult, DailySession, DrillMoveRecord, DrillProgressMove, DrillRecord } from '../progress/types'
-import { createDrillWalker, type DrillWalker, type Rng } from './daily'
+import { createDrillWalker, planDrillLength, type DrillWalker, type Rng } from './daily'
 import { finishDrill, saveDrillProgress, startDrill, type Clock } from './dailySession'
 import {
   initialRating,
@@ -140,6 +140,12 @@ export interface DrillMoveResult<D> {
   continuedWith: string | null
   /** True when your move was not a repertoire move: it is shown, explained and then taken back (T-609; was "the line stops", T-601). */
   stopped: boolean
+  /**
+   * T-707: set (true) when your move was a correct engine move other than
+   * Stockfish's main move past the end of the data: it counts as correct, is
+   * taken back visibly and the line continues with `continuedWith` (the main move).
+   */
+  engineSwap?: true
   /** Other playable moves of the position (empty for a correct move), see alternatives.ts. */
   alternatives: AlternativeMove[]
   result: AttemptResult
@@ -224,6 +230,7 @@ export class DrillController<D> {
   private readonly unusualBranch: UnusualBranch | null
   private readonly unusualKeys: ReadonlySet<string>
   private unusualPlayed = false
+  private outOfBookValue = false
   private version = 0
   private readonly listeners = new Set<() => void>()
 
@@ -272,7 +279,9 @@ export class DrillController<D> {
     this.clock = opts.clock
     this.colour = opts.tree.opening.colour
     this.walker = createDrillWalker(opts.tree, session, openingId, attempt, opts.rng)
-    this.targetLength = session.plans[openingId].targetLength
+    // The counter shows the walker's own limit: drillLength(N) = max(N, 8) for a book line, the plan's N for an
+    // unusual-reply plan on its planned try (planDrillLength, T-707).
+    this.targetLength = planDrillLength(opts.tree, session.plans[openingId], attempt)
     this.items = new Map(opts.tree.items.map((it) => [it.key, it]))
     this.wMax = maxReachWeight(opts.tree.items)
     this.engine = opts.engine ?? null
@@ -306,6 +315,7 @@ export class DrillController<D> {
         break
       }
       this.push(san, 'you')
+      if (res.engineSwap) this.swapToEngineMain(res)
       if (!res.stopped) {
         this.runOpponent()
         continue
@@ -379,6 +389,15 @@ export class DrillController<D> {
     return this.phaseValue === 'done' && this.walker.endedShort
   }
 
+  /**
+   * T-707: true once the line has passed the end of the explorer data, so the
+   * next moves are Stockfish's choices, not theory (the drill shows "Out of
+   * book: Stockfish's line"). It stays true for the rest of the drill.
+   */
+  get outOfBook(): boolean {
+    return this.outOfBookValue || this.walker.node?.engine === true
+  }
+
   /** The unusual branch of this drill once the opponent has played its unusual reply, else null (T-662). */
   get unusualReply(): UnusualBranch | null {
     return this.unusualPlayed ? this.unusualBranch : null
@@ -439,6 +458,7 @@ export class DrillController<D> {
     // Your move stays on the board either way (T-601).
     this.push(san, 'you')
     this.takeBackValue = null
+    if (res.engineSwap) this.swapToEngineMain(res)
     if (res.stopped) {
       this.phaseValue = 'correcting'
       this.notify()
@@ -476,6 +496,18 @@ export class DrillController<D> {
       if (this.takenBackAt.has(i)) m.takenBack = true
       return m
     })
+  }
+
+  /**
+   * T-707: your correct engine move (not Stockfish's main move) leaves the board, labelled by `takeBack`,
+   * and the main move the walker already followed is played as a 'correction' ply. The result stays correct.
+   */
+  private swapToEngineMain(res: DrillMoveResult<D>): void {
+    const yours = this.plies.pop()
+    if (yours) this.chess.undo()
+    const main = res.continuedWith as string
+    this.push(main, 'correction')
+    this.takeBackValue = { wrongSan: yours?.san ?? res.playedSan, correctSan: main }
   }
 
   private takeBackAndCorrect(item: LineItem): void {
@@ -524,9 +556,10 @@ export class DrillController<D> {
    * the attempt is saved (the store's writes never throw, T-415).
    */
   private record(item: LineItem, fenBefore: string, uci: string, answer: JudgeAnswer<D> | null): DrillMoveResult<D> {
-    // An unusual-line item is never shown as "book" (T-662): the engine verdict counts as a good move.
+    // An unusual-line item (T-662) or an engine-continuation item (T-707) is never shown as "book": the
+    // engine verdict counts as a good move.
     const rawClass = answer ? answer.engineClass : null
-    const engineClass = rawClass === 'book' && this.unusualKeys.has(item.key) ? 'good' : rawClass
+    const engineClass = rawClass === 'book' && (this.unusualKeys.has(item.key) || item.engine === true) ? 'good' : rawClass
     const playedSan = uciToSan(item.fen, uci)
     // T-607: an explorer book move (share >= 5 % at the item) is playable whatever the engine class.
     const explorerBook = isExplorerBookMove(this.tree.nodes[item.key], playedSan)
@@ -547,8 +580,15 @@ export class DrillController<D> {
     // Continue only after a correct move, in its own branch. playYourMove returns null
     // without moving the walker; every accepted move is an edge of the tree.
     let edge: TreeMove | null = null
+    let engineSwap = false
     if (j.result === 'correct') {
       edge = this.walker.playYourMove(uci)
+      // T-707: past the end of the data only Stockfish's main move is an edge; another accepted engine move
+      // (top 3 within 50 cp) counts as correct, is taken back visibly and the line follows the main move.
+      if (edge === null && item.engine === true) {
+        edge = this.walker.playYourMove(item.main)
+        engineSwap = edge !== null
+      }
       if (edge === null) throw new Error(`accepted move ${j.playedSan} is not an edge of ${item.key}`)
     }
     const res: DrillMoveResult<D> = {
@@ -560,6 +600,7 @@ export class DrillController<D> {
       expected,
       continuedWith: edge ? edge.san : null,
       stopped: edge === null,
+      ...(engineSwap ? { engineSwap: true as const } : {}),
       alternatives,
       result: j.result,
       score: j.score,
@@ -587,6 +628,7 @@ export class DrillController<D> {
   }
 
   private notify(): void {
+    if (this.walker.node?.engine === true) this.outOfBookValue = true
     this.version++
     for (const l of [...this.listeners]) l()
   }

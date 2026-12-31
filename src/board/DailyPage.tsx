@@ -486,6 +486,11 @@ function DrillView({
                 Unusual reply
               </p>
             )}
+            {drill.outOfBook && (
+              <p className="drill-unusual-tag drill-out-of-book" data-testid="drill-out-of-book">
+                Out of book: Stockfish&apos;s line
+              </p>
+            )}
             {drill.practice && (
               <p className="drill-practice-label" data-testid="drill-practice-label">
                 <strong>Practice, does not count</strong>
@@ -656,7 +661,15 @@ function DrillCard({ drill }: { drill: Drill }) {
 }
 
 function JudgedMove({ r }: { r: DrillMoveResult<DrillCardDetail> }) {
-  const view = buildPanel({ fenBefore: r.fenBefore, playedSan: r.playedSan, result: r.result, expected: r.expected, engine: r.detail?.panel ?? null, feedback: r.detail?.feedback ?? null })
+  const view = buildPanel({
+    fenBefore: r.fenBefore,
+    playedSan: r.playedSan,
+    result: r.result,
+    expected: r.expected,
+    engine: r.detail?.panel ?? null,
+    feedback: r.detail?.feedback ?? null,
+    engineLine: r.item.engine === true,
+  })
   // The rows wait for the engine search that lands just after the verdict (judge fills `panel`), so they never reshuffle.
   const ready = (r.detail?.panel ?? null) !== null
   return (

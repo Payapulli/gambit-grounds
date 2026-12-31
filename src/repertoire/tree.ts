@@ -42,6 +42,15 @@
  *   weight w: root 1, an opponent node passes w * weight along each reply, your
  *   node passes all of w along its main move only; a merged node sums its
  *   incoming paths. Items reached only through non-main accepted moves have w 0.
+ * - ENGINE CONTINUATION (T-707, D57): when the record has `continuation`
+ *   set and the book tree is complete, the
+ *   short `not-in-snapshot` leaves a drill can reach are continued with
+ *   Stockfish's own line from the recorded D44 searches (continuation.ts:
+ *   your move = best, accepted = top 3 within 50 cp, opponent = best reply)
+ *   until 8 of your moves from the root, a decided position or a repeat,
+ *   within the 2.5 MB tree file budget. Engine edges, nodes and items carry
+ *   `engine: true`, no names and no candidates. Reach weights are recomputed
+ *   over the extended tree.
  * - UNUSUAL replies (T-661, D56): when the record has `unusual` searches the
  *   tree also gets `unusual` branches (src/repertoire/unusual.ts), kept apart
  *   from `nodes` and `items`; without them the tree is exactly as before.
@@ -54,6 +63,7 @@ import type { ExplorerSnapshot, ExplorerNode } from '../openings/explorer'
 import { ACCEPT_MAX_CP_LOSS, acceptedScore, isMate } from './engineRule'
 import { preferredLineMoves } from './openings'
 import { buildUnusualBranches, recordUnusualEngine } from './unusual'
+import { CONTINUE_TARGET_YOUR_MOVES, continueTree, engineAccepted } from './continuation'
 import type {
   Candidate,
   PreferredMove,
@@ -429,10 +439,53 @@ function walk(
   visit(idx.rootFen, idx.rootLine)
   computeReach(nodes, rootKey)
 
+  // T-707 (D57): continue the short not-in-snapshot leaves with Stockfish's line (continuation.ts), only
+  // once the book tree is complete (the plan depends on the book tree's main moves and reach weights).
+  if (missing.length === 0 && record.continuation) {
+    if (record.continuation.targetYourMoves !== CONTINUE_TARGET_YOUR_MOVES) {
+      throw new Error(`engine record continuation target ${record.continuation.targetYourMoves} is not ${CONTINUE_TARGET_YOUR_MOVES}`)
+    }
+    const bookBytes = JSON.stringify({ nodes, items: buildItems(nodes, order, engineTopAt) }).length
+    const engine = (fen: string) => recordedPosition(fen, record)
+    const r = continueTree({ nodes, order, rootKey, colour: config.colour }, engine, bookBytes, collectMissing)
+    for (const f of r.missing) missing.push(f)
+    for (const n of Object.values(nodes)) n.w = 0
+    computeReach(nodes, rootKey)
+  }
+
+  const items = buildItems(nodes, order, engineTopAt)
+  const tree: LineTree = { opening: config, rootKey, nodes, items }
+  if (missing.length === 0) checkPreferredLines(tree)
+  // T-661: unusual replies only when the record has the MultiPV 10 searches; missing data throws (never a guess).
+  if (!collectMissing && missing.length === 0 && record.unusual) {
+    tree.unusual = buildUnusualBranches(tree, recordUnusualEngine(record), false).branches
+  }
+  return { tree, missing }
+}
+
+/** Line items in first-discovery order: your positions with a main move (book items, then T-707 engine items). */
+function buildItems(nodes: Record<string, TreeNode>, order: readonly string[], engineTopAt: ReadonlyMap<string, { san: string; scoreStm: Score }[]>): LineItem[] {
   const items: LineItem[] = []
   for (const key of order) {
     const n = nodes[key]
     if (!n.yours || n.main === null) continue
+    if (n.engine && n.engineTop) {
+      // T-707: past the end of the explorer data. main = Stockfish's best, accepted = top 3 within 50 cp; no name, never book.
+      items.push({
+        key,
+        fen: n.fen,
+        line: n.line,
+        moveNumber: Number(n.fen.split(' ')[5]),
+        main: n.main,
+        accepted: engineAccepted(n),
+        engineDisagrees: false,
+        w: n.w,
+        name: null,
+        eco: null,
+        engine: true,
+      })
+      continue
+    }
     const item: LineItem = {
       key,
       fen: n.fen,
@@ -464,13 +517,7 @@ function walk(
     }
     items.push(item)
   }
-  const tree: LineTree = { opening: config, rootKey, nodes, items }
-  if (missing.length === 0) checkPreferredLines(tree)
-  // T-661: unusual replies only when the record has the MultiPV 10 searches; missing data throws (never a guess).
-  if (!collectMissing && missing.length === 0 && record.unusual) {
-    tree.unusual = buildUnusualBranches(tree, recordUnusualEngine(record), false).branches
-  }
-  return { tree, missing }
+  return items
 }
 
 /**

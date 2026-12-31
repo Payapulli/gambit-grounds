@@ -1,7 +1,12 @@
 /**
- * T-651 (D54): drills reach at least 5 of your moves wherever the tree allows.
- * Fail-first: with MIN_PATH_YOUR_MOVES = 3 the planned-path check fails on
- * many dates of 2027; with 5 it passes on every date.
+ * T-651 (D54) drill-length tests, updated by T-707 (D57): drills reach at
+ * least 8 of your moves (was 5) wherever the tree allows. With the engine
+ * continuation the trees allow it on every drill path, except where a line
+ * stops on a decided position (Stockfish's best line beyond 400 cp, or mate).
+ * Reason for the new numbers: the owner asked that lines no longer end where
+ * the book data ends (T-707); the minimum moved from 5 to 8 and no check was
+ * lowered below 5. Fail-first: on the trees before T-707 these checks fail
+ * (a drill can end at 4 of your moves after 5...Na5 6.Nge2 Bc5 7.O-O O-O).
  */
 import { readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
@@ -11,13 +16,13 @@ import { describe, expect, it } from 'vitest'
 import { BookEndNote, BOOK_ENDS_SENTENCE } from '../board/BookEndNote'
 import { normaliseFen } from '../openings/book'
 import { InMemoryProgressStore } from '../progress/memory'
-import { createDrillWalker, DrillWalker, maxYourMoves, planSession, replyRng, type DrillWalkerOptions } from './daily'
+import { createDrillWalker, drillLength, DrillWalker, maxYourMoves, MIN_PATH_YOUR_MOVES, planSession, replyRng, type DrillWalkerOptions } from './daily'
 import { getOrCreateDailySession } from './dailySession'
 import { DrillController, type DrillJudge, type JudgeAnswer } from './drill'
 import { addDays } from './strength'
 import type { LineTree, TreeMove, TreeNode } from './types'
 
-const MIN = 5
+const MIN = 8
 const loadTree = (id: string): LineTree =>
   JSON.parse(readFileSync(new URL(`../../data/repertoire/${id}.tree.json`, import.meta.url), 'utf8')) as LineTree
 const TREES = ['vienna', 'kings-indian', 'caro-kann'].map(loadTree)
@@ -34,33 +39,39 @@ function playOut(w: DrillWalker, choose: (n: TreeNode, yours: number) => TreeMov
   return w
 }
 
-describe('at least 5 of your moves (T-651, D54)', () => {
-  it('sanity: the year has 365 local dates and every tree has a path of 5 of your moves from the root', () => {
+/** The drill stopped on a position Stockfish scores as decided (the only allowed early end, T-707). */
+const decided = (w: DrillWalker): boolean => w.node?.end === 'decided'
+
+describe('at least 8 of your moves (T-651/D54, raised to 8 by T-707/D57)', () => {
+  it('sanity: the minimum is 8, the year has 365 local dates and every tree has a path of 8 of your moves from the root', () => {
+    expect(MIN_PATH_YOUR_MOVES).toBe(MIN)
+    expect(drillLength(5)).toBe(8)
+    expect(drillLength(9)).toBe(9)
     expect(DATES_2027[0]).toBe('2027-01-01')
     expect(DATES_2027[364]).toBe('2027-12-31')
     for (const t of TREES) expect(maxYourMoves(t, t.rootKey)).toBeGreaterThanOrEqual(MIN)
   })
 
-  it('every planned line of every opening on every date of 2027 has at least 5 of your moves', () => {
+  it('every planned line of every opening on every date of 2027 has at least 8 of your moves', () => {
     const failures: string[] = []
     for (const date of DATES_2027) {
       const s = planSession(TREES, {}, date)
       expect(s.openings).toHaveLength(TREES.length)
       for (const t of TREES) {
         const plan = s.plans[t.opening.id]
-        if (maxYourMoves(t, t.rootKey) >= MIN && plan.itemKeys.length < MIN) failures.push(`${date} ${t.opening.id} ${plan.itemKeys.length}`)
+        if (plan.itemKeys.length < MIN) failures.push(`${date} ${t.opening.id} ${plan.itemKeys.length}`)
       }
     }
     const dates = new Set(failures.map((f) => f.split(' ')[0])).size
     expect(failures, `${failures.length} short planned lines on ${dates} dates`).toEqual([])
   })
 
-  it('the first try (attempt 0) played with main moves follows the plan to at least 5 of your moves and never shows the book-end note', () => {
+  it('the first try (attempt 0) played with main moves follows the plan to at least 8 of your moves and never shows the book-end note', () => {
     for (const date of DATES_2027) {
       const s = planSession(TREES, {}, date)
       for (const t of TREES) {
         const w = playOut(createDrillWalker(t, s, t.opening.id, 0))
-        expect(w.yourMoves).toBeGreaterThanOrEqual(MIN)
+        if (!decided(w)) expect(w.yourMoves).toBeGreaterThanOrEqual(MIN)
         expect(w.endedShort).toBe(false)
       }
     }
@@ -84,15 +95,15 @@ describe('at least 5 of your moves (T-651, D54)', () => {
       })
       if (reach < 0) continue
       played++
-      if (w.yourMoves < Math.min(MIN, reach)) failures.push(`${date} ${w.moves.join(' ')} (${w.yourMoves} of reach ${reach})`)
-      // ending short is the book-end case only when the branch itself cannot reach 5
-      expect(w.endedShort).toBe(reach < MIN)
+      if (!decided(w) && w.yourMoves < Math.min(MIN, reach)) failures.push(`${date} ${w.moves.join(' ')} (${w.yourMoves} of reach ${reach})`)
+      // with the engine continuation the 3.f4 branch reaches 8: no book-end note
+      expect(w.endedShort).toBe(false)
     }
     expect(played).toBeGreaterThan(100)
     expect(failures, `${failures.length} short lines after 3.f4`).toEqual([])
   })
 
-  it('every opening: after the first accepted non-main move the line reaches min(5, what that branch allows)', () => {
+  it('every opening: after the first accepted non-main move the line still reaches 8 of your moves (or a decided position)', () => {
     const failures: string[] = []
     let played = 0
     for (const date of DATES_2027) {
@@ -110,37 +121,46 @@ describe('at least 5 of your moves (T-651, D54)', () => {
         })
         if (reach < 0) continue
         played++
-        if (w.yourMoves < Math.min(MIN, reach)) failures.push(`${date} ${t.opening.id} ${w.moves.join(' ')} (${w.yourMoves} of reach ${reach})`)
+        if (!decided(w) && w.yourMoves < MIN) failures.push(`${date} ${t.opening.id} ${w.moves.join(' ')} (${w.yourMoves} of reach ${reach})`)
       }
     }
     expect(played).toBeGreaterThan(300)
     expect(failures, `${failures.length} short lines after a non-main move`).toEqual([])
   })
 
-  it('T-652 e2e day 2026-12-25: every planned line has 5+ of your moves; the Vienna plan avoids 6...Bc5 (reach 4)', () => {
+  it('T-707 fail-first: the Vienna line that ended after 4 of your moves (5...Na5 6.Nge2 Bc5 7.O-O O-O) now goes on with Stockfish to at least 8', () => {
     const s = planSession(TREES, {}, '2026-12-25')
     for (const t of TREES) {
       expect(s.plans[t.opening.id].itemKeys.length, t.opening.id).toBeGreaterThanOrEqual(MIN)
       const w = playOut(createDrillWalker(t, s, t.opening.id, 0))
-      expect(w.yourMoves, t.opening.id).toBeGreaterThanOrEqual(MIN)
+      if (!decided(w)) expect(w.yourMoves, t.opening.id).toBeGreaterThanOrEqual(MIN)
       expect(w.endedShort, t.opening.id).toBe(false)
     }
-    // The line a stale MIN = 3 planner chose on this day (seen in the e2e against an old dev server):
-    // after 5...Na5 6.Nge2 Bc5 7.O-O O-O the snapshot ends with 4 of your moves.
+    // This line ended where the explorer snapshot ends, after 4 of your moves (T-651: "Book data ends here.").
     const stale = ['Nf6', 'Bc4', 'Nc6', 'd3', 'Na5', 'Nge2', 'Bc5', 'O-O', 'O-O']
-    expect(s.plans.vienna.moves.slice(0, 7)).not.toEqual(stale.slice(0, 7))
     const vienna = TREES[0]
     const forced = playOut(new DrillWalker({ tree: vienna, targetLength: 10, rng: () => 0, plan: stale }))
-    expect(forced.moves).toEqual(stale)
-    expect(forced.yourMoves).toBe(4)
-    expect(forced.endedShort).toBe(true) // so that line would show "Book data ends here."
+    expect(forced.moves.slice(0, stale.length)).toEqual(stale)
+    expect(forced.yourMoves).toBeGreaterThanOrEqual(MIN)
+    expect(forced.endedShort).toBe(false)
+    // every move after the snapshot's end is Stockfish's (flagged engine), never a book move
+    let key = vienna.rootKey
+    for (const [i, san] of forced.moves.entries()) {
+      const edge = vienna.nodes[key].moves.find((m) => m.san === san)!
+      if (i >= stale.length) {
+        expect(edge.engine, `${san} after the snapshot's end`).toBe(true)
+        expect(edge.games).toBe(0)
+      } else expect(edge.engine).toBeUndefined()
+      key = edge.to
+    }
   })
 
-  it('practise-again streams (no plan) are steered the same way', () => {
+  it('practise-again streams (no plan) are steered the same way: drillLength(5) = 8 of your moves', () => {
     for (const date of DATES_2027.slice(0, 60)) {
       for (const t of TREES) {
-        const opts: DrillWalkerOptions = { tree: t, targetLength: 5, rng: replyRng(date, t.opening.id, 1) }
-        expect(playOut(new DrillWalker(opts)).yourMoves).toBe(5)
+        const opts: DrillWalkerOptions = { tree: t, targetLength: drillLength(5), rng: replyRng(date, t.opening.id, 1) }
+        const w = playOut(new DrillWalker(opts))
+        if (!decided(w)) expect(w.yourMoves).toBe(8)
       }
     }
   })
@@ -170,10 +190,11 @@ describe('book-end note (T-651)', () => {
     expect(renderToStaticMarkup(createElement(BookEndNote, { show: false }))).toBe('')
   })
 
-  it('the drill controller reports bookEnded when you steer into a branch whose data ends before 5 moves, and not after a full line', async () => {
+  it('T-707: steering into the shortest branch no longer ends the drill at the book end; it reaches 8 (or a decided position), as does a full line', async () => {
     const vienna = TREES[0]
-    let short = 0
+    let steered = 0
     let full = 0
+    let outOfBook = 0
     for (const date of DATES_2027.slice(0, 40)) {
       const now = new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)), 12)
       const clock = () => now
@@ -181,8 +202,12 @@ describe('book-end note (T-651)', () => {
       const store = new InMemoryProgressStore()
       getOrCreateDailySession(store, TREES, clock)
       const d = DrillController.begin('vienna', { store, tree: vienna, judge: new GoodJudge(), clock })
+      // the counter's limit is the walker's drill length, never the raw drawn N (5..7)
+      expect(d.targetLength).toBeGreaterThanOrEqual(MIN)
+      const visited = new Set<string>()
       while (d.phase !== 'done') {
         expect(d.bookEnded).toBe(false)
+        visited.add(normaliseFen(d.fen))
         if (d.phase === 'correcting') {
           d.continueAfterMiss() // an engine-disagrees item: its main move is never "correct"
           continue
@@ -191,8 +216,12 @@ describe('book-end note (T-651)', () => {
         const pick = [...n.moves].sort((a, b) => maxYourMoves(vienna, a.to) - maxYourMoves(vienna, b.to))[0]
         await d.play(uciOf(d.fen, pick.san))
       }
-      expect(d.bookEnded).toBe(d.yourMoves < MIN)
-      if (d.bookEnded) short++
+      expect(d.bookEnded).toBe(false)
+      // T-707 criteria: the line runs on unless the position is decided or repeats an earlier one
+      const endKey = normaliseFen(d.fen)
+      if (vienna.nodes[endKey]?.end !== 'decided' && !visited.has(endKey)) expect(d.yourMoves, `${date} ends at ${d.fen}`).toBeGreaterThanOrEqual(MIN)
+      if (d.outOfBook) outOfBook++
+      steered++
       // the same day played with main moves: full length, no note
       const store2 = new InMemoryProgressStore()
       getOrCreateDailySession(store2, TREES, clock)
@@ -208,7 +237,9 @@ describe('book-end note (T-651)', () => {
       expect(m.bookEnded).toBe(false)
       full++
     }
-    expect(short).toBeGreaterThan(0)
+    expect(steered).toBe(40)
     expect(full).toBe(40)
+    // the steered lines run past the end of the explorer data (the marker case)
+    expect(outOfBook).toBeGreaterThan(0)
   })
 })
