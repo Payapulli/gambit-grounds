@@ -3591,7 +3591,7 @@
       "owner_agent": "chess-domain",
       "model": "opus",
       "why": "Owner (2026-12-28): a Vienna drill ended early because the book data ended ('it ended earlier than I wanted because it's at a point where I don't know the theory past this move'). He accepts that drill length depends on the line, but not stopping where the theory runs out. A line should keep going so he can learn what to play next.",
-      "status": "in_progress",
+      "status": "done",
       "branch": "task/T-707-engine-continuation",
       "acceptance": [
         "Where a drill-reachable path ends only because the position is not in the explorer snapshot (end: not-in-snapshot), continue it with Stockfish's own line: your accepted moves are the engine top 3 within 50 cp (main = best), the opponent replies are the engine's best replies; continue until you have made at least 8 of your moves in total (or the game reaches a decided position: eval beyond 400 cp, mate, or a repeated position)",
@@ -3602,7 +3602,13 @@
         "Fail-first test: the Vienna line that ended after N moves now reaches at least 8 of your moves; every opening has no drill-reachable path under 8 of your moves except decided positions; e2e plays one extended line to the end; verify.sh and CI green"
       ],
       "attempts": 2,
-      "notes": "2026-12-30 verify-task run at eadce88: scripts/verify.sh OK (1898 passed), CI verify green; e2e criterion NOT demonstrated (npx playwright test e2e/engine-continuation.spec.ts fails to load on Node 25.9), so NOT done, no APPROVE yet. PR #155, branch task/T-707-engine-continuation at 5106fd2. verify.sh OK (1898 tests). Opus review CHANGES_REQUESTED at 5106fd2: code and data approvable; only blocker is that e2e/engine-continuation.spec.ts has never run (Node 25 Playwright JSON import-attribute failure in src/openings/book.ts, pre-existing; Node 22 not obtainable by the TPM) and no evidence recorded. Needs lead: run the spec under Node 22 and commit docs/screenshots/t707-out-of-book.png."
+      "status_note": "superseded: earlier notes about the e2e blocker are resolved by 31dda0a (JSON import attribute).",
+      "review": {
+        "verdict": "APPROVE",
+        "sha": "31dda0a281300145786d46b39c895ac10aaf002d",
+        "notes": "independent-reviewer (Opus) APPROVE at 31dda0a after one CHANGES_REQUESTED at 5106fd2 (e2e had never run). All attempt-1 items verified fixed: import matcher counts book data only (match.ts, gaps.ts), engineSwap tested, unusual-reply counter via planDrillLength, DATA_GAPS wording. Low follow-ups: marker stays on if engine line transposes back into book; engine panel items 2/3 show a 'Your repertoire' badge that could read as theory."
+      },
+      "evidence": "2026-12-31: scripts/verify.sh OK (113 files, 1898 tests passed). CI verify green on PR #155. e2e/engine-continuation.spec.ts passed (plays a Vienna engine-continued line to the end, marker absent before first Stockfish move and present after), plus drill, drill-judging, daily-redesign, home, drill-panel-layout: 25 passed on a fresh vite at port 5873 (a stale vite on 5173 serves old code). Screenshot docs/screenshots/t707-out-of-book.png. Tree sizes: Vienna 2.04 MB, Caro-Kann 2.09 MB, King's Indian 1.37 MB, all under the 2.5 MB cap; because of the size budget some unreached leaves are NOT extended (Vienna 277, Caro-Kann 437), chosen by planner weight (documented in docs/DATA_GAPS.md). T-651 minimum moved from 5 to 8 per this task's drill-length rule (the Daily Lines tests now use 8; none weakened below 5; only new exemptions are decided and repeated positions; three Caro-Kann repetition lines end at 7 own moves, documented). Fail-first: minFive.test.ts (Vienna 5...Na5 6.Nge2 line now >= 8 own moves) and pathAudit.test.ts."
     },
     {
       "id": "T-708",
